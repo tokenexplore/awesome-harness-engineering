@@ -24,6 +24,8 @@
   </p>
 </div>
 
+- [Chinese Learning Guide](study-guide-zh/README.md) — Follow an eleven-module reading path from agent loops to production operations, with source-based notes, practical exercises, and offline HTML review cards.
+
 Claude Code skills for many of the problems below are on [agentcraft.dev](https://agentcraft.dev/en/skills/), by category, with a preview of what each does and its install command.
 
 **Harness engineering** is the discipline of designing the scaffolding — context delivery, tool interfaces, planning artifacts, verification loops, memory systems, and sandboxes — that surrounds an AI agent and determines whether it succeeds or fails on real tasks.

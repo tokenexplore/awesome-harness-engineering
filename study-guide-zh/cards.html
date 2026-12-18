@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Harness 工程速记</title>
+<style>
+:root {
+  --canvas: #eef0e9;
+  --paper: #fffcf4;
+  --paper-dim: #f0f2e9;
+  --ink: #172923;
+  --quiet: #50635a;
+  --line: #d5ddd0;
+  --forest: #1b332b;
+  --forest-deep: #112720;
+  --accent: #d7ed89;
+  --serif: "Instrument Serif", "Songti SC", "Noto Serif CJK SC", STSong, serif;
+  --body: Geist, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--canvas);
+  font-family: var(--body);
+}
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 3px solid #58832c; outline-offset: 4px; }
+[hidden] { display: none !important; }
+button { font: inherit; cursor: pointer; }
+.shell {
+  display: grid;
+  grid-template-columns: 222px minmax(0, 1fr);
+  max-width: 1450px;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: clamp(18px, 3.2vw, 50px);
+  gap: clamp(17px, 3vw, 48px);
+}
+.sidebar { min-width: 0; }
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0 24px;
+  border-bottom: 1px solid var(--line);
+}
+.brand a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: var(--ink);
+  border-radius: 8px;
+  font: 22px/1 var(--serif);
+}
+.menu { display: none; }
+.contents {
+  margin-top: 20px;
+  display: grid;
+  gap: 3px;
+}
+.contents a {
+  min-height: 37px;
+  padding: 7px 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  border-radius: 8px;
+  color: var(--quiet);
+  text-decoration: none;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.contents a:hover { background: #e2e7db; color: var(--ink); }
+.contents a[aria-current="true"] {
+  background: #dce6c9;
+  font-weight: 750;
+  color: var(--ink);
+}
+.contents .nav-index {
+  flex: 0 0 22px;
+  color: #526451;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.sidebar-foot {
+  padding: 16px 6px 0;
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+  font-size: 12px;
+}
+.sidebar-foot a { text-underline-offset: 4px; }
+.workspace { min-width: 0; }
+.workspace-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 650;
+}
+.workspace-header a {
+  color: var(--quiet);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+.slide {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: clamp(500px, 68vh, 680px);
+  padding: clamp(25px, 4.2vw, 62px);
+  margin-bottom: 16px;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid #daddcf;
+  border-radius: 22px;
+  box-shadow: 0 8px 18px #22302609;
+}
+.slide h1, .slide h2, .slide p { margin: 0; }
+.slide :is(h1, h2)[tabindex="-1"]:focus { outline: none; }
+.kicker {
+  display: flex;
+  color: #456352;
+  gap: 11px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .055em;
+}
+.kicker::before {
+  width: 17px;
+  height: 2px;
+  background: #829b63;
+  content: "";
+}
+.slide h2 {
+  margin-top: clamp(16px, 3vh, 28px);
+  font-size: clamp(29px, 4vw, 61px);
+  font-weight: 750;
+  letter-spacing: -.045em;
+  line-height: 1.15;
+}
+.slide .lede {
+  margin: 13px 0 clamp(20px, 4vh, 38px);
+  color: var(--quiet);
+  font-size: clamp(16px, 1.7vw, 22px);
+  line-height: 1.6;
+}
+.concepts, .timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 11px;
+}
+.concepts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.concepts li, .timeline li {
+  padding: clamp(14px, 1.7vw, 25px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper-dim);
+}
+.concepts li:nth-child(2) { background: #e8eddd; }
+.concepts li:nth-child(3) { background: #e0ebd2; }
+.concepts h3, .timeline h3 {
+  margin: 0 0 9px;
+  font-size: clamp(15px, 1.35vw, 19px);
+}
+.concepts p, .timeline p {
+  font-size: clamp(13px, 1.22vw, 17px);
+  line-height: 1.65;
+  color: #35483f;
+}
+.practice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: 12px;
+  border-inline-start: 3px solid #799454;
+  padding: 6px 0 6px 13px;
+  margin: clamp(18px, 3vh, 29px) 0 24px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.practice strong { color: #496744; }
+.reading {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--quiet);
+  font-size: 13px;
+}
+.reading ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 17px;
+  padding: 0;
+  margin: 8px 0 0;
+  list-style: none;
+}
+.reading a { color: #2d5141; text-underline-offset: 4px; }
+.reading a:hover { color: #172923; }
+.cover {
+  background: var(--forest-deep);
+  border-color: var(--forest);
+  color: #fffdf3;
+  display: grid;
+  grid-template-columns: 1.14fr .86fr;
+  gap: clamp(12px, 4vw, 62px);
+  align-items: center;
+}
+.cover .kicker { color: var(--accent); }
+.cover h1 {
+  margin-top: 24px;
+  font: 400 clamp(57px, 8.4vw, 122px)/.93 var(--serif);
+  letter-spacing: -.07em;
+}
+.cover h1 span {
+  display: block;
+  margin-top: 14px;
+  font: 750 clamp(30px, 4vw, 62px)/1.15 var(--body);
+  letter-spacing: -.05em;
+}
+.cover .lede {
+  max-width: 25em;
+  margin-block: 22px 27px;
+  color: #d4dbcf;
+}
+.cover-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 15px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--forest-deep);
+  font-size: 14px;
+  font-weight: 750;
+  text-decoration: none;
+}
+.cover-link:hover { background: #e8f6b9; }
+.cover-figure { margin: 0; }
+.loop {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+  border: 1px solid #7690837a;
+  border-radius: 22px;
+  background:
+    linear-gradient(#aecab91a 1px, transparent 1px) 0 0 / 20px 20px,
+    linear-gradient(90deg, #aecab91a 1px, transparent 1px) 0 0 / 20px 20px, #1a342a;
+}
+.loop li {
+  min-width: 0;
+  align-content: center;
+  padding: 21px 13px;
+  border: 1px solid #b2cb9c42;
+  border-radius: 11px;
+  background: #233e30;
+  font-size: clamp(13px, 1.5vw, 20px);
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+.loop li:nth-child(2) { background: var(--accent); color: var(--forest-deep); }
+.loop li:nth-child(3) { grid-column: 2; grid-row: 2; }
+.loop li:nth-child(4) { grid-column: 1; grid-row: 2; }
+.loop small { display: block; margin-bottom: 8px; opacity: .83; font-size: 11px; font-weight: 500; letter-spacing: 0; }
+.cover-figure figcaption { padding-top: 12px; color: #c6d2c4; font-size: 12px; line-height: 1.6; }
+.timeline { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 28px; }
+.timeline li { position: relative; padding-top: 29px; border-top: 3px solid #92a477; }
+.timeline time { display: block; margin-bottom: 9px; color: #3e634e; font-size: 12px; font-weight: 750; }
+.controls {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.js .controls { display: flex; }
+.control-group { display: flex; gap: 8px; }
+.controls button, .menu {
+  min-width: 74px;
+  min-height: 43px;
+  border: 1px solid #b9c5b8;
+  border-radius: 8px;
+  background: #f8f9f1;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 12px;
+}
+.controls button:hover:not(:disabled), .menu:hover { background: #dfe9cd; }
+.controls button:disabled { opacity: .52; cursor: default; }
+.controls #next { background: var(--forest); color: white; border-color: var(--forest); }
+.controls #next:hover:not(:disabled) { background: #2e5242; }
+.counter { color: var(--quiet); white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; }
+.progress { flex: 1; height: 4px; border-radius: 8px; background: #d5ded0; overflow: hidden; }
+.progress span { display: block; width: 0; height: 100%; background: #6a8d4a; transition: width .18s ease-out; }
+@media (max-width: 930px) {
+  .shell { grid-template-columns: 170px minmax(0, 1fr); gap: 18px; }
+  .slide { padding: 26px; }
+  .timeline { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .shell { display: block; padding: 12px; }
+  .brand { padding: 3px 0 9px; min-height: 49px; }
+  .js .menu { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; }
+  .js .sidebar:not([data-expanded]) .contents, .js .sidebar:not([data-expanded]) .sidebar-foot { display: none; }
+  .contents { grid-template-columns: 1fr 1fr; margin-top: 9px; }
+  .sidebar-foot { padding: 10px 6px; margin-top: 8px; }
+  .workspace-header { margin-bottom: 8px; min-height: 40px; }
+  .slide { min-height: 0; padding: 23px 18px; margin-bottom: 10px; border-radius: 15px; }
+  .cover { grid-template-columns: 1fr; gap: 23px; }
+  .cover h1 { margin-top: 18px; font-size: clamp(55px, 15vw, 82px); }
+  .cover .lede { margin: 17px 0; }
+  .loop { padding: 11px; }
+  .loop li { padding: 14px 11px; }
+  .concepts { grid-template-columns: 1fr; gap: 7px; }
+  .concepts li { padding: 12px; }
+  .concepts h3 { margin-bottom: 4px; }
+  .practice { font-size: 13px; margin-bottom: 17px; }
+  .timeline { gap: 7px; }
+  .timeline li { padding: 12px; }
+  .reading { padding-top: 13px; }
+  .controls { gap: 9px; }
+  .controls button { min-width: 63px; }
+}
+@media (prefers-reduced-motion: reduce) { .progress span { transition: none; } }
+@media print {
+  .shell { display: block; padding: 0; }
+  .sidebar, .workspace-header, .controls { display: none !important; }
+  .slide, .slide[hidden] {
+    display: flex !important;
+    box-shadow: none;
+    min-height: 150mm;
+    break-inside: avoid;
+    break-after: page;
+    print-color-adjust: exact;
+  }
+  .slide.cover { display: grid !important; grid-template-columns: 1.14fr .86fr; }
+  .slide:last-child { break-after: auto; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <a href="README.md"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering</a>
+      <button class="menu" type="button" aria-controls="contents" aria-expanded="false">目录</button>
+    </div>
+    <nav class="contents" id="contents" aria-label="卡片目录">
+      <a href="#start"><span class="nav-index" aria-hidden="true">01</span>速记卡片</a>
+      <a href="#history"><span class="nav-index" aria-hidden="true">02</span>发展脉络</a>
+      <a href="#foundations"><span class="nav-index" aria-hidden="true">03</span>认识 Agent 与 Harness</a>
+      <a href="#loop-and-planning"><span class="nav-index" aria-hidden="true">04</span>循环与长程规划</a>
+      <a href="#context-and-memory"><span class="nav-index" aria-hidden="true">05</span>上下文与持久记忆</a>
+      <a href="#tools-skills-protocols"><span class="nav-index" aria-hidden="true">06</span>工具、Skills 与协议</a>
+      <a href="#permissions-and-oversight"><span class="nav-index" aria-hidden="true">07</span>权限、沙箱与人工审批</a>
+      <a href="#verification-and-evals"><span class="nav-index" aria-hidden="true">08</span>验收、评估与回归</a>
+      <a href="#tracing-and-debugging"><span class="nav-index" aria-hidden="true">09</span>追踪与故障归因</a>
+      <a href="#orchestration-and-recovery"><span class="nav-index" aria-hidden="true">10</span>编排、并行与恢复</a>
+      <a href="#reference-implementations"><span class="nav-index" aria-hidden="true">11</span>用实现对照架构</a>
+      <a href="#production-and-operations"><span class="nav-index" aria-hidden="true">12</span>生产运营与成本</a>
+      <a href="#evolution-and-research"><span class="nav-index" aria-hidden="true">13</span>持续改进与研究</a>
+    </nav>
+    <div class="sidebar-foot"><a href="source-status.md">来源状态</a></div>
+  </aside>
+  <main class="workspace">
+    <header class="workspace-header"><span>中文速记卡片</span><a href="README.md">学习索引 <span aria-hidden="true">↗</span></a></header>
+    <div id="slides">
+    <article class="slide cover" id="start" aria-labelledby="heading-start">
+      <div>
+        <p class="kicker">中文学习路线</p>
+        <h1 id="heading-start" tabindex="-1">Harness<span>工程速记</span></h1>
+        <p class="lede">从一次工具调用，到可验证、可恢复的生产代理。</p>
+        <a class="cover-link" href="#history">查看发展脉络 <span aria-hidden="true">→</span></a>
+      </div>
+      <figure class="cover-figure">
+        <ol class="loop">
+          <li><small>输入</small>目标与状态</li>
+          <li><small>推理</small>选择行动</li>
+          <li><small>执行</small>调用工具</li>
+          <li><small>反馈</small>验证结果</li>
+        </ol>
+        <figcaption>执行结果进入下一轮，直到完成或达到停止条件。</figcaption>
+      </figure>
+    </article>
+    <article class="slide" id="history" aria-labelledby="heading-history">
+      <p class="kicker">发展脉络</p>
+      <h2 id="heading-history" tabindex="-1">从工具循环到生产运行时</h2>
+      <p class="lede">沿着代理能力扩展，看看每种工程约束是为了解决什么问题。</p>
+      <ol class="timeline">
+        <li><time>2022–2024</time><h3>动作与反馈</h3><p>ReAct 把推理、工具动作和观察串起来。可组合工作流逐渐普及。</p></li>
+        <li><time>2025</time><h3>真实执行</h3><p>MCP、上下文管理和沙箱帮助代理安全地访问环境。外部状态支持继续工作。</p></li>
+        <li><time>2026 上半年</time><h3>Harness 工程化</h3><p>仓库规则、验证门禁和架构约束开始成为独立的工程改动。</p></li>
+        <li><time>2026 下半年</time><h3>可靠性与运营</h3><p>手工调校走向可重复评估。长程、成本、并行和改进治理进入同一视野。</p></li>
+      </ol>
+      <div class="reading"><strong>原文与笔记</strong><ul><li><a href="https://arxiv.org/abs/2210.03629">ReAct 论文摘要</a></li><li><a href="01-foundations/building-effective-agents.md">典型 Agent 设计模式</a></li><li><a href="01-foundations/harness-engineering.md">OpenAI Harness 工程案例</a></li><li><a href="06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.md">生产评估中的三类失误</a></li></ul></div>
+    </article>
+    <article class="slide" id="foundations" aria-labelledby="heading-foundations">
+      <p class="kicker">模块 01</p>
+      <h2 id="heading-foundations" tabindex="-1">认识 Agent 与 Harness</h2>
+      <p class="lede">一个能行动的系统，需要模型与运行时共同工作。</p>
+      <ul class="concepts">
+        <li><h3>模型</h3><p>判断下一步。它根据当前输入产生文本或拟调用的工具。</p></li>
+        <li><h3>Harness</h3><p>组织上下文、执行、管控并保留反馈，让决策产生可检查的结果。</p></li>
+        <li><h3>工作流</h3><p>步骤清楚时把路由写进程序。只有任务路径难以预知时才增加自治。</p></li>
+      </ul>
+      <div class="practice"><strong>练习</strong><p>挑一个任务，画出模型、工具、外部状态和验收人。</p></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="01-foundations/building-effective-agents.md">从增强模型到工作流和自主代理</a></li><li><a href="01-foundations/harness-engineering.md">把仓库建成 Codex 能理解并验证的工作环境</a></li></ul></div>
+    </article>
+    <article class="slide" id="loop-and-planning" aria-labelledby="heading-loop-and-planning">
+      <p class="kicker">模块 02</p>
+      <h2 id="heading-loop-and-planning" tabindex="-1">循环与长程规划</h2>
+      <p class="lede">把一次回答变成有停止条件的多轮工作。</p>
+      <ul class="concepts">
+        <li><h3>循环</h3><p>模型读状态、请求动作。应用执行并回传观察，模型决定是否继续。</p></li>
+        <li><h3>计划</h3><p>跨阶段记录目标、依赖、验收和进度，留出重规划入口。</p></li>
+        <li><h3>退出</h3><p>实现成功、无法推进、超预算和需人工介入时走不同出口。</p></li>
+      </ul>
+      <div class="practice"><strong>练习</strong><p>让新会话仅读计划和进度文件，继续一段中断的任务。</p></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="02-loop-and-planning/unrolling-the-codex-agent-loop.md">用 Codex 看清一次 Agent 循环</a></li><li><a href="02-loop-and-planning/effective-harnesses-for-long-running-agents.md">通过初始化器和进度产物保持跨会话开发</a></li></ul></div>
+    </article>
+    <article class="slide" id="context-and-memory" aria-labelledby="heading-context-and-memory">
+      <p class="kicker">模块 03</p>
+      <h2 id="heading-context-and-memory" tabindex="-1">上下文与持久记忆</h2>
+      <p class="lede">只把此刻有用的信息送给模型。</p>
+      <ul class="concepts">
+        <li><h3>上下文</h3><p>系统指令、当前消息、检索、工具定义和结果共享有限窗口。</p></li>
+        <li><h3>压缩与缓存</h3><p>压缩改变窗口中的内容，缓存复用稳定前缀。分别测质量与成本。</p></li>
+        <li><h3>持久记忆</h3><p>保存事实、来源与有效性，用前查证，更新时能追溯。</p></li>
+      </ul>
+      <div class="practice"><strong>练习</strong><p>工具返回大文件时，先送摘要和定位路径。压缩后核对尚未完成的步骤。</p></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="03-context-and-memory/effective-context-engineering-for-ai-agents.md">把上下文当作有限的工作记忆</a></li><li><a href="03-context-and-memory/building-an-agentic-memory-system-for-github-copilot.md">用代码证据验证跨代理记忆</a></li><li><a href="03-context-and-memory/context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context.md">用实际教学任务比较缓存和压缩</a></li></ul></div>
+    </article>
+    <article class="slide" id="tools-skills-protocols" aria-labelledby="heading-tools-skills-protocols">
+      <p class="kicker">模块 04</p>
+      <h2 id="heading-tools-skills-protocols" tabindex="-1">工具、Skills 与协议</h2>
+      <p class="lede">把可执行动作、过程知识和连接方式分别设计。</p>
+      <ul class="concepts">
+        <li><h3>工具</h3><p>定义名称、输入、结果和错误。调用方负责校验、权限与副作用。</p></li>
+        <li><h3>Skill</h3><p>按需加载某类任务的做法、可复用脚本与验收说明。</p></li>
+        <li><h3>协议</h3><p>MCP 连接工具与资源，A2A 用于跨代理协作。宿主继续执行身份与政策。</p></li>
+      </ul>
+      <div class="practice"><strong>练习</strong><p>为一个查询工具明确成功、无结果和调用失败的不同返回。</p></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="04-tools-skills-protocols/writing-effective-tools-for-agents.md">把工具当作面向代理的交互接口</a></li><li><a href="04-tools-skills-protocols/shell-skills-compaction-tips-for-long-running-agents.md">组合技能、Shell 和压缩支持长程执行</a></li><li><a href="04-tools-skills-protocols/developer-s-guide-to-ai-agent-protocols.md">按交互边界选择 Agent 协议</a></li></ul></div>
+    </article>
+    <article class="slide" id="permissions-and-oversight" aria-labelledby="heading-permissions-and-oversight">
+      <p class="kicker">模块 05</p>
+      <h2 id="heading-permissions-and-oversight" tabindex="-1">权限、沙箱与人工审批</h2>
+      <p class="lede">为真实动作设置可执行的边界。</p>
+      <ul class="concepts">
+        <li><h3>权限</h3><p>知道以谁的身份执行，只授权任务所需的资源和动作。</p></li>
+        <li><h3>隔离</h3><p>限制文件、进程、凭据和网络。检验边界能否拒绝真实越权。</p></li>
+        <li><h3>人工审批</h3><p>暂停并预览实际对象、参数和后果，将决定绑定到原动作。</p></li>
+      </ul>
+      <div class="practice"><strong>练习</strong><p>分别演练合法操作、越界拒绝与批准超时，核对真实状态和审计记录。</p></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="05-permissions-and-oversight/beyond-permission-prompts.md">用文件与网络隔离减少重复审批</a></li><li><a href="05-permissions-and-oversight/owasp-llm06-2025-excessive-agency.md">防止代理获得超出任务需要的行动能力</a></li><li><a href="05-permissions-and-oversight/human-in-the-loop-approval-llm-ux-patterns.md">让人工确认界面显示将发生的具体影响</a></li></ul></div>
+    </article>
+    <article class="slide" id="verification-and-evals" aria-labelledby="heading-verification-and-evals">
+      <p class="kicker">模块 06</p>
+      <h2 id="heading-verification-and-evals" tabindex="-1">验收、评估与回归</h2>
+      <p class="lede">用可复测的任务和证据判断是否真的成功。</p>
+      <ul class="concepts">
+        <li><h3>验收</h3><p>检查产物、外部状态和真实用户行为，区分它们与回复内容。</p></li>
+        <li><h3>评估</h3><p>分别维护能力与回归集，保留环境版本，重复运行并计算稳定性。</p></li>
+        <li><h3>评分器</h3><p>优先能脚本判定的条件。主观要求用 rubrics，并用专家样本校准。</p></li>
+      </ul>
+      <div class="practice"><strong>练习</strong><p>先用一份故意做错的产物验证评分器会拒绝，再增加样本。</p></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="06-verification-and-evals/demystifying-evals-for-ai-agents.md">为会调用工具的代理建立评估体系</a></li><li><a href="06-verification-and-evals/agent-evaluation-readiness-checklist.md">在投资评估基础设施前校准成功标准</a></li><li><a href="06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.md">用失败样本校准评估集与模型评分器</a></li></ul></div>
+    </article>
+    <article class="slide" id="tracing-and-debugging" aria-labelledby="heading-tracing-and-debugging">
+      <p class="kicker">模块 07</p>
+      <h2 id="heading-tracing-and-debugging" tabindex="-1">追踪与故障归因</h2>
+      <p class="lede">沿执行轨迹找出首次异常发生的位置。</p>
+      <ul class="concepts">
+        <li><h3>Trace</h3><p>用同一个运行 ID 关联模型、工具、状态与产物。用 span 表达每次调用。</p></li>
+        <li><h3>定位</h3><p>比对期望和实际步骤，判断是上下文、工具、计划还是评分发生偏差。</p></li>
+        <li><h3>复测</h3><p>锁定模型、输入和环境，单独改变一项配置，复跑同一个失败样本。</p></li>
+      </ul>
+      <div class="practice"><strong>练习</strong><p>让工具超时，检查记录是否能解释首次失败、重试和最后一个真实状态。</p></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="07-tracing-and-debugging/distributed-tracing-for-agentic-workflows-with-opentelemetry.md">在代理、检索与工具之间传递 Trace Context</a></li><li><a href="07-tracing-and-debugging/agentrx-systematic-debugging-for-ai-agents.md">从长轨迹定位第一处关键错误</a></li><li><a href="07-tracing-and-debugging/an-update-on-recent-claude-code-quality-reports.md">Claude Code 质量下降的三条因果链</a></li></ul></div>
+    </article>
+    <article class="slide" id="orchestration-and-recovery" aria-labelledby="heading-orchestration-and-recovery">
+      <p class="kicker">模块 08</p>
+      <h2 id="heading-orchestration-and-recovery" tabindex="-1">编排、并行与恢复</h2>
+      <p class="lede">任务边界决定是否适合委派。</p>
+      <ul class="concepts">
+        <li><h3>调度</h3><p>可独立验收的任务才并行，依赖明确时用图或状态机。</p></li>
+        <li><h3>交接</h3><p>显式传输入、权限、产物与验收证据，避免继承无用上下文。</p></li>
+        <li><h3>恢复</h3><p>持久化阶段和外部操作 ID，区分可安全重试与需要核验的动作。</p></li>
+      </ul>
+      <div class="practice"><strong>练习</strong><p>模拟进程在写出产物之后中断，确认恢复只完成一次写入。</p></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="08-orchestration-and-recovery/choosing-the-right-multi-agent-architecture.md">从协调方式选择多代理结构</a></li><li><a href="08-orchestration-and-recovery/build-long-running-ai-agents-that-pause-resume-and-never-lose-context-with.md">把可暂停的入职流程建成耐久状态机</a></li><li><a href="08-orchestration-and-recovery/lightdag-lightagent.md">用 SQLite 保持动态任务图和可验收产物</a></li></ul></div>
+    </article>
+    <article class="slide" id="reference-implementations" aria-labelledby="heading-reference-implementations">
+      <p class="kicker">模块 09</p>
+      <h2 id="heading-reference-implementations" tabindex="-1">用实现对照架构</h2>
+      <p class="lede">从最小可执行版本开始，再选择框架或托管运行时。</p>
+      <ul class="concepts">
+        <li><h3>做一次</h3><p>在小脚本中走通模型、只读工具和验证。</p></li>
+        <li><h3>读一次</h3><p>在具体实现里追踪调用请求、响应、状态、权限和结束条件。</p></li>
+        <li><h3>接一次</h3><p>根据事件、持久化和审批需求选择 CLI、SDK 或 App Server。</p></li>
+      </ul>
+      <div class="practice"><strong>练习</strong><p>给同一任务跑两个版本，用输出和轨迹比较差异。</p></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="01-foundations/ai-agent-guide-xyutil.md">通过交互式指南串起从模型到代理</a></li><li><a href="02-loop-and-planning/the-coding-harness-behind-github-copilot-in-vs-code.md">把 Copilot 的产品行为作为可持续评估的编辑面</a></li><li><a href="09-reference-implementations/codex-as-a-platform-build-on-the-open-agent-harness.md">选择集成 Codex 的运行时接口</a></li></ul></div>
+    </article>
+    <article class="slide" id="production-and-operations" aria-labelledby="heading-production-and-operations">
+      <p class="kicker">模块 10</p>
+      <h2 id="heading-production-and-operations" tabindex="-1">生产运营与成本</h2>
+      <p class="lede">用一次成功交付的质量、风险和成本衡量系统。</p>
+      <ul class="concepts">
+        <li><h3>上线</h3><p>先做影子运行或小流量试点，设告警、人工复核和停用条件。</p></li>
+        <li><h3>耐久</h3><p>把会话、控制循环与执行环境分开管理，保障重启后的恢复。</p></li>
+        <li><h3>预算</h3><p>记录 token、工具和重试开销。为循环、等待与单次任务设上限。</p></li>
+      </ul>
+      <div class="practice"><strong>练习</strong><p>复放一次真实失败，核对诊断、恢复、成本和维护责任。</p></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="10-production-and-operations/scaling-managed-agents-decoupling-the-brain-from-the-hands.md">把会话、推理循环与沙箱拆成独立服务</a></li><li><a href="10-production-and-operations/minions-stripe-s-one-shot-end-to-end-coding-agents-part-2.md">用 Stripe Minions 看稳定的大规模后台编码</a></li><li><a href="10-production-and-operations/finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics.md">把调用预算映射到每次成功交付的成本</a></li></ul></div>
+    </article>
+    <article class="slide" id="evolution-and-research" aria-labelledby="heading-evolution-and-research">
+      <p class="kicker">模块 11</p>
+      <h2 id="heading-evolution-and-research" tabindex="-1">持续改进与研究</h2>
+      <p class="lede">把真实失败变成改进实验，并在模型升级时重新验证规则。</p>
+      <ul class="concepts">
+        <li><h3>归因</h3><p>据轨迹选择要改的提示、工具、运行时或验证层。</p></li>
+        <li><h3>消融</h3><p>固定任务和其他条件，分别测试增删一个组件的效果。</p></li>
+        <li><h3>保留集</h3><p>验证泛化与回归后再发布，保留旧版本以便恢复。</p></li>
+      </ul>
+      <div class="practice"><strong>练习</strong><p>为一条旧规则记录原始假设，再用新模型同题复测。</p></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="11-evolution-and-research/harness-engineering-for-self-improvement.md">从手工改进走向可复测的自改进 Harness</a></li><li><a href="11-evolution-and-research/boris-cherny-building-claude-code-yc-startup-school-july-2026.md">模型更新时重新验证 Claude Code 的脚手架</a></li><li><a href="11-evolution-and-research/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook.md">用评估集调校开源模型所用 Harness</a></li></ul></div>
+    </article>
+    </div>
+    <nav class="controls" aria-label="翻页">
+      <span id="counter" class="counter" aria-live="polite"></span>
+      <div class="progress" aria-hidden="true"><span></span></div>
+      <div class="control-group">
+        <button type="button" id="prev">上一张</button>
+        <button type="button" id="next">下一张</button>
+      </div>
+    </nav>
+  </main>
+</div>
+<script>
+const slides = [...document.querySelectorAll('.slide')];
+const items = [...document.querySelectorAll('.contents a')];
+const prev = document.getElementById('prev');
+const next = document.getElementById('next');
+const counter = document.getElementById('counter');
+const progress = document.querySelector('.progress span');
+const sidebar = document.querySelector('.sidebar');
+const menu = document.querySelector('.menu');
+let current = 0;
+
+function show(index, writeHash = true) {
+  current = Math.max(0, Math.min(index, slides.length - 1));
+  for (const [position, slide] of slides.entries()) {
+    slide.hidden = position !== current;
+    if (position === current) items[position].setAttribute('aria-current', 'true');
+    else items[position].removeAttribute('aria-current');
+  }
+  prev.disabled = current === 0;
+  next.disabled = current === slides.length - 1;
+  counter.textContent = `${String(current + 1).padStart(2, '0')} / ${slides.length}`;
+  progress.style.width = `${100 * (current + 1) / slides.length}%`;
+  if (writeHash) history.replaceState(null, '', '#' + slides[current].id);
+}
+
+function openHash() {
+  const position = slides.findIndex(slide => '#' + slide.id === location.hash);
+  show(position, false);
+}
+
+function setMenu(open) {
+  sidebar.toggleAttribute('data-expanded', open);
+  menu.setAttribute('aria-expanded', String(open));
+}
+
+prev.addEventListener('click', () => show(current - 1));
+next.addEventListener('click', () => show(current + 1));
+menu.addEventListener('click', () => setMenu(!sidebar.hasAttribute('data-expanded')));
+for (const [index, item] of items.entries()) {
+  item.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    show(index);
+    setMenu(false);
+    if (matchMedia('(max-width: 680px)').matches) {
+      slides[current].querySelector('h1, h2').focus({ preventScroll: true });
+    }
+  });
+}
+document.addEventListener('keydown', event => {
+  if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.defaultPrevented) return;
+  const position = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: slides.length - 1 }[event.key];
+  if (position === undefined) return;
+  event.preventDefault();
+  show(position);
+});
+window.addEventListener('hashchange', openHash);
+document.documentElement.classList.add('js');
+openHash();
+</script>
+</body>
+</html>
