@@ -1,0 +1,24 @@
+{
+  "id": "introducing-bigquery-agent-analytics",
+  "source_id": "466",
+  "title": "Introducing BigQuery Agent Analytics | Google Cloud Blog",
+  "indexed_title": "Introducing BigQuery Agent Analytics",
+  "source_url": "https://cloud.google.com/blog/products/data-analytics/introducing-bigquery-agent-analytics/",
+  "read_url": "https://cloud.google.com/blog/products/data-analytics/introducing-bigquery-agent-analytics",
+  "module": "07-tracing-and-debugging",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "07-tracing-and-debugging/introducing-bigquery-agent-analytics.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://storage.googleapis.com/gweb-cloudblog-publish/images/image1_9CwMEjP.max-1900x1900.png",
+      "alt": "代理事件分析示例",
+      "file": "84049516a31a61b232.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 7906
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用 LangGraph Interrupt 暂停、审阅并继续 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>用 LangGraph Interrupt 暂停、审阅并继续</h1><p lang="en" class="original-title">Interrupts - Docs by LangChain</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/langgraph-human-in-the-loop-concepts/source.html" class="btn">阅读本地原文</a><a href="https://langchain-ai.github.io/langgraph/concepts/human_in_the_loop/">打开发布者原文</a><a href="https://docs.langchain.com/oss/python/langgraph/interrupts">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">interrupt 让状态可存入检查点</a></li><li><a href="#section-3">恢复会重新进入节点</a></li><li><a href="#section-4">用已知副作用检查恢复</a></li><li><a href="#section-5">原文细读</a></li><li><a href="#section-6">中断</a></li><li><a href="#section-7">暂停使用中断</a></li><li><a href="#section-8">查看示例追踪</a></li><li><a href="#section-9">与人间热流( HITL) 中断</a></li><li><a href="#section-10">不要在节点内重排中断通话的顺序</a></li><li><a href="#section-11">中断前调用的副作用必须具有先导性</a></li><li><a href="#section-12">当批准在图外时</a></li><li><a href="#section-13">结论与取舍</a></li><li><a href="#section-14">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>interrupt 将提示与必要信息返回宿主，通过 checkpointer 保存状态。人确认或编辑以后，用同一 thread_id 和 Command 恢复工作。</p></div>
+<section class="section"><h2 id="section-2">interrupt 让状态可存入检查点</h2><p>节点调用 interrupt 时返回预览数据给应用。checkpointer 保存该线程的运行状态，应用使用一致的 thread_id 和用户结果以 Command 恢复。用结构化 response 区分同意、拒绝和编辑，避免把自然语言直接解释为授权。</p>
+</section>
+<section class="section"><h2 id="section-3">恢复会重新进入节点</h2><p>在 interrupt 之前执行的副作用可能随着节点重启重复发生。幂等接口、外部动作 ID 或将写操作放在批准以后都能帮助控制。并发中断时用独立 ID 把每次回应交给正确节点。确认调用是新起图还是恢复旧运行。</p>
+</section>
+<section class="section"><h2 id="section-4">用已知副作用检查恢复</h2><p>先让一个只读步骤进入等待，在流程服务重启后恢复；随后加入受控写动作，重复提交相同回复。预期事务只执行一次，拒绝则能产生终止证据。生产使用持久检查点并记录版本。</p>
+</section>
+<section class="evidence"><h2 id="section-5">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
+<section class="section"><h3 id="section-6">中断</h3><p>检查点保持你的位置：检查点写出准确的图表状态，以便您以后可以恢复，即使处于错误状态。</p><p>中断有效载荷通过块[&#x27;interrupts&#x27;]表面：当与版本=&quot;v2的流转时，您要中断的值()出现在值流部件的中断域中，这样您就知道图正在等待什么。</p><details class="quotation"><summary>核对原文 · Interrupts</summary><blockquote lang="en"><p>Checkpointing keeps your place: the checkpointer writes the exact graph state so you can resume later, even when in an error state.</p><p>Interrupt payloads surface via chunk[&quot;interrupts&quot;]: when streaming with version=&quot;v2&quot;, the values you pass to interrupt() appear in the interrupts field of values stream parts so you know what the graph is waiting on.</p></blockquote></details></section>
+<section class="section"><h3 id="section-7">暂停使用中断</h3><p>使用检查器保存状态，以便稍后恢复执行。 在生产中，这应该是一个持久的检查器( 例如，由数据库支持)。</p><p>值在结果时返回给调用者。 使用版本=&quot;v2&quot;时中断(或默认 v1 引用 API 中的 __ interrupt_)。 它可以是任何 JSON 可串行值(字符串，对象，数组等)。</p><details class="quotation"><summary>核对原文 · Pause using interrupt</summary><blockquote lang="en"><p>State is saved using the checkpointer so execution can be resumed later, In production, this should be a persistent checkpointer (e.g. backed by a database)</p><p>Value is returned to the caller on result.interrupts when using version=&quot;v2&quot; (or under __interrupt__ with the default v1 invoke API). It can be any JSON-serializable value (string, object, array, etc.)</p></blockquote></details></section>
+<section class="section"><h3 id="section-8">查看示例追踪</h3><p>节点从节点开始重新启动，当中断恢复时该节点被调用，因此在中断之前的任何代码都会再次运行。</p><details class="quotation"><summary>核对原文 · View example trace</summary><blockquote lang="en"><p>The node restarts from the beginning of the node where the interrupt was called when resumed, so any code before the interrupt runs again</p></blockquote></details></section>
+<section class="section"><h3 id="section-9">与人间热流( HITL) 中断</h3><p>版本=&quot;v2&quot;:所有块都是带有类型，ns,和数据密钥的StreamPart dicts. &quot;values&quot; 部件还带有在块上等待中断[&#x27;interrupts&#x27;].</p><p>subgraphs= True: 将信件从嵌入式图中流出。在子图中产生的中断可以到达根图的各个部分。</p><details class="quotation"><summary>核对原文 · Stream with human-in-the-loop (HITL) interrupts</summary><blockquote lang="en"><p>version=&quot;v2&quot;: All chunks are StreamPart dicts with type, ns, and data keys. &quot;values&quot; parts also carry pending interrupts on chunk[&quot;interrupts&quot;].</p><p>subgraphs=True: Streams message chunks from nested graphs too. An interrupt raised in a subgraph reaches the root graph’s parts either way.</p></blockquote></details></section>
+<section class="section"><h3 id="section-10">不要在节点内重排中断通话的顺序</h3><p>QQ 不要使用无法确定处决的逻辑循环中断呼叫，包括 True 验证循环。 请使用有条件的边框( 见验证人类输入)。</p><details class="quotation"><summary>核对原文 · Do not reorder interrupt calls within a node</summary><blockquote lang="en"><p>🔴 Do not loop interrupt calls using logic that isn’t deterministic across executions, including while True validation loops. Use a conditional edge instead (see Validating human input)</p></blockquote></details></section>
+<section class="section"><h3 id="section-11">中断前调用的副作用必须具有先导性</h3><p>QQ 在突变副作用前长时间中断后，重新读取外部状态( 价格、 库存、 政策 )。 不要假设暂停前的世界仍然有效。</p><details class="quotation"><summary>核对原文 · Side effects called before interrupt must be idempotent</summary><blockquote lang="en"><p>✅ After a long interrupt, re-read external state (price, inventory, policy) before the mutating side effect. Do not assume the pre-pause world is still valid.</p></blockquote></details></section>
+<section class="section"><h3 id="section-12">当批准在图外时</h3><p>恢复工作时，请注意该职位在外部系统中的地位。 如果批准仍未获得批准，请再次拨打中断电话，而不是提交新的工作。</p><p>如果在暂停期间许可可以改变，请在进行批准的行动之前确认它仍然被授予。 如果撤销必须立即生效，请执行该检查是否生效。</p><details class="quotation"><summary>核对原文 · When approval lives outside the graph</summary><blockquote lang="en"><p>On resume, observe that job’s status in the external system. If approval is still pending, call interrupt again instead of submitting a new job.</p><p>If permission can change during the pause, confirm it is still granted before performing the approved action. If revocation must take effect immediately, enforce that check where the effect is committed.</p></blockquote></details></section>
+</section>
+<section class="section"><h2 id="section-13">结论与取舍</h2><p>恢复会从相应节点重新执行，放在 interrupt 之前的副作用需要保证幂等。并行中断要把回应与原 ID 匹配。</p></section>
+<section class="exercise"><h2 id="section-14">动手练习</h2><p>用一个持久化检查点做批准和拒绝，重启应用后再继续。检查重复回复不会触发第二次写入。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

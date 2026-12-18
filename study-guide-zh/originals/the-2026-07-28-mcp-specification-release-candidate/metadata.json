@@ -1,0 +1,24 @@
+{
+  "id": "the-2026-07-28-mcp-specification-release-candidate",
+  "source_id": "248",
+  "title": "The 2026-07-28 MCP Specification Release Candidate",
+  "indexed_title": "The 2026-07-28 MCP Specification Release Candidate",
+  "source_url": "https://blog.modelcontextprotocol.io/posts/2026-07-28-release-candidate/",
+  "read_url": "https://blog.modelcontextprotocol.io/posts/2026-07-28-release-candidate/",
+  "module": "04-tools-skills-protocols",
+  "archive_date": "2026-12-18",
+  "author": "David Soria Parra, Den Delimarsky",
+  "published": "2026-05-21",
+  "note": "04-tools-skills-protocols/the-2026-07-28-mcp-specification-release-candidate.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://blog.modelcontextprotocol.io/posts/images/2026-07-28-rc/stateless-topology.svg",
+      "alt": "候选版发布前后的传输结构",
+      "file": "3be22f95a5fc8533b0.svg"
+    }
+  ],
+  "status": "archived",
+  "chars": 13307
+}

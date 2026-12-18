@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Closing the knowledge gap with agent skills- Google Developers Blog · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/04-tools-skills-protocols/google-developers-closing-the-knowledge-gap-with-agent-skills.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Closing the knowledge gap with agent skills- Google Developers Blog</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/04-tools-skills-protocols/google-developers-closing-the-knowledge-gap-with-agent-skills.html" class="btn">返回中文详读</a><a href="https://developers.googleblog.com/closing-the-knowledge-gap-with-agent-skills/">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<!-- Google Tag Manager (noscript) -->
+<!-- End Google Tag Manager (noscript) -->
+<!-- HTML -->
+<div>
+<div>
+<a href="https://developers.google.com/">
+<img alt="Google for Developers" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-cms-assets/site/20260817-205152/images/g-dev.svg"/>
+</a>
+</div>
+<div>
+<div>
+<div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+</div>
+</div>
+</div>
+<div>
+</div>
+<div></div>
+<div>
+<section>
+<div></div>
+</section>
+<section>
+<h1>Closing the knowledge gap with agent skills</h1>
+</section>
+<section>
+<div>
+<div>MARCH 25, 2026</div>
+</div>
+</section>
+<section>
+<section>
+<div>
+<a href="https://developers.googleblog.com/search/?author=Philipp+Schmid">Philipp Schmid</a>
+<span>Developer Relations Engineer</span>
+</div>
+<div>
+<a href="https://developers.googleblog.com/search/?author=Mark+McDonald">Mark McDonald</a>
+<span>Developer Relations Engineer</span>
+</div>
+</section>
+<section>
+<span>Share</span>
+<ul id="social-menu">
+<li>
+<a href="https://www.facebook.com/sharer/sharer.php?u={url}" title="Share on Facebook">
+<span>Facebook</span>
+</a>
+</li>
+<li>
+<a href="https://twitter.com/intent/tweet?text={url}" title="Share on Twitter">
+<span>Twitter</span>
+</a>
+</li>
+<li>
+<a href="https://www.linkedin.com/shareArticle?url={url}&amp;mini=true" title="Share on LinkedIn">
+<span>LinkedIn</span>
+</a>
+</li>
+<li>
+<span>Mail</span>
+</li>
+<li>
+<a href="https://developers.googleblog.com/closing-the-knowledge-gap-with-agent-skills/" title="Get shareable link">
+<span></span>
+</a>
+</li>
+</ul>
+</section>
+</section>
+<section>
+<div>
+<img alt="Gemini API Skills Banner v2" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Gemini_API_Skills_Banner_v2.original.png"/> <div>
+<p>Large language models (LLMs) have fixed knowledge, being trained at a specific point in time. Software engineering practices are fast paced and change often, where new libraries are launched every day and best practices evolve quickly.</p><p>This leaves a knowledge gap that language models can't solve on their own. At Google DeepMind we see this in a few ways: our models don't know about themselves when they're trained, and they aren't necessarily aware of subtle changes in best practices (like <a href="https://ai.google.dev/gemini-api/docs/thinking#signatures">thought circulation</a>) or SDK changes.</p><p>Many solutions exist, from web search tools to dedicated MCP services, but more recently, <a href="https://agentskills.io/">agent skills</a> have surfaced as an extremely lightweight but potentially effective way to close this gap.</p><p>While there are strategies that we, as model builders, can implement, we wanted to explore what is possible for any SDK maintainer. Read on for what we did to build the <a href="https://github.com/google-gemini/gemini-skills/">Gemini API developer skill</a> and the results it had on performance.</p><h3 id="what-we-built"><b>What we built</b></h3><p>To help coding agents building with the Gemini API, we built a skill that:</p><p></p><ul><li>explains the high-level feature set of the API,</li><li>describes the current models and SDKs for each language,</li><li>demonstrates basic sample code for each SDK, and</li><li>lists the documentation entry points (as sources of truth).</li></ul><p></p><p>This is a basic set of primitive instructions that guide an agent towards using our latest models and SDKs, but importantly also refers to the documentation to encourage retrieving fresh information from the source of truth.</p><p>The skill is available on <a href="https://github.com/google-gemini/gemini-skills/">GitHub</a> or install it directly into your project with:</p>
+</div> <div>
+<pre><code># Install with Vercel skills
+npx skills add google-gemini/gemini-skills --skill gemini-api-dev --global
+
+# Install with Context7 skills
+npx ctx7 skills install /google-gemini/gemini-skills gemini-api-dev</code></pre>
+<div>
+        Shell
+    </div>
+<div>
+<span>Copied</span>
+</div>
+<div>
+</div>
+</div> <div>
+<h3 id="skill-tester"><b>Skill tester</b></h3><p>We created an evaluation harness with 117 prompts that generate Python or TypeScript code using the Gemini SDKs that are used to evaluate skill performance.</p><p>The prompts evaluate across different categories, including agentic coding tasks, building chatbots, document processing, streaming content and a number of specific SDK features.</p><p>We ran these tests both in "vanilla" mode (directly prompting the model) and with the skill enabled. To enable the skill, the model is given the <a href="https://github.com/google-gemini/gemini-cli/blob/bb7bb11736c363f3368a61f4bc4557ab8bb660a2/packages/core/src/prompts/snippets.ts#L213-L233">same system instruction</a> that the Gemini CLI uses, and two tools: <code>activate_skill</code> and <code>fetch_url</code> (for downloading the docs).</p><p>A prompt is considered a failure if it uses one of our old SDKs.</p><h3 id="skills-work-but-they-need-reasoning"><b>Skills work, but they need reasoning</b></h3><p>The top-line results:</p>
+</div>
+<div>
+<div>
+<img alt="Gemini API Skill Benchmark - Model" loading="lazy" src="../media/5a73d592f0ede4355c.png"/>
+</div>
+</div>
+<div>
+<ul><li>The latest Gemini 3 series of models achieve excellent results with the addition of the <code>gemini-api-dev</code> skill, notably coming from a low baseline without it (6.8% for both 3.0 Pro and Flash, 28% for 3.1 Pro).</li><li>The older 2.5 series of models also benefit, but nowhere near as much. Using modern models with strong reasoning support makes a difference.</li></ul><h3 id="all-categories-performed-well"><b>All categories performed well</b></h3><p>Adding the skill was effective across almost all domains for the top-performing model (<code>gemini-3.1-pro-preview</code>).</p>
+</div>
+<div>
+<div>
+<img alt="Gemini API Skill Benchmark - Domain" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Gemini_API_Skill_Benchmark_-_Domain.original.png"/>
+</div>
+</div>
+<div>
+<p><i>SDK Usage</i> had the lowest pass rate, at 95%. There is no stand-out reason for this; the failed prompts cover a range of tasks that include some difficult or unclear requests, but notably they include prompts that explicitly request Gemini 2.0 models.</p><p><br/>Here's an example from the <i>SDK usage</i> category that failed across all models.</p><blockquote><sup>When I use the Python api with the gemini 2.0 flash model, and when the output is quite long, the returned content will be an array of output chunks instead of the whole thing. i guess it was doing some kind of streaming type of input. how to turn this off and get the whole output together</sup></blockquote>
+</div> <div>
+<h3 id="skill-issues"><b>Skill issues</b></h3><p>These initial results are quite encouraging, but we know from <a href="https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals">Vercel's work</a> that direct instruction through <code>AGENTS.md</code> can be more effective than using skills, so we are exploring other ways to supply live knowledge of SDKs, such as directly using MCPs for documentation.</p><p>Skill simplicity is a huge benefit, but right now there isn't a great skill update story, other than requiring users to update manually. In the long term this could leave old skill information in user's workspaces, doing more harm than good.</p><p>Despite these minor issues we’re still excited to start using skills in our workflows. The Gemini API skill is still fairly new, but we’re keeping it maintained as we push model updates, and we will be exploring different avenues for improving it. Follow <a href="https://x.com/m4rkmc">Mark</a> and <a href="https://x.com/_philschmid">Phil</a> for updates as we tune the skill, and don’t forget to <a href="https://github.com/google-gemini/gemini-skills/">try it out</a> and <a href="https://github.com/google-gemini/gemini-skills/issues">let us know</a> your feedback!</p>
+</div>
+</div>
+</section>
+<section>
+<div>
+<div>
+<span>
+            posted in:
+          </span>
+</div>
+<div>
+<ul>
+<li>
+<a href="https://developers.googleblog.com/search/?technology_categories=AI">AI</a>
+</li>
+<li>
+<a href="https://developers.googleblog.com/search/?content_type_categories=Best+Practices">Best Practices</a>
+</li>
+<li>
+<a href="https://developers.googleblog.com/search/?tag=Learn">Learn</a>
+</li>
+</ul>
+</div>
+</div>
+<div>
+<div>
+<a href="https://developers.googleblog.com/bring-state-of-the-art-agentic-skills-to-the-edge-with-gemma-4/">
+</a>
+<span>Previous</span>
+</div>
+<div>
+<span>Next</span>
+<a href="https://developers.googleblog.com/build-a-smart-financial-assistant-with-llamaparse-and-gemini-31/">
+</a>
+</div>
+</div>
+</section>
+<section>
+<span>Related Posts</span>
+<div>
+<div>
+<!-- Previous -->
+<!-- Next -->
+<!-- List -->
+<div>
+<div>
+<a href="https://developers.googleblog.com/run-gemma-4-faster-on-desktop-with-new-litert-accelerators/">
+<div>
+<img alt="Run Gemma 4 faster on desktop with new LiteRT accelerators" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Gemini_Generated_Image_86eb2a67577.2e16d0ba.fill-800x400.jpg"/>
+<div>
+<div>
+<span>AI</span>
+<span>How-To Guides</span>
+<span>Announcements</span>
+</div>
+<p>Run Gemma 4 faster on desktop with new LiteRT accelerators</p>
+<div>
+<span>DEC. 17, 2026</span>
+</div>
+</div>
+</div>
+</a>
+<a href="https://developers.googleblog.com/tuning-evaluation-metrics-to-your-agents-domain/">
+<div>
+<img alt="Tuning evaluation metrics to your agent's domain" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/hero_y1_w2_cards_calm_icons_1600x9.2e16d0ba.fill-800x400.png"/>
+<div>
+<div>
+<span>AI</span>
+<span>Cloud</span>
+<span>Tutorials</span>
+<span>Best Practices</span>
+</div>
+<p>Tuning evaluation metrics to your agent's domain</p>
+<div>
+<span>DEC. 14, 2026</span>
+</div>
+</div>
+</div>
+</a>
+<a href="https://developers.googleblog.com/evaluating-sandbox-agents-with-harbor-on-gemini-platform/">
+<div>
+<img alt="Evaluating sandbox agents with Harbor on Gemini platform" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Figure-0-Social-1200x630.2e16d0ba.fill-800x400.png"/>
+<div>
+<div>
+<span>AI</span>
+<span>Cloud</span>
+<span>Announcements</span>
+<span>Best Practices</span>
+</div>
+<p>Evaluating sandbox agents with Harbor on Gemini platform</p>
+<div>
+<span>DEC. 16, 2026</span>
+</div>
+</div>
+</div>
+</a>
+</div>
+</div>
+<!-- Navigation dots -->
+<div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<div>
+</div>
+<div>
+<div>
+</div>
+</div>
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

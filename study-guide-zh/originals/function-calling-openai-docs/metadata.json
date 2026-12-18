@@ -1,0 +1,24 @@
+{
+  "id": "function-calling-openai-docs",
+  "source_id": "213",
+  "title": "Function calling | OpenAI API",
+  "indexed_title": "Function Calling — OpenAI Docs",
+  "source_url": "https://platform.openai.com/docs/guides/function-calling",
+  "read_url": "https://developers.openai.com/api/docs/guides/function-calling",
+  "module": "04-tools-skills-protocols",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "04-tools-skills-protocols/function-calling-openai-docs.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cdn.openai.com/API/docs/images/function-calling-diagram-steps.png",
+      "alt": "函数工具调用步骤",
+      "file": "c18c958da91c962ede.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 111434
+}

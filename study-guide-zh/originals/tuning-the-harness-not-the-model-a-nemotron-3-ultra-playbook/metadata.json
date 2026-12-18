@@ -1,0 +1,24 @@
+{
+  "id": "tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook",
+  "source_id": "100",
+  "title": "Tuning the harness, not the model: a Nemotron 3 Ultra playbook",
+  "indexed_title": "Tuning the harness, not the model: a Nemotron 3 Ultra playbook",
+  "source_url": "https://blog.langchain.com/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook",
+  "read_url": "https://www.langchain.com/blog/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook",
+  "module": "11-evolution-and-research",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "11-evolution-and-research/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6a4dd4c908cde3dc0e2e4135_deep-agents-evals-nemotron-3-ultra.png",
+      "alt": "调校结果的原始对照",
+      "file": "185afffc38f60292a5.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 15009
+}

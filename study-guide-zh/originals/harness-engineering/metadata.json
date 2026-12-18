@@ -1,0 +1,39 @@
+{
+  "id": "harness-engineering",
+  "source_id": "70",
+  "title": "Harness engineering: leveraging Codex in an agent-first world",
+  "indexed_title": "Harness Engineering",
+  "source_url": "https://openai.com/index/harness-engineering/",
+  "read_url": "https://openai.com/index/harness-engineering/",
+  "module": "01-foundations",
+  "archive_date": "2026-12-18",
+  "author": "Ryan Lopopolo",
+  "published": "2026-02-11",
+  "note": "01-foundations/harness-engineering.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://images.ctfassets.net/kftzwdyauwt9/7uWHsJIC6o3uQPsnQ2Avz9/8be3e321892054bd215afb2b250a176a/OAI_Harness_engineering_The_limits_of_agent_knowledge_desktop-light.png?w=3840&q=90&fm=webp",
+      "alt": "仓库中的可见资料决定代理能在哪些事实上作判断",
+      "file": "5a37b3c4fa3f97eaa6.webp"
+    },
+    {
+      "url": "https://images.ctfassets.net/kftzwdyauwt9/1Gu58eNlqDEuITmbqJDmq9/1e2e62f7e15fb16d2da0da5407240564/fig_1__codex_drives_the_app_.png?w=3840&q=90&fm=webp",
+      "alt": "Codex 操作浏览器并在修改后复测",
+      "file": "31776c556af10ad032.webp"
+    },
+    {
+      "url": "https://images.ctfassets.net/kftzwdyauwt9/4Xr18TZ5G4Bh8zIgsTFIVK/f7ae689ddd8c31664e39d809b0973425/OAI_Harness_engineering_Giving_Codex_a_full_observability_stack_desktop-light__1_.svg?w=3840&q=90",
+      "alt": "应用的日志、指标和追踪为 Codex 提供诊断信号",
+      "file": "b6436ca430895c7d68.svg"
+    },
+    {
+      "url": "https://images.ctfassets.net/kftzwdyauwt9/4Rlip1H3T9apPlSmWs7Wr8/7708c176bfbe11951e06ad8e2b83bf01/OAI_Harness_engineering_Layered_domain_architecture_with_explicit_cross-cutting_boundries_desktop-light.png?w=3840&q=90&fm=webp",
+      "alt": "业务域内部允许的分层依赖及横切能力入口",
+      "file": "35d75516dd8bd339d3.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 19782
+}

@@ -1,0 +1,18 @@
+{
+  "id": "mcp-streamable-http-transport",
+  "source_id": "246",
+  "title": "Transports - Model Context Protocol",
+  "indexed_title": "MCP Streamable HTTP Transport",
+  "source_url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports",
+  "read_url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports",
+  "module": "04-tools-skills-protocols",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "04-tools-skills-protocols/mcp-streamable-http-transport.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [],
+  "status": "archived",
+  "chars": 12403
+}

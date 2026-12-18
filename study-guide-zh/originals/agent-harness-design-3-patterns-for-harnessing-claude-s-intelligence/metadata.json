@@ -1,0 +1,24 @@
+{
+  "id": "agent-harness-design-3-patterns-for-harnessing-claude-s-intelligence",
+  "source_id": "93",
+  "title": "Agent harness design: 3 patterns for harnessing Claude's intelligence",
+  "indexed_title": "Agent Harness Design: 3 Patterns for Harnessing Claude's Intelligence",
+  "source_url": "https://claude.com/blog/harnessing-claudes-intelligence",
+  "read_url": "https://claude.com/resources/articles/harnessing-claudes-intelligence",
+  "module": "01-foundations",
+  "archive_date": "2026-12-18",
+  "author": "Lance Martin",
+  "published": "2026-04-02",
+  "note": "01-foundations/agent-harness-design-3-patterns-for-harnessing-claude-s-intelligence.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://assets.claude.com/606dbffc4fe38a3a1a05c4d88650c2a2e160766d.png",
+      "alt": "渐进加载技能的过程",
+      "file": "c32a7535927bdae2d2.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 14216
+}

@@ -1,0 +1,18 @@
+{
+  "id": "prompt-caching-claude-api-docs",
+  "source_id": "168",
+  "title": "Prompt caching",
+  "indexed_title": "Prompt Caching — Claude API Docs",
+  "source_url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching",
+  "read_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+  "module": "03-context-and-memory",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "03-context-and-memory/prompt-caching-claude-api-docs.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [],
+  "status": "archived",
+  "chars": 126278
+}

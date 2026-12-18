@@ -1,0 +1,18 @@
+{
+  "id": "langgraph-low-level-concepts",
+  "source_id": "119",
+  "title": "Graph API overview - Docs by LangChain",
+  "indexed_title": "LangGraph — Low Level Concepts",
+  "source_url": "https://langchain-ai.github.io/langgraph/concepts/low_level/",
+  "read_url": "https://docs.langchain.com/oss/python/langgraph/graph-api",
+  "module": "02-loop-and-planning",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "02-loop-and-planning/langgraph-low-level-concepts.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [],
+  "status": "archived",
+  "chars": 21661
+}

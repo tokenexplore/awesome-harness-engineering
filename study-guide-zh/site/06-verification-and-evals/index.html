@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>验收、评估与回归 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../cards.html">速记卡片</a><a href="../sources.html">来源状态</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">模块 06</p><h1>验收、评估与回归</h1><p class="intro">从真实任务设计评分器，检查最终状态和过程风险，分开衡量新能力和已知回归。</p></header><div class="reading-grid"><details class="toc" open><summary>模块目录</summary><nav aria-label="模块目录"><ul><li><a href="#section-1">按顺序读</a></li><li><a href="#section-2">练习与验收</a></li><li><a href="#section-3">资源索引</a></li><li><a href="#section-4">从任务、运行到可信评分</a></li><li><a href="#section-5">将确定性验证接进工作流和 CI</a></li><li><a href="#section-6">测试工具和技能是否改善结果</a></li><li><a href="#section-7">读懂公开基准与覆盖边界</a></li><li><a href="#section-8">评分器、数据质量与对照实验</a></li><li><a href="#section-9">评估工具和在线质量监测</a></li></ul></nav></details><article class="prose catalog"><p><a href="../index.html">学习索引</a> · <a href="../../cards.html">速记卡片</a></p>
+<p>从真实任务设计评分器，检查最终状态和过程风险，分开衡量新能力和已知回归。</p>
+<h2 id="section-1">按顺序读</h2>
+<ol>
+<li><a href="demystifying-evals-for-ai-agents.html">为会调用工具的代理建立评估体系</a></li>
+<li><a href="agent-evaluation-readiness-checklist.html">在投资评估基础设施前校准成功标准</a></li>
+<li><a href="testing-agent-skills-systematically-with-evals.html">用小型可重复评估测试技能</a></li>
+<li><a href="quantifying-infrastructure-noise-in-agentic-coding-evals.html">从编码评估中找出基础设施噪声</a></li>
+<li><a href="why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.html">用失败样本校准评估集与模型评分器</a></li>
+</ol>
+<h2 id="section-2">练习与验收</h2>
+<p>建立 6 个坏链检查样本，包含跳转、超时和误报。先验证评分器能区分故意做错的报告，再重复运行记录结果。</p>
+<p><strong>验收</strong>　评估能识别错误产物。分母包含超时，记录模型、工具、环境版本与重复运行表现。</p>
+<h2 id="section-3">资源索引</h2>
+<ul>
+<li><a href="#evaluation">从任务、运行到可信评分</a></li>
+<li><a href="#regression">将确定性验证接进工作流和 CI</a></li>
+<li><a href="#tool-skill-eval">测试工具和技能是否改善结果</a></li>
+<li><a href="#benchmarks">读懂公开基准与覆盖边界</a></li>
+<li><a href="#graders">评分器、数据质量与对照实验</a></li>
+<li><a href="#eval-platforms">评估工具和在线质量监测</a></li>
+</ul>
+<p><a id="evaluation"></a></p>
+<h3 id="section-4">从任务、运行到可信评分</h3>
+<ul>
+<li><a href="demystifying-evals-for-ai-agents.html">为会调用工具的代理建立评估体系</a> · 中文笔记</li>
+<li><a href="agent-evaluation-readiness-checklist.html">在投资评估基础设施前校准成功标准</a> · 中文笔记</li>
+<li><a href="eval-driven-development-build-and-evaluate-reliable-ai-agents.html">把真实对话和已知坏对话放进评估开发循环</a> · 中文笔记</li>
+<li><a href="https://galileo.ai/blog/agent-evaluation-framework-metrics-rubrics-benchmarks">Agent Evaluation Framework 2026: Metrics, Rubrics &amp; Benchmarks</a> · 原页已迁移。原链接当前落到 Splunk Agent Observability 产品页，原指标与 rubric 指南在该页面已不可见。</li>
+<li><a href="driving-the-agent-quality-flywheel-from-your-coding-agent.html">从真实失败到修复、复测和门禁</a> · 中文笔记</li>
+<li><a href="quantifying-infrastructure-noise-in-agentic-coding-evals.html">从编码评估中找出基础设施噪声</a> · 中文笔记</li>
+<li><a href="why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.html">用失败样本校准评估集与模型评分器</a> · 中文笔记</li>
+<li><a href="https://arxiv.org/abs/2603.02601">AgentAssay: Token-Efficient Regression Testing for Non-Deterministic Agent Workflows</a> · 论文摘要。研究减少非确定性代理的回归试验所需样本和 token。</li>
+<li><a href="https://arxiv.org/abs/2602.16666">Towards a Science of AI Agent Reliability</a> · 论文摘要。提出一致性、鲁棒性、安全等可靠性指标，观察能力与可靠性的变化。</li>
+</ul>
+<p><a id="regression"></a></p>
+<h3 id="section-5">将确定性验证接进工作流和 CI</h3>
+<ul>
+<li><a href="https://eivindkjosbakken.substack.com/p/how-to-effectively-verify-claude">How I Verify Claude Code Output Without Reading Every Line</a> · <strong>三次未取到资料</strong>（TLS 连接中断 × 3）。</li>
+<li><a href="https://github.com/sentrux/sentrux">sentrux</a> · 仓库。Real-time architectural sensor that helps AI agents close the feedback loop, enabling recursive self-improvement of code quality. Pure Rust.</li>
+<li><a href="https://github.com/shadcn-ui/lint">shadcn-ui/lint</a> · 仓库。An agent-first linter for Tailwind design systems. Write design system rules that agents can verify.</li>
+<li><a href="https://github.com/wack/slcr">SLCR (Sliceable, Linked, Checkable Requirements)</a> · 仓库。An open standard for agent-native software requirements.</li>
+<li><a href="https://github.com/alexsergivan/kwant">kwant</a> · 仓库。Your own team of AI bots in one self-hosted binary: spaces, every account you have, handoffs, approvals and routines. Open-source, self-hosted alternative to Grok Bot, Claude Duet and…</li>
+<li><a href="https://github.com/yulongwu-x/BriefCheck">BriefCheck</a> · 仓库。Catch hallucinated diff citations in any AI PR review — zero-dependency CLI, Claude Code Stop hook, MCP server, zero-key GitHub Action &amp; live playground.</li>
+<li><a href="https://github.com/apex-engine-dev/apex-verify">Apex verify</a> · 仓库。Catch AI code changes that pass your tests but are wrong. A different model writes the missing checks, proves they can fail, and answers ready / not ready with evidence. CLI, Claude Code…</li>
+<li><a href="https://github.com/neurophant/punchtape">punchtape</a> · 仓库。A state machine that makes your AI get the entire job done — start to finish, with every claim proven. Any agent, any stack. Offline, MIT. done: true has to be earned.</li>
+<li><a href="https://github.com/0xmariowu/AgentLint">AgentLint</a> · 仓库。The linter for your agent harness. Works with Claude Code, Codex, and Cursor.
+<ul>
+<li><a href="https://www.agentlint.app/">AgentLint — project site</a> · 项目入口。展示对代理规则文件、CI 与 hooks 的静态检查。</li>
+</ul>
+</li>
+<li><a href="https://github.com/sammyawad/receipt-check">receipt-check</a> · 仓库。Check the receipt an AI coding agent reports when it says a task is done: claimed vs tested commit, skipped or failed required checks, missing evidence. Single-file Node CLI, no dependencies.</li>
+<li><a href="https://github.com/trustabl/agent-reliability-analyzer">Agent Reliability Analyzer</a> · 仓库。Agent Reliability Analyzer: deterministic scanner that finds and fixes AI agent reliability failures</li>
+<li><a href="https://github.com/LeonEvo1103/surfaceloom">SurfaceLoom</a> · 仓库。Open-source AI agent testing framework for browser &amp; native desktop apps: verify approvals, tool side effects, Playwright/UIA/AX &amp; MCP runs with evidence.</li>
+<li><a href="https://github.com/UiPath/coder_eval">Coder Eval</a> · 仓库。Playwright for coding agents. Test that your skills, MCP servers, and CLIs actually work when an agent uses them — sandboxed YAML suites, A/B experiments, CI gates.</li>
+<li><a href="https://github.com/peteromallet/desloppify">desloppify</a> · 仓库。Agent harness to make your slop code well-engineered and beautiful.</li>
+<li><a href="https://github.com/alibaba/open-code-review">alibaba/open-code-review</a> · 仓库。Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language…</li>
+</ul>
+<p><a id="tool-skill-eval"></a></p>
+<h3 id="section-6">测试工具和技能是否改善结果</h3>
+<ul>
+<li><a href="testing-agent-skills-systematically-with-evals.html">用小型可重复评估测试技能</a> · 中文笔记</li>
+<li><a href="evaluating-skills.html">分别测试技能触发、执行和产物</a> · 中文笔记</li>
+<li><a href="claude-design-skills-tested.html">用相同任务评审设计技能的影响</a> · 中文笔记</li>
+<li><a href="https://arxiv.org/abs/2603.28815">SkillTester: Benchmarking Utility and Security of Agent Skills</a> · 论文摘要。同时评估安装技能带来的任务收益和安全风险。</li>
+<li><a href="https://arxiv.org/abs/2608.11888">Agent Skills Can Be Harmful: An Empirical Study of Skill-Induced Failures in LLM Agents</a> · 论文摘要。将失败和成本回归归因到具体技能，检验新技能在哪些任务上会拖累代理。</li>
+<li><a href="https://github.com/microsoft/SkillOpt">SkillOpt</a> · 仓库。SkillOpt is a text-space optimizer that trains reusable natural-language skills for frozen LLM agents through trajectory-driven edits, validation-gated updates, and deployable best_skill.md artifacts.</li>
+<li><a href="https://arxiv.org/abs/2606.04781">AIP: A Graph Representation for Learning and Governing Agent Skills</a> · 论文摘要。用图表示技能结构，将学习、治理和运行过程连起来。</li>
+<li><a href="https://github.com/mgechev/skillgrade">mgechev/skillgrade</a> · 仓库。Eval harness for AI coding agents</li>
+<li><a href="https://github.com/vaquarkhan/mcp-test-harness">mcp-test-harness</a> · 仓库。a Testing framework for MCP servers</li>
+<li><a href="https://arxiv.org/abs/2605.10787">ComplexMCP</a> · 论文摘要。用复杂 MCP 交互测量工具选择、组合与任务完成。
+<ul>
+<li><a href="https://github.com/ATH-MaaS/complex-mcp">ComplexMCP — implementation</a> · 仓库。[ICML 2026] ComplexMCP: Evaluation of LLM Agents in Dynamic, Interdependent, and Large-Scale Tool Sandbox</li>
+</ul>
+</li>
+<li><a href="https://github.com/chhayankjain/agentprobe-toolkit">AgentProbe</a> · 仓库。Test how your LLM agent handles tool failures. Wrap its tools, inject deterministic faults, and fail CI unless every fault actually fired. pytest-friendly, with OpenTelemetry traces. pip…</li>
+</ul>
+<p><a id="benchmarks"></a></p>
+<h3 id="section-7">读懂公开基准与覆盖边界</h3>
+<ul>
+<li><a href="https://www.swebench.com">SWE-bench</a> · 基准入口。以真实 GitHub 问题与代码库检验补丁，提供 Verified 等子集和结果排行。</li>
+<li><a href="https://github.com/laude-institute/terminal-bench">Terminal-Bench</a> · 仓库。A benchmark for LLMs on complicated tasks in the terminal</li>
+<li><a href="https://github.com/sierra-research/tau-bench">tau-bench</a> · 仓库。Code and Data for Tau-Bench</li>
+<li><a href="https://github.com/THUDM/AgentBench">AgentBench</a> · 仓库。A Comprehensive Benchmark to Evaluate LLMs as Agents (ICLR'24)</li>
+<li><a href="https://github.com/claw-eval/claw-eval">Claw-Eval</a> · 仓库。Claw-Eval is an evaluation harness for evaluating LLM as agents. All tasks verified by humans.</li>
+<li><a href="https://github.com/Accio-org/RealReplicaBench">Accio-org/RealReplicaBench</a> · 仓库。CommerceAgentBench: Benchmarking Long-Horizon Agents in High-Fidelity, Stateful, and Reproducible Replicas of Real Online Services</li>
+<li><a href="https://arxiv.org/abs/2605.12925">AgentLens: Revealing The Lucky Pass Problem in SWE-Agent Evaluation</a> · 论文摘要。检查轨迹来区分稳定完成与偶然通过的软件工程任务。</li>
+<li><a href="https://arxiv.org/abs/2606.19613">StaminaBench: Stress-Testing Coding Agents over 100 Interaction Turns</a> · 论文摘要。在连续变更请求中衡量编码代理能维持多少轮任务质量。</li>
+<li><a href="https://arxiv.org/abs/2605.27922">Harness-Bench: Measuring Harness Effects across Models in Realistic Agent Workflows</a> · 论文摘要。控制模型与运行配置，衡量不同模型、不同任务上的 Harness 效应。</li>
+<li><a href="https://arxiv.org/abs/2605.23950">Stop Comparing LLM Agents Without Disclosing the Harness</a> · 论文摘要。主张评估应披露完整 Harness 配置，并把波动归因到相应变量。</li>
+<li><a href="https://arxiv.org/abs/2604.10866">OccuBench: Evaluating AI Agents on Real-World Professional Tasks via Language World Models</a> · 论文摘要。以多个职业的真实场景评估任务处理能力和外部环境交互。</li>
+<li><a href="https://github.com/microsoft/STATE-Bench">STATE-Bench</a> · 仓库。Benchmark AI Agents on Enterprise Workflows</li>
+<li><a href="https://github.com/levelcfo/levelbench-100">LevelBench-100</a> · 仓库。LevelBench (v5.2): Vendor-neutral AI Accounting &amp; Multi-ERP Month-End Close Benchmark (15 raw models, 8 labs, 105 unseen SMB closes, 1,575 runs, 5 zero-PII synthetic teasers, 40 close…</li>
+<li><a href="https://arxiv.org/abs/2605.21384">SpecBench: Measuring Reward Hacking in Long-Horizon Coding Agents</a> · 论文摘要。将规格、可见测试与保留测试分开，衡量是否只优化代理可见信号。
+<ul>
+<li><a href="https://github.com/WecoAI/SpecBench">SpecBench — implementation</a> · 仓库。Contribute to WecoAI/SpecBench development by creating an account on GitHub.</li>
+</ul>
+</li>
+<li><a href="https://arxiv.org/abs/2611.34875">How Much Do Coding Agents Over-Edit, and Why? An Empirical Study of Unneeded Edits in Repository-Level Agent Patches</a> · 论文摘要。追踪提交中的非必要改动从哪里出现，检验最小变更与验收之间的关系。</li>
+</ul>
+<p><a id="graders"></a></p>
+<h3 id="section-8">评分器、数据质量与对照实验</h3>
+<ul>
+<li><a href="eval-awareness-in-claude-opus-4-6-s-browsecomp-performance.html">识别浏览型评估里的答案污染与评估意识</a> · 中文笔记</li>
+<li><a href="designing-ai-resistant-technical-evaluations.html">随着模型变化反复验证技术评估</a> · 中文笔记</li>
+<li><a href="investigating-unintended-model-actions-in-our-evaluations-and-internal-use.html">把评估里出现的非预期动作转成防护用例</a> · 中文笔记</li>
+<li><a href="https://arxiv.org/abs/2603.27355">LLM Readiness Harness: Evaluation, Observability, and CI Gates for LLM/RAG Applications</a> · 论文摘要。使用评估、观测与 CI 门禁把 LLM/RAG 的准备度变成部署决策。</li>
+<li><a href="https://arxiv.org/abs/2603.20075">Agentic Harness for Real-World Compilers: A Case Study in Specialized Tool Design</a> · 论文摘要。让编译器领域的代理使用专门工具理解错误与验证修复。</li>
+<li><a href="https://arxiv.org/abs/2608.18565">SemaPLC: A Project-Grounded, Verification-Gated Agent Harness for PLC Code Generation</a> · 论文摘要。将项目约束与可执行验证串进 PLC 代码生成。</li>
+<li><a href="https://arxiv.org/abs/2610.34577">Rethinking Verification in Agent Harnesses</a> · 论文摘要。讨论如何把验证作为运行时构件处理输出和过程。</li>
+<li><a href="https://arxiv.org/abs/2610.00972">VeriHarness: Scaling Agentic Verification for Long-Horizon Tasks</a> · 论文摘要。研究长任务的输出随复杂度增长时，怎样用 Harness 支撑验证。
+<ul>
+<li><a href="https://github.com/google-research/veriharness">VeriHarness — implementation</a> · 仓库。Contribute to google-research/veriharness development by creating an account on GitHub.</li>
+</ul>
+</li>
+<li><a href="https://arxiv.org/abs/2610.38617">How Deterministic SAST and AI Security Agents Divide the Work: VulnBench 2.0</a> · 论文摘要。比较确定性静态分析与代理式审查的防御覆盖，强调配置会改变召回。</li>
+<li><a href="https://arxiv.org/abs/2611.06116">The Harness Is the Model: Agent Scaffolding Changes a Fixed LLM's Compliance with Banking Conduct Rules</a> · 论文摘要。考察固定模型在不同 Harness 下执行金融业务规则的变化。
+<ul>
+<li><a href="https://github.com/mhuyut/harness-is-the-model">The Harness Is the Model — implementation</a> · 仓库。Replication package for 'The Harness Is the Model: Agent Scaffolding Changes a Fixed LLM's Compliance with Banking Conduct Rules, Unevenly Across Models' (Huyut, arXiv 2026)</li>
+</ul>
+</li>
+</ul>
+<p><a id="eval-platforms"></a></p>
+<h3 id="section-9">评估工具和在线质量监测</h3>
+<ul>
+<li><a href="amazon-bedrock-agentcore-evaluations-is-now-generally-available.html">了解 Bedrock AgentCore 的在线质量评估能力</a> · 中文笔记</li>
+<li><a href="https://github.com/promptfoo/promptfoo">promptfoo</a> · 仓库。Test your prompts, agents, and RAGs. Red teaming/pentesting/vulnerability scanning for AI. Compare performance of GPT, Claude, Gemini, DeepSeek, and more. Simple declarative configs with…</li>
+<li><a href="https://github.com/confident-ai/deepeval">DeepEval</a> · 仓库。The LLM Evaluation Framework</li>
+<li><a href="https://github.com/UKGovernmentBEIS/inspect_ai">Inspect AI</a> · 仓库。Inspect: A framework for large language model evaluations</li>
+<li><a href="https://github.com/evalshift/evalshift-cli">EvalShift</a> · 仓库。Open-source LLM migration and regression testing for AI agents. Compare models, detect tool-call regressions, and gate model changes in CI.</li>
+<li><a href="https://github.com/chunxiaoxx/nautilus-compass">Nautilus Compass</a> · 仓库。Open memory &amp; reliability layer for AI agents + independent judging/verification (NACRE judge, caliber-bench meta-benchmark, preregistered criteria) — by Nautilus Platform</li>
+</ul>
+<p><a href="../index.html">返回学习索引</a></p>
+</article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

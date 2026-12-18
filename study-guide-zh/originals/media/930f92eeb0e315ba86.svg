@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" fill="none">
+  <style>
+    text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+    .title { font-size: 12px; font-weight: 600; fill: #1a1a1a; }
+    .label { font-size: 10px; fill: #1a1a1a; font-weight: 500; }
+    .label-xs { font-size: 8px; fill: #999; }
+    .section-title { font-size: 9px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+    .arrow-label { font-size: 9px; fill: #666; font-weight: 500; }
+  </style>
+
+  <rect width="900" height="430" fill="#fafafa" rx="8"/>
+
+  <!-- Column titles -->
+  <text x="225" y="32" text-anchor="middle" class="title">Harness inside the sandbox</text>
+  <text x="675" y="32" text-anchor="middle" class="title">Harness outside the sandbox</text>
+
+  <!-- Divider line -->
+  <line x1="450" y1="56" x2="450" y2="406" stroke="#e8e8e8" stroke-width="1" stroke-dasharray="3 3"/>
+
+  <!-- ============ LEFT SIDE ============ -->
+  <!-- LLM API pill -->
+  <rect x="160" y="68" width="130" height="34" rx="17" fill="#fff" stroke="#d0d0d0" stroke-width="1"/>
+  <text x="225" y="89" text-anchor="middle" class="label">LLM API</text>
+
+  <!-- Sandbox container -->
+  <rect x="50" y="140" width="350" height="220" rx="6" fill="#fff8f0" stroke="#e0d0b0" stroke-width="1" stroke-dasharray="4 2"/>
+  <text x="68" y="162" class="section-title" fill="#b8a070">SANDBOX</text>
+  <text x="382" y="162" text-anchor="end" class="label-xs" fill="#b8a070">one container, one process tree</text>
+
+  <!-- Agent Loop -->
+  <rect x="80" y="180" width="290" height="64" rx="5" fill="#1a1a1a"/>
+  <text x="225" y="202" text-anchor="middle" style="font-size:12px;font-weight:600;fill:#fff">Agent Loop</text>
+  <text x="225" y="218" text-anchor="middle" style="font-size:9px;fill:#aaa">holds LLM keys + user tokens</text>
+  <text x="225" y="232" text-anchor="middle" style="font-size:9px;fill:#aaa">reads local skills + memories</text>
+
+  <!-- Tools -->
+  <rect x="80" y="270" width="290" height="64" rx="4" fill="#fff" stroke="#d0d0d0" stroke-width="1"/>
+  <text x="225" y="292" text-anchor="middle" class="label">Tools</text>
+  <text x="225" y="308" text-anchor="middle" class="label-xs">bash, read, write</text>
+  <text x="225" y="320" text-anchor="middle" class="label-xs">share process tree with the loop</text>
+
+  <!-- Arrow agent loop -> tools (internal) -->
+  <line x1="225" y1="244" x2="225" y2="266" stroke="#ccc" stroke-width="1"/>
+  <polygon points="221,264 225,272 229,264" fill="#ccc"/>
+
+  <!-- Arrow agent loop -> LLM API (crosses sandbox border) -->
+  <line x1="225" y1="180" x2="225" y2="110" stroke="#777" stroke-width="1.5"/>
+  <polygon points="221,112 225,104 229,112" fill="#777"/>
+
+  <!-- ============ RIGHT SIDE ============ -->
+  <!-- LLM API pill -->
+  <rect x="540" y="68" width="130" height="34" rx="17" fill="#fff" stroke="#d0d0d0" stroke-width="1"/>
+  <text x="605" y="89" text-anchor="middle" class="label">LLM API</text>
+
+  <!-- Backend container (holds loop + tools) -->
+  <rect x="500" y="140" width="350" height="170" rx="6" fill="#f0f4fa" stroke="#b8c4d8" stroke-width="1" stroke-dasharray="4 2"/>
+  <text x="518" y="162" class="section-title" fill="#7a8ba8">BACKEND</text>
+  <text x="832" y="162" text-anchor="end" class="label-xs" fill="#7a8ba8">trusted — loop, tools, credentials</text>
+
+  <!-- Agent Loop (backend) -->
+  <rect x="530" y="178" width="290" height="46" rx="5" fill="#1a1a1a"/>
+  <text x="675" y="198" text-anchor="middle" style="font-size:12px;font-weight:600;fill:#fff">Agent Loop</text>
+  <text x="675" y="213" text-anchor="middle" style="font-size:9px;fill:#aaa">LLM keys · user tokens · DB access</text>
+
+  <!-- Arrow loop -> tools (internal to backend) -->
+  <line x1="675" y1="224" x2="675" y2="242" stroke="#ccc" stroke-width="1"/>
+  <polygon points="671,240 679,240 675,248" fill="#ccc"/>
+
+  <!-- Tools box (all tools are backend code) -->
+  <rect x="530" y="246" width="290" height="58" rx="4" fill="#fff" stroke="#d0d0d0" stroke-width="1"/>
+  <text x="675" y="264" text-anchor="middle" class="label">Tools</text>
+  <text x="675" y="278" text-anchor="middle" class="label-xs">bash · read · write · edit · search · …</text>
+  <text x="675" y="292" text-anchor="middle" style="font-size:8px;fill:#888;font-style:italic">all implemented in backend code</text>
+
+  <!-- Sandbox container (just the exec environment) -->
+  <rect x="500" y="344" width="350" height="56" rx="6" fill="#fff8f0" stroke="#e0d0b0" stroke-width="1" stroke-dasharray="4 2"/>
+  <text x="518" y="364" class="section-title" fill="#b8a070">SANDBOX</text>
+  <text x="832" y="364" text-anchor="end" class="label-xs" fill="#b8a070">untrusted — exec environment only</text>
+  <text x="675" y="388" text-anchor="middle" class="label-xs" fill="#8a6c2a">bash processes and workspace files live here</text>
+
+  <!-- Arrow agent loop -> LLM API -->
+  <line x1="605" y1="178" x2="605" y2="110" stroke="#777" stroke-width="1.5"/>
+  <polygon points="601,112 609,112 605,104" fill="#777"/>
+
+  <!-- Arrow: some tools -> sandbox (tool RPC) -->
+  <line x1="745" y1="304" x2="745" y2="334" stroke="#777" stroke-width="1.5"/>
+  <polygon points="741,334 749,334 745,344" fill="#777"/>
+  <rect x="688" y="310" width="114" height="18" rx="3" fill="#fafafa" stroke="#ccc" stroke-width="1"/>
+  <text x="745" y="323" text-anchor="middle" class="arrow-label">tool RPC</text>
+</svg>

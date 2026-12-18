@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>通过里程碑文件支撑长任务 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">循环、停止条件与任务规划</p><h1>通过里程碑文件支撑长任务</h1><p lang="en" class="original-title">Run long horizon tasks with Codex | OpenAI Developers</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/run-long-horizon-tasks-with-codex/source.html" class="btn">阅读本地原文</a><a href="https://developers.openai.com/blog/run-long-horizon-tasks-with-codex/">打开发布者原文</a><a href="https://developers.openai.com/blog/run-long-horizon-tasks-with-codex">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">用四份产物建立跨阶段连续性</a></li><li><a href="#section-3">案例怎样利用里程碑而非活动时长</a></li><li><a href="#section-4">练习失败与重新接手</a></li><li><a href="#section-5">一份可以拿来试的里程碑记录</a></li><li><a href="#section-6">原文细读</a></li><li><a href="#section-7">用 Codex 运行长视野任务</a></li><li><a href="#section-8">真正的转变是时间范围</a></li><li><a href="#section-9">测试的布局</a></li><li><a href="#section-10">关键想法：持久的项目内存</a></li><li><a href="#section-11">在您自己长期运行的任务中尝试代码</a></li><li><a href="#section-12">原文图表</a></li><li><a href="#section-13">结论与取舍</a></li><li><a href="#section-14">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>作者用空仓库和设计工具规格做长时间运行实验，将期望产品、实施步骤、执行约定和项目日志外置为 Prompt.md、Plan.md、Implement.md、Documentation.md。</p></div>
+<section class="section"><h2 id="section-2">用四份产物建立跨阶段连续性</h2><p>Prompt.md 表达目标、约束和应交付的产品。Plan.md 把目标拆成里程碑与验收命令。Implement.md 规定代理如何按计划执行、检查和处理失败。Documentation.md 保存实际状态、决定和剩余问题。将任务意图、未来安排和已经发生的工作分开，压缩或换会话以后可以交叉确认，而不是凭摘要推断进度。</p>
+</section>
+<section class="section"><h2 id="section-3">案例怎样利用里程碑而非活动时长</h2><p>作者让 Codex 在空仓库里建一个设计工具，并在较长运行中持续验证。完成每阶段后看 lint、类型、测试、构建等结果。检查失败就回到相应代码，不把已尝试当成完成。特定模型、推理配置和允许执行范围属于测试条件，持续时间说明它能推进多阶段工作，无法单独证明输出质量。</p>
+</section>
+<section class="section"><h2 id="section-4">练习失败与重新接手</h2><p>为第一里程碑写可运行的验证命令和生成物位置，人工打断一次。下一会话先读规范、计划和日志，确认最新可观察状态，再选下一步。如果日志说完成但验证失败，应保留失败输出并纠正时间线。用这次接手检验规格和执行记录是否真能承接长任务。</p>
+</section>
+<section class="section"><h2 id="section-5">一份可以拿来试的里程碑记录</h2><p>把示例需求换成「设计稿导出为可复用文件」。规格文件先固定输入、输出和不包含的功能。计划文件提出第一阶段能从页面生成文件、第二阶段重新打开并核对结构。执行说明要求每阶段运行对应的验证，项目日志记录真实输出路径、日期、已知缺陷和下一次切入点。若第二阶段未通过，应保留能导出这一独立成果并说明卡在哪个输入。</p>
+</section>
+<section class="evidence"><h2 id="section-6">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
+<section class="section"><h3 id="section-7">用 Codex 运行长视野任务</h3><p>2025年9月，OpenAI引入了GPT-5-Codex作为GPT-5)的首个优化版，用于代理编码。 2025 年 12 月，我们推出了5.2,这时人们开始相信使用自主编码代理可以可靠，特别是我们看到模型在可可靠地遵循指令的时间上发生了巨大的跳跃。</p><p>我想测试这个阈值。所以我给了Codex一个空白的回波，全程访问，还有一项工作：从零开始构建一个设计工具。然后我让它和GPT-5.3-Codex在“Extra High”推理中运行。 Codex运行了大约25个小时，不间断地运行了大约13M个符号，并产生了大约30k行的代码。</p><details class="quotation"><summary>核对原文 · Run long horizon tasks with Codex</summary><blockquote lang="en"><p>In September 2025, OpenAI introduced GPT-5-Codex as the first version of GPT-5 optimized for agentic coding. In December 2025, we launched 5.2 which was the moment that people began to believe that using autonomous coding agents could be reliable. In particular, we saw a huge jump in how long the model could reliably follow instructions.</p><p>I wanted to stress-test that threshold. So I gave Codex a blank repo, full access, and one job: build a design tool from scratch. Then I let it run with GPT-5.3-Codex at “Extra High” reasoning. Codex ran for about 25 hours uninterrupted, used about 13M tokens, and generated about 30k lines of code.</p></blockquote></details></section>
+<section class="section"><h3 id="section-8">真正的转变是时间范围</h3><p>这不仅仅是“模型变得更加聪明 ”。 实际变化是，代理可以保持更长时间的一致性，完成更大的工作端对端，从错误中恢复，而不失去线程。</p><p>METR关于时间范围基准的工作是这一趋势的一个有益框架：软件任务前沿代理的长度可以~50%完成，80%的可靠性正在快速攀升，粗糙~7个月翻倍的时间。 参见“衡量AI完成长期任务的能力 ” ( METR)。</p><details class="quotation"><summary>核对原文 · The real shift is time horizon</summary><blockquote lang="en"><p>This is not only “models got smarter.” The practical change is that agents can stay coherent for longer, complete larger chunks of work end-to-end, and recover from errors without losing the thread.</p><p>METR’s work on time-horizon benchmarks is a helpful framing for this trend: the length of software tasks frontier agents can complete with ~50% and 80% reliability has been climbing fast, with a rough ~7 month doubling time. Refer to Measuring AI Ability to Complete Long Tasks (METR).</p></blockquote></details></section>
+<section class="section"><h3 id="section-9">测试的布局</h3><p>我为这个“实验”选择了一个设计工具，因为它是一个不可原谅的测试：UI+数据模型+编辑操作+大量的边缘案例。 如果架构错误，它会很快破裂。</p><p>我给了GPT-5.3-Codex一个肉质的光谱，在“Extra High ” 的推理中运行了它，最终连续运行了~25小时，并且能够保持一致性和船舶质量代码。 该模型还对其完成的每一个里程碑都进行了核查步骤(测试、林特、类型检查 )。</p><details class="quotation"><summary>核对原文 · My setup for the test</summary><blockquote lang="en"><p>I picked a design tool for this “experiment” because it’s an unforgiving test: UI + data model + editing operations + lots of edge cases. If the architecture is wrong, it breaks quickly.</p><p>I gave GPT-5.3-Codex a meaty spec, ran it at “Extra High” reasoning, and it ended up running uninterrupted for ~25 hours and was able to stay coherent and ship quality code. The model also ran verification steps (tests, lint, typecheck) for every milestone it completed.</p></blockquote></details></section>
+<section class="section"><h3 id="section-10">关键想法：持久的项目内存</h3><p>最重要的技术是持久的工程记忆。 我在马克斯文件上写了代码解码器可以反复重温的规格、计划、约束和状态。 这防止了漂移，并保持了“done”的稳定定义。</p><details class="quotation"><summary>核对原文 · The key idea: durable project memory</summary><blockquote lang="en"><p>The most important technique was durable project memory. I wrote the spec, plan, constraints, and status in markdown files that Codex could revisit repeatedly. That prevented drift and kept a stable definition of “done.”</p></blockquote></details></section>
+<section class="section"><h3 id="section-11">在您自己长期运行的任务中尝试代码</h3><p>这一25小时的Codex运行预览了有代码的建筑正在往何处发展。 我们正超越单镜头提示和紧凑的对线程序循环，转向长期运行的队友，他们需要真正的一线工作结束，而你则在里程碑上进行引导，而不是微观管理每条线。</p><p>我们与Codex的关系很简单：团队行为更强，与你真实背景的结合更紧密，以及能保证工作可靠、可审查、易于交付的护栏。 我们已经看到当代理机吸收常规执行和核查时，开发商动作更快，让人类腾出时间去寻找最重要的部分：设计、架构、产品决策以及没有模板的新问题。</p><details class="quotation"><summary>核对原文 · Try Codex on your own long-running task</summary><blockquote lang="en"><p>This 25-hour Codex run is a preview of where building with code is going. We’re moving beyond single-shot prompts and tight pair-programming loops toward long-running teammates that can take a real slice of work end to end, with you steering at milestones instead of micromanaging every line.</p><p>Our direction with Codex is simple: stronger teammate behavior, tighter integration with your real context, and guardrails that keep work reliable, reviewable, and easy to ship. We’re already seeing developers move faster when the agent absorbs routine implementation and verification, freeing humans up for the parts that matter most: design, architecture, product decisions, and the novel problems that don’t have a template.</p></blockquote></details></section>
+</section>
+<section><h2 id="section-12">原文图表</h2>
+<figure><img loading="lazy" src="../../originals/media/f13a4ef746081b4de6.jpg" alt="记录里程碑状态的项目文档"><figcaption><span>记录里程碑状态的项目文档</span><a href="https://developers.openai.com/images/blog/long-horizon-8.jpeg">查看发布者原图</a></figcaption></figure>
+</section>
+<section class="section"><h2 id="section-13">结论与取舍</h2><p>验证嵌在每个里程碑，代理完成一个阶段就运行检查并记录决策。这样即使发生压缩或换会话，后续工作也能从可见进展恢复。</p></section>
+<section class="exercise"><h2 id="section-14">动手练习</h2><p>为第一个里程碑写结果、可执行验收和失败时的下一步。文章的长时间案例用了完整权限，组织可按任务风险限定可写范围。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Why sandboxing your agent is not enough · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/05-permissions-and-oversight/why-sandboxing-your-agent-is-not-enough.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Why sandboxing your agent is not enough</h1><dl class="meta"><div><dt>发布</dt><dd>2026-07-07</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/05-permissions-and-oversight/why-sandboxing-your-agent-is-not-enough.html" class="btn">返回中文详读</a><a href="https://www.cncf.io/blog/2026/07/07/why-sandboxing-your-agent-is-not-enough/">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<article>
+<div>
+<p>Posted on July 7, 2026
+		<span>by Lin Sun (Solo.io) | CNCF Ambassador</span>
+</p>
+<p>CNCF projects highlighted in this post</p>
+<div>
+<a href="https://www.cncf.io/projects/kagent" title="Go to kagent">
+</a>
+</div>
+</div>
+<figure><img alt="Why sandboxing your agent is not enough, comic graphic" loading="lazy" src="https://www.cncf.io/wp-content/uploads/2026/07/Why-Sandboxing_OG-Image.jpg"/></figure>
+<p>The agentic AI space is moving incredibly fast. Not long ago, I learned about a cool project called <a href="https://github.com/kubernetes-sigs/agent-sandbox">agent-sandbox</a>, which provides a sandboxed environment for AI agents by leveraging many of the building blocks we have already developed for Kubernetes pods, such as identities, storage and networking.</p>
+<p>If you’ve ever read the horror stories about <a href="https://www.docker.com/blog/ai-coding-agent-horror-stories-security-risks/">AI coding agents</a> or followed projects like OpenClaw &amp; NemoClaw, you know how important it is to provide a secure and isolated environment for your agents. Without proper isolation, agents can surprise you by doing things you never intended, such as deleting family photos or modifying critical files.</p>
+<p>Just a few weeks ago at Open Source Summit North America in Minneapolis, while chatting with Bob Killen in the hallway track, I learned about a new project called <a href="https://github.com/agent-substrate/substrate">agent-substrate</a>. What immediately caught my attention was its ability to dynamically wake up agents based on invocation, thus allowing more agents on the same infrastructure resources while still providing the security benefits of sandboxed execution. </p>
+<p>Naturally, the first thing I did was discuss with our team how we could integrate it with kagent and agentgateway.</p>
+<h2>What Are the Differences Between the Two Projects?</h2>
+<h3><strong>Agent-sandbox</strong></h3>
+<p>The agent-sandbox project provides a Sandbox Custom Resource Definition (CRD) and controller for Kubernetes under the umbrella of Kubernetes <a href="https://github.com/kubernetes/community/tree/master/sig-apps">SIG Apps</a>.</p>
+<p>Its primary focus is on providing:</p>
+<ul>
+<li>Strong identities for agents</li>
+<li>Persistent storage that survives restarts</li>
+<li>Lifecycle management of sandboxed pods</li>
+<li>Security and isolation through the Sandbox controller</li>
+</ul>
+<p>In short, agent-sandbox focuses on making agent execution secure, manageable, and Kubernetes-native.</p>
+<h3><strong>Agent-substrate</strong></h3>
+<p>The agent-substrate project is currently a standalone project and is not part of any Kubernetes SIG or other cloud native foundation project, though that may change in the future.</p>
+<p>Built on top of Kubernetes, agent-substrate aims to go beyond sandboxing by focusing on:</p>
+<ul>
+<li>Higher scale</li>
+<li>Better resource efficiency</li>
+<li>Lower latency execution</li>
+<li>More dynamic lifecycle management for agents</li>
+</ul>
+<p>My understanding is that agent-substrate provides the runtime building blocks needed to run AI agents securely at very high scale.</p>
+<p>Instead of keeping agents running continuously as pods, agents execute in secure worker pods for short bursts, suspend when idle, and resume later on any available worker. The worker pod lifecycle is decoupled from the agent “actor,” which is managed by the agent-substrate control plane.</p>
+<p>In this model, agents behave more like on-demand serverless workloads: they can be scheduled, paused, and resumed with minimal overhead, while still benefiting from Kubernetes-based sandbox isolation using lightweight runtimes such as gVisor or Kata Containers.</p>
+<h2>Do We Need Agent-substrate When We Already Have Agent -sandbox?</h2>
+<p>I believe the answer is yes.</p>
+<p>Sandboxing your agents is necessary, but not sufficient.</p>
+<p>In most Kubernetes environments, resources are constrained. You have to be selective about which agents run continuously. Many agents are only useful occasionally, and keeping them always on is inefficient.</p>
+<p>This creates an awkward tradeoff:</p>
+<ul>
+<li>Keep agents running idle and waste resources</li>
+<li>Or constantly spin them up and down, adding overhead and latency</li>
+</ul>
+<p>Neither option scales well.</p>
+<p>This is where agent-substrate becomes interesting. While agent-sandbox focuses on security, isolation, and lifecycle management, agent-substrate focuses on density, efficiency, and operational scalability, while still preserving a secure execution model.</p>
+<p>You can think of it as making large-scale agent fleets practical: not just safe, but economically viable.</p>
+<h2>Agent-substrate Integration with kagent</h2>
+<p>One of the things I appreciate about kagent is its simplicity and declarative YAML-based workflow. You always know what is running in your cluster, and you can recreate environments easily from source-controlled manifests.</p>
+<p>With the efficiency introduced by agent-substrate, we can support many more agents using a shared pool of worker resources. Instead of assigning a dedicated pod per agent, we can use shared worker pools and templates that dynamically execute agents on demand.</p>
+<p>Agents can now appear and disappear based on invocation, while still running on the same underlying infrastructure.</p>
+<p>I’ve updated my AIRE agent to use agent-substrate as its runtime. This allows me to invoke agents only when needed, without keeping them running continuously.</p>
+<p>It also enables multiple AIRE agents (each with different skills, echoing the idea of <a href="https://www.youtube.com/watch?v=CEvIs9y1uog">“Don’t put agents! build skills instead”</a>) to share the same worker pool or even same pod.</p>
+<p>The result is a more efficient system: agents remain available on demand, idle resource consumption drops significantly, and there is far less need to constantly scale pods up and down.</p>
+<p>For example, my six AIRE agents map to six actor templates but only require a single worker pod to execute them, as long as they are not running concurrently. If concurrency increases, I can simply scale the worker pool (<code>kagent-default</code>) horizontally to increase the number of worker replicas.</p>
+<figure><img alt="kagent dashboard graphic" loading="lazy" src="../media/2fe20baed72ef89437.jpg"/></figure>
+<h2>Final Thoughts</h2>
+<p>agent-sandbox and agent-substrate solve related but distinct problems.</p>
+<p>Agent-sandbox asks: <em>How do we run agents securely?</em><em><br/></em>Agent-substrate asks: <em>How do we run agents not only securely but also efficiently at scale?</em></p>
+<p>As AI agents become more common in Kubernetes environments and AI costs remain one of the biggest concerns in adoption, we need to be more innovative and avoid tying an agent’s lifecycle too closely to Kubernetes pods.</p>
+<p>Security, identity, isolation, and policy controls remain essential. At the same time, we need a runtime model that allows hundreds or thousands of agents to exist in a dormant state, waiting to be invoked, without requiring hundreds or thousands of pods for workloads that are idle most of the time.</p>
+<p>The future is not just secure agents, it’s scalable, efficient, and ephemeral agents.</p>
+<h2>Additional Resources:</h2>
+<ul>
+<li><a href="https://kagent.dev/docs/kagent/examples/agent-substrate">Get started with kagent and agent-substrate</a></li>
+<li><a href="https://www.linkedin.com/posts/ceposta_heres-a-deep-dive-on-the-%F0%9D%90%9A%F0%9D%90%A0%F0%9D%90%9E%F0%9D%90%A7%F0%9D%90%AD-share-7470991624601432066-G2Jp/?utm_source=share&amp;utm_medium=member_desktop&amp;rcm=ACoAAABLihcBuozqLyftNtauegAdN2-QszsmqQQ">Deep dive on agent-substrate from Christian Posta</a></li>
+<li>Check out the agent-substrate project’s <a href="https://github.com/agent-substrate/substrate/blob/main/docs/roadmap.md">roadmap</a></li>
+</ul>
+<div>
+</div>
+<div>
+<p>Share</p>
+<div>
+<!-- linkedin -->
+<a href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3A%2F%2Fwww.cncf.io%2Fblog%2F2026%2F07%2F07%2Fwhy-sandboxing-your-agent-is-not-enough%2F&amp;summary=Why%20sandboxing%20your%20agent%20is%20not%20enough" title="Share on Linkedin"></a>
+<!-- facebook -->
+<a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fwww.cncf.io%2Fblog%2F2026%2F07%2F07%2Fwhy-sandboxing-your-agent-is-not-enough%2F&amp;t=Why%20sandboxing%20your%20agent%20is%20not%20enough" title="Share on Facebook"></a>
+<!-- x -->
+<a href="https://x.com/intent/tweet?text=Why%20sandboxing%20your%20agent%20is%20not%20enough&amp;url=https%3A%2F%2Fwww.cncf.io%2Fblog%2F2026%2F07%2F07%2Fwhy-sandboxing-your-agent-is-not-enough%2F&amp;hashtags=cncf&amp;via=CloudNativeFDN" title="Share on X">
+</a>
+<!-- sendto email -->
+</div>
+</div>
+<div>
+</div>
+</article>
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "id": "run-long-horizon-tasks-with-codex",
+  "source_id": "72",
+  "title": "Run long horizon tasks with Codex | OpenAI Developers",
+  "indexed_title": "Run Long-Horizon Tasks with Codex",
+  "source_url": "https://developers.openai.com/blog/run-long-horizon-tasks-with-codex/",
+  "read_url": "https://developers.openai.com/blog/run-long-horizon-tasks-with-codex",
+  "module": "02-loop-and-planning",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "02-loop-and-planning/run-long-horizon-tasks-with-codex.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://developers.openai.com/images/blog/long-horizon-8.jpeg",
+      "alt": "记录里程碑状态的项目文档",
+      "file": "f13a4ef746081b4de6.jpg"
+    }
+  ],
+  "status": "archived",
+  "chars": 9299
+}

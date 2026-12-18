@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Context Engineering for Reliable AI Agents: Lessons from Building Azure SRE Agent · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/03-context-and-memory/context-engineering-for-reliable-ai-agents-lessons-from-building-azure-sre-agent.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Context Engineering for Reliable AI Agents: Lessons from Building Azure SRE Agent</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/03-context-and-memory/context-engineering-for-reliable-ai-agents-lessons-from-building-azure-sre-agent.html" class="btn">返回中文详读</a><a href="https://techcommunity.microsoft.com/blog/appsonazureblog/context-engineering-lessons-from-building-azure-sre-agent/4481200/">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><section><div></div><span></span><div><div><h2>Blog Post</h2></div><div><div><div></div><div></div><div><div><div><div><article><section id="uid4481200"><div><div><div><img alt="" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NDgxMjAwLXM4bUJWNw?revision=42&amp;image-dimensions=2000x2000&amp;constrain-image=true"/></div><div><div><div>Apps on Azure Blog </div><div>8 MIN READ</div></div><h1 title="Context Engineering Lessons from Building Azure SRE Agent">Context Engineering Lessons from Building Azure SRE Agent</h1><div><div><div><a href="https://techcommunity.microsoft.com/users/sanchitmehta/2478467"><span><img alt="sanchitmehta's avatar" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/dS0yNDc4NDY3LWJJRDhkMA?image-coordinates=39%2C42%2C322%2C326&amp;image-dimensions=50x50"/></span></a></div><div><div><span><a href="https://techcommunity.microsoft.com/users/sanchitmehta/2478467">sanchitmehta</a></span><div><div><img alt="Icon for Microsoft rank" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/cmstNC05WEo0blc?image-dimensions=100x16&amp;constrain-image=true"/><span><span>Microsoft</span></span></div></div></div><span><span title="December 26, 2025 at 1:21 PM">Dec 26, 2025</span></span></div></div></div></div></div></div><div><h2>We started with 100+ tools and 50+ specialized agents. We ended with 5 core tools and a handful of generalists. The agent got more reliable, not less.</h2><div id=":R3jciuiqhd6nrkm:"><p>We spent a long time chasing model upgrades, polishing prompts, and debating orchestration strategies. The gains were visible in offline evals, but they didn’t translate into the reliability and outcomes we wanted in production. The real breakthrough came when we started caring much more about <em>what</em> we were adding to the context, <em>when</em>, and <em>in what form</em>. In other words: context engineering.</p>
+<p>Every context decision involves tradeoffs: latency, autonomy (how far the agent goes without asking), user oversight, pre-work (retrieve/verify/compute before answering), how the agent decides it has sufficient evidence, and the cost of being wrong. Push on one dimension, and you usually pay for it elsewhere.</p>
+<p>This blog is our journey building <a href="https://learn.microsoft.com/en-us/azure/sre-agent/">Azure SRE Agent</a> – a cloud AI agent that takes care of your Azure resources and handles your production incidents autonomously. We'll talk about how we got here, what broke along the way, which context patterns survived contact with production, and what we are doing next to treat context engineering as the primary lever for reliable AI-driven SRE.</p>
+<h3 id="community-4481200-toc-hId--457599366">Tool Explosion, Under-Reasoned</h3>
+<p>We started where everyone starts: scoped tools and prescriptive prompts. We didn't trust the model in prod, so we constrained it. Every action got its own tool. Every tool got its own guardrails.</p>
+<p>Azure is a sprawling ecosystem - hundreds of services, each with its own APIs, failure modes, and operational quirks. Within 2 weeks, we had 100+ tools and a prompt that read like a policy manual.</p>
+<p>The cracks showed fast. User hits an edge case? Add a tool. Tool gets misused? Add guardrails. Guardrails too restrictive? Add exceptions. The backlog grew faster than we could close it.</p>
+<p>Worse, the agent couldn’t generalize. It was competent at the scenarios we’d already encoded and brittle everywhere else. We hadn't built an agent - we'd built a workflow with an LLM stapled on.</p>
+<blockquote>
+<p><strong><span>Insight #1: If you don’t trust the model to reason, you’ll build brittle workflows instead of an agent.</span></strong></p>
+</blockquote>
+<h3 id="community-4481200-toc-hId-2029913467">Wide tools beat many tools</h3>
+<p>Our first real breakthrough came from asking a different question: what if, instead of 100 narrow tools, we gave the model two wide ones?</p>
+<p>We introduced `az` and `kubectl` CLI commands as first-class tools. These aren’t “tools” in the traditional sense - they’re entire command-line ecosystems. But from the model’s perspective, they’re just two entries: “execute this Azure CLI command” and “execute this Kubernetes command”</p>
+<p>The impact was immediate:</p>
+<ul>
+<li><strong>Context compression:</strong> Three tools instead of hundreds. Massive headroom recovered.</li>
+<li><strong>Capability expansion:</strong> The model now had access to the entire az/kubectl surface area, not just the subset we had wrapped.</li>
+<li><strong>Better reasoning:</strong> LLMs already “know” these CLIs from training data. By hiding them behind custom abstractions, we were fighting their priors.</li>
+</ul>
+<p>It helped that CLIs are self-describing (--help, consistent subcommands) and produce high-signal output/errors, creating a tight run → read → fix cycle.</p>
+<p>This was our first hint of a deeper principle:</p>
+<blockquote>
+<p><strong>Insight #2: </strong><strong>D</strong><strong>on’t fight the model’s existing knowledge - lean on it. </strong></p>
+</blockquote>
+<h2 id="community-4481200-toc-hId-2019410363">Multi-Agent Architectures: Promise, Pain, and the Pivot</h2>
+<p>Looking at the success of generic tools, we went further and built a full multi-agent system with handoffs.  A “handoff” meant one agent explicitly transferring control - along with the running context and intermediate results - to another agent.</p>
+<p>Human teams are organized by specialty, so we mirrored that structure: specialized sub-agents with focused personas, each owning one azure service, handing off when investigations crossed boundaries. </p>
+<p>The theory was elegant: lazy tool loading.</p>
+<ul>
+<li>The orchestrator knows about sub-agents, not individual tools.</li>
+<li>User asks about Kubernetes? Hand off to the K8s agent.<br/>Networking question? Route to the networking agent.</li>
+<li>Each agent loads only its own tools. Context stays lean.</li>
+</ul>
+<p>It worked beautifully at small scale. Then we grew to 50+ sub-agents and it fell apart.</p>
+<span><img alt="" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NDgxMjAwLXV3bEE5ZQ?image-dimensions=808x540&amp;revision=42"/></span>
+<p>The results showed a bimodal distribution: when handoffs worked, everything worked; when they didn't, the agent got lost. We saw a clear cliff – problems requiring more than four handoffs almost always failed.</p>
+<p>The following patterns emerged:</p>
+<ol>
+<li><strong>Discovery problems.</strong> <br/>Each sub-agent only knew sub-agents it could directly call. Users would ask reasonable questions and get “I don’t know how to help with that” - not because the capability didn’t exist, but because the orchestrator didn’t know that the right sub-agent was buried three hops away.</li>
+<li><strong>System prompt fragility.</strong><br/>Each sub-agent has its own system prompt. A poorly tuned sub-agent doesn’t just fail locally - it affects the entire reasoning chain with its conflicting instructions. The orchestrator’s context gets polluted with confused intermediate outputs, and suddenly nothing works. One bad agent drags down the whole interaction, and we had over 50 SubAgents at this point.</li>
+<li><strong>Infinite Loops.</strong><br/>In the worst cases, agents started bouncing work around without making progress. The orchestrator would call a sub-agent, which would defer back to the orchestrator or another sub-agent, and so on. From the user’s perspective, nothing moved forward; under the hood, we were burning tokens and latency on a “you handle it / no, you handle it” loop. Hop limits and loop detection helped, but they also undercut the original clean architecture of the design.</li>
+<li><strong>Tunnel Vision.</strong><br/>Human experts have overlapping domains - a Kubernetes engineer knows enough networking to suspect a route issue, enough about storage to rule it out. This overlap makes human handoffs intelligent. Our agents had hard boundaries. They either surrendered prematurely or developed tunnel vision, chasing symptoms in their domain while the root cause sat elsewhere.</li>
+</ol>
+<blockquote>
+<p><strong>Insight #3: Multi-agent systems are hard to scale - coordination is the real work.</strong></p>
+</blockquote>
+<p>The failures revealed a familiar pattern. With narrow tools, we'd constrained what the model could <em>do</em> – and paid in coverage gaps. With domain-scoped agents, we'd constrained what it could <em>explore</em> – and paid in coordination overhead. Same overcorrection, different layer.</p>
+<span><img alt="" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NDgxMjAwLUZqMjY4VQ?image-dimensions=911x386&amp;revision=42"/></span>
+<p>The fix was to collapse dozens of specialists into a small set of generalists. This was only possible because we already had generic tools. We also moved the domain knowledge from system prompts into files the agents could read on demand (later morphed to <a href="https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills">agent skills</a> capability inspired by Anthropic). </p>
+<p>Our system evolved: fewer agents, broader tools, and on-demand knowledge replaced brittle routing and rigid boundaries. Reliability improved as we stopped depending on the handoff roulette.</p>
+<blockquote>
+<p><strong>Insight #4: Invest context budget in capabilities, not constraints.</strong></p>
+</blockquote>
+<h4 id="community-4481200-toc-hId-913020478">A Real Example: The Agent Debugging Itself</h4>
+<p><em>Case in point:</em> Our own Azure OpenAI infrastructure deployment started failing. We asked the SRE agent to debug it. </p>
+<p>Without any predefined workflow, it checked deployment logs, spotted a quota error, queried our subscription limits, found the correct support request category, and filed a ticket with the support team. The next morning, we had an email confirming our quota increase.</p>
+<p>Our old architecture couldn't have done this - we had no Cognitive Services sub-agent, no support request tool. But with <em>az</em> as a wide tool and cross-domain knowledge, the model could navigate Azure's surface area the same way a human would.</p>
+<p>This is what we mean by capability expansion. We never anticipated this scenario. With generalist agents and wide tools, we didn't need to.</p>
+<h3 id="community-4481200-toc-hId-902517374">Context Management Techniques for Deep Agents</h3>
+<p>After consolidating tools and agents, we focused on context management for long-running conversations.</p>
+<h4 id="community-4481200-toc-hId-1593078848">1. The Code Interpreter Revelation</h4>
+<p>Consider metrics analysis. We started with the naive approach: dump all metrics into the context window and ask the model to find anomalies.</p>
+<p>This was backwards. We were taking deterministic, structured data and pushing it through a probabilistic system. We were asking an LLM to do what a single Pandas one-liner could do. We ended up paying in tokens, latency, and accuracy (models don’t like zero-valued metrics).</p>
+<p>Worse, it <em>kind of</em> worked. For short windows. For simple queries. Just enough success to hide how fundamentally wrong the approach was. Classic “works in demo, fails in prod.”</p>
+<p>The fix was obvious in hindsight: let the model write code.</p>
+<ul>
+<li>Don’t send 50K tokens of metrics into the context.</li>
+<li>Send the metrics to a code interpreter.</li>
+<li>Let the model write the pandas/numpy analysis.</li>
+<li>Execute it. Return only the results and analysis of the results.</li>
+</ul>
+<p>Metrics analysis had been our biggest source of tool failures. After this change: zero failures. And because we weren’t paying the token tax anymore, we could extend time ranges by an order of magnitude.</p>
+<span><img alt="" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NDgxMjAwLUVkSVdybQ?image-dimensions=940x334&amp;revision=42"/></span>
+<blockquote>
+<p><strong>Insight #5: LLMs are orchestrators, not calculators.</strong><br/>Use them to decide <em>what</em> computation to run, then let actual code perform the computation.</p>
+</blockquote>
+<h4 id="community-4481200-toc-hId--214375615">2. Planning and Compaction</h4>
+<p>We also added two other patterns: a todo-style planner and more aggressive compaction.</p>
+<ul>
+<li>Todo planner: Represent the plan as an explicit checklist outside the model’s context, and let the model update it instead of re-deriving the workflow on every turn.</li>
+<li>Compaction: Continuously shrink history into summaries and structured state (e.g., key incident facts), so the context stays a small working set rather than an ever-growing log.</li>
+</ul>
+<blockquote>
+<p><strong>Insight #6: Externalizing plans and compacting history effectively “stretch” the usable context window.</strong></p>
+</blockquote>
+<h4 id="community-4481200-toc-hId--2021830078">3. Progressive disclosure with Files</h4>
+<p>With code interpretation working, we hit the next wall: tool calls returning absurd amounts of data.</p>
+<p>Real example: an internal App Service Control Plane log table on which a user fires off a SELECT * – style query. The table has ~3,000 columns due to a telemetry bug. Single digit log entry expands to 200K+ tokens. The context window is gone. The model chokes. The user gets an error.</p>
+<p>Our solution was session-based interception.</p>
+<p>Tool calls that can return large payloads never go straight into context. Instead, they write as a “file” into a sandboxed environment where the data can be:</p>
+<ul>
+<li>Inspected ("what columns exist?")</li>
+<li>Filtered ("show only the error-related columns")</li>
+<li>Analyzed via code ("find rows where latency &gt; p99")</li>
+<li>Summarized before anything enters the model’s context</li>
+</ul>
+<p>The model never sees the raw 200K tokens. It sees a reference to a session and a set of tools to interact with that session. We turned an unbounded context explosion into a bounded, interactive exploration. You have seen this with coding agents, and the idea was similar - could the model find its way through the large amount of data?</p>
+<p> </p>
+<span><img alt="" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NDgxMjAwLTRsV3ZzTA?image-dimensions=999x245&amp;revision=42"/></span>
+<p> </p>
+<blockquote>
+<p><strong>Insight #7: Treat large tool outputs as data sources, not context.</strong></p>
+</blockquote>
+<h4 id="community-4481200-toc-hId-465682755">4. What's Next: Tool Call Chaining</h4>
+<p>The next update we’re working on is tool call chaining. This idea started with solving Troubleshooting Guides (TSGs) as Code.</p>
+<p>A lot of agent workflows are predictable: “run this query, fetch these logs, slice this data, summarize the result.” Today, we often force the model to walk that path with one tool at a time:</p>
+<p>Today, it often looks like:</p>
+<p><em>Model → Tool A → Model → Tool B → Model → Tool C → Model → … → Response</em></p>
+<p>The alternative:</p>
+<p><em>Model → [Script: Tool A → Tool B → Tool C → … → Final Output] → Model → Response</em></p>
+<p>The model writes a small script that chains the tools together. The platform executes the script and returns consolidated results. Three roundtrips become one. Context overhead drops by 60–70%.</p>
+<p>This also unlocks something subtle: <em>deterministic workflows inside probabilistic systems</em>. Long-running operations that must happen in a specific order can be encoded as scripts. The model decides <em>what</em> should happen; the script guarantees <em>how</em> it happens. Anthropic recently <a href="https://www.anthropic.com/engineering/advanced-tool-use">published </a> a similar capability with Programmatic tool calling.</p>
+<h3 id="community-4481200-toc-hId-455179651">The Meta Lesson</h3>
+<p>Six months ago, we thought we were building an SRE agent. In reality, we were building a context engineering system that happens to do Site Reliability Engineering.</p>
+<p>Better models are table stakes, but what moved the needle was what we controlled: generalist capabilities and disciplined context management.</p>
+<p>Karpathy’s analogy holds: If <a href="https://www.youtube.com/watch?v=LCEmiRjPEtQ&amp;t=620s">context windows are the agent’s “RAM” </a>then context engineering is memory management: what to load, what to compress, what to page out, and what to compute externally. As you fill it up, model quality often drops non-linearly - “lost in the middle,” “not adhering to my instructions,” and plain old long-context degradation shows up well before we hit the advertised limits. More tokens don’t just cost latency; they quietly erode accuracy.</p>
+<p>We’re not done. Most of what we have done is “try it, observe, watch it break, tighten the loop”. But these patterns that keep working - wide tools, code execution, context compaction, tool chaining - are the same ones we see rediscovered across other agent stacks. In the end, the throughline is simple: give the model fewer, cleaner choices and spend your effort making the context it sees small, structured, and easy to operate on.</p>
+<p> </p>
+<p>Thanks to visagarwal​ for co-authoring this post.</p></div><div></div><div><div><div><span>Updated <span title="January 11, 2026 at 1:18 PM">Jan 11, 2026</span></span></div><span>Version 6.0</span></div></div><div><div><div><div><a href="https://techcommunity.microsoft.com/tag/azure%20paas?nodeId=board%3AAppsonAzureBlog"><span>azure paas</span></a></div><div><a href="https://techcommunity.microsoft.com/tag/azure%20sre%20agent?nodeId=board%3AAppsonAzureBlog"><span>azure sre agent</span></a></div><div><a href="https://techcommunity.microsoft.com/tag/best%20practices?nodeId=board%3AAppsonAzureBlog"><span>best practices</span></a></div><div><a href="https://techcommunity.microsoft.com/tag/customer%20zero?nodeId=board%3AAppsonAzureBlog"><span>customer zero</span></a></div><div><a href="https://techcommunity.microsoft.com/tag/devops?nodeId=board%3AAppsonAzureBlog"><span>devops</span></a></div></div></div><div><div><div><span>Like</span><div></div></div><div><span>Comment</span></div></div></div></div><article><div><a href="https://techcommunity.microsoft.com/users/sanchitmehta/2478467"><span><img alt="sanchitmehta's avatar" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/dS0yNDc4NDY3LWJJRDhkMA?image-coordinates=39%2C42%2C322%2C326&amp;image-dimensions=50x50"/></span></a><div><div><div><a href="https://techcommunity.microsoft.com/users/sanchitmehta/2478467">sanchitmehta</a><div><div><img alt="Icon for Microsoft rank" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/cmstNC05WEo0blc?image-dimensions=100x16&amp;constrain-image=true"/><span><span>Microsoft</span></span></div></div></div><div>Joined <!-- -->May 17, 2024</div></div><div>Send Message</div><div><a href="https://techcommunity.microsoft.com/users/sanchitmehta/2478467">View Profile</a></div></div></div><div><a href="https://techcommunity.microsoft.com/category/azure/blog/appsonazureblog"><div></div></a><div><div><a href="https://techcommunity.microsoft.com/category/azure/blog/appsonazureblog"><span>Apps on Azure Blog </span></a><div>Follow this blog board to get notified when there's new activity</div></div><div></div></div></div></article></div></section></article></div></div><div><div><span>Sign in to reply</span></div></div></div></div><div><article><section></section></article></div></div></div></div></section><section><div><div><div></div><div><div><article><section></section></article></div></div></div></div></section></article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

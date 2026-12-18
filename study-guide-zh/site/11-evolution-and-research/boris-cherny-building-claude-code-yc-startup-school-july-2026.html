@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>模型更新时重新验证 Claude Code 的脚手架 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">跟进研究与 Harness 演进</p><h1>模型更新时重新验证 Claude Code 的脚手架</h1><p lang="en" class="original-title">Boris Cherny: We Cut 80% of Claude Code’s Prompt : YC Startup Library | Y Combinator</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/boris-cherny-building-claude-code-yc-startup-school-july-2026/source.html" class="btn">阅读本地原文</a><a href="https://www.ycombinator.com/library/UN-boris-cherny-building-claude-code">打开发布者原文</a><a href="https://www.ycombinator.com/library/UN-boris-cherny-we-cut-80-of-claude-code-s-prompt">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">产品 Harness 随模型能力变动</a></li><li><a href="#section-3">评估集可比多代模型</a></li><li><a href="#section-4">在自己的运行时重复一次消融</a></li><li><a href="#section-5">访谈用提示删减说明「保留什么」</a></li><li><a href="#section-6">从模型瞬时表现变成长久的验证资产</a></li><li><a href="#section-7">原文细读</a></li><li><a href="#section-8">源代码</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>YC 访谈的原站逐字稿谈到，团队在模型升级时尝试移除系统提示和工具约束，逐条加回并用评估确定哪些仍帮助模型。最新案例中访谈提到删除八成以上的系统提示。</p></div>
+<section class="section"><h2 id="section-2">产品 Harness 随模型能力变动</h2><p>Boris Cherny 在 YC 逐字稿里谈到，每次模型更新会重新审视提示和工具，以消融确定哪些信息仍提高能力。示例提到删掉八成以上系统提示，反映团队的具体迭代过程。减去旧规则可能让模型自己做得更好，保留下来的应有证据。</p>
+</section>
+<section class="section"><h2 id="section-3">评估集可比多代模型</h2><p>团队逐步积累真实用例，从一批稳定验收观察删减、修改、恢复某条提示后行为。成功不仅是更短输入，还包括任务完成、不会误用规则和使用成本。测试新模型与评估集并行更新，保留历史结果以解释改动动因。</p>
+</section>
+<section class="section"><h2 id="section-4">在自己的运行时重复一次消融</h2><p>选择历史上为某个缺点加入的说明，记录它解决什么问题，删去后重跑实际任务和应用负例。换模型时保持测试及环境可追溯，标记哪些规则在新模型确实需要，哪些转到工具或验证更好。对发现的产品潜力用真实任务再验证。</p>
+</section>
+<section class="section"><h2 id="section-5">访谈用提示删减说明「保留什么」</h2><p>作者谈模型更新后的实验时，先削减旧系统提示，再按需要逐项加回，并跑历史用例查看失效的是不是目标行为。文章还将产品能交付的能力与模型已有但产品未暴露出来的能力联系起来。只要真实需求和反馈可观察，删除程序中已经无益的约束可以减少用户等待或不必要的绕路。</p>
+</section>
+<section class="section"><h2 id="section-6">从模型瞬时表现变成长久的验证资产</h2><p>历史技巧可能是为部分模型能力缺口补设的。为了确定该怎么改，记录当时的模型、规则、生效场景和失败回归，再用新模型重复。评估里的旧用例继续守住基本产品质量，新模型擅长的长任务另取样例。用户不应从删减百分比推断自己的应用也应相同比例改动。</p>
+</section>
+<section class="evidence"><h2 id="section-7">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
+<section class="section"><h3 id="section-8">源代码</h3><p>主持人：昨天你们刚从媒体上发货了。看起来模型性能在不断加速。你们得到了3到30%的Arc AGI,这是不可思议的。</p><p>主持人：对于上下文，在最佳得分出现在低位数或低十几岁之前，对不对？现在Opus V无法与前一个版本相比又能做什么呢？</p><details class="quotation"><summary>核对原文 · Source passage</summary><blockquote lang="en"><p>Host: Fresh off the press, you guys just shipped Opus V yesterday. And it seems that model performance keeps accelerating. You guys got took Arc AGI three to thirty percent, which is incredible.</p><p>Host: And for context, before the best score was in in the low single digits or low teens, right? What can Opus V do now that it couldn&#x27;t versus the previous version?</p></blockquote></details></section>
+</section>
+<section class="section"><h2 id="section-9">结论与取舍</h2><p>能力增长会让原来有用的规则妨碍模型发挥。团队持续积累评估用例，产品也要把已有模型能力变成可用功能。</p></section>
+<section class="exercise"><h2 id="section-10">动手练习</h2><p>复制自己的常见任务评估集，保持模型版本固定后做规则移除实验。清楚记录准确率、成本和可控性的变化。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

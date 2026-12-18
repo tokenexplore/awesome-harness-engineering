@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>使用 Claude Code Mods 扩展用户界面和工具规则 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>使用 Claude Code Mods 扩展用户界面和工具规则</h1><p lang="en" class="original-title">Mods overview - Claude Code Docs</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/mods-overview-claude-code-docs/source.html" class="btn">阅读本地原文</a><a href="https://code.claude.com/docs/en/plugins/mods/overview">打开发布者原文</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">Mods 修改的是交互和局部执行规则</a></li><li><a href="#section-3">和技能、MCP 与通用 Hooks 各有什么职责</a></li><li><a href="#section-4">用一项小 UI 焦点练完整生命周期</a></li><li><a href="#section-5">模块从安装前审查到会话启用</a></li><li><a href="#section-6">原文细读</a></li><li><a href="#section-7">模式概览</a></li><li><a href="#section-8">模具能怎么样？</a></li><li><a href="#section-9">一个模式能达到什么</a></li><li><a href="#section-10">打开或关闭 Mods</a></li><li><a href="#section-11">模具如何运作</a></li><li><a href="#section-12">结论与取舍</a></li><li><a href="#section-13">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Mods 可给客户端加入面板、命令和工具调用相关的交互，也可将规则与显式用户操作绑定。文档说明如何获取及使用可用 Mods。</p></div>
+<section class="section"><h2 id="section-2">Mods 修改的是交互和局部执行规则</h2><p>Claude Code 的 Mods 可以添加面板、命令或与工具事件相连的逻辑。文档说明可声明的动作、触发时机和安装方式，也区分哪些内容由 UI 侧展示、哪些 hook 会影响调用。查看已加载的列表便于检查项目为何触发某插件。</p>
+</section>
+<section class="section"><h2 id="section-3">和技能、MCP 与通用 Hooks 各有什么职责</h2><p>技能交付按需的做法与知识，MCP 提供可发现的工具和资源，通用 Hook 接在既有运行事件。Mods 可把其中某些能力和交互式界面绑定，便于让用户明确动作。安装前查可访问状态和权限，而不是默认信任所有插件。</p>
+</section>
+<section class="section"><h2 id="section-4">用一项小 UI 焦点练完整生命周期</h2><p>在支持的客户端加载一个可撤销面板，观察用户触发、取消、关闭和重新进入时是否保留正确状态。检查它对工具输入、界面和外部行为的可达性。多环境部署记录版本、组织策略和禁停方法。</p>
+</section>
+<section class="section"><h2 id="section-5">模块从安装前审查到会话启用</h2><p>文档建议决定是否信任插件前查看它可访问的客户端状态、工具和事件。分清用户主动点击触发与每次操作自动触发。组织可配置适用范围。会话加载模块后在客户端查看已加载清单，再用同类型测试检查停用或更新之后还有哪些行为。</p>
+</section>
+<section class="evidence"><h2 id="section-6">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
+<section class="section"><h3 id="section-7">模式概览</h3><p>向 Claude Code 添加窗体、命令和工具调用规则。看看一个模式能做什么，如何制造或安装一个，以及该模式运行在哪里。</p><details class="quotation"><summary>核对原文 · Mods overview</summary><blockquote lang="en"><p>Add panes, commands, and tool call rules to Claude Code with a mod. See what a mod can do, how to make or install one, and where mods run.</p></blockquote></details></section>
+<section class="section"><h3 id="section-8">模具能怎么样？</h3><p>绘制一个您可以使用的界面：记录盘旁边的窗格或提示上方的带子，有标签、 按钮和文本字段。</p><p>Redraw Claude Code 的接口：替换或重塑 Claudy Code 自己绘制的部分，如工具调用行或旋转器。 请查看更改 Claudi Code 已经绘制的内容。</p><details class="quotation"><summary>核对原文 · What a mod can do</summary><blockquote lang="en"><p>Draw an interface you can use: a pane beside the transcript or a band above the prompt, with tabs, buttons, and text fields.</p><p>Redraw Claude Code’s interface: replace or restyle parts Claude Code draws itself, such as a tool call’s row or the spinner. See Change what Claude Code already draws.</p></blockquote></details></section>
+<section class="section"><h3 id="section-9">一个模式能达到什么</h3><p>更改您的会话：重写一个提示或工具调用，提交一个提示，或者发送消息到您的另一会话中。</p><details class="quotation"><summary>核对原文 · What a mod can reach</summary><blockquote lang="en"><p>Change your session: rewrite a prompt or a tool call, submit a prompt as if you had typed it, or send a message to another of your sessions</p></blockquote></details></section>
+<section class="section"><h3 id="section-10">打开或关闭 Mods</h3><p>桌面应用程序：在代码标签中的本地会话中，输入/状态并读取克劳德代码行，该代码行显示一个版本，如2.1.286. 如果您的版本更老，请更新桌面应用程序。</p><p>您安装的每个模式，在每个会话中：设置“ 无法操作的 Hooks ” : 在 ~/. claude/ settings. json 中为真。 您的设置钩和自定义状态线也停止运行。 您的组织所管理的东西会持续运行。</p><details class="quotation"><summary>核对原文 · Turn mods on or off</summary><blockquote lang="en"><p>Desktop app: in a local session in the Code tab, enter /status and read the Claude Code row, which shows a version such as 2.1.286. If yours is older, update the Desktop app.</p><p>Every mod you installed, in every session: set &quot;disableAllHooks&quot;: true in ~/.claude/settings.json. Your settings hooks and custom status line stop too. What your organization manages keeps running.</p></blockquote></details></section>
+<section class="section"><h3 id="section-11">模具如何运作</h3><p>工具。 call chook每次Claude要使用工具时都会运行，它会给呼叫添加一个，要求Clauda Code再次绘制接口，让工具像往常一样运行。</p><p>当克劳德代码绘制旋转器时，ui. resource 钩子会运行。 它会保留克劳德代码本身的旋转器，并在单词后面添加计数符。</p><details class="quotation"><summary>核对原文 · How a mod works</summary><blockquote lang="en"><p>The tool.call hook runs each time Claude is about to use a tool. It adds one to calls, asks Claude Code to draw the interface again, and lets the tool run as usual.</p><p>The ui.render hook runs each time Claude Code draws the spinner. It keeps Claude Code’s own spinner and adds the count after the word.</p></blockquote></details></section>
+</section>
+<section class="section"><h2 id="section-12">结论与取舍</h2><p>UI 状态、工具规则和插件发行环境各有边界。安装前应明确用户何时触发，以及插件可见或可动的内容。</p></section>
+<section class="exercise"><h2 id="section-13">动手练习</h2><p>核对客户端及运行位置，以一个可撤销的小交互测试事件、界面和工具规则。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

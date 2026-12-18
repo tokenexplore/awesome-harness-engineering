@@ -1,0 +1,18 @@
+{
+  "id": "tool-use-claude-api-docs",
+  "source_id": "212",
+  "title": "Tool use with Claude",
+  "indexed_title": "Tool Use — Claude API Docs",
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+  "read_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+  "module": "04-tools-skills-protocols",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "04-tools-skills-protocols/tool-use-claude-api-docs.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [],
+  "status": "archived",
+  "chars": 28294
+}

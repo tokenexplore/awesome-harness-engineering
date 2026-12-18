@@ -1,0 +1,24 @@
+{
+  "id": "building-a-safe-effective-sandbox-to-enable-codex-on-windows",
+  "source_id": "656",
+  "title": "Building a safe, effective sandbox to enable Codex on Windows",
+  "indexed_title": "Building a safe, effective sandbox to enable Codex on Windows",
+  "source_url": "https://openai.com/index/building-codex-windows-sandbox/",
+  "read_url": "https://openai.com/index/building-codex-windows-sandbox/",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-05-13",
+  "note": "05-permissions-and-oversight/building-a-safe-effective-sandbox-to-enable-codex-on-windows.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://images.ctfassets.net/kftzwdyauwt9/d2zAquU2z95UFB0cqNgCs/4a45909b0c9c3e8d44fc416b2da8050c/Diagram7-12column-desktop-light.svg?w=3840&q=90",
+      "alt": "Windows 最终沙箱架构",
+      "file": "37d8e33e1ad634aec4.svg"
+    }
+  ],
+  "status": "archived",
+  "chars": 21437
+}

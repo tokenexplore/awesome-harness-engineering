@@ -1,0 +1,24 @@
+{
+  "id": "beyond-permission-prompts",
+  "source_id": "76",
+  "title": "Making Claude Code safer with sandboxing",
+  "indexed_title": "Beyond Permission Prompts",
+  "source_url": "https://www.anthropic.com/engineering/claude-code-sandboxing",
+  "read_url": "https://www.anthropic.com/research/claude-code-sandboxing",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2025-10-20",
+  "note": "05-permissions-and-oversight/beyond-permission-prompts.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://assets.claude.com/0d1c612947c798aef48e6ab4beb7e8544da9d41a.png?w=2560&q=70&fm=webp&fit=max",
+      "alt": "文件和网络隔离架构",
+      "file": "0b8799b66b8b8e4ecf.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 7617
+}

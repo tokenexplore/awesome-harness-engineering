@@ -1,0 +1,18 @@
+{
+  "id": "owasp-llm06-2025-excessive-agency",
+  "source_id": "296",
+  "title": "LLM06:2025 Excessive Agency",
+  "indexed_title": "OWASP LLM06:2025 — Excessive Agency",
+  "source_url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+  "read_url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": "OWASPGenAIProject Editor",
+  "published": null,
+  "note": "05-permissions-and-oversight/owasp-llm06-2025-excessive-agency.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [],
+  "status": "archived",
+  "chars": 10582
+}

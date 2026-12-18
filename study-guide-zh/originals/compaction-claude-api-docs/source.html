@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Compaction overview · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/03-context-and-memory/compaction-claude-api-docs.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Compaction overview</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/03-context-and-memory/compaction-claude-api-docs.html" class="btn">返回中文详读</a><a href="https://platform.claude.com/docs/en/build-with-claude/compaction">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><div></div><div><!--&--><!--&--><div><article id="content-container"><div><div><div><div><div></div><div><h1>Compaction overview</h1><div><p>Learn what compaction does, how compaction on demand and compaction at a token threshold differ, and which page covers your task.</p></div><div><div><div></div></div></div></div></div></div></div></div><div><div><span></span><p>Compaction replaces the older turns of a conversation with a summary that Claude writes on the server, so you need no summarization code of your own. It keeps a long conversation or agent task inside the context window, and it keeps the active context small, because response quality degrades as a conversation grows.</p>
+<span id="compact-on-demand-with-the-compaction-parameter"></span>
+<p>If you want to skip this overview, start with <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand">Compaction on demand</a> to add compaction to your application. Although both it and <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-threshold">Compaction at a token threshold</a> are in beta, Compaction on demand covers more common use cases. To clear old tool results or old thinking blocks by rule instead of summarizing them, see <a href="https://platform.claude.com/docs/en/build-with-claude/context-editing">Context editing</a>.</p>
+<h2 id="choose-how-to-compact">Choose how to compact</h2>
+<p>Use on-demand compaction wherever it is available.</p>
+<div><div class="table-wrap"><table><thead><tr><th></th><th><a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand">Compaction on demand</a></th><th><a href="https://platform.claude.com/docs/en/build-with-claude/compaction-threshold">Compaction at a token threshold</a></th><th><a href="https://platform.claude.com/docs/en/build-with-claude/compaction-thinking-blocks#own-summary">Your own summarizer</a></th></tr></thead><tbody><tr><td><strong>Who decides when</strong></td><td>You, by sending a request</td><td>The API, when input tokens reach the trigger you set</td><td>You</td></tr><tr><td><strong>Code you write</strong></td><td>A <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand#compact-in-a-loop">compaction loop</a> that requests the summary and swaps it in</td><td>One parameter on your ordinary requests</td><td>The summarization call, its prompt, and the history rewrite</td></tr><tr><td><strong>What you send back afterward</strong></td><td>The returned block first in <code>messages</code>, in place of the messages it summarizes</td><td>The response, appended as usual. The API drops what came before the block</td><td>Your summary, as a message of your own</td></tr><tr><td><strong>Recent turns stay word for word</strong></td><td>Yes: <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-keep-recent-turns">Compaction that keeps recent turns</a></td><td>Yes, by <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-threshold#pausing-after-compaction">pausing after compaction</a> and reinserting them</td><td>Yes</td></tr><tr><td><strong>Runs in the background</strong></td><td>Yes: <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-background">Compaction in the background</a></td><td>No: it runs inside the request that reaches the threshold</td><td>Yes, in your own code</td></tr><tr><td><strong>Kept turns keep their thinking</strong>, on models with <a href="https://platform.claude.com/docs/en/build-with-claude/preserved-thinking">preserved thinking</a></td><td>Yes, under the conditions in <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-thinking-blocks">Compaction and preserved thinking</a></td><td>No: strip the thinking from the turns you reinsert, or let the API drop it with <code>prefix_mismatch_behavior: "drop_block"</code> (see the <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-threshold#examples">threshold compaction examples</a>)</td><td>No: that thinking <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-thinking-blocks#own-summary">fails the prefix check</a></td></tr><tr><td><strong>Beta header, parameter, and platforms</strong></td><td><code>compact-2026-09-04</code> and the top-level <code>compaction</code> parameter. Platforms: see the <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand#availability-feature-support">on-demand API support section</a></td><td>See the <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-threshold#availability-feature-support">threshold API support section</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-threshold#basic-usage">Basic usage</a></td><td>None. It runs in your code</td></tr><tr><td><strong>Choose it when</strong></td><td>Your application needs to control when compaction occurs, can’t pause while a summary is written, or must keep recent turns and their thinking</td><td>You want the API to manage context inside ordinary requests</td><td>You already run your own summarizer and it replaces the whole history with the summary</td></tr></tbody></table></div></div>
+<h2 id="on-demand-compaction-options">On-demand compaction options</h2>
+<p><a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand">Compaction on demand</a> shows a loop that summarizes the whole conversation while your application waits. The first two pages in this list change how that loop runs, and you can combine them. The third applies if you send thinking blocks back and do either.</p>
+<ul>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/compaction-keep-recent-turns">Compaction that keeps recent turns</a>: when the last few turns must reach Claude word for word. The summary covers only the older turns.</li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/compaction-background">Compaction in the background</a>: when the conversation can’t pause for the summary. The request runs while work continues, and you swap the block in when it arrives.</li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/compaction-thinking-blocks">Compaction and preserved thinking</a>: if you send thinking blocks back on a model with preserved thinking and you keep recent turns or compact in the background. Otherwise skip it.</li>
+<li><span id="write-your-own-summarization-prompt"></span><a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand#write-your-own-summarization-prompt">Write your own summarization prompt</a>: when the default summary drops something a later turn needs. Your prompt replaces the default one.</li>
+<li><a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand#compact-again">Compact again</a>: when a conversation that already starts with a compaction block grows long again.</li>
+</ul>
+<p>Find these topics on other pages:</p>
+<ul>
+<li><span id="request-a-summary"></span><a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand#request-a-summary">Request a summary</a> is on Compaction on demand.</li>
+<li><span id="continue-from-the-summary"></span><a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand#continue-from-the-summary">Continue from the summary</a> is on Compaction on demand. The conditions that keep thinking valid in the turns you keep are on <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-thinking-blocks">Compaction and preserved thinking</a>.</li>
+<li><span id="when-no-summary-comes-back"></span>When no summary comes back: see <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand#when-no-summary-comes-back">Handle a missing summary or an error</a> on Compaction on demand.</li>
+<li><span id="how-it-fits-with-the-rest-of-the-api"></span>How it fits with the rest of the API: see <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand#how-it-fits-with-the-rest-of-the-api">Limits and interactions with other features</a> on Compaction on demand.</li>
+<li><span id="understanding-usage"></span>Understanding usage: see <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand#understanding-usage">Count compaction usage</a> for on-demand compaction, or <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-threshold#understanding-usage">Understanding usage</a> for threshold compaction.</li>
+<li>Message threads: see <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-threshold#message-threads">Message threads</a> on Compaction at a token threshold. Compaction on demand is not available with threads.</li>
+<li><span id="compatibility"></span>Compatibility: each kind has its own beta header, so each page has its own section: <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand#availability-feature-support">API support for on-demand compaction</a> and <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-threshold#availability-feature-support">API support for threshold compaction</a>.</li>
+</ul>
+<span id="how-compaction-works"></span>
+<span id="basic-usage"></span>
+<span id="parameters"></span>
+<span id="trigger-configuration"></span>
+<span id="custom-summarization-instructions"></span>
+<span id="pausing-after-compaction"></span>
+<span id="enforcing-a-total-token-budget"></span>
+<span id="working-with-compaction-blocks"></span>
+<span id="passing-compaction-blocks-back"></span>
+<span id="streaming"></span>
+<span id="prompt-caching"></span>
+<span id="maximizing-cache-hits-with-system-prompts"></span>
+<span id="combining-with-other-features"></span>
+<span id="server-tools"></span>
+<span id="token-counting"></span>
+<span id="examples"></span>
+<span id="current-limitations"></span>
+<span id="next-steps"></span>
+<p>Threshold compaction has its own page: <a href="https://platform.claude.com/docs/en/build-with-claude/compaction-threshold">Compaction at a token threshold</a>.</p></div><div><div><div><p>Was this page helpful?</p><div><span><span></span></span><span><span></span></span><span><span></span></span><span><span></span></span></div></div><div><a href="https://claude.ai/new?q=Read%20https%3A%2F%2Fplatform.claude.com%2Fdocs%2Fen%2Fbuild-with-claude%2Fcompaction%20so%20that%20I%20can%20ask%20you%20questions%20about%20it&amp;surface=chat&amp;utm_source=platform_docs&amp;utm_medium=web&amp;utm_campaign=prompt_box&amp;utm_content=page_end"><span><span></span></span><span><span></span>Discuss with Claude</span></a><a href="https://platform.claude.com/docs/en/build-with-claude/compaction.md"><span><span></span></span><span><span></span>Open as Markdown</span></a><span><span></span></span><span><span></span><span><span>Share page</span><span>Link copied</span></span></span><span></span></div></div></div></div></article><div></div></div><!--$!--><!--/$--><!--$--><!--/$--><!--/&--><!--/&--></div></article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

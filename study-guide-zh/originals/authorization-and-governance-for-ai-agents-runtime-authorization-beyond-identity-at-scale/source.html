@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Authorization and Governance for AI Agents: Runtime Authorization Beyond Identity at Scale | Microsoft Community Hub · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/05-permissions-and-oversight/authorization-and-governance-for-ai-agents-runtime-authorization-beyond-identity-at-scale.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Authorization and Governance for AI Agents: Runtime Authorization Beyond Identity at Scale | Microsoft Community Hub</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/05-permissions-and-oversight/authorization-and-governance-for-ai-agents-runtime-authorization-beyond-identity-at-scale.html" class="btn">返回中文详读</a><a href="https://techcommunity.microsoft.com/blog/microsoft-security-blog/authorization-and-governance-for-ai-agents-runtime-authorization-beyond-identity/4509161">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><section><div></div><span></span><div><div><h2>Blog Post</h2></div><div><div><div></div><div></div><div><div><div><div><article><section id="uid4509161"><div><div><div><img alt="" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NTA5MTYxLWZQdk9Tag?revision=16&amp;image-dimensions=2000x2000&amp;constrain-image=true"/></div><div><div><div>Microsoft Security Community Blog </div><div>7 MIN READ</div></div><h1 title="Authorization and Governance for AI Agents: Runtime Authorization Beyond Identity at Scale">Authorization and Governance for AI Agents: Runtime Authorization Beyond Identity at Scale</h1><div><div><div><a href="https://techcommunity.microsoft.com/users/ashwinijwaghmare7/2472096"><span><img alt="ashwinijwaghmare7's avatar" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/dS0yNDcyMDk2LWZJeHVyTQ?image-coordinates=0%2C233%2C2268%2C2502&amp;image-dimensions=50x50"/></span></a></div><div><div><span><a href="https://techcommunity.microsoft.com/users/ashwinijwaghmare7/2472096">ashwinijwaghmare7</a></span><div><div><img alt="Icon for Microsoft rank" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/cmstNC05WEo0blc?image-dimensions=100x16&amp;constrain-image=true"/><span><span>Microsoft</span></span></div></div></div><span><span title="April 7, 2026 at 9:32 AM">Apr 07, 2026</span></span></div></div></div></div></div></div><div><h2>This architecture is intended for organizations building AI agents that invoke tools or protected APIs—evolving from securing agent identity to governing autonomous execution at enterprise scale using a Microsoft Entra‑protected Authorization Fabric.</h2><div id=":R3jciuiqhd6nrkm:"><h2 id="community-4509161-toc-hId-1360830530"><strong>Designing Authorization‑Aware AI Agents at Scale</strong></h2>
+<h4 id="community-4509161-toc-hId-254440645"><strong>Enforcing Runtime RBAC + ABAC with Approval Injection (JIT)</strong></h4>
+<p>Microsoft Entra Agent Identity enables organizations to govern and manage AI agent identities in Copilot Studio, improving visibility and identity-level control. <br/>However, as enterprises deploy multiple autonomous AI agents, identity and OAuth permissions alone cannot answer a more critical question:</p>
+<p><strong>“Should this action be executed now, by this agent, for this user, under the current business and regulatory context?”</strong></p>
+<p>This post introduces a reusable Authorization Fabric—combining a Policy Enforcement Point (PEP) and Policy Decision Point (PDP)—implemented as a Microsoft Entra‑protected endpoint using Azure Functions/App Service authentication. <br/>Every AI agent (Copilot Studio or AI Foundry/Semantic Kernel) calls this fabric before tool execution, receiving a deterministic runtime decision:</p>
+<p><strong>ALLOW / DENY / REQUIRE_APPROVAL / MASK</strong></p>
+<h4 id="community-4509161-toc-hId--1553013818"><strong>Who this is for</strong></h4>
+<ul>
+<li><strong>Anyone building AI agents</strong> (Copilot Studio, AI Foundry/Semantic Kernel) that call tools, workflows, or APIs</li>
+<li>Organizations scaling to <strong>multiple agents</strong> and needing consistent runtime controls</li>
+<li>Teams operating in <strong>regulated or security‑sensitive environments</strong>, where decisions must be deterministic and auditable</li>
+</ul>
+<h4 id="community-4509161-toc-hId-934499015"><strong>Why a V2? Identity is necessary—runtime authorization is missing</strong></h4>
+<p>Entra Agent Identity (preview) integrates Copilot Studio agents with Microsoft Entra so that newly created agents automatically get an Entra agent identity, manageable in the Entra admin center, and identity activity is logged in Entra. <br/>That solves who the agent is and improves identity governance visibility.</p>
+<p>But multi-agent deployments introduce a new risk class:</p>
+<p>Autonomous execution sprawl — many agents, operating with delegated privileges, invoking the same backends independently.</p>
+<p>OAuth and API permissions answer “can the agent call this API?”<br/>They do <strong>not</strong> answer <strong>“should the agent execute this action under business policy, compliance constraints, data boundaries, and approval thresholds?”</strong></p>
+<p>This is where a <strong>runtime authorization decision plane</strong> becomes essential.</p>
+<h4 id="community-4509161-toc-hId--872955448"><strong>The pattern: Microsoft Entra‑Protected Authorization Fabric (PEP + PDP)</strong></h4>
+<p>Instead of embedding RBAC logic independently inside every agent, use a shared fabric:</p>
+<ul>
+<li><strong>PEP (Policy Enforcement Point):</strong> Gatekeeper invoked before any tool/action</li>
+<li><strong>PDP (Policy Decision Point):</strong> Evaluates RBAC + ABAC + approval policies</li>
+<li><strong>Decision output:</strong> ALLOW / DENY / REQUIRE_APPROVAL / MASK</li>
+</ul>
+<p>This Authorization Fabric functions as a <strong>shared enterprise control plane</strong>, decoupling authorization logic from individual agents and enforcing policies consistently across all autonomous execution paths.</p>
+<h4 id="community-4509161-toc-hId-1614557385"><strong>Architecture (POC reference architecture)</strong></h4>
+<p>Use a single runtime decision plane that sits between agents and tools.</p>
+<span><img alt="" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NTA5MTYxLWZPVXd4UQ?image-dimensions=999x729&amp;revision=16"/></span>
+<h4 id="community-4509161-toc-hId--192897078"><strong>What’s important here</strong></h4>
+<ul>
+<li>Every agent (Copilot Studio or AI Foundry/SK) calls the <strong>Authorization Fabric API first</strong></li>
+<li>The fabric is a <strong>protected endpoint</strong> (Microsoft Entra‑protected endpoint required)</li>
+<li>Tools (Graph/ERP/CRM/custom APIs) are invoked <strong>only after an ALLOW</strong> decision (or approval)</li>
+</ul>
+<h4 id="community-4509161-toc-hId--2000351541"><strong>Trust boundaries enforced by this architecture</strong></h4>
+<ul>
+<li>Agents never call business tools directly without a prior authorization decision</li>
+<li>The Authorization Fabric validates caller identity via Microsoft Entra</li>
+<li>Authorization decisions are centralized, consistent, and auditable</li>
+<li>Approval workflows act as a runtime “break-glass” control for high-impact actions</li>
+</ul>
+<p>This ensures identity, intent, and execution are independently enforced, rather than implicitly trusted.</p>
+<h4 id="community-4509161-toc-hId-487161292"><strong>Runtime flow (Decision → Approval → Execution)</strong></h4>
+<p>Here is the runtime sequence as a simple flow (you can keep your Mermaid diagram too).</p>
+<p>```mermaid<br/>flowchart TD<br/>    START(["START"]) --&gt; S1["[1] User Request"]<br/>    S1 --&gt; S2["[2] Agent Extracts Intent\n(action, resource, attributes)"]<br/>    S2 --&gt; S3["[3] Call /authorize\n(Entra protected)"]<br/>    S3 --&gt; S4</p>
+<p>    subgraph S4["[4] PDP Evaluation"]<br/>        ABAC["ABAC: Tenant · Region · Data Sensitivity"]<br/>        RBAC["RBAC: Entitlement Check"]<br/>        Threshold["Approval Threshold"]<br/>        ABAC --&gt; RBAC --&gt; Threshold<br/>    end</p>
+<p>    S4 --&gt; Decision{"[5] Decision?"}</p>
+<p>    Decision --&gt;|"ALLOW"| Exec["Execute Tool / API"]<br/>    Decision --&gt;|"MASK"| Masked["Execute with Masked Data"]<br/>    Decision --&gt;|"DENY"| Block["Block Request"]<br/>    Decision --&gt;|"REQUIRE_APPROVAL"| Approve{"[6] Approval Flow"}</p>
+<p>    Approve --&gt;|"Approved"| Exec<br/>    Approve --&gt;|"Rejected"| Block</p>
+<p>    Exec --&gt; Audit["[7] Audit &amp; Telemetry"]<br/>    Masked --&gt; Audit<br/>    Block --&gt; Audit<br/>    Audit --&gt; ENDNODE(["END"])</p>
+<p>    style START fill:#4A90D9,stroke:#333,color:#fff<br/>    style ENDNODE fill:#4A90D9,stroke:#333,color:#fff<br/>    style S1 fill:#5B5FC7,stroke:#333,color:#fff<br/>    style S2 fill:#5B5FC7,stroke:#333,color:#fff<br/>    style S3 fill:#E8A838,stroke:#333,color:#fff<br/>    style S4 fill:#FFF3E0,stroke:#E8A838,stroke-width:2px<br/>    style ABAC fill:#FCE4B2,stroke:#999<br/>    style RBAC fill:#FCE4B2,stroke:#999<br/>    style Threshold fill:#FCE4B2,stroke:#999<br/>    style Decision fill:#fff,stroke:#333<br/>    style Exec fill:#2ECC71,stroke:#333,color:#fff<br/>    style Masked fill:#27AE60,stroke:#333,color:#fff<br/>    style Block fill:#C0392B,stroke:#333,color:#fff<br/>    style Approve fill:#F39C12,stroke:#333,color:#fff<br/>    style Audit fill:#3498DB,stroke:#333,color:#fff<br/>```</p>
+<p><strong>Design principle:</strong> No tool execution occurs until the Authorization Fabric returns <strong>ALLOW or</strong> <strong>REQUIRE_APPROVAL</strong> is satisfied via an approval workflow.</p>
+<h4 id="community-4509161-toc-hId--1320293171"><strong>Where Power Automate fits (important for readers)</strong></h4>
+<p>In most Copilot Studio implementations, Agents calls <strong>Power Automate (agent flows),</strong> is the practical integration layer that calls enterprise services and APIs. Copilot Studio supports “agent flows” as a way to extend agent capabilities with low-code workflows.</p>
+<p>For this pattern, Power Automate typically:</p>
+<ul>
+<li>acquires/uses the right identity context for the call (depending on your tenant setup), and</li>
+<li>calls the <strong>/authorize</strong> endpoint of the Authorization Fabric,</li>
+<li>returns the decision payload to the agent for branching.</li>
+</ul>
+<p>Copilot Studio also supports calling REST endpoints directly using the <strong>HTTP Request node</strong>, including passing headers such as Authorization: Bearer &lt;token&gt;.</p>
+<h4 id="community-4509161-toc-hId--1896877035"><strong>Protected endpoint only: Securing the Authorization Fabric with Microsoft Entra</strong></h4>
+<p>For this V2 pattern, the Authorization Fabric must be protected using Microsoft Entra‑protected endpoint on Azure Functions/App Service (built‑in auth). Microsoft Learn provides the configuration guidance for enabling Microsoft Entra as the authentication provider for Azure App Service / Azure Functions. </p>
+<h5 id="community-4509161-toc-hId-719718517">Step 1 — Create the Authorization Fabric API (Azure Function)</h5>
+<p>Expose an authorization endpoint:</p>
+<p>HTTP</p>
+<span><img alt="" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NTA5MTYxLXFFVVN5MA?image-dimensions=502x103&amp;revision=16"/></span>
+<p> </p>
+<p> </p>
+<h3 id="community-4509161-toc-hId--1345901384"> </h3>
+<h5 id="community-4509161-toc-hId-1399776887">Step 2 — Enable Microsoft Entra‑protected endpoint on the Function App</h5>
+<p>In Azure Portal:</p>
+<ul>
+<li>Function App → <strong>Authentication</strong></li>
+<li><strong>Add identity provider → Microsoft</strong></li>
+<li>Choose <strong>Workforce configuration</strong> (enterprise tenant)</li>
+<li>Set <strong>Require authentication</strong> for all requests</li>
+</ul>
+<p>This ensures the Authorization Fabric is not callable without a valid Entra token.</p>
+<h5 id="community-4509161-toc-hId--407677576">Step 3 — Optional hardening (recommended)</h5>
+<p>Depending on enterprise posture, layer:</p>
+<ul>
+<li>IP restrictions / Private endpoints</li>
+<li>APIM in front of the Function for rate limiting, request normalization, centralized logging</li>
+</ul>
+<p>(For a POC, keep it minimal—add hardening incrementally.)</p>
+<h4 id="community-4509161-toc-hId-1950752538"><strong>Externalizing policy (so governance scales)</strong></h4>
+<p>To make this pattern reusable across multiple agents, <strong>policies should not be hardcoded inside each agent</strong>.<br/>Instead, store policy definitions in a central policy store such as <strong>Cosmos DB</strong> (or equivalent configuration store), and have the PDP load/evaluate policies at runtime.</p>
+<p><strong>Why this matters:</strong></p>
+<ul>
+<li>Policy changes apply across all agents instantly (no agent republish)</li>
+<li>Central governance + versioning + rollback becomes possible</li>
+<li>Audit and reporting become consistent across environments</li>
+</ul>
+<p><em>(For the POC, a single JSON document per policy pack in Cosmos DB is sufficient. For production, add versioning and staged rollout.)</em></p>
+<ul>
+<li>Store one <strong>PolicyPack JSON</strong> document per environment (dev/test/prod).</li>
+<li>Include version, effectiveFrom, priority for safe rollout/rollback.</li>
+</ul>
+<h4 id="community-4509161-toc-hId-143298075"><strong>Minimal decision contract (standard request / response)</strong></h4>
+<p>To keep the fabric reusable across agents, standardize the request payload.</p>
+<h5 id="community-4509161-toc-hId--1535073669">Request payload (example)</h5>
+<span><img alt="" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NTA5MTYxLUUwYWZ2Rg?image-dimensions=552x230&amp;revision=16"/></span>
+<p> </p>
+<h3 id="community-4509161-toc-hId-694273726"> </h3>
+<h3 id="community-4509161-toc-hId--1113180737"> </h3>
+<p> </p>
+<h5 id="community-4509161-toc-hId--1964307821">Decision response (deterministic)</h5>
+<span><img alt="" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NTA5MTYxLXF1ZGRVRQ?image-dimensions=551x155&amp;revision=16"/></span>
+<p> </p>
+<h2 id="community-4509161-toc-hId-135956855"> </h2>
+<h5 id="community-4509161-toc-hId--1284249451"> </h5>
+<h5 id="community-4509161-toc-hId-1203263382">Example scenario (1 minute to understand)</h5>
+<p><strong>Scenario:</strong> A user asks a Finance agent to create a Purchase Order for <strong>70,000</strong>.<br/>Even if the user has API permission and the agent can technically call the ERP API, runtime policy should return:</p>
+<ul>
+<li><strong>REQUIRE_APPROVAL</strong> (threshold exceeded)</li>
+<li>trigger an approval workflow</li>
+<li>execute only after approval is granted</li>
+</ul>
+<p>This is the difference between <strong>API access</strong> and <strong>authorized business execution</strong>.</p>
+<h4 id="community-4509161-toc-hId--733273800"><strong>Sample Policy Model (RBAC + ABAC + Approval)</strong></h4>
+<p>This POC policy model intentionally stays simple while demonstrating both coarse and fine-grained governance.</p>
+<h5 id="community-4509161-toc-hId-1883321752">1) Coarse‑grained RBAC (roles → actions)</h5>
+<ul>
+<li><strong>FinanceAnalyst</strong>
+<ul>
+<li>CreatePO up to 50,000</li>
+<li>ViewVendor</li>
+</ul>
+</li>
+<li><strong>FinanceManager</strong>
+<ul>
+<li>CreatePO up to 100,000 and/or approve higher spend</li>
+</ul>
+</li>
+</ul>
+<h5 id="community-4509161-toc-hId-75867289">2) Fine‑grained ABAC (conditions at runtime)</h5>
+<p>ABAC evaluates context such as region, classification, tenant boundary, and risk:</p>
+<span><img alt="" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NTA5MTYxLU5pZElFRw?image-dimensions=666x789&amp;revision=16"/></span>
+<p> </p>
+<h3 id="community-4509161-toc-hId--1989752612"> </h3>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<h5 id="community-4509161-toc-hId-755925659">3) Approval injection (Agent‑level JIT execution)</h5>
+<p>For higher-risk/high-impact actions, the fabric returns <strong>REQUIRE_APPROVAL</strong> rather than hard deny (when appropriate):</p>
+<span><img alt="" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NTA5MTYxLTB0bHc2dg?image-dimensions=649x704&amp;revision=16"/></span>
+<p> </p>
+<h3 id="community-4509161-toc-hId--1309694242"> </h3>
+<h3 id="community-4509161-toc-hId-1875980532"> </h3>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<p> </p>
+<h4 id="community-4509161-toc-hId-197608788"><strong>How policies should be evaluated (deterministic order)</strong></h4>
+<p>To ensure predictable and auditable behavior, evaluate in a deterministic order:</p>
+<ol>
+<li>Tenant isolation &amp; residency (ABAC hard deny first)</li>
+<li>Classification rules (deny or mask)</li>
+<li>RBAC entitlement validation</li>
+<li>Threshold/risk evaluation</li>
+<li>Approval injection (JIT step-up)</li>
+</ol>
+<p>This prevents approval workflows from bypassing foundational security boundaries such as tenant isolation or data sovereignty.</p>
+<h4 id="community-4509161-toc-hId--1609845675"><strong>Copilot Studio integration (enforcing runtime authorization)</strong></h4>
+<p>Copilot Studio can call external REST APIs using the <strong>HTTP Request node</strong>, including passing headers such as Authorization: Bearer &lt;token&gt; and binding response schema for branching logic. <br/>Copilot Studio also supports using flows with agents (“agent flows”) to extend capabilities and orchestrate actions.</p>
+<h5 id="community-4509161-toc-hId-1006749877">Option A (Recommended): Copilot Studio → Agent Flow (Power Automate) → Authorization Fabric</h5>
+<p><strong>Why:</strong> Flows are a practical place to handle token acquisition patterns, approval orchestration, and standardized logging.</p>
+<p>Topic flow:</p>
+<ul>
+<li>Extract user intent + parameters</li>
+<li>Call an agent flow that:
+<ul>
+<li>calls /authorize</li>
+<li>returns decision payload</li>
+</ul>
+</li>
+</ul>
+<p>Branch in the topic:</p>
+<ul>
+<li>If ALLOW → proceed to tool call</li>
+<li>If REQUIRE_APPROVAL → trigger approval flow; proceed only if approved</li>
+<li>If DENY → stop and explain policy reason</li>
+</ul>
+<p><strong>Important:</strong> Tool execution must never be reachable through an alternate topic path that bypasses the authorization check.</p>
+<h5 id="community-4509161-toc-hId--800704586">Option B: Direct HTTP Request node to Authorization Fabric</h5>
+<p>Use the <strong>Send HTTP request</strong> node to call the authorization endpoint and branch using the response schema. <br/>This approach is clean, but token acquisition and secure secretless authentication are often simpler when handled via a managed integration layer (flow + connector).</p>
+<h4 id="community-4509161-toc-hId-1557725528"><strong>AI Foundry / Semantic Kernel integration (tool invocation gate)</strong></h4>
+<p>For Foundry/SK agents, the integration point is <strong>before tool execution</strong>. Semantic Kernel supports Azure AI agent patterns and tool integration, making it a natural place to enforce a pre-tool authorization check.</p>
+<p>Pseudo-pattern:</p>
+<ul>
+<li>Agent extracts intent + context</li>
+<li>Calls Authorization Fabric</li>
+<li>Enforces decision</li>
+<li>Executes tool only when allowed (or after approval)</li>
+</ul>
+<h4 id="community-4509161-toc-hId--249728935"><strong>Telemetry &amp; audit (what Security Architects will ask for)</strong></h4>
+<p>Even the best policy engine is incomplete without audit trails.</p>
+<p>At minimum, log:</p>
+<ul>
+<li>agentId, userUPN, action, resource</li>
+<li>decision + reason + policyIds</li>
+<li>approval outcome (if any)</li>
+<li>correlationId for downstream tool execution</li>
+</ul>
+<p>Why it matters: you now have a defensible answer to:</p>
+<p>“Why did an autonomous agent execute this action?”</p>
+<p><strong>Security signal bonus:</strong> Denials, unusual approval rates, and repeated policy mismatches can also indicate prompt injection attempts, mis-scoped agents, or governance drift.</p>
+<h4 id="community-4509161-toc-hId--2057183398"><strong>What this enables (and why it scales)</strong></h4>
+<p>With a shared Authorization Fabric:</p>
+<ul>
+<li>Avoid duplicating authorization logic across agents</li>
+<li>Standardize decisions across Copilot Studio + Foundry agents</li>
+<li>Update governance once (policy change) and apply everywhere</li>
+<li>Make autonomy safer without blocking productivity</li>
+</ul>
+<h4 id="community-4509161-toc-hId-430329435"><strong>Closing: Identity gets you who. Runtime authorization gets you whether/when/how.</strong></h4>
+<p>Copilot Studio can automatically create Entra agent identities (preview), improving identity governance and visibility for agents. <br/>But safe autonomy requires a runtime decision plane. Securing that plane as an Entra-protected endpoint is foundational for enterprise deployments. </p>
+<p>In enterprise environments, autonomous execution without runtime authorization is equivalent to privileged access without PIM—powerful, fast, and operationally risky.</p></div><div></div><div><div><div><span>Published <span title="April 7, 2026 at 7:20 AM">Apr 07, 2026</span></span></div><span>Version 1.0</span></div></div><div><div><div><div><a href="https://techcommunity.microsoft.com/tag/audit?nodeId=board%3Amicrosoft-security-blog"><span>audit</span></a></div><div><a href="https://techcommunity.microsoft.com/tag/azure?nodeId=board%3Amicrosoft-security-blog"><span>azure</span></a></div><div><a href="https://techcommunity.microsoft.com/tag/azure%20security%20center?nodeId=board%3Amicrosoft-security-blog"><span>azure security center</span></a></div><div><a href="https://techcommunity.microsoft.com/tag/cloud%20security?nodeId=board%3Amicrosoft-security-blog"><span>cloud security</span></a></div><div><a href="https://techcommunity.microsoft.com/tag/compliance?nodeId=board%3Amicrosoft-security-blog"><span>compliance</span></a></div><div><a href="https://techcommunity.microsoft.com/tag/compliance%20management?nodeId=board%3Amicrosoft-security-blog"><span>compliance management</span></a></div><div><a href="https://techcommunity.microsoft.com/tag/compliance%20manager?nodeId=board%3Amicrosoft-security-blog"><span>compliance manager</span></a></div><div><a href="https://techcommunity.microsoft.com/tag/data%20loss%20prevention?nodeId=board%3Amicrosoft-security-blog"><span>data loss prevention</span></a></div><div><a href="https://techcommunity.microsoft.com/tag/email%20%26%20collaboration%20security?nodeId=board%3Amicrosoft-security-blog"><span>Email &amp; Collaboration Security</span></a></div><div><a href="https://techcommunity.microsoft.com/tag/email%20security?nodeId=board%3Amicrosoft-security-blog"><span>email security</span></a></div></div></div><div><div><div><span>Like</span><div></div></div><div><span>Comment</span></div></div></div></div><article><div><a href="https://techcommunity.microsoft.com/users/ashwinijwaghmare7/2472096"><span><img alt="ashwinijwaghmare7's avatar" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/dS0yNDcyMDk2LWZJeHVyTQ?image-coordinates=0%2C233%2C2268%2C2502&amp;image-dimensions=50x50"/></span></a><div><div><div><a href="https://techcommunity.microsoft.com/users/ashwinijwaghmare7/2472096">ashwinijwaghmare7</a><div><div><img alt="Icon for Microsoft rank" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/cmstNC05WEo0blc?image-dimensions=100x16&amp;constrain-image=true"/><span><span>Microsoft</span></span></div></div></div><div>Joined <!-- -->May 14, 2024</div></div><div>Send Message</div><div><a href="https://techcommunity.microsoft.com/users/ashwinijwaghmare7/2472096">View Profile</a></div></div></div><div><a href="https://techcommunity.microsoft.com/category/microsoft-security/blog/microsoft-security-blog"><div></div></a><div><div><a href="https://techcommunity.microsoft.com/category/microsoft-security/blog/microsoft-security-blog"><span>Microsoft Security Community Blog </span></a><div>Follow this blog board to get notified when there's new activity</div></div><div></div></div></div></article></div></section></article></div></div><div><div><span>Sign in to reply</span></div></div></div></div><div><article><section></section></article></div></div></div></div></section><section><div><div><div></div><div><div><article><section></section></article></div></div></div></div></section></article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

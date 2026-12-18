@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FinOps for agents: Loop limits, tool-call caps and the new unit economics of agentic SaaS · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/10-production-and-operations/finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>FinOps for agents: Loop limits, tool-call caps and the new unit economics of agentic SaaS</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/10-production-and-operations/finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics.html" class="btn">返回中文详读</a><a href="https://www.infoworld.com/article/4138748/finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics-of-agentic-saas.html">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<div>
+<div>
+<div><p><br/></p></div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<img alt="Nikhil Mungel" loading="lazy" src="https://www.infoworld.com/wp-content/uploads/2026/03/12023-0-40785100-1772445704-author_photo_Nikhil-Mungel_1772200092-1.png?w=150"/> </div>
+</div>
+<div>
+<div>
+				by									<a href="https://www.infoworld.com/profile/nikhil-mungel/">Nikhil Mungel</a>
+</div>
+<div>
+<span>Contributor</span>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<ul><li>
+<i></i>
+</li><li>
+<i></i>
+</li><li>
+<i></i>
+</li><li>
+<i></i>
+</li><li>
+<i></i>
+</li><li>
+<i></i>
+</li><li>
+<i></i>
+</li></ul> </div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<h1>FinOps for agents: Loop limits, tool-call caps and the new unit economics of agentic SaaS</h1>
+<div>
+<div>
+<span>opinion</span>
+</div>
+<div>
+<span>Mar 2, 2026</span><span>10 mins</span></div>
+</div>
+<div>
+<div>
+<ul>
+<li>
+<i></i>
+</li><li>
+<i></i>
+</li><li>
+<i></i>
+</li><li>
+<i></i>
+</li><li>
+<i></i>
+</li><li>
+<i></i>
+</li><li>
+<i></i>
+</li> </ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<article id="post-4138748">
+<section>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<? if ( !emtpy($headline_subheadline ) ) : ?>
+<h2>
+				Ship an AI agent without loop limits and cost guardrails, and your cloud bill becomes the real product demo.			</h2>
+<? endif; ?>
+<p></p>
+</div>
+<div>
+<figure>
+<div>
+<img alt="Project costs" loading="lazy" src="../media/7a011709f838151175.jpg"/> </div>
+<div>
+							Credit: 															Shutterstock/ thanmano													</div>
+</figure>
+</div>
+</div>
+</div>
+<div id="remove_no_follow"><?xml encoding="utf-8" ?><div>
+<div>
+<div>
+<p>The first time my team shipped an agent into a real SaaS workflow, the product demo looked perfect. The production bill did not. A small percentage of sessions hit messy edge cases, and our agent responded the way most agents do: it tried harder. It re-planned, re-queried, re-summarized and retried tool calls. Users saw a slightly slower response, and finance saw a step-change in variable spend.</p>
+<p>That week changed how we think about agent design. In agentic SaaS, cost is a reliability metric. Loop limits and tool-call caps protect your margin.</p>
+<p>I call this discipline FinOps for Agents: a practical way to govern loops, tools and model spend so your gross margin survives contact with real customers. I have found progress comes from putting product, engineering and finance in the same room, replaying agent traces and agreeing on guardrails that define the user experience.</p>
+</div>
+</div>
+</div><!-- @@AD gpt-leaderboardmainbod-1 PRE @@--><div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><!-- @@AD gpt-leaderboardmainbod-1 POST @@--><div>
+<div>
+<div>
+<h2>Why does FinOps look different for agentic SaaS?</h2>
+<p>Measuring the Cost of Goods Sold (COGS) for classic SaaS is well known: compute, storage, third‑party services and support. Agentic SaaS adds a new axis: cognition. Every plan, reflection step, retrieval pass and tool call burns tokens and ambiguity often pushes agents to do more work to resolve it.</p>
+<p>FinOps practitioners are increasingly treating AI as its own cost domain. The <a href="https://www.finops.org/wg/finops-for-ai-overview/">FinOps Foundation highlights</a> token-based pricing, cost-per-token and cost-per-API-call tracking and anomaly detection as core practices for managing AI spend.</p>
+<p>Seat count still matters, yet I have watched two customers with the same licenses generate a 10X difference in inference and tool costs because one had standardized workflows and the other lived in exceptions. If you ship agents without a cost model, your cloud invoice quickly becomes the lesson plan.</p>
+<div id="hello-bar-1"></div></div>
+</div>
+</div><!-- @@AD gpt-leaderboardmainbod-2 PRE @@--><div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><!-- @@AD gpt-leaderboardmainbod-2 POST @@--><div>
+<div>
+<div>
+<h2>The agentic COGS stack</h2>
+<p>As head of AI R&amp;D, I spend a lot of time with architects and CTOs, and the conversation almost always lands on a COGS breakdown that mirrors the agent’s architecture:</p>
+<ol>
+<li><strong>Model inference:</strong> Tokens across planner/executor/verifier calls, usually the largest contributor to COGS of agentic software</li>
+<li><strong>Tools and side effects:</strong> Paid APIs (e.g., web search), per-record automation fees, retries and idempotent write safeguards.</li>
+<li><strong>Orchestration runtime:</strong> Workers, queues, state storage and sandboxed execution for code and documents.</li>
+<li><strong>Memory and retrieval:</strong> Embeddings, vector storage, index refresh and context-building or summarization checkpoints.</li>
+<li><strong>Governance and observability:</strong> Tracing, evaluation suites, safety filters and audit retention.</li>
+<li><strong>Humans in the loop:</strong> Review time, escalations and support load created by agent mistakes.</li>
+</ol>
+<h2>How does FinOps help standardize unit economics when outcomes span actions, workflows and tasks?</h2>
+<p><a href="https://www.reuters.com/business/over-40-agentic-ai-projects-will-be-scrapped-by-2027-gartner-says-2025-06-25/">Gartner has cautioned</a> that cost pressure can derail agentic programs, which makes unit economics a delivery requirement.</p>
+<p>When it comes to most SaaS products, customers don’t buy raw tokens; instead, they buy progress toward completing their work, e.g., cases resolved, pipelines updated, reports produced or exceptions handled. Unit economics becomes actionable when we measure at the boundary where that value is delivered, and that boundary expands as your agentic SaaS matures: from answers in the UI, to a single approved operation, to a multi-step process and eventually to a recurring responsibility the agent runs end-to-end. In the following table, we lay out this structure and the corresponding unit metric and outcome to meter at each level of scope.</p>
+</div>
+</div>
+</div><!-- @@AD gpt-leaderboardmainbod-3 PRE @@--><div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><!-- @@AD gpt-leaderboardmainbod-3 POST @@--><div>
+<div>
+<div>
+<h2>Where to meter: Actions, workflows and tasks</h2>
+<figure><div><div class="table-wrap"><table><tbody><tr><td><strong>Scope of integration</strong></td><td><strong>What it means</strong></td><td><strong>Example</strong></td><td><strong>Unit economics</strong></td><td><strong>What outcomes to meter</strong></td></tr><tr><td><strong>Assistance</strong></td><td>The user asks, AI answers. No integration.</td><td><em>“Brief me on Acme: last touchpoints, open opp status and the next best step.”</em></td><td>Cost per query.</td><td>Seats.</td></tr><tr><td><strong>Wrap an action</strong></td><td>AI proposes one operation. Users generally approve or decline.</td><td><em>“Update this opportunity to Proposal, set the close date to Feb 15 and create a follow-up task.”</em></td><td>Cost per approved action.</td><td>Actions executed.</td></tr><tr><td><strong>Wrap a workflow</strong></td><td>AI assists across a multi-step process.</td><td><em>“When a new inbound lead arrives, enrich it, score fit, route to the right rep and start the first-touch sequence.”</em></td><td>Cost per workflow.</td><td>Workflows completed.</td></tr><tr><td><strong>Wrap a task</strong></td><td>AI owns a recurring responsibility.</td><td><em>“Run weekly pipeline hygiene end-to-end: fix missing fields, merge duplicates, advance stale stages and only ask me about exceptions.”</em></td><td>Cost per run.</td><td>Tasks × frequency, hours saved</td></tr></tbody></table></div> </div></figure>
+<h2>The FinOps metric product and finance agree on: CAPO, the cost-per-accepted-outcome</h2>
+<p>In early pilots, teams obsess over token counts. However, for a scaled agentic SaaS running in production, we need one number that maps directly to value: Cost-per-Accepted-Outcome (CAPO). CAPO is the fully loaded cost to deliver one accepted outcome for a specific workflow.</p>
+<p>The phrase “accepted outcome” matters. A run that completes quickly and produces the wrong answer still consumes tokens, retrieval and tool calls. I define acceptance as a concrete quality gate: automated validation, a user “Apply” click or a downstream success signal such as “case not reopened in 7 days.”</p>
+<p><a href="https://www.forrester.com/report/a-blueprint-for-optimizing-your-cloud-costs-with-finops/RES189027">Forrester’s FinOps research highlights</a> the importance of operating-model maturity and step-by-step practice building for cost optimization for agentic software.</p>
+<div id="hello-bar-2"></div></div>
+</div>
+</div><!-- @@AD gpt-leaderboardmainbod-4 PRE @@--><div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><!-- @@AD gpt-leaderboardmainbod-4 POST @@--><div>
+<div>
+<div>
+<p>We calculate CAPO per workflow and per segment, then watch the distribution, not just the average. Median tells us where the product feels efficient. P95 and P99 tell us where loops, retries and tool storms are hiding.</p>
+<p>Note, failed runs belong in CAPO automatically since we treat the numerator as total fully loaded spend for that workflow (accepted + failed + abandoned + retried) and the denominator as accepted outcomes only, so every failure is “paid for” by the successes.</p>
+<p>Tagging each run with an outcome state (accepted, rejected, abandoned, timeout, tool-error) and attributing its cost to a failure bucket allows us to track Failure Cost Share (failed-cost ÷ total-cost) alongside CAPO and see whether the problem is acceptance rate, expensive failures or retry storms.</p>
+</div>
+</div>
+</div><!-- @@AD gpt-leaderboardmainbod-5 PRE @@--><div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><!-- @@AD gpt-leaderboardmainbod-5 POST @@--><div>
+<div>
+<div>
+<p>These metrics naturally translate to measurable targets that inference engineering teams can rally behind.</p>
+<h2>Which budget guardrails keep FinOps off your back?</h2>
+<p>A well-designed agent has a budget contract the way a well-run service has an SLO. I encode that contract in five guardrails, enforced at the gateway where every model and tool call flows:</p>
+<ul>
+<li><strong>Loop/step limit</strong>: Cap planning, reflection and verification cycles. Escalate or ask a clarifying question when hit.</li>
+<li><strong>Tool-call cap</strong>: Cap total paid actions per run, with stricter sub‑caps for expensive tools like search and long-running automations.</li>
+<li><strong>Token budget</strong>: Enforce a per‑run token ceiling across calls and summarize history instead of re-sending transcripts.</li>
+<li><strong>Wall‑clock timeout</strong>: Keep interactive flows snappy and push long work into explicit background jobs with status updates.</li>
+<li><strong>Tenant budgets and concurrency</strong>: Limit blast radius with per‑tenant caps and anomaly alerts. CSPs like AWS have vastly improved</li>
+<li><strong>Tenant budgets and concurrency</strong>: Limit blast radius with per-tenant caps and FinOps anomaly alerts. CSPs like AWS have <a href="https://aws.amazon.com/blogs/aws-cloud-financial-management/aws-cloud-financial-management-key-reinvent-2025-launches-to-transform-your-finops-practice/">announced vastly improved Cost Anomaly Detection</a> for inference services at re:Invent in December 2025.</li>
+</ul>
+<h2>How can interaction design and user experience drive FinOps savings?</h2>
+<p>Most FinOps savings come from architecture and interaction design, not from arguing over pennies per million tokens.</p>
+</div>
+</div>
+</div><!-- @@AD gpt-leaderboardmainbod-6 PRE @@--><div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><!-- @@AD gpt-leaderboardmainbod-6 POST @@--><div>
+<div>
+<div>
+<p>“Having comprehensive evals allows you to compare your product performance across LLMs and guide what LLMs you can use. The biggest cost saver is defaulting to the smallest possible model for data analysis while maintaining performance and accuracy, while still allowing customers to override and select the model of their choice,” says Geoffrey Hendrey, CEO of AlertD.</p>
+<p>Three patterns consistently flatten the cost curve for us:</p>
+<ul>
+<li><strong>Separate planning from execution</strong>. A planner can be context‑heavy and cheap, whereas an executor can be tool‑constrained and action‑oriented. This reduces <em>“thinking while acting”</em> loops and makes retries easier to reason about.</li>
+<li><strong>Route work to the smallest capable model</strong>. Extraction, validation and routing succeed with smaller models when you use structured outputs. Reserve larger models for synthesis and edge cases that fail validation.</li>
+<li><strong>Make tools idempotent and cacheable</strong>. Add idempotency keys to every write. Cache repeated reads inside a run. Tool-call caps become practical when retries stay safe.</li>
+</ul>
+<h2>Premium lane: Pricing that keeps your agent profitable</h2>
+<p>I expect many teams to keep seat-based pricing because procurement teams understand it. Predictable margin comes from attaching explicit entitlements to those seats and creating a controlled premium lane for expensive behavior.</p>
+</div>
+</div>
+</div><!-- @@AD gpt-leaderboardmainbod-7 PRE @@--><div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><!-- @@AD gpt-leaderboardmainbod-7 POST @@--><div>
+<div>
+<div>
+<ul>
+<li><strong>Seats plus allowances:</strong> Bundle a monthly budget of agent runs or action credits. Throttle or upsell when exceeded.</li>
+<li><strong>Usage add‑ons:</strong> Sell metered AI as a separate SKU so power users fund their own tail behavior. Tread with caution here as you don’t want to add friction to adoption.</li>
+<li><strong>Premium lane policy:</strong> Reserve premium models for high‑stakes tasks or failed validation paths, backed by a paid tier. Make sure deployments used for demos are on the paid tier.</li>
+</ul>
+<h2>How does FinOps mature from cost visibility to ROI?</h2>
+<p>As you mature, pricing shifts from bundled access to outcomes that map directly to customer value.</p>
+<div id="nativo-1"></div>
+<p>FinOps focus shifts in parallel from adoption-driven cost volatility to unit economics, acceptance integrity and forecastable margin.</p>
+<figure><div><div class="table-wrap"><table><tbody><tr><td><strong>Maturity level</strong></td><td><strong>What you sell to customers</strong></td><td><strong>What FinOps cares about</strong></td><td><strong>What can go wrong</strong></td></tr><tr><td><strong>Seat-bundled</strong></td><td>“Agents are included with the license.”</td><td>Gross margin volatility by adoption, cohort and workflow mix.</td><td>A few heavy workflows or tenants quietly dominate spend and there’s no clean lever to price, throttle or forecast it.</td></tr><tr><td><strong>Credits-based</strong></td><td>“You get X credits/month to spend on agent work and you can buy more as needed.”</td><td>Whether credit price covers costs, how many go unused, how often customers buy overages</td><td>Credits fail as a budgeting tool if different workflows consume credits unpredictably and surprises customers</td></tr><tr><td><strong>Workflow metering</strong></td><td>“You pay per workflow type (research, triage, enrichment, etc.).”</td><td>What each workflow costs per accepted outcome (CAPO), how often it succeeds and where the expensive outliers come from.</td><td>You ship a great meter and a weak value narrative, so procurement treats it as arbitrary fees and pushes for discounts.</td></tr><tr><td><strong>Outcome-linked</strong></td><td>“You pay when the outcome is accepted and delivered.”</td><td>Credits fail as a budgeting tool if different workflows consume credits unpredictably and surprise customers</td><td>Incentives shift to “passing the gate,” and borderline outcomes create disputes, churn risk and perverse product behavior.</td></tr><tr><td><strong>Value-based contracts</strong></td><td>“We guarantee a business result with predictable unit economics.”</td><td>Whether contracted outcomes can be delivered at the target margin, with reliable forecasts</td><td>You sign outcome promises without enforcement and operational controls, then deliver more work than you can profitably price.</td></tr></tbody></table></div> </div></figure>
+<h2>A practical 30-60-90 day FinOps plan for agentic SaaS</h2>
+<ul>
+<li><strong>0-30 days</strong>: Choose 3-5 high-volume workflows, define explicit acceptance gates and log every run with a unique ID tied to the tenant and workflow so you can trace cost and quality end-to-end.</li>
+<li><strong>31-60 days:</strong> Add routing and validation cascades, cache retrieval and tool outputs and harden tools with schemas, timeouts and idempotency keys.</li>
+<li><strong>61-90 days:</strong> Align pricing with entitlements, set anomaly alerts with an on‑call playbook and review CAPO and tail spend every month.</li>
+</ul>
+<p><strong>This article is published as part of the Foundry Expert Contributor Network.<br/></strong><a href="https://www.infoworld.com/expert-contributor-network/"><strong>Want to join?</strong></a></p>
+</div>
+</div>
+</div><!-- @@AD gpt-leaderboardmainbod-8 PRE @@--><div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><!-- @@AD gpt-leaderboardmainbod-8 POST @@--><div>
+<div>
+<div></div></div></div></div><div>
+<div>
+<div><span><a href="https://www.infoworld.com/software-as-a-service/">SaaS</a></span><span><a href="https://www.infoworld.com/cloud-computing/">Cloud Computing</a></span><span><a href="https://www.infoworld.com/cloud-management/">Cloud Management</a></span><span><a href="https://www.infoworld.com/artificial-intelligence/">Artificial Intelligence</a></span><span><a href="https://www.infoworld.com/it-leadership/">IT Leadership</a></span><span><a href="https://www.infoworld.com/software-development/">Software Development</a></span></div></div></div><div id="newsletter-end-wrapper"><div><div><div id="newsletter-end"></div></div></div></div> </div>
+</div>
+</div>
+<div id="rightrail-wrapper">
+<div>
+<div>
+<div>
+<div>
+<div><div><div></div></div></div>
+</div>
+</div>
+</div> </div>
+</div>
+<div id="second-rightrail-wrapper">
+<div>
+<div>
+<div>
+<div>
+<div><div><div></div></div></div>
+</div>
+</div>
+</div> </div>
+</div>
+</div>
+</section>
+</article>
+<div>
+<div>
+<div>
+<article>
+<figure><img alt="Nikhil Mungel" loading="lazy" src="https://www.infoworld.com/wp-content/uploads/2026/03/12023-0-40785100-1772445704-author_photo_Nikhil-Mungel_1772200092-1-256x256.png"/></figure> <div>
+<div>
+<p>by <strong><a href="https://www.infoworld.com/profile/nikhil-mungel/">Nikhil Mungel</a></strong></p>
+<p>
+<span>Contributor</span> </p>
+</div>
+<div><ol><li><a href="https://www.linkedin.com/in/nikhilmungel/"><i></i><span>LinkedIn</span></a></li><li><a href="https://www.infoworld.com/profile/nikhil-mungel/feed/"></a></li></ol></div>
+<div>
+<p>Nikhil Mungel is based in San Francisco, where he has been building distributed systems and AI teams at SaaS companies for over 15 years. His background spans AI, observability platforms, developer ec... <a href="https://www.infoworld.com/profile/nikhil-mungel/">Read full bio</a></p>
+</div>
+</div>
+</article>
+</div>
+</div>
+</div>
+<section><div><div><div>
+<h2>Show me more</h2><div><span>Popular</span><span>Articles</span><span>Videos</span></div>
+</div><div><div><div><a href="https://www.infoworld.com/article/4262845/database-security-is-now-a-continuous-engineering-problem-not-just-a-patching-exercise-says-broadcom.html"><div>
+<div>
+<span>news</span> </div> <h3>Database security is now a continuous engineering problem, not just a patching exercise, says Broadcom</h3> <div><span>By Taryn Plumb</span></div><div><span>Dec 17, 2026</span><span>9 mins</span></div>
+<div><span><span>Databases</span></span><span><span>Patch Management Software</span></span><span><span>Security Software</span></span></div></div>
+<div><img alt="Image" loading="lazy" src="https://www.infoworld.com/wp-content/uploads/2026/08/4216658-0-39939100-1788222837-broadcom-sign-100944999-orig.jpg?quality=50&amp;strip=all&amp;w=375"/></div>
+</a>
+</div><div><a href="https://www.infoworld.com/article/4262624/redis-breach-exposes-customer-backups-and-ci-cd-secrets-across-github-repos-2.html"><div>
+<div>
+<span>news</span> </div> <h3>Redis breach exposes customer backups and CI/CD secrets across GitHub repos</h3> <div><span>By Gyana Swain</span></div><div><span>Dec 17, 2026</span><span>4 mins</span></div>
+<div><span><span>Cyberattacks</span></span><span><span>Data Breach</span></span><span><span>GitHub</span></span></div></div>
+<div><img alt="Image" loading="lazy" src="https://www.infoworld.com/wp-content/uploads/2026/12/4262624-0-96037900-1797518726-shutterstock_1523564426.jpg?quality=50&amp;strip=all&amp;w=444"/></div>
+</a>
+</div><div><a href="https://www.infoworld.com/article/4261770/bex-attackers-abuse-github-actions-logs-to-steal-cloud-secrets-2.html"><div>
+<div>
+<span>news</span> </div> <h3>Bex attackers abuse GitHub Actions logs to steal cloud secrets</h3> <div><span>By Shweta Sharma</span></div><div><span>Dec 16, 2026</span><span>4 mins</span></div>
+<div><span><span>Cloud Security</span></span><span><span>Cyberattacks</span></span><span><span>GitHub</span></span></div></div>
+<div><img alt="Image" loading="lazy" src="https://www.infoworld.com/wp-content/uploads/2026/10/4241474-0-75424900-1793156070-Prompt-Injektionen-bei-GitHub-Duo-verbreiten-Schadcode.jpg?quality=50&amp;strip=all&amp;w=444"/></div>
+</a>
+</div><div><a href="https://www.infoworld.com/video/4261977/what-gta-vi-can-teach-us-about-making-good-software.html"><div>
+<div>
+<span>video</span> </div> <h3>What GTA VI can teach us about making good software</h3> <div><span></span></div><div><span>Dec 16, 2026</span><span>5 mins</span></div>
+<div><span><span>Software Development</span></span></div></div>
+<div><img alt="Image" loading="lazy" src="https://www.infoworld.com/wp-content/uploads/2026/12/4261977-0-85290700-1797443543-youtube-thumbnail-Vykb0AHG_sY.jpg?quality=50&amp;strip=all&amp;w=444"/></div>
+</a>
+</div><div><a href="https://www.infoworld.com/video/4258591/now-what-nvidia.html"><div>
+<div>
+<span>video</span> </div> <h3>Now what, Nvidia?</h3> <div><span></span></div><div><span>Dec 9, 2026</span><span>5 mins</span></div>
+<div><span><span>Generative AI</span></span></div></div>
+<div><img alt="Image" loading="lazy" src="https://www.infoworld.com/wp-content/uploads/2026/12/4258591-0-75195400-1796830163-youtube-thumbnail-a6f0Y0fknbc.jpg?quality=50&amp;strip=all&amp;w=444"/></div>
+</a>
+</div><div><a href="https://www.infoworld.com/video/4255845/is-software-becoming-inherently-disposable.html"><div>
+<div>
+<span>video</span> </div> <h3>Is software becoming inherently disposable?</h3> <div><span></span></div><div><span>Dec 2, 2026</span><span>7 mins</span></div>
+<div><span><span>Generative AI</span></span></div></div>
+<div><img alt="Image" loading="lazy" src="https://www.infoworld.com/wp-content/uploads/2026/12/4255845-0-75949300-1796233124-youtube-thumbnail-0iL9XN684sQ.jpg?quality=50&amp;strip=all&amp;w=444"/></div>
+</a>
+</div></div></div></div></div></section> </article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

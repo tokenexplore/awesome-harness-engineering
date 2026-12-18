@@ -1,0 +1,24 @@
+{
+  "id": "eval-driven-development-build-and-evaluate-reliable-ai-agents",
+  "source_id": "430",
+  "title": "Eval-driven development: Build and evaluate reliable AI agents | Red Hat Developer",
+  "indexed_title": "Eval-Driven Development: Build and Evaluate Reliable AI Agents",
+  "source_url": "https://developers.redhat.com/articles/2026/03/23/eval-driven-development-build-evaluate-ai-agents",
+  "read_url": "https://developers.redhat.com/articles/2026/03/23/eval-driven-development-build-evaluate-ai-agents",
+  "module": "06-verification-and-evals",
+  "archive_date": "2026-12-18",
+  "author": "Michael Dawson",
+  "published": "2026-03-23",
+  "note": "06-verification-and-evals/eval-driven-development-build-and-evaluate-reliable-ai-agents.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://developers.redhat.com/sites/default/files/styles/article_floated/public/image3_128.png?itok=wi8nX5VR",
+      "alt": "对话评价的多种指标",
+      "file": "497a23ec27de73dc6b.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 27230
+}

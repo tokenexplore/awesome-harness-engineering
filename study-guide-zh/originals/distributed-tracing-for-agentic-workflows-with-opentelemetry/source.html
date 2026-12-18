@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Distributed tracing for agentic workflows with OpenTelemetry | Red Hat Developer · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/07-tracing-and-debugging/distributed-tracing-for-agentic-workflows-with-opentelemetry.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Distributed tracing for agentic workflows with OpenTelemetry | Red Hat Developer</h1><dl class="meta"><div><dt>作者</dt><dd>Fabio Massimo Ercoli</dd></div><div><dt>发布</dt><dd>2026-04-06</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/07-tracing-and-debugging/distributed-tracing-for-agentic-workflows-with-opentelemetry.html" class="btn">返回中文详读</a><a href="https://developers.redhat.com/articles/2026/04/06/distributed-tracing-agentic-workflows-opentelemetry">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<div>
+<div>
+<div></div>
+</div>
+<div>
+<div id="block-rhdp2-content--2">
+<div>
+<div id="rhd-article">
+<div>
+<div>
+<div>
+<h1 id="developer-materials"><span>Distributed tracing for agentic workflows with OpenTelemetry</span>
+</h1>
+<h3>Implement production-grade distributed tracing for multi-agent AI systems using OpenTelemetry</h3>
+<div>
+<div>
+<div>
+<div>April 6, 2026</div>
+</div>
+<div>
+<span></span>
+<div>
+<span>
+<span>
+<a href="https://developers.redhat.com/author/fabio-massimo-ercoli">Fabio Massimo Ercoli</a>
+</span>
+</span>
+</div>
+</div>
+</div>
+<dl>
+<dt>Related topics:</dt>
+<dd><a href="https://developers.redhat.com/topics/ai-ml">Artificial intelligence</a><a href="https://developers.redhat.com/topics/observability">Observability</a><a href="https://developers.redhat.com/topics/python">Python</a></dd>
+</dl>
+<dl>
+<dt>Related products:</dt>
+<dd><a href="https://developers.redhat.com/taxonomy/term/37288">Red Hat AI</a><a href="https://developers.redhat.com/products/red-hat-openshift-ai/overview">Red Hat OpenShift AI</a><a href="https://developers.redhat.com/products/openshift/overview">Red Hat OpenShift</a></dd>
+</dl>
+</div>
+</div>
+<div>
+<div>
+<div>
+<span>
+
+                  Table of contents:
+                  <span id="toc-dropdown-active-section"></span>
+</span>
+<span>
+</span>
+<div>
+<ul></ul>
+</div>
+</div>
+</div>
+<div>
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN" "http://www.w3.org/TR/REC-html40/loose.dtd">
+
+<p>Agentic applications often involve complex interactions between routing agents, specialist agents, knowledge bases, Model Context Protocol (MCP) servers, and external systems. This complexity makes debugging in production difficult without clear visibility. A multi-agent AI system involves complex interactions between these components and requires end-to-end visibility through distributed tracing, as shown in Figure 1.</p><figure>
+<figure>
+<a href="https://developers.redhat.com/sites/default/files/tracing-schema.png"><img alt="Tracing Schema" loading="lazy" src="../media/2ba98ba58f7364a8cc.png"/>
+</a>
+</figure>
+<figcaption>Figure 1: Interaction between agentic application components and distributed tracing.</figcaption>
+</figure>
+<p>In this blog post, I will show you a practical way to set up distributed tracing for an agentic workflow, based on lessons learned while developing the <a href="https://github.com/rh-ai-quickstart/it-self-service-agent">it-self-service-agent</a> AI quickstart. You will learn how to configure OpenTelemetry to track requests end-to-end across application workloads, MCP servers, and Llama Stack.</p><h2>About AI quickstarts</h2><p>AI quickstarts are a catalog of ready-to-run industry-specific use cases for your <a href="https://developers.redhat.com/products/red-hat-ai">Red Hat AI</a> environment. These AI quickstarts provide a fast, hands-on way to see how AI powers solutions on reliable, open source infrastructure. To learn more, read <a href="https://www.redhat.com/en/blog/introducing-ai-quickstarts">AI quickstarts: An easy and practical way to get started with Red Hat AI</a>.</p><p>This is the sixth post in a series covering what we learned while developing the it-self-service-agent AI quickstart. Catch up on the previous parts in the series:</p><ul><li>Part 1: <a href="https://developers.redhat.com/articles/2026/01/26/ai-quickstart-self-service-agent-it-process-automation">AI quickstart: Self-service agent for IT process automation</a></li><li>Part 2: <a href="https://developers.redhat.com/articles/2026/02/09/self-service-ai-agent-slack-email-servicenow">AI meets you where you are: Slack, email &amp; ServiceNow</a></li><li>Part 3: <a href="https://developers.redhat.com/articles/2026/02/23/prompt-engineering-big-vs-small-prompts-ai-agents">Prompt engineering: Big vs. small prompts for AI agents</a></li><li>Part 4: <a href="https://developers.redhat.com/articles/2026/03/09/automate-ai-agents-responses-api-llama-stack">Automate AI agents with the Responses API in Llama Stack</a></li><li>Part 5: <a href="https://developers.redhat.com/articles/2026/03/23/eval-driven-development-build-evaluate-ai-agents">Eval-driven development: Build and evaluate reliable AI agents</a></li><li><strong>Part 6: Distributed tracing for agentic workflows with OpenTelemetry</strong></li><li>Part 7: <a href="https://developers.redhat.com/articles/2026/04/21/3-lessons-building-reliable-servicenow-ai-integrations">3 lessons for building reliable ServiceNow AI integrations</a></li><li>Part 8: <a href="https://developers.redhat.com/articles/2026/05/04/guardrails-enterprise-safety-shields-llama-stack">Guardrails: Enterprise safety shields with Llama Stack</a></li><li>Part 9: <a href="https://developers.redhat.com/articles/2026/05/18/ci-cd-delivery-agentic-ai">Deploy with confidence: Continuous integration and continuous delivery for agentic AI</a></li></ul><h2>Distributed tracing for agentic workloads</h2><p>In the first part of this article, I will explain how to produce tracing spans from application workloads using a remote OpenTelemetry collector. Then, we will explore ways to configure the tracing infrastructure on <a href="https://developers.redhat.com/products/openshift/overview">Red Hat OpenShift</a>.</p><p>This post uses OpenTelemetry version 1.37.0, though other versions may work. For more information on the standard, see the <a href="https://opentelemetry.io/">OpenTelemetry page.</a> The examples in this post use Python, but OpenTelemetry libraries are available for most popular programming languages.</p><h2>What is OpenTelemetry?</h2><p>OpenTelemetry is an open source observability framework. It provides a unified set of APIs, libraries, and instrumentation to capture distributed traces, metrics, and logs. It emerged from the merger of OpenTracing and OpenCensus in 2019 and is now the industry standard for application observability.</p><p>OpenTelemetry provides several advantages:</p><ul><li><strong>Vendor neutrality</strong>: Instrument code once and export telemetry data to any compatible backend, such as Jaeger, Tempo, or Zipkin.</li><li><strong>Broad language support</strong>: Official SDKs are available for most major programming languages, including Python, Java, Go, and JavaScript.</li><li><strong>Automatic instrumentation</strong>: Many popular frameworks and libraries offer auto-instrumentation, reducing the amount of custom code needed.</li><li><strong>Context propagation</strong>: Built-in mechanisms maintain trace context across service boundaries. This is essential for distributed systems.</li><li><strong>Active ecosystem</strong>: Strong community support, regular updates, and backing from major cloud providers and observability vendors</li></ul><p>Distributed tracing is essential for agentic applications. These architectures often involve routing agents, specialist agents, LLM inference, MCP servers, and external integrations. OpenTelemetry helps you trace requests across these different components. You can correlate spans to understand the execution flow and find performance bottlenecks.</p><h2>Context propagation</h2><p>The <a href="https://github.com/rh-ai-quickstart/it-self-service-agent">it-self-service-agent</a> AI quickstart demonstrates a realistic production architecture for agentic applications. It consists of multiple loosely coupled services that communicate via events. Understanding how requests flow through this system enables effective observability.</p><h3>Architecture components</h3><p>The AI quickstart deploys these main components:</p><ul><li><strong>Request manager</strong>: The central entry point that normalizes incoming requests from multiple channels (Slack, email, command-line interface, webhooks, web UI) into a standardized format.</li><li><strong>Agent service</strong>: The AI orchestration engine that routes requests between a routing agent and specialist agents.</li><li><strong>Integration dispatcher</strong>: Handles bidirectional communication with external channels, routing agent responses back to users via their original communication channel.</li><li><strong>Llama Stack</strong>: Provides LLM inference endpoints for agent reasoning. It also manages tool calling, function execution, and vector database operations for knowledge base retrieval.</li><li><strong>MCP servers</strong>: Model Context Protocol servers provide tools for integrating with external systems.</li><li><strong>Eventing layer</strong>: Routes CloudEvents between services.</li></ul><h3>The challenge of distributed tracing</h3><p>In this architecture, a single user request moves across several service boundaries at different times:</p><ol><li>When a user sends a message through Slack, the integration dispatcher receives a webhook and forwards it to the request manager.</li><li>The request manager creates or updates a session and publishes a CloudEvent.</li><li>The eventing layer routes this event to the agent service, which processes the request.</li><li>During this process, the agent service might query a knowledge base, call an MCP server, or request inference from the Llama Stack.</li><li>Finally, the agent service publishes a response CloudEvent. The eventing layer routes this response back to the integration dispatcher, which sends it to the user on Slack.</li></ol><p>Without context propagation, each service creates isolated, disconnected spans. You might see individual operations in a tracing backend, but you lose the <em>causal relationships</em> that show which operations triggered specific downstream calls.</p><h3>How context propagation works</h3><p>OpenTelemetry solves this using the <a href="https://www.w3.org/TR/trace-context/">W3C Trace Context</a> standard for trace context propagation. Each trace is assigned a unique trace ID that remains constant across all services involved in processing that request. When calls cross service boundaries, the request carries the trace context. This context includes the trace ID and parent span ID in the format <code>version-traceid-spanid-sampled</code>. This allows downstream services to continue the trace instead of starting a new one.</p><p>The following example shows a trace and span ID injected as an HTTP header:</p><pre><code>    traceparent: 00-1e9a84a8c5ae45c30b1305a0f41ed275-215435bcec6efa72-00</code></pre><p>The propagation mechanism works through a simple extract-and-inject pattern:</p><ul><li><strong>Extract</strong>: When a service receives a request, it pulls the trace context from the metadata.</li><li><strong>Inject</strong>: When that service makes an outbound call, it adds the current trace context to the request metadata. This allows the receiving service to continue the trace.</li></ul><p>This pattern ensures that when you view a trace in Jaeger or the OpenShift console, you see the complete request flow with defined parent-child relationships between spans, even across asynchronous service boundaries.</p><p>A typical trace shows all components correlated under a single trace ID. This includes the initial HTTP request, agent interactions, LLM inference calls, knowledge base queries, and MCP tool invocations.</p><h2>Instrumenting Llama Stack</h2><p>Llama Stack includes native OpenTelemetry support. Enabling tracing requires configuration only, with no custom instrumentation code. Once enabled, Llama Stack automatically produces spans for LLM inference requests, tool invocations, and vector database operations. These spans include attributes such as model names, token counts, and tool parameters.</p><p>For example, the default Llama Stack 0.2 configuration defines a telemetry component as follows:</p><pre><code>telemetry:
+  - provider_id: meta-reference
+    provider_type: inline::meta-reference
+    config:
+      sinks: ${env.TELEMETRY_SINKS:=console,sqlite,otel_trace}
+      service_name: {{ include "llama-stack.fullname" . }}
+      otel_exporter_otlp_endpoint: ${env.OTEL_EXPORTER_OTLP_ENDPOINT:=}</code></pre><p>Llama Stack 0.3.x uses a simpler configuration. You only need to set environment variables:</p><pre><code>env:
+  - name: OTEL_EXPORTER_OTLP_ENDPOINT
+    value: {{ .Values.otelExporter }}
+  - name: TELEMETRY_SINKS
+    value: console,sqlite,otel_trace</code></pre><h3>Tracing limitations with MCP servers</h3><p>In Llama Stack 0.2.x and 0.3.x, the span context does not automatically propagate from the Llama Stack server to the MCP servers during a Responses API call. You must manually inject the parent tracing context into the HTTP headers when Llama Stack calls an MCP server. Use the following method.</p><p><em>Adapted from </em><a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/main/agent-service/src/agent_service/langgraph/responses_agent.py"><em>agent-service/src/agent_service/langgraph/responses_agent.py</em></a><em>:</em></p><pre><code>from opentelemetry.propagate import inject
+# Prepare headers for MCP server request
+tool_headers = {}
+inject(tool_headers)
+logger.debug(
+    f"Injected tracing headers for MCP server {server_name}: {list(tool_headers.keys())}"
+)</code></pre><p>This results in an additional header in the MCP server configuration passed to the Responses API:</p><pre><code> [
+      {
+          "type": "mcp",
+          "server_label": "snow",
+          "server_url": "http://mcp-self-service-agent-snow:8000/mcp",
+          "require_approval": "never",
+          "headers": {
+              "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+              "tracestate": "",
+          }
+      }
+  ]</code></pre><h2>Auto-instrumentation: HTTP clients and FastAPI</h2><p>The <a href="https://github.com/rh-ai-quickstart/it-self-service-agent">it-self-service-agent</a> AI quickstart consists of several components. We added OpenTelemetry support to the components we built.</p><p>The OpenTelemetry spans you capture depend on the frameworks used in the components. For example, in the it-self-service-agent quickstart, most communication between workloads uses REST API calls. We want to capture these calls in our tracing, producing a span for each invocation while maintaining the causal relationships between them.</p><p>Use auto-instrumentation whenever a library supports it. For example, we used the <a href="https://pypi.org/project/opentelemetry-instrumentation-httpx/">OpenTelemetry instrumentation HTTPx</a> and <a href="https://opentelemetry-python-contrib.readthedocs.io/en/latest/instrumentation/fastapi/fastapi.html">OpenTelemetry FastAPI Instrumentation</a> libraries to instrument all REST server and client requests and responses within the AI quickstart. This approach produces spans for all calls without requiring custom code. These libraries also handle context propagation, so you do not need to pass context from parent calls to child calls manually.</p><p>In our project, we added these instrumentation libraries to all modules that use the frameworks, along with the base libraries for the OpenTelemetry APIs, SDK, and exporter.</p><p>The AI quickstart components use these dependencies:</p><p><em>Adapted from </em><a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/main/tracing-config/pyproject.toml"><em>tracing-config/pyproject.toml</em></a><em>:</em></p><pre><code>"opentelemetry-exporter-otlp-proto-http==1.37.0",
+"opentelemetry-instrumentation-httpx==0.58b0",
+"opentelemetry-api&gt;=1.37.0",
+"opentelemetry-sdk&gt;=1.37.0",
+"opentelemetry-instrumentation-fastapi&gt;=0.58b0"</code></pre><p>When using auto-instrumentation, define environment variables for the framework.</p><p>For example, in our project's auto-instrumented components, we set the following variables:</p><p><em>Adapted from </em><a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/main/helm/templates/_service-deployment.tpl"><em>helm/templates/_service-deployment.tpl</em></a><em>:</em></p><pre><code>ENV OTEL_SERVICE_NAME=${SERVICE_NAME}
+ENV OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED=true
+ENV OTEL_EXPORTER_OTLP_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT}</code></pre><p>The presence of <code>OTEL_EXPORTER_OTLP_ENDPOINT</code> programmatically configures the trace, span, and batch processors.</p><p>Propagate context when making calls across components. Use the following code to propagate context and maintain span correlation.</p><p><em>Adapted from </em><a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/main/tracing-config/src/tracing_config/auto_tracing.py"><em>tracing-config/src/tracing_config/auto_tracing.py</em></a><em>:</em></p><pre><code>from opentelemetry.propagate import set_global_textmap
+from opentelemetry.trace.propagation.tracecontext import TraceContextTextMapPropagator
+# Set up propagator
+set_global_textmap(TraceContextTextMapPropagator())</code></pre><p>Enable the HTTPX client auto-instrumentation.</p><p><em>Adapted from </em><a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/main/request-manager/src/request_manager/main.py"><em>request-manager/src/request_manager/main.py</em></a><em> and similar service main files:</em></p><pre><code># Set up instrumentations
+HTTPXClientInstrumentor().instrument()</code></pre><p>Finally, enable the FastAPI instrumentation.</p><p><em>Adapted from </em><a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/main/request-manager/src/request_manager/main.py"><em>request-manager/src/request_manager/main.py</em></a><em> and similar service main files:</em></p><pre><code>from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+# app is FastAPI instance
+FastAPIInstrumentor.instrument_app(app)</code></pre><h2>Manual instrumentation: MCP servers</h2><p>During development, we did not find a FastMCP auto-instrumentation library that met our requirements, so we used manual instrumentation to trace MCP server calls.</p><p>When using manual instrumentation, you must integrate manually created spans with automatically instrumented spans. The main task is maintaining trace context propagation. This ensures that manually created spans identify their parent spans and that child operations—such as automatically instrumented HTTP calls—continue the trace.</p><h3>Setting up manual instrumentation</h3><p>Initialize the OpenTelemetry tracer before creating spans manually. Perform this setup once during module initialization.</p><p><em>Adapted from </em><a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/main/mcp-servers/snow/src/snow/tracing.py"><em>mcp-servers/snow/src/snow/tracing.py</em></a><em>:</em></p><pre><code>from opentelemetry import trace
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+import os
+# Initialize tracer provider if not already initialized
+if not trace.get_tracer_provider():
+    provider = TracerProvider()
+    trace.set_tracer_provider(provider)
+# Configure OTLP exporter if endpoint is provided
+otel_endpoint = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT")
+if otel_endpoint:
+    otlp_exporter = OTLPSpanExporter(endpoint=otel_endpoint)
+    span_processor = BatchSpanProcessor(otlp_exporter)
+    trace.get_tracer_provider().add_span_processor(span_processor)
+# Get tracer for this service
+tracer = trace.get_tracer(__name__, "1.0.0")</code></pre><h3>Context extraction and span creation</h3><p>Next, we need to extract the parent trace context from incoming requests. This ensures that manually created spans appear as children of the parent span in the trace to maintain the relationship between operations.</p><p>When an MCP server receives a tool invocation request, HTTP headers transmit the trace context. As covered earlier, the W3C Trace Context standard specifies that trace context is carried in the <code>traceparent</code> header. Extract this context to use it as the parent when creating a span.</p><p><em>Adapted from </em><a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/main/mcp-servers/snow/src/snow/tracing.py"><em>mcp-servers/snow/src/snow/tracing.py</em></a><em>:</em></p><pre><code>from opentelemetry.propagate import extract
+from opentelemetry.trace import Status, StatusCode
+headers = ctx.request_context.headers
+# Convert headers to dict-like format expected by propagator
+# Normalize header keys to lowercase as traceparent is case-insensitive
+carrier = {k.lower(): v for k, v in dict(headers).items()}
+# Extract context from headers using the global propagator
+parent_context = extract(carrier)
+# Create span with parent context
+span_name = f"mcp.tool.{func.__name__}"
+with tracer.start_as_current_span(span_name, context=parent_context) as span:
+    # Set semantic attributes following OpenTelemetry conventions
+    span.set_attribute("mcp.tool.name", func.__name__)
+    span.set_attribute("mcp.server.name", server_name)
+    
+    # Record function arguments as attributes for debugging
+    for i, arg in enumerate(args):
+        span.set_attribute(f"mcp.tool.arg.{i}", str(arg))  
+    for key, value in kwargs.items():
+        span.set_attribute(f"mcp.tool.param.{key}", str(value))
+    
+    try:
+        # Execute the tool function
+        # The span context will automatically propagate to any
+        # instrumented HTTP calls made within this function
+        result = func(*args, **kwargs) 
+        span.set_status(Status(StatusCode.OK))
+        return result
+    except Exception as e:
+        # Record the exception and set error status
+        span.record_exception(e)
+        span.set_status(Status(StatusCode.ERROR, str(e)))
+        raise</code></pre><h3>Additional considerations for manual instrumentation</h3><p>Follow these best practices to ensure your manual instrumentation is consistent and efficient.</p><h4>Span naming conventions</h4><p>Use consistent, hierarchical names that reflect the operation you are tracing. For MCP tools, we used the pattern <code>mcp.tool.{tool_name}</code> to filter and group related spans in the tracing UI.</p><h4>Attribute best practices</h4><p>Follow these guidelines to capture meaningful context while maintaining performance and security:</p><ul><li>Use semantic attribute names that follow <a href="https://opentelemetry.io/docs/specs/semconv/">OpenTelemetry semantic conventions</a>.</li><li>For custom attributes, use a consistent prefix (such as <code>mcp.</code>) to avoid conflicts.</li><li>Be mindful of attribute value size; large values can impact trace storage and query performance.</li><li>Include enough context to debug issues, but avoid sensitive data such as passwords or tokens.</li></ul><h4>Error handling</h4><p>Set the span status for each operation:</p><ul><li><code>StatusCode.OK</code> for successful operations.</li><li><code>StatusCode.ERROR</code> for failures. You can also include a descriptive message.</li><li>Use <code>span.record_exception()</code> to capture exception details. This method adds stack traces and exception metadata to the span.</li></ul><h4>Context propagation</h4><p>When you create a span using <code>start_as_current_span()</code>, it becomes the active span in the current context. Automatically instrumented operations, such as HTTP calls, that occur within that context become child spans. This integration between manual and automatic instrumentation simplifies tracking across your application.</p><h4>Performance impact</h4><p>Manual instrumentation adds minimal overhead (often microseconds per span), but you should be cautious when creating too many fine-grained spans for trivial operations. Avoid setting attributes that require expensive computations; evaluate these lazily if possible. You should also avoid including large data structures as attribute values, as they can impact performance.</p><h3>Decorator pattern for clean integration</h3><p>To make manual instrumentation less intrusive in the AI quickstart, we wrapped MCP tool functions with a decorator that handles all the tracing logic.</p><p><em>Adapted from </em><a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/main/mcp-servers/snow/src/snow/tracing.py"><em>mcp-servers/snow/src/snow/tracing.py</em></a><em>:</em></p><pre><code>from functools import wraps
+def trace_mcp_tool(server_name: str):
+    """Decorator to automatically trace MCP tool invocations."""
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            # Extract context from request (implementation depends on framework)
+            headers = get_request_headers()  # Framework-specific
+            carrier = {k.lower(): v for k, v in dict(headers).items()}
+            parent_context = extract(carrier)
+            
+            span_name = f"mcp.tool.{func.__name__}"
+            with tracer.start_as_current_span(span_name, context=parent_context) as span:
+                span.set_attribute("mcp.tool.name", func.__name__)
+                span.set_attribute("mcp.server.name", server_name)
+                # ... rest of instrumentation ...
+                return func(*args, **kwargs)
+        return wrapper
+    return decorator
+# Usage:
+@trace_mcp_tool(server_name="snow")
+def get_employee_laptop_info(employee_id: str):
+    # Tool implementation
+    pass</code></pre><p>This pattern separates tracing logic from business logic. This makes the codebase easier to maintain and ensures consistent instrumentation across all MCP tools.</p><h2>Llama Stack tracing configuration</h2><p>This configuration works with Llama Stack 0.2.x and 0.3.x. For information about newer versions, see the <a href="https://llamastack.github.io/docs/providers/telemetry/inline_meta-reference">Llama Stack telemetry documentation</a>.</p><p>Define the telemetry to include the OTEL exporter and the <code>otel_trace</code> sink if you define an <code>otelExporter</code> at the root application level.</p><p>Define the telemetry for Llama Stack 0.2.x as follows.</p><p><em>Adapted from Helm values passed to the </em><code><em>llama-stack</em></code><em> subchart (configured in </em><a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/main/helm/values.yaml"><em>helm/values.yaml</em></a><em>):</em></p><pre><code>telemetry:
+  - provider_id: meta-reference
+    provider_type: inline::meta-reference
+    config:
+      sqlite_db_path: ${env.SQLITE_DB_PATH:=~/.llama/distributions/starter/trace_store.db}
+      {{- if .Values.otelExporter }}
+      sinks: ${env.TELEMETRY_SINKS:=console,sqlite,otel_trace}
+      service_name: {{ include "llama-stack.fullname" . }}
+      otel_exporter_otlp_endpoint: ${env.OTEL_EXPORTER_OTLP_ENDPOINT:=}
+      {{- else }}
+      sinks: ${env.TELEMETRY_SINKS:=console,sqlite}
+      {{- end }}</code></pre><p>For Llama Stack 0.3.x, you only need to set environment variables.</p><p><em>Adapted from Helm values passed to the </em><code><em>llama-stack</em></code><em> subchart (configured in </em><a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/main/helm/values.yaml"><em>helm/values.yaml</em></a>):</p><pre><code>env:
+  {{- if .Values.otelExporter }}
+  - name: OTEL_EXPORTER_OTLP_ENDPOINT
+    value: {{ .Values.otelExporter }}
+  {{- end }}
+  {{- if .Values.telemetrySinks }}
+  - name: TELEMETRY_SINKS
+    value: {{ .Values.telemetrySinks }}
+  {{- end }}</code></pre><h2>Collect traces with a Jaeger All-in-One server</h2><p>To visualize the spans produced in earlier sections, deploy a Jaeger All-in-One server using Podman:</p><pre><code>docker run --rm --name jaeger \
+ -p 16686:16686 \
+ -p 4317:4317 \
+ -p 4318:4318 \
+ -p 5778:5778 \
+ -p 9411:9411 \
+ cr.jaegertracing.io/jaegertracing/jaeger:2.14.0</code></pre><p>The <a href="https://github.com/rh-ai-quickstart/it-self-service-agent">it-self-service-agent repository</a> includes a <code>make</code> target called <a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/d7d1f35f94030514ddc08906c03cdecffe2deeea/Makefile#L1398">jaeger-deploy</a> to deploy a Jaeger instance in the same namespace as the AI quickstart. For more details, see the <a href="https://www.jaegertracing.io/docs/2.14/getting-started/">Jaeger getting started guide</a>.</p><p>After deploying the server, you can visualize the spans and trace distribution over time, as shown in Figure 2.</p><figure>
+<figure>
+<a href="https://developers.redhat.com/sites/default/files/tracing-example.png"><img alt="Tracing example" loading="lazy" src="https://developers.redhat.com/sites/default/files/styles/article_floated/public/tracing-example.png?itok=4G1o6j5L"/>
+</a>
+</figure>
+<figcaption>Figure 2: Example traces produced by the it-self-service-agent AI quickstart.</figcaption>
+</figure>
+<p>You can also analyze the relationships between different service calls by viewing the same data in a graph format, as shown in Figure 3.</p><figure>
+<figure>
+<a href="https://developers.redhat.com/sites/default/files/tracing-graph.png"><img alt="Tracing graph" loading="lazy" src="https://developers.redhat.com/sites/default/files/styles/article_floated/public/tracing-graph.png?itok=Z1jJ9fyB"/>
+</a>
+</figure>
+<figcaption>Figure 3: Trace data shown in a graph view.</figcaption>
+</figure>
+<p>Trace structures are often complex. A typical request includes several nested calls:</p><pre><code>request-manager: POST /api/v1/requests/generic [3.75s]
+└─ mock-eventing-service: POST [3.66s]
+└─ agent-service: POST /api/v1/events/cloudevents [3.64s]
+├─ mock-eventing-service: POST /{namespace}/{broker_name} [1.03ms]
+│ └─ integration-dispatcher: POST /notifications [1ms]
+├─ agent-service: GET [3.68ms]
+│ └─ llamastack: /v1/models [8.21ms]
+├─ agent-service: GET [2.53ms]
+│ └─ llamastack: /v1/openai/v1/vector_stores [9.43ms]
+├─ agent-service: POST [3.55s]
+├─ llamastack: /v1/openai/v1/responses [3.54s]
+│ ├─ llamastack: InferenceRouter.openai_chat_completion [88.26ms]
+│ ├─ llamastack: InferenceRouter.stream_tokens_openai_chat [1.88s]
+│ ├─ llamastack: InferenceRouter.openai_chat_completion [90.65ms]
+│ └─ llamastack: InferenceRouter.stream_tokens_openai_chat [1.39s]
+└─ snow-mcp-server: mcp.tool.open_laptop_refresh_ticket [11.93ms]</code></pre><p>In this example, the LLM inference call accounts for most of the request time. This is common in agentic applications.</p><h2>Collect traces with Red Hat OpenShift Distributed Tracing</h2><p>The solution in the previous section is best for test or development environments.</p><p>For production, we recommend using the <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.20/html/distributed_tracing/distr-tracing-rn">OpenShift Distributed Tracing Platform</a>. Configure the collector by following the <a href="https://docs.redhat.com/en/documentation/openshift_container_platform/4.20/html/red_hat_build_of_opentelemetry/configuring-the-collector">OpenShift documentation</a>.</p><p>This approach collects traces globally in the OpenShift console instead of a dedicated project or namespace. Because the console is cluster-wide, tracing data might come from multiple tenants.</p><p>You can access traces through the OpenShift console by selecting <strong>Observe</strong> &gt; <strong>Traces</strong> (Figure 4). </p><figure>
+<figure>
+<a href="https://developers.redhat.com/sites/default/files/ocp-observe-traces.png"><img alt="OCP traces" loading="lazy" src="https://developers.redhat.com/sites/default/files/styles/article_floated/public/ocp-observe-traces.png?itok=wbPQoawr"/>
+</a>
+</figure>
+<figcaption>Figure 4: Accessing traces through the Red Hat OpenShift console.</figcaption>
+</figure>
+<p>The interface filters tracing spans by criteria such as tenants, service name, namespace, status, duration, and custom attributes.</p><p>This view provides:</p><ul><li><strong>Duration graph:</strong> A visual timeline that shows trace distribution and duration over time.</li><li><strong>Trace list:</strong> Filterable table of all traces with span counts, durations, and timestamps (see Figure 5).</li><li><strong>Service filtering:</strong> Filter traces by services such as <code>request-manager</code>, <code>agent-service</code>, <code>llamastack</code>, and <code>snow-mcp-server</code>.</li><li><strong>Quick access:</strong> Click any trace to view detailed span breakdown.</li></ul><figure>
+<figure>
+<a href="https://developers.redhat.com/sites/default/files/ocp-observe-traces-detail.png"><img alt="OCP traces detail" loading="lazy" src="https://developers.redhat.com/sites/default/files/styles/article_floated/public/ocp-observe-traces-detail.png?itok=IOaFe-w_"/>
+</a>
+</figure>
+<figcaption>Figure 5: Detailed span breakdown for an agentic request.</figcaption>
+</figure>
+<p>The Red Hat build of OpenTelemetry Operator manages the <code>opentelemetry.io/v1beta1.OpenTelemetryCollector</code> custom resource. It is available through the OLM in the <code>redhat-operators</code> catalog. The operator handles the deployment, configuration, and lifecycle of OpenTelemetry Collector instances.</p><p>The <a href="https://github.com/rh-ai-quickstart/lls-observability/blob/main/helm/02-observability/otel-collector/otel-collector.yaml">lls-observability</a> AI quickstart provides details on how to deploy Red Hat OpenShift Distributed Tracing.</p><h2>Wrapping up</h2><p>In this post, we covered how to instrument a Llama Stack-based agentic system with OpenTelemetry and shared lessons learned while developing the <a href="https://github.com/rh-ai-quickstart/it-self-service-agent">it-self-service-agent</a> AI quickstart. Visit the it-self-service-agent repository to learn more about the overall implementation.</p><h3>Next steps</h3><p>Try it yourself! Run the <a href="https://github.com/rh-ai-quickstart/it-self-service-agent">AI quickstart</a> (60-90 minutes) to deploy a working multi-agent system.</p><ul><li><strong>Save time</strong>: You can have a working system in under 90 minutes rather than spending weeks building orchestration and evaluation frameworks from scratch. Start in testing mode to explore the system, then switch to production mode using Knative Eventing and Kafka when you are ready to scale.</li><li><strong>What you'll learn</strong>: Production patterns for AI agent systems that apply beyond IT automation, such as how to test non-deterministic systems, implement distributed tracing for asynchronous AI workflows, integrate LLMs with enterprise systems safely, and design for scale. These patterns transfer to any agentic AI project.</li><li><strong>Customization path</strong>: The laptop refresh agent is just one example. The same framework supports Privacy Impact Assessments, Request for Proposal (RFP) generation, access requests, software licensing, or your own custom IT processes. Swap the specialist agent, add your own MCP servers for different integrations, customize the knowledge base and define your own evaluation metrics.</li></ul><h3>Learn more</h3><p>If this blog post sparked your interest in the IT self-service agent AI quickstart, here are additional resources.</p><ul><li>Browse the <a href="https://docs.redhat.com/en/learn/ai-quickstarts">AI quickstarts catalog</a> for other production-ready use cases, including fraud detection, document processing, and customer service automation.</li><li>Questions? Open an issue in the <a href="https://github.com/rh-ai-quickstart/it-self-service-agent/">it-self-service-agent GitHub repository</a>.</li><li>Learn more about the tech stack:<ul><li><a href="https://github.com/meta-llama/llama-stack">Llama Stack documentation</a></li><li><a href="https://modelcontextprotocol.io/">MCP Protocol specification</a></li><li><a href="https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.0">Red Hat OpenShift AI documentation</a></li></ul></li></ul>
+<i>Last updated:
+              May 18, 2026</i>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

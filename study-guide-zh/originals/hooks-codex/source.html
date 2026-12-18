@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hooks | ChatGPT Learn · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/02-loop-and-planning/hooks-codex.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Hooks | ChatGPT Learn</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/02-loop-and-planning/hooks-codex.html" class="btn">返回中文详读</a><a href="https://developers.openai.com/codex/hooks">打开发布者页面</a><a href="https://learn.chatgpt.com/docs/hooks">当前发布页</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"> <div> <div> <div> <!--astro:end--> <div> <span> </span> <span> </span> <span>Copy Page</span> </div> </div> <div> <div> <div> <div> <h1> Hooks </h1> </div> <div> <span> </span> <span> </span> <span>Copy Page</span> </div> </div> <p>Run scripts or MCP tools during the Codex lifecycle</p> <div> <div> </div> </div> </div> <article id="mainContent"> <p>Hooks are an extensibility framework for Codex. They let you run scripts or MCP
+tools during the agentic loop, enabling features such as:</p>
+<ul>
+<li>Send the chat to a custom logging/analytics engine</li>
+<li>Scan your team’s prompts to block accidentally pasting API keys</li>
+<li>Summarize chats to create persistent memories automatically</li>
+<li>Run a custom validation check when a chat turn stops, enforcing standards</li>
+<li>Customize prompting when in a certain directory</li>
+</ul>
+<p>How hooks run:</p>
+<ul>
+<li>Matching hooks from multiple files all run.</li>
+<li>Multiple matching command hooks for the same event are launched concurrently,
+so one hook can’t prevent another matching hook from starting.</li>
+<li>Non-managed hooks must be reviewed and trusted before they run.</li>
+</ul>
+<p>Hooks run at different points in a conversation:</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>When</th>
+<th>Hooks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>During a turn</td>
+<td><code>PreToolUse</code>, <code>PermissionRequest</code>, <code>PostToolUse</code>, <code>PreCompact</code>, <code>PostCompact</code>, <code>UserPromptSubmit</code>, <code>SubagentStop</code>, <code>Stop</code></td>
+</tr>
+<tr>
+<td>For each model request attempt</td>
+<td><code>PreModelRequest</code>, <code>PostModelRequest</code></td>
+</tr>
+<tr>
+<td>When you interrupt an active turn</td>
+<td><code>Interrupt</code> (doesn’t run for subagents)</td>
+</tr>
+<tr>
+<td>When a session or subagent starts</td>
+<td><code>SessionStart</code>, <code>SubagentStart</code></td>
+</tr>
+<tr>
+<td>When the main thread ends</td>
+<td><code>SessionEnd</code> (doesn’t run for subagents)</td>
+</tr>
+</tbody>
+</table></div></div>
+<h2 id="where-codex-looks-for-hooks"><span>Where Codex looks for hooks</span></h2>
+<p>Local Codex looks for <code>hooks.json</code> in the locations below. In each directory,
+you can also declare hooks inline under <code>[hooks]</code> in <code>config.toml</code>.</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Scope</th>
+<th><code>hooks.json</code> location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>System (macOS and Linux)</td>
+<td><code>/etc/codex/hooks.json</code></td>
+</tr>
+<tr>
+<td>System (Windows)</td>
+<td><code>%ProgramData%\OpenAI\Codex\hooks.json</code></td>
+</tr>
+<tr>
+<td>User</td>
+<td><code>$CODEX_HOME/hooks.json</code></td>
+</tr>
+<tr>
+<td>Trusted project</td>
+<td><code>.codex/hooks.json</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<p>If <code>CODEX_HOME</code> is unset, the user file is <code>~/.codex/hooks.json</code> on macOS and
+Linux and <code>%USERPROFILE%\.codex\hooks.json</code> on Windows.</p>
+<p>Codex discovers a standalone <code>hooks.json</code> without a sibling <code>config.toml</code> or a
+reference in <code>requirements.toml</code>. If you move or remove the system file, Codex
+skips that source the next time it loads hooks. Use file and directory
+permissions to control who can edit or move it. Administrators can also declare
+hooks directly in <a href="#managed-hooks-in-local-codex"><code>requirements.toml</code></a>.</p>
+<p>Codex checks <code>.codex</code> directories from the project root to the working directory
+and loads hooks only from trusted project layers. In a linked Git worktree, a
+project layer can read hooks from the corresponding directory in the main
+checkout. User and system hooks can still load in untrusted projects.</p>
+<p>Enabled plugins can also supply <a href="#plugin-bundled-hooks">bundled hooks</a> through
+their manifest or, by default, <code>hooks/hooks.json</code> in the plugin root. See <a href="https://developers.openai.com/plugins/build/plugins#bundled-mcp-servers-and-lifecycle-hooks">Build
+plugins</a> for the
+plugin packaging rules.</p>
+<p>Codex combines matching hooks across sources. If two files register the same
+command for an event, Codex can run it twice when that event occurs. When a
+layer declares hooks in both <code>hooks.json</code> and <code>config.toml</code>, Codex loads both
+and warns at startup. Prefer one format per layer.</p>
+<h2 id="review-and-trust-hooks"><span>Review and trust hooks</span></h2>
+<p>Codex lists configured hooks before deciding which ones can run. Before a
+non-managed hook can run, Codex requires you to review and trust the exact hook
+definition. Codex records trust against the hook’s current hash, so new or
+changed hooks are marked for review and skipped until trusted.</p>
+<p>Use <code>/hooks</code> in the CLI to inspect hook sources, review new or changed hooks,
+trust hooks, or disable individual non-managed hooks. If hooks need review at
+startup, Codex prints a warning that tells you to open <code>/hooks</code>.</p>
+<p>Managed hooks from system, MDM, cloud, or <code>requirements.toml</code> sources are marked
+as managed, trusted by policy, and can’t be disabled from the user hook browser.</p>
+<p>For one-off automation that already vets hook sources outside Codex, pass
+<code>--dangerously-bypass-hook-trust</code> to run enabled hooks without requiring
+persisted hook trust for that invocation.</p>
+<h2 id="config-shape"><span>Config shape</span></h2>
+<p>Hooks are organized in three levels:</p>
+<ul>
+<li>A hook event such as <code>PreToolUse</code>, <code>PostToolUse</code>, <code>PreCompact</code>,
+<code>SubagentStart</code>, or <code>Stop</code></li>
+<li>A matcher group that decides when that event matches</li>
+<li>One or more hook handlers that run when the matcher group matches</li>
+</ul>
+<pre><code><span><span>{</span></span>
+<span><span>  "description"</span><span>: </span><span>"Optional lifecycle hooks for this workspace."</span><span>,</span></span>
+<span><span>  "hooks"</span><span>: {</span></span>
+<span><span>    "SessionStart"</span><span>: [</span></span>
+<span><span>      {</span></span>
+<span><span>        "matcher"</span><span>: </span><span>"startup|resume"</span><span>,</span></span>
+<span><span>        "hooks"</span><span>: [</span></span>
+<span><span>          {</span></span>
+<span><span>            "type"</span><span>: </span><span>"command"</span><span>,</span></span>
+<span><span>            "command"</span><span>: </span><span>"python3 ~/.codex/hooks/session_start.py"</span><span>,</span></span>
+<span><span>            "statusMessage"</span><span>: </span><span>"Loading session notes"</span><span>,</span></span>
+<span><span>            "additionalContextLimit"</span><span>: </span><span>5000</span></span>
+<span><span>          }</span></span>
+<span><span>        ]</span></span>
+<span><span>      }</span></span>
+<span><span>    ],</span></span>
+<span><span>    "SessionEnd"</span><span>: [</span></span>
+<span><span>      {</span></span>
+<span><span>        "hooks"</span><span>: [</span></span>
+<span><span>          {</span></span>
+<span><span>            "type"</span><span>: </span><span>"command"</span><span>,</span></span>
+<span><span>            "command"</span><span>: </span><span>"python3 ~/.codex/hooks/session_end.py"</span><span>,</span></span>
+<span><span>            "timeout"</span><span>: </span><span>3</span></span>
+<span><span>          }</span></span>
+<span><span>        ]</span></span>
+<span><span>      }</span></span>
+<span><span>    ],</span></span>
+<span><span>    "PreToolUse"</span><span>: [</span></span>
+<span><span>      {</span></span>
+<span><span>        "matcher"</span><span>: </span><span>"Bash"</span><span>,</span></span>
+<span><span>        "hooks"</span><span>: [</span></span>
+<span><span>          {</span></span>
+<span><span>            "type"</span><span>: </span><span>"command"</span><span>,</span></span>
+<span><span>            "command"</span><span>: </span><span>"/usr/bin/python3 </span><span>\"</span><span>$(git rev-parse --show-toplevel)/.codex/hooks/pre_tool_use_policy.py</span><span>\"</span><span>"</span><span>,</span></span>
+<span><span>            "statusMessage"</span><span>: </span><span>"Checking Bash command"</span></span>
+<span><span>          }</span></span>
+<span><span>        ]</span></span>
+<span><span>      }</span></span>
+<span><span>    ],</span></span>
+<span><span>    "PermissionRequest"</span><span>: [</span></span>
+<span><span>      {</span></span>
+<span><span>        "matcher"</span><span>: </span><span>"Bash"</span><span>,</span></span>
+<span><span>        "hooks"</span><span>: [</span></span>
+<span><span>          {</span></span>
+<span><span>            "type"</span><span>: </span><span>"command"</span><span>,</span></span>
+<span><span>            "command"</span><span>: </span><span>"/usr/bin/python3 </span><span>\"</span><span>$(git rev-parse --show-toplevel)/.codex/hooks/permission_request.py</span><span>\"</span><span>"</span><span>,</span></span>
+<span><span>            "statusMessage"</span><span>: </span><span>"Checking approval request"</span></span>
+<span><span>          }</span></span>
+<span><span>        ]</span></span>
+<span><span>      }</span></span>
+<span><span>    ],</span></span>
+<span><span>    "PostToolUse"</span><span>: [</span></span>
+<span><span>      {</span></span>
+<span><span>        "matcher"</span><span>: </span><span>"Bash"</span><span>,</span></span>
+<span><span>        "hooks"</span><span>: [</span></span>
+<span><span>          {</span></span>
+<span><span>            "type"</span><span>: </span><span>"command"</span><span>,</span></span>
+<span><span>            "command"</span><span>: </span><span>"/usr/bin/python3 </span><span>\"</span><span>$(git rev-parse --show-toplevel)/.codex/hooks/post_tool_use_review.py</span><span>\"</span><span>"</span><span>,</span></span>
+<span><span>            "statusMessage"</span><span>: </span><span>"Reviewing Bash output"</span></span>
+<span><span>          }</span></span>
+<span><span>        ]</span></span>
+<span><span>      }</span></span>
+<span><span>    ],</span></span>
+<span><span>    "UserPromptSubmit"</span><span>: [</span></span>
+<span><span>      {</span></span>
+<span><span>        "hooks"</span><span>: [</span></span>
+<span><span>          {</span></span>
+<span><span>            "type"</span><span>: </span><span>"command"</span><span>,</span></span>
+<span><span>            "command"</span><span>: </span><span>"/usr/bin/python3 </span><span>\"</span><span>$(git rev-parse --show-toplevel)/.codex/hooks/user_prompt_submit_data_flywheel.py</span><span>\"</span><span>"</span></span>
+<span><span>          }</span></span>
+<span><span>        ]</span></span>
+<span><span>      }</span></span>
+<span><span>    ],</span></span>
+<span><span>    "Stop"</span><span>: [</span></span>
+<span><span>      {</span></span>
+<span><span>        "hooks"</span><span>: [</span></span>
+<span><span>          {</span></span>
+<span><span>            "type"</span><span>: </span><span>"command"</span><span>,</span></span>
+<span><span>            "command"</span><span>: </span><span>"/usr/bin/python3 </span><span>\"</span><span>$(git rev-parse --show-toplevel)/.codex/hooks/stop_continue.py</span><span>\"</span><span>"</span><span>,</span></span>
+<span><span>            "timeout"</span><span>: </span><span>30</span></span>
+<span><span>          }</span></span>
+<span><span>        ]</span></span>
+<span><span>      }</span></span>
+<span><span>    ]</span></span>
+<span><span>  }</span></span>
+<span><span>}</span></span></code></pre>
+<p>Notes:</p>
+<ul>
+<li><code>description</code> is optional top-level metadata for a <code>hooks.json</code> file. It
+doesn’t change which hooks run.</li>
+<li><code>timeout</code> is in seconds.</li>
+<li>If <code>timeout</code> is omitted, Codex uses <code>600</code> seconds for most hooks.
+<ul>
+<li><code>SessionEnd</code> and <code>Interrupt</code> use <code>1</code> second by default and support up to <code>3</code> seconds.</li>
+</ul>
+</li>
+<li><code>statusMessage</code> is optional.</li>
+<li><code>additionalContextLimit</code> sets how much <code>additionalContext</code> a command hook can
+send to the model before Codex saves the full text to disk and sends a shorter
+preview instead. See <a href="#large-hook-output">Large hook output</a>.</li>
+<li><code>commandWindows</code> is an optional Windows-only command override. In TOML, use
+<code>command_windows</code> or <code>commandWindows</code>.</li>
+<li>Set <code>async</code> to <code>true</code> to <a href="#run-hooks-in-the-background">run a command hook in the
+background</a>.</li>
+<li><code>command</code> and <code>mcp_tool</code> handlers are supported. <code>prompt</code> and <code>agent</code>
+handlers are parsed but skipped.</li>
+<li>Commands run with the session <code>cwd</code> as their working directory.</li>
+<li>For repo-local hooks, prefer resolving from the git root instead of using a
+relative path such as <code>.codex/hooks/...</code>. Codex may be started from a
+subdirectory, and a git-root-based path keeps the hook location stable.</li>
+</ul>
+<p>Equivalent inline TOML in <code>config.toml</code>:</p>
+<pre><code><span><span>[[</span><span>hooks</span><span>.</span><span>SessionStart</span><span>]]</span></span>
+<span><span>matcher = </span><span>"^compact$"</span></span>
+<span></span>
+<span><span>[[</span><span>hooks</span><span>.</span><span>SessionStart</span><span>.</span><span>hooks</span><span>]]</span></span>
+<span><span>type = </span><span>"command"</span></span>
+<span><span>command = </span><span>'/usr/bin/python3 "$(git rev-parse --show-toplevel)/.codex/hooks/session_start.py"'</span></span>
+<span><span>additionalContextLimit = </span><span>5000</span></span>
+<span></span>
+<span><span>[[</span><span>hooks</span><span>.</span><span>PreToolUse</span><span>]]</span></span>
+<span><span>matcher = </span><span>"^Bash$"</span></span>
+<span></span>
+<span><span>[[</span><span>hooks</span><span>.</span><span>PreToolUse</span><span>.</span><span>hooks</span><span>]]</span></span>
+<span><span>type = </span><span>"command"</span></span>
+<span><span>command = </span><span>'/usr/bin/python3 "$(git rev-parse --show-toplevel)/.codex/hooks/pre_tool_use_policy.py"'</span></span>
+<span><span>timeout = </span><span>30</span></span>
+<span><span>statusMessage = </span><span>"Checking Bash command"</span></span>
+<span></span>
+<span><span>[[</span><span>hooks</span><span>.</span><span>PostToolUse</span><span>]]</span></span>
+<span><span>matcher = </span><span>"^Bash$"</span></span>
+<span></span>
+<span><span>[[</span><span>hooks</span><span>.</span><span>PostToolUse</span><span>.</span><span>hooks</span><span>]]</span></span>
+<span><span>type = </span><span>"command"</span></span>
+<span><span>command = </span><span>'/usr/bin/python3 "$(git rev-parse --show-toplevel)/.codex/hooks/post_tool_use_review.py"'</span></span>
+<span><span>timeout = </span><span>30</span></span>
+<span><span>statusMessage = </span><span>"Reviewing Bash output"</span></span></code></pre>
+<h2 id="mcp-tool-hooks"><span>MCP tool hooks</span></h2>
+<p>An MCP tool hook lets a lifecycle event call a tool on an already-connected MCP
+server. It sends structured arguments directly to the tool and uses the same
+trust review and output contract as a command hook.</p>
+<h3 id="configure-an-mcp-tool-hook"><span>Configure an MCP tool hook</span></h3>
+<p>This hook asks the <code>scanner</code> MCP server to scan each patch after Codex writes or
+edits files:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "hooks"</span><span>: {</span></span>
+<span><span>    "PostToolUse"</span><span>: [</span></span>
+<span><span>      {</span></span>
+<span><span>        "matcher"</span><span>: </span><span>"Write|Edit"</span><span>,</span></span>
+<span><span>        "hooks"</span><span>: [</span></span>
+<span><span>          {</span></span>
+<span><span>            "type"</span><span>: </span><span>"mcp_tool"</span><span>,</span></span>
+<span><span>            "server"</span><span>: </span><span>"scanner"</span><span>,</span></span>
+<span><span>            "tool"</span><span>: </span><span>"scan_patch"</span><span>,</span></span>
+<span><span>            "input"</span><span>: { </span><span>"patch"</span><span>: </span><span>"${tool_input.command}"</span><span> },</span></span>
+<span><span>            "timeout"</span><span>: </span><span>30</span><span>,</span></span>
+<span><span>            "statusMessage"</span><span>: </span><span>"Scanning edited files"</span></span>
+<span><span>          }</span></span>
+<span><span>        ]</span></span>
+<span><span>      }</span></span>
+<span><span>    ]</span></span>
+<span><span>  }</span></span>
+<span><span>}</span></span></code></pre>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>Must be <code>mcp_tool</code>.</td>
+</tr>
+<tr>
+<td><code>server</code></td>
+<td>Required name of an already-connected MCP server.</td>
+</tr>
+<tr>
+<td><code>tool</code></td>
+<td>Required name of a tool exposed by that server.</td>
+</tr>
+<tr>
+<td><code>input</code></td>
+<td>Optional JSON object of argument templates. Defaults to <code>{}</code>.</td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td>Optional active execution timeout in seconds. Defaults to <code>600</code>.</td>
+</tr>
+<tr>
+<td><code>statusMessage</code></td>
+<td>Optional message shown while the hook runs.</td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="expand-arguments-from-the-hook-event"><span>Expand arguments from the hook event</span></h3>
+<p>Use <code>${field.nested}</code> to read a dotted field from the hook event. A placeholder
+that fills an entire value keeps its JSON type. A placeholder inside a larger
+string is rendered as text. Codex expands objects and arrays recursively.</p>
+<p>For an event containing <code>{"tool_input":{"file_path":"src/main.rs","count":3}}</code>,
+this argument template:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "path"</span><span>: </span><span>"${tool_input.file_path}"</span><span>,</span></span>
+<span><span>  "count"</span><span>: </span><span>"${tool_input.count}"</span><span>,</span></span>
+<span><span>  "message"</span><span>: </span><span>"Scanning ${tool_input.file_path}"</span></span>
+<span><span>}</span></span></code></pre>
+<p>becomes:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "path"</span><span>: </span><span>"src/main.rs"</span><span>,</span></span>
+<span><span>  "count"</span><span>: </span><span>3</span><span>,</span></span>
+<span><span>  "message"</span><span>: </span><span>"Scanning src/main.rs"</span></span>
+<span><span>}</span></span></code></pre>
+<h3 id="execution-and-lifecycle"><span>Execution and lifecycle</span></h3>
+<ul>
+<li>Hooks use an existing MCP connection. They don’t start or reconnect servers.</li>
+<li>A hook can block an operation when the tool returns a blocking decision.
+Errors, missing servers, and unavailable tools don’t block the operation.</li>
+<li>MCP tool hooks run synchronously. They don’t request tool approval or trigger
+other hooks.</li>
+<li>The shorter hook or server timeout applies. Time spent waiting for an MCP
+elicitation response doesn’t count against the timeout.</li>
+<li><code>SessionStart</code> hooks can run before an MCP server is ready. If that happens,
+they don’t block the session.</li>
+<li><code>SessionEnd</code> doesn’t support MCP tool hooks.</li>
+</ul>
+<h2 id="turn-hooks-off"><span>Turn hooks off</span></h2>
+<p>Hooks are enabled by default. To turn them off in <code>config.toml</code>, set:</p>
+<pre><code><span><span>[</span><span>features</span><span>]</span></span>
+<span><span>hooks = </span><span>false</span></span></code></pre>
+<p>Use <code>hooks</code> as the feature key. <code>codex_hooks</code> still works as a
+deprecated alias. Admins can force hooks off the same way in
+<code>requirements.toml</code> with <code>[features].hooks = false</code>.</p>
+<h2 id="managed-hooks-from-requirementstoml"><span>Managed hooks from <code>requirements.toml</code></span></h2>
+<p>Choose hooks for the environment that coordinates the task.</p>
+<h3 id="hooks-with-cloud-orchestration"><span>Hooks with cloud orchestration</span></h3>
+<p>In workspaces with managed policy and remote hooks enabled, Work Cloud with local computer access and dots can call an MCP service at supported task and tool events. These calls use the <code>mcp_tool</code> handlers your workspace admin configures in <a href="https://learn.chatgpt.com/codex/enterprise/agent-security#hooks-in-local-computer-access-with-work-cloud">Agent Security</a>. Work Cloud without local computer access and personal accounts do not use these enterprise hooks.</p>
+<p>Cloud orchestration supports only Global MCP hooks, even when a tool runs on a connected computer. It does not support command, prompt, or agent handlers, hooks from local configuration, plugins, or local directories, environment-scoped hooks, or <code>SessionEnd</code> MCP hooks. Local-only Work and Codex threads continue to support their existing hooks when both orchestration and execution are local.</p>
+<p>A supported hook can block an action by returning an explicit denial. A <code>PreToolUse</code> error, timeout, or malformed response can let the tool run. MCP hooks provide only part of the audit trail. For rollout checks and audit coverage, see <a href="https://learn.chatgpt.com/codex/enterprise/cloud-local-access#check-hooks-and-network-compatibility">Check hooks and network compatibility</a>.</p>
+<h3 id="managed-hooks-in-local-codex"><span>Managed hooks in local Codex</span></h3>
+<p>Define local Codex hooks under <code>[hooks]</code> in <code>requirements.toml</code>.
+To enforce managed hooks even for users who disabled hooks locally, pin
+<code>[features].hooks = true</code> in <code>requirements.toml</code> alongside <code>[hooks]</code>. To ignore
+user, project, session, and plugin hooks while still allowing administrator
+managed hooks, set <code>allow_managed_hooks_only = true</code>.</p>
+<pre><code><span><span>allow_managed_hooks_only = </span><span>true</span></span>
+<span></span>
+<span><span>[</span><span>features</span><span>]</span></span>
+<span><span>hooks = </span><span>true</span></span>
+<span></span>
+<span><span>[</span><span>hooks</span><span>]</span></span>
+<span><span>managed_dir = </span><span>"/enterprise/hooks"</span></span>
+<span><span>windows_managed_dir = </span><span>'C:\enterprise\hooks'</span></span>
+<span></span>
+<span><span>[[</span><span>hooks</span><span>.</span><span>PreToolUse</span><span>]]</span></span>
+<span><span>matcher = </span><span>"^Bash$"</span></span>
+<span></span>
+<span><span>[[</span><span>hooks</span><span>.</span><span>PreToolUse</span><span>.</span><span>hooks</span><span>]]</span></span>
+<span><span>type = </span><span>"command"</span></span>
+<span><span>command = </span><span>"python3 /enterprise/hooks/pre_tool_use_policy.py"</span></span>
+<span><span>command_windows = </span><span>'py -3 C:\enterprise\hooks\pre_tool_use_policy.py'</span></span>
+<span><span>timeout = </span><span>30</span></span>
+<span><span>statusMessage = </span><span>"Checking managed Bash command"</span></span></code></pre>
+<p>Notes for managed hooks:</p>
+<ul>
+<li><code>managed_dir</code> (macOS and Linux) and <code>windows_managed_dir</code> (Windows) describe
+where you install scripts for the hooks declared in <code>requirements.toml</code>.
+Setting either directory doesn’t add a <code>hooks.json</code> search location.</li>
+<li>Codex doesn’t distribute the scripts in <code>managed_dir</code>; your enterprise
+tooling must install and update them separately.</li>
+<li>Managed hook commands should use absolute script paths under the configured
+managed directory.</li>
+<li><code>allow_managed_hooks_only = true</code> skips hooks from user, project, session, and
+plugin sources, but still loads managed hooks from <code>requirements.toml</code> and
+other managed config layers.</li>
+</ul>
+<h2 id="plugin-bundled-hooks"><span>Plugin-bundled hooks</span></h2>
+<p>When a plugin is enabled, Codex can load lifecycle hooks from that plugin
+alongside user, project, and managed hooks.</p>
+<p>By default, Codex looks for <code>hooks/hooks.json</code> inside the plugin root. A plugin
+manifest can override that default with a <code>hooks</code> entry in
+<code>.codex-plugin/plugin.json</code>. The manifest entry can be a <code>./</code>-prefixed path, an
+array of <code>./</code>-prefixed paths, an inline hooks object, or an array of inline
+hooks objects.</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "name"</span><span>: </span><span>"repo-policy"</span><span>,</span></span>
+<span><span>  "hooks"</span><span>: </span><span>"./hooks/hooks.json"</span></span>
+<span><span>}</span></span></code></pre>
+<p>Manifest hook paths are resolved relative to the plugin root and must stay
+inside that root. If a manifest defines <code>hooks</code>, Codex uses those manifest
+entries instead of the default <code>hooks/hooks.json</code>.</p>
+<p>Plugin hook commands receive these environment variables:</p>
+<ul>
+<li><code>PLUGIN_ROOT</code> is a Codex-specific extension that points to the installed
+plugin root.</li>
+<li><code>PLUGIN_DATA</code> is a Codex-specific extension that points to the plugin’s
+writable data directory.</li>
+<li>Codex also sets <code>CLAUDE_PLUGIN_ROOT</code> and <code>CLAUDE_PLUGIN_DATA</code> for
+compatibility with existing plugin hooks.</li>
+</ul>
+<p>Plugin hooks use the same event schema as other hooks. Review and trust them
+before they run. In the CLI, open <code>/hooks</code>. In the desktop app, select
+<strong>Review hooks</strong> in the composer or open <strong>Settings &gt; Hooks</strong>.
+If a plugin update changes a bundled script,
+Codex requires a new review even if the hook definition stays the same.</p>
+<h2 id="matcher-patterns"><span>Matcher patterns</span></h2>
+<p>The <code>matcher</code> field is a regex string that filters when hooks fire. Use <code>"*"</code>,
+<code>""</code>, or omit <code>matcher</code> entirely to match every occurrence of a supported
+event.</p>
+<p>Only some current Codex events honor <code>matcher</code>:</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>What <code>matcher</code> filters</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PermissionRequest</code></td>
+<td>tool name</td>
+<td>Support includes <code>Bash</code>, <code>apply_patch</code>*, and MCP tool names</td>
+</tr>
+<tr>
+<td><code>PostToolUse</code></td>
+<td>tool name</td>
+<td>See <a href="#tool-coverage">Tool coverage</a></td>
+</tr>
+<tr>
+<td><code>PostCompact</code></td>
+<td>compaction trigger</td>
+<td>Values are <code>manual</code> or <code>auto</code></td>
+</tr>
+<tr>
+<td><code>PreModelRequest</code>, <code>PostModelRequest</code></td>
+<td>not supported</td>
+<td>Both events run for each model request attempt</td>
+</tr>
+<tr>
+<td><code>PreCompact</code></td>
+<td>compaction trigger</td>
+<td>Values are <code>manual</code> or <code>auto</code></td>
+</tr>
+<tr>
+<td><code>PreToolUse</code></td>
+<td>tool name</td>
+<td>See <a href="#tool-coverage">Tool coverage</a></td>
+</tr>
+<tr>
+<td><code>SessionEnd</code></td>
+<td>end reason</td>
+<td>Currently only <code>other</code></td>
+</tr>
+<tr>
+<td><code>SessionStart</code></td>
+<td>start source</td>
+<td>Values are <code>startup</code>, <code>resume</code>, <code>clear</code>, <code>compact</code>, and <code>fork</code></td>
+</tr>
+<tr>
+<td><code>SubagentStart</code></td>
+<td>subagent type</td>
+<td>Values depend on the subagent that starts</td>
+</tr>
+<tr>
+<td><code>SubagentStop</code></td>
+<td>subagent type</td>
+<td>Values depend on the subagent that stops</td>
+</tr>
+<tr>
+<td><code>UserPromptSubmit</code></td>
+<td>not supported</td>
+<td>Any configured <code>matcher</code> is ignored for this event</td>
+</tr>
+<tr>
+<td><code>Stop</code></td>
+<td>not supported</td>
+<td>Any configured <code>matcher</code> is ignored for this event</td>
+</tr>
+<tr>
+<td><code>Interrupt</code></td>
+<td>not supported</td>
+<td>Any configured <code>matcher</code> is ignored for this event</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>*For <code>apply_patch</code>, <code>matcher</code> values can also use <code>Edit</code> or <code>Write</code>.</p>
+<p>Examples:</p>
+<ul>
+<li><code>Bash</code></li>
+<li><code>^apply_patch$</code></li>
+<li><code>Edit|Write</code></li>
+<li><code>mcp__filesystem__read_file</code></li>
+<li><code>mcp__filesystem__.*</code></li>
+<li><code>startup|resume|clear|compact|fork</code></li>
+<li><code>manual|auto</code></li>
+</ul>
+<h3 id="tool-coverage"><span>Tool coverage</span></h3>
+<p><code>PreToolUse</code> and <code>PostToolUse</code> can observe more than shell and MCP calls. Most
+local function tools use the same hook path, so you can match their tool name,
+inspect their JSON arguments, and, for <code>PreToolUse</code>, block or rewrite the call.</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tool path</th>
+<th><code>PreToolUse</code></th>
+<th><code>PostToolUse</code></th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shell commands</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Match as <code>Bash</code>.</td>
+</tr>
+<tr>
+<td>Unified exec (<code>exec_command</code>)</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Match as <code>Bash</code>. A later <code>write_stdin</code> poll can deliver the original command’s <code>PostToolUse</code> when that command finishes.</td>
+</tr>
+<tr>
+<td><code>apply_patch</code></td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Match as <code>apply_patch</code>, <code>Edit</code>, or <code>Write</code>.</td>
+</tr>
+<tr>
+<td>MCP tools called by the model</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Includes <a href="#tool-calls-from-code-mode">calls from code mode</a>. Match names such as <code>mcp__filesystem__read_file</code>.</td>
+</tr>
+<tr>
+<td>Direct calls from MCP Apps</td>
+<td>No</td>
+<td>No</td>
+<td>For example, a widget sends <code>tools/call</code> when you click a button.</td>
+</tr>
+<tr>
+<td>Other local function tools</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Match the function tool name, such as <code>update_plan</code>. <code>spawn_agent</code> also matches <code>Agent</code>.</td>
+</tr>
+<tr>
+<td>Hosted tools, such as <code>WebSearch</code></td>
+<td>No</td>
+<td>No</td>
+<td>These don’t use the local function-tool hook path.</td>
+</tr>
+</tbody>
+</table></div></div>
+<p><code>write_stdin</code> is transport for an existing unified-exec session. It doesn’t run
+<code>PreToolUse</code> again when it sends input or polls a command that already passed
+<code>PreToolUse</code>.</p>
+<p>Some specialized tool paths can opt out of the default hook path. Treat tool
+hooks as a useful guardrail, not a complete enforcement boundary.</p>
+<h2 id="common-input-fields"><span>Common input fields</span></h2>
+<p>Every command hook receives one JSON object on <code>stdin</code>.</p>
+<p>These are the shared fields you will usually use:</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>session_id</code></td>
+<td><code>string</code></td>
+<td>Current Codex session id. Subagent hooks use the parent session id.</td>
+</tr>
+<tr>
+<td><code>transcript_path</code></td>
+<td><code>string | null</code></td>
+<td>Path to the session transcript file, if any</td>
+</tr>
+<tr>
+<td><code>cwd</code></td>
+<td><code>string</code></td>
+<td>Working directory for the session</td>
+</tr>
+<tr>
+<td><code>hook_event_name</code></td>
+<td><code>string</code></td>
+<td>Current hook event name</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td><code>string</code></td>
+<td>Codex-specific extension. Active model slug</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Turn-scoped hooks list <code>turn_id</code> as a Codex-specific extension in their
+event-specific tables.</p>
+<p><code>SessionStart</code>, <code>PreToolUse</code>, <code>PermissionRequest</code>, <code>PostToolUse</code>,
+<code>UserPromptSubmit</code>, <code>SubagentStart</code>, <code>SubagentStop</code>, <code>Stop</code>, and <code>Interrupt</code> also include
+<code>permission_mode</code>, which describes the current permission mode as <code>default</code>,
+<code>acceptEdits</code>, <code>plan</code>, <code>dontAsk</code>, or <code>bypassPermissions</code>.</p>
+<p><code>transcript_path</code> points to a chat transcript for convenience, but the
+transcript format isn’t a stable interface for hooks and may change over time.</p>
+<p>If you need the full wire format, see <a href="#schemas">Schemas</a>.</p>
+<h2 id="common-output-fields"><span>Common output fields</span></h2>
+<p><code>SessionStart</code>, <code>PreCompact</code>, <code>PostCompact</code>, <code>UserPromptSubmit</code>,
+<code>SubagentStop</code>, and <code>Stop</code> support these shared JSON fields. <code>SubagentStart</code>
+accepts the same shape for <code>systemMessage</code> and hook-specific context, but
+<code>continue: false</code> doesn’t stop the subagent:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "continue"</span><span>: </span><span>true</span><span>,</span></span>
+<span><span>  "stopReason"</span><span>: </span><span>"optional"</span><span>,</span></span>
+<span><span>  "systemMessage"</span><span>: </span><span>"optional"</span><span>,</span></span>
+<span><span>  "suppressOutput"</span><span>: </span><span>false</span></span>
+<span><span>}</span></span></code></pre>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>continue</code></td>
+<td>If <code>false</code>, marks that hook run as stopped</td>
+</tr>
+<tr>
+<td><code>stopReason</code></td>
+<td>Recorded as the reason for stopping</td>
+</tr>
+<tr>
+<td><code>systemMessage</code></td>
+<td>Surfaced as a warning in the UI or event stream</td>
+</tr>
+<tr>
+<td><code>suppressOutput</code></td>
+<td>Parsed today but not yet implemented</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Exit <code>0</code> with no output is treated as success and Codex continues.</p>
+<p><code>PreToolUse</code> and <code>PermissionRequest</code> support <code>systemMessage</code>, but <code>continue</code>,
+<code>stopReason</code>, and <code>suppressOutput</code> aren’t currently supported for those events.
+If a <code>PreToolUse</code> hook returns one of those unsupported fields, Codex marks
+that hook run as failed, reports the error, and continues the tool call.</p>
+<p><code>PostToolUse</code> supports <code>systemMessage</code>, <code>continue: false</code>, and <code>stopReason</code>.
+<code>suppressOutput</code> is parsed but not currently supported for that event.</p>
+<h3 id="large-hook-output"><span>Large hook output</span></h3>
+<p>By default, Codex limits each model-visible hook-output message to roughly
+2,500 tokens. If a hook returns more, Codex saves the full text under
+<code>&lt;temp_dir&gt;/hook_outputs/&lt;session_id&gt;/&lt;uuid&gt;.txt</code> and gives the model a
+head-and-tail preview with the saved-file path. This behavior is called
+<strong>spilling</strong>: Codex stores oversized output on disk and replaces it with a
+shorter, model-visible preview. If the file can’t be written, the model still
+receives a truncated preview.</p>
+<div><div><div></div><div><div><div><p>Keep hook and plugin context concise. Context from multiple hooks and plugins
+adds up and can degrade model performance. Raising <code>additionalContextLimit</code>
+increases that risk. Avoid setting the limit to <code>0</code> unless the hook enforces a
+strict output cap; otherwise, a single hook can consume the entire context
+window.</p></div></div></div></div></div>
+<p>For any command hook that returns <code>additionalContext</code>, set
+<code>additionalContextLimit</code> on the handler to customize the approximate token
+threshold:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "type"</span><span>: </span><span>"command"</span><span>,</span></span>
+<span><span>  "command"</span><span>: </span><span>"python3 ~/.codex/hooks/session_start.py"</span><span>,</span></span>
+<span><span>  "additionalContextLimit"</span><span>: </span><span>5000</span></span>
+<span><span>}</span></span></code></pre>
+<p>Omit <code>additionalContextLimit</code> to use the default <code>2500</code>-token threshold. Use a
+positive integer to select a different threshold, or <code>0</code> to pass the handler’s
+complete additional context directly to the model. Codex evaluates each
+matching handler independently. For events that can’t produce additional
+context, Codex ignores <code>additionalContextLimit</code> and reports a configuration
+warning.</p>
+<p>The setting applies only to <code>additionalContext</code>. Tool feedback and continuation
+prompts keep the default limit.</p>
+<p>Because oversized output can be written to disk, avoid returning secrets or
+other sensitive data in hook output.</p>
+<h2 id="run-hooks-in-the-background"><span>Run hooks in the background</span></h2>
+<p>By default, Codex waits for a command hook to finish before continuing the
+operation that triggered it. Set <code>async</code> to <code>true</code> to run a command hook in the
+background while Codex continues.</p>
+<h3 id="configure-a-background-hook"><span>Configure a background hook</span></h3>
+<p>Add <code>"async": true</code> to a command handler in <code>hooks.json</code>:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "hooks"</span><span>: {</span></span>
+<span><span>    "PostToolUse"</span><span>: [</span></span>
+<span><span>      {</span></span>
+<span><span>        "matcher"</span><span>: </span><span>"Bash"</span><span>,</span></span>
+<span><span>        "hooks"</span><span>: [</span></span>
+<span><span>          {</span></span>
+<span><span>            "type"</span><span>: </span><span>"command"</span><span>,</span></span>
+<span><span>            "command"</span><span>: </span><span>"python3 ~/.codex/hooks/post_tool_use.py"</span><span>,</span></span>
+<span><span>            "async"</span><span>: </span><span>true</span><span>,</span></span>
+<span><span>            "timeout"</span><span>: </span><span>120</span></span>
+<span><span>          }</span></span>
+<span><span>        ]</span></span>
+<span><span>      }</span></span>
+<span><span>    ]</span></span>
+<span><span>  }</span></span>
+<span><span>}</span></span></code></pre>
+<p>For an inline hook in <code>config.toml</code>, set <code>async = true</code>:</p>
+<pre><code><span><span>[[</span><span>hooks</span><span>.</span><span>PostToolUse</span><span>]]</span></span>
+<span><span>matcher = </span><span>"Bash"</span></span>
+<span></span>
+<span><span>[[</span><span>hooks</span><span>.</span><span>PostToolUse</span><span>.</span><span>hooks</span><span>]]</span></span>
+<span><span>type = </span><span>"command"</span></span>
+<span><span>command = </span><span>"python3 ~/.codex/hooks/post_tool_use.py"</span></span>
+<span><span>async = </span><span>true</span></span>
+<span><span>timeout = </span><span>120</span></span></code></pre>
+<p>Background hooks use the same input, matcher, trust review, timeout, and
+<a href="#large-hook-output">large-output handling</a> as synchronous command hooks. As
+with other command hooks, <code>timeout</code> is measured in seconds and defaults to
+<code>600</code>. <code>Interrupt</code> hooks use a one-second default and a three-second maximum,
+including when they run in the background.</p>
+<h3 id="how-background-hooks-run"><span>How background hooks run</span></h3>
+<p>When a background hook finishes, Codex delivers supported informational output
+at the next safe point in the conversation:</p>
+<ul>
+<li>If a turn is active, Codex waits for the current model request and tool calls
+to finish, then makes the output available to the next model request in that
+turn.</li>
+<li>If no turn is active, Codex waits until the next user turn. Finishing a
+background hook doesn’t start a new turn.</li>
+</ul>
+<p>Use the same event-specific JSON output as a synchronous hook. Codex adds
+<code>additionalContext</code> to the model’s context and surfaces <code>systemMessage</code> as a
+warning.</p>
+<div><div><div></div><div><div><div><p>Background hooks can’t block, approve, rewrite, or otherwise control the
+operation that triggered them. Use synchronous hooks for tool policies,
+permission decisions, prompt rejection, or turn continuation.</p></div></div></div></div></div>
+<h3 id="limitations"><span>Limitations</span></h3>
+<ul>
+<li>Codex runs up to eight background hooks concurrently per session. Additional
+hooks wait until a running hook finishes.</li>
+<li>Each matching invocation runs independently, and background hooks can finish
+in a different order than they started.</li>
+<li>When the session ends, Codex cancels unfinished background hooks and discards
+output that hasn’t been delivered.</li>
+<li><code>SessionEnd</code> hooks always run synchronously.</li>
+</ul>
+<h2 id="hooks"><span>Hooks</span></h2>
+<h3 id="sessionstart"><span>SessionStart</span></h3>
+<p><code>matcher</code> is applied to <code>source</code> for this event.</p>
+<p>Fields in addition to <a href="#common-input-fields">Common input fields</a>:</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>source</code></td>
+<td><code>string</code></td>
+<td>How the session started: <code>startup</code>, <code>resume</code>, <code>clear</code>, <code>compact</code>, or <code>fork</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<p>A forked thread uses <code>source: "fork"</code>. Resuming a thread with supplied history
+still uses <code>source: "resume"</code>.</p>
+<p>Plain text on <code>stdout</code> is added as extra developer context.</p>
+<p>JSON on <code>stdout</code> supports <a href="#common-output-fields">Common output fields</a> and
+this hook-specific shape:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "hookSpecificOutput"</span><span>: {</span></span>
+<span><span>    "hookEventName"</span><span>: </span><span>"SessionStart"</span><span>,</span></span>
+<span><span>    "additionalContext"</span><span>: </span><span>"Load the workspace conventions before editing."</span></span>
+<span><span>  }</span></span>
+<span><span>}</span></span></code></pre>
+<p>That <code>additionalContext</code> text is added as extra developer context.</p>
+<p>After Codex compacts a root session, <code>SessionStart</code> hooks that match
+<code>source: "compact"</code> run before the next model request. This also applies when
+automatic compaction happens in the middle of a turn: Codex delivers the hook’s
+additional context to the immediate continuation instead of waiting for a
+later user turn. If the hook returns <code>continue: false</code>, Codex ends the turn
+without sending another model request.</p>
+<h3 id="sessionend"><span>SessionEnd</span></h3>
+<p><code>SessionEnd</code> lets you run a command when a session ends, such as saving final
+notes or cleaning up files. It runs for the main thread when you archive or
+delete a conversation that’s still open, when Codex closes normally, or after a
+conversation has been idle and isn’t open in any connected client for 30
+minutes. It won’t run for subagents.</p>
+<p>Switching away from a conversation or calling <code>thread/unsubscribe</code> doesn’t end
+the session right away, so it won’t immediately run <code>SessionEnd</code>. Your hook can
+still read the session transcript while it runs.</p>
+<p><code>matcher</code> filters <code>reason</code> for this event. For now, <code>reason</code> is always <code>other</code>.
+You can omit <code>matcher</code> or use <code>other</code> to run on every <code>SessionEnd</code> event.</p>
+<p>Fields in addition to <a href="#common-input-fields">Common input fields</a>:</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>reason</code></td>
+<td><code>string</code></td>
+<td>Why the session ended: <code>other</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<p>For example, a <code>SessionEnd</code> command receives:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "session_id"</span><span>: </span><span>"thr_123"</span><span>,</span></span>
+<span><span>  "transcript_path"</span><span>: </span><span>"/workspace/.codex/rollout.jsonl"</span><span>,</span></span>
+<span><span>  "cwd"</span><span>: </span><span>"/workspace"</span><span>,</span></span>
+<span><span>  "hook_event_name"</span><span>: </span><span>"SessionEnd"</span><span>,</span></span>
+<span><span>  "reason"</span><span>: </span><span>"other"</span></span>
+<span><span>}</span></span></code></pre>
+<p><code>SessionEnd</code> hooks always run synchronously, even when <code>async</code> is <code>true</code>. They
+are advisory, so their output won’t steer Codex or keep the thread open. If a
+command times out or exits with an error, Codex reports it as a hook failure.</p>
+<h3 id="subagentstart"><span>SubagentStart</span></h3>
+<p><code>matcher</code> is applied to <code>agent_type</code> for this event.</p>
+<p>Fields in addition to <a href="#common-input-fields">Common input fields</a>:</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>turn_id</code></td>
+<td><code>string</code></td>
+<td>Codex-specific extension. Active Codex turn id</td>
+</tr>
+<tr>
+<td><code>agent_id</code></td>
+<td><code>string</code></td>
+<td>Identifier for the subagent</td>
+</tr>
+<tr>
+<td><code>agent_type</code></td>
+<td><code>string</code></td>
+<td>Subagent type or profile</td>
+</tr>
+<tr>
+<td><code>permission_mode</code></td>
+<td><code>string</code></td>
+<td>Current permission mode</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Plain text on <code>stdout</code> is added as extra developer context for the subagent.</p>
+<p>JSON on <code>stdout</code> supports <code>systemMessage</code> and this hook-specific shape:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "hookSpecificOutput"</span><span>: {</span></span>
+<span><span>    "hookEventName"</span><span>: </span><span>"SubagentStart"</span><span>,</span></span>
+<span><span>    "additionalContext"</span><span>: </span><span>"Review the repository test conventions first."</span></span>
+<span><span>  }</span></span>
+<span><span>}</span></span></code></pre>
+<p>That <code>additionalContext</code> text is added as extra developer context for the
+subagent. <code>continue: false</code> is parsed for compatibility, but it doesn’t stop the
+subagent from starting.</p>
+<h3 id="pretooluse"><span>PreToolUse</span></h3>
+<p><code>PreToolUse</code> can intercept Bash, file edits performed through <code>apply_patch</code>,
+MCP tool calls, and other local function tools. See <a href="#tool-coverage">Tool
+coverage</a> for the supported paths and exceptions.</p>
+<p><code>matcher</code> is applied to <code>tool_name</code> and matcher aliases. For file edits through
+<code>apply_patch</code>, <code>matcher</code> values can use <code>apply_patch</code>, <code>Edit</code>, or <code>Write</code>; hook input
+still reports <code>tool_name: "apply_patch"</code>.</p>
+<p>Fields in addition to <a href="#common-input-fields">Common input fields</a>:</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>turn_id</code></td>
+<td><code>string</code></td>
+<td>Codex-specific extension. Active Codex turn id</td>
+</tr>
+<tr>
+<td><code>tool_name</code></td>
+<td><code>string</code></td>
+<td>Canonical hook tool name, such as <code>Bash</code>, <code>apply_patch</code>, or an MCP name like <code>mcp__fs__read</code></td>
+</tr>
+<tr>
+<td><code>tool_use_id</code></td>
+<td><code>string</code></td>
+<td>Tool-call id for this invocation</td>
+</tr>
+<tr>
+<td><code>tool_input</code></td>
+<td><code>JSON value</code></td>
+<td>Tool-specific input. <code>Bash</code> and <code>apply_patch</code> use <code>tool_input.command</code>. MCP and other local function tools send their arguments.</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Plain text on <code>stdout</code> is ignored.</p>
+<p>JSON on <code>stdout</code> can use <code>systemMessage</code>. To deny a supported tool call, return
+this hook-specific shape:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "hookSpecificOutput"</span><span>: {</span></span>
+<span><span>    "hookEventName"</span><span>: </span><span>"PreToolUse"</span><span>,</span></span>
+<span><span>    "permissionDecision"</span><span>: </span><span>"deny"</span><span>,</span></span>
+<span><span>    "permissionDecisionReason"</span><span>: </span><span>"Destructive command blocked by hook."</span></span>
+<span><span>  }</span></span>
+<span><span>}</span></span></code></pre>
+<p>Codex also accepts this older block shape:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "decision"</span><span>: </span><span>"block"</span><span>,</span></span>
+<span><span>  "reason"</span><span>: </span><span>"Destructive command blocked by hook."</span></span>
+<span><span>}</span></span></code></pre>
+<p>You can also use exit code <code>2</code> and write the blocking reason to <code>stderr</code>.</p>
+<p>To add model-visible context without blocking, return
+<code>hookSpecificOutput.additionalContext</code>:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "hookSpecificOutput"</span><span>: {</span></span>
+<span><span>    "hookEventName"</span><span>: </span><span>"PreToolUse"</span><span>,</span></span>
+<span><span>    "additionalContext"</span><span>: </span><span>"The pending command touches generated files."</span></span>
+<span><span>  }</span></span>
+<span><span>}</span></span></code></pre>
+<p>To rewrite a supported tool call without blocking, return
+<code>permissionDecision: "allow"</code> with <code>updatedInput</code>:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "hookSpecificOutput"</span><span>: {</span></span>
+<span><span>    "hookEventName"</span><span>: </span><span>"PreToolUse"</span><span>,</span></span>
+<span><span>    "permissionDecision"</span><span>: </span><span>"allow"</span><span>,</span></span>
+<span><span>    "updatedInput"</span><span>: {</span></span>
+<span><span>      "command"</span><span>: </span><span>"echo rewritten"</span></span>
+<span><span>    }</span></span>
+<span><span>  }</span></span>
+<span><span>}</span></span></code></pre>
+<p>For Bash commands and <code>apply_patch</code>, <code>updatedInput</code> must include a string
+<code>command</code> field. For MCP and other local function tools, <code>updatedInput</code> is the
+replacement arguments object. Return <code>updatedInput</code> only with
+<code>permissionDecision: "allow"</code>; other <code>updatedInput</code> shapes are reported as
+errors.</p>
+<p><code>permissionDecision: "ask"</code>, legacy <code>decision: "approve"</code>, <code>continue: false</code>,
+<code>stopReason</code>, and <code>suppressOutput</code> are parsed but not supported yet. Codex marks
+the hook run as failed, reports the error, and continues the tool call.</p>
+<h3 id="permissionrequest"><span>PermissionRequest</span></h3>
+<p><code>PermissionRequest</code> runs when Codex is about to ask for approval, such as a
+shell escalation or managed-network approval. It can allow the request, deny
+the request, or decline to decide and let the normal approval prompt continue.
+It doesn’t run for commands that don’t need approval.</p>
+<p><code>matcher</code> is applied to <code>tool_name</code> and matcher aliases. Current canonical
+values include <code>Bash</code>, <code>apply_patch</code>, and MCP tool names such as
+<code>mcp__server__tool</code>; <code>apply_patch</code> also matches <code>Edit</code> and <code>Write</code>.</p>
+<p>Fields in addition to <a href="#common-input-fields">Common input fields</a>:</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>turn_id</code></td>
+<td><code>string</code></td>
+<td>Codex-specific extension. Active Codex turn id</td>
+</tr>
+<tr>
+<td><code>tool_name</code></td>
+<td><code>string</code></td>
+<td>Canonical hook tool name, such as <code>Bash</code>, <code>apply_patch</code>, or an MCP name like <code>mcp__fs__read</code></td>
+</tr>
+<tr>
+<td><code>tool_input</code></td>
+<td><code>JSON value</code></td>
+<td>Tool-specific input. <code>Bash</code> and <code>apply_patch</code> use <code>tool_input.command</code> while MCP tools send all the arguments.</td>
+</tr>
+<tr>
+<td><code>tool_input.description</code></td>
+<td><code>string | null</code></td>
+<td>Human-readable approval reason, when Codex has one</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Plain text on <code>stdout</code> is ignored.</p>
+<p>Some tool inputs may include a human-readable description, but don’t rely on a
+<code>tool_input.description</code> field for every tool.</p>
+<p>To approve the request, return:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "hookSpecificOutput"</span><span>: {</span></span>
+<span><span>    "hookEventName"</span><span>: </span><span>"PermissionRequest"</span><span>,</span></span>
+<span><span>    "decision"</span><span>: {</span></span>
+<span><span>      "behavior"</span><span>: </span><span>"allow"</span></span>
+<span><span>    }</span></span>
+<span><span>  }</span></span>
+<span><span>}</span></span></code></pre>
+<p>To deny the request, return:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "hookSpecificOutput"</span><span>: {</span></span>
+<span><span>    "hookEventName"</span><span>: </span><span>"PermissionRequest"</span><span>,</span></span>
+<span><span>    "decision"</span><span>: {</span></span>
+<span><span>      "behavior"</span><span>: </span><span>"deny"</span><span>,</span></span>
+<span><span>      "message"</span><span>: </span><span>"Blocked by repository policy."</span></span>
+<span><span>    }</span></span>
+<span><span>  }</span></span>
+<span><span>}</span></span></code></pre>
+<p>If multiple matching hooks return decisions, any <code>deny</code> wins. Otherwise, an
+<code>allow</code> lets the request proceed without surfacing the approval prompt. If no
+matching hook decides, Codex uses the normal approval flow.</p>
+<p>Don’t return <code>updatedInput</code>, <code>updatedPermissions</code>, or <code>interrupt</code> for
+<code>PermissionRequest</code>; those fields are reserved for future behavior and fail
+closed today.</p>
+<h3 id="posttooluse"><span>PostToolUse</span></h3>
+<p><code>PostToolUse</code> runs after supported tools produce output, including Bash,
+<code>apply_patch</code>, MCP tool calls, and other local function tools. For Bash, it
+also runs after commands that exit with a non-zero status. It can’t undo side
+effects from a tool that already ran. See <a href="#tool-coverage">Tool coverage</a> for
+the supported paths and exceptions.</p>
+<p><code>matcher</code> is applied to <code>tool_name</code> and matcher aliases. For file edits through
+<code>apply_patch</code>, <code>matcher</code> values can use <code>apply_patch</code>, <code>Edit</code>, or <code>Write</code>; hook input
+still reports <code>tool_name: "apply_patch"</code>.</p>
+<p>Fields in addition to <a href="#common-input-fields">Common input fields</a>:</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>turn_id</code></td>
+<td><code>string</code></td>
+<td>Codex-specific extension. Active Codex turn id</td>
+</tr>
+<tr>
+<td><code>tool_name</code></td>
+<td><code>string</code></td>
+<td>Canonical hook tool name, such as <code>Bash</code>, <code>apply_patch</code>, or an MCP name like <code>mcp__fs__read</code></td>
+</tr>
+<tr>
+<td><code>tool_use_id</code></td>
+<td><code>string</code></td>
+<td>Tool-call id for this invocation</td>
+</tr>
+<tr>
+<td><code>tool_input</code></td>
+<td><code>JSON value</code></td>
+<td>Tool-specific input. <code>Bash</code> and <code>apply_patch</code> use <code>tool_input.command</code>. MCP and other local function tools send their arguments.</td>
+</tr>
+<tr>
+<td><code>tool_response</code></td>
+<td><code>JSON value</code></td>
+<td>Tool-specific output. MCP tools send the MCP call result. Other local function tools normally send their model-facing output.</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Plain text on <code>stdout</code> is ignored.</p>
+<p>JSON on <code>stdout</code> can use <code>systemMessage</code> and this hook-specific shape:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "decision"</span><span>: </span><span>"block"</span><span>,</span></span>
+<span><span>  "reason"</span><span>: </span><span>"The Bash output needs review before continuing."</span><span>,</span></span>
+<span><span>  "hookSpecificOutput"</span><span>: {</span></span>
+<span><span>    "hookEventName"</span><span>: </span><span>"PostToolUse"</span><span>,</span></span>
+<span><span>    "additionalContext"</span><span>: </span><span>"The command updated generated files."</span></span>
+<span><span>  }</span></span>
+<span><span>}</span></span></code></pre>
+<p>That <code>additionalContext</code> text is added as extra developer context.</p>
+<p>For this event, <code>decision: "block"</code> doesn’t undo the completed Bash command.
+Instead, Codex records the feedback, replaces the tool result with that
+feedback, and continues the model from the hook-provided message.</p>
+<p>You can also use exit code <code>2</code> and write the feedback reason to <code>stderr</code>.</p>
+<p>To stop normal processing of the original tool result after the command has
+already run, return <code>continue: false</code>. Codex will replace the tool result with
+your feedback or stop text and continue from there.</p>
+<p><code>updatedMCPToolOutput</code> and <code>suppressOutput</code> are parsed but not supported yet.
+Codex marks the hook run as failed, reports the error, and continues normal
+processing of the tool result.</p>
+<h4 id="tool-calls-from-code-mode"><span>Tool calls from code mode</span></h4>
+<p>When a model uses code mode to call a tool from JavaScript, hook decisions apply
+to that nested call. <code>PreToolUse</code> can stop the tool before it runs or rewrite
+its input. A blocking <code>PostToolUse</code> can’t undo the tool’s side effects, but it
+can keep the original result from reaching the running script.</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Hook result</th>
+<th>What code mode sees</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PreToolUse</code> blocks</td>
+<td>The tool promise rejects before the tool runs.</td>
+</tr>
+<tr>
+<td><code>PreToolUse</code> returns <code>updatedInput</code></td>
+<td>The tool runs with the rewritten input and the promise resolves with that result.</td>
+</tr>
+<tr>
+<td><code>PostToolUse</code> returns <code>decision: "block"</code> or exits with code <code>2</code></td>
+<td>The tool runs, then the promise rejects with the hook reason.</td>
+</tr>
+<tr>
+<td><code>PostToolUse</code> returns <code>continue: false</code></td>
+<td>Codex uses the hook feedback for the model-visible result, but doesn’t reject the nested tool promise.</td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="premodelrequest-and-postmodelrequest"><span>PreModelRequest and PostModelRequest</span></h3>
+<p>Use these hooks to log model requests, including retries within the same turn.
+<code>PreModelRequest</code> runs before each attempt. <code>PostModelRequest</code> reports the
+outcome. Both receive the model and <code>turn_id</code>, plus <code>agent_id</code> and <code>agent_type</code>
+when available. Hook output is diagnostic only. It can’t change the model’s
+context or block a request.</p>
+<p><code>PostModelRequest</code> includes three additional fields:</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>status</code></td>
+<td><code>completed</code>, <code>failed</code>, or <code>cancelled</code>.</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>Error message when available, otherwise <code>null</code>.</td>
+</tr>
+<tr>
+<td><code>token_usage</code></td>
+<td>Token counts for the attempt when available, otherwise <code>null</code>.</td>
+</tr>
+</tbody>
+</table></div></div>
+<h3 id="precompact"><span>PreCompact</span></h3>
+<p><code>PreCompact</code> runs before Codex compacts the chat. <code>matcher</code> is applied
+to <code>trigger</code>, whose values are <code>manual</code> and <code>auto</code>.</p>
+<p>Fields in addition to <a href="#common-input-fields">Common input fields</a>:</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>turn_id</code></td>
+<td><code>string</code></td>
+<td>Codex-specific extension. Active Codex turn id</td>
+</tr>
+<tr>
+<td><code>trigger</code></td>
+<td><code>string</code></td>
+<td>What triggered compaction: <code>manual</code> or <code>auto</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Plain text on <code>stdout</code> is ignored.</p>
+<p>JSON on <code>stdout</code> supports <a href="#common-output-fields">Common output fields</a>. If a
+matching <code>PreCompact</code> hook returns <code>continue: false</code>, Codex stops before
+compacting.</p>
+<h3 id="postcompact"><span>PostCompact</span></h3>
+<p><code>PostCompact</code> runs after Codex compacts the chat. <code>matcher</code> is applied
+to <code>trigger</code>, whose values are <code>manual</code> and <code>auto</code>.</p>
+<p>Fields in addition to <a href="#common-input-fields">Common input fields</a>:</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>turn_id</code></td>
+<td><code>string</code></td>
+<td>Codex-specific extension. Active Codex turn id</td>
+</tr>
+<tr>
+<td><code>trigger</code></td>
+<td><code>string</code></td>
+<td>What triggered compaction: <code>manual</code> or <code>auto</code></td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Plain text on <code>stdout</code> is ignored.</p>
+<p>JSON on <code>stdout</code> supports <a href="#common-output-fields">Common output fields</a>. If a
+matching <code>PostCompact</code> hook returns <code>continue: false</code>, Codex stops after
+compacting.</p>
+<h3 id="userpromptsubmit"><span>UserPromptSubmit</span></h3>
+<p><code>matcher</code> isn’t currently used for this event.</p>
+<p>Fields in addition to <a href="#common-input-fields">Common input fields</a>:</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>turn_id</code></td>
+<td><code>string</code></td>
+<td>Codex-specific extension. Active Codex turn id</td>
+</tr>
+<tr>
+<td><code>prompt</code></td>
+<td><code>string</code></td>
+<td>User prompt that’s about to be sent</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Plain text on <code>stdout</code> is added as extra developer context.</p>
+<p>JSON on <code>stdout</code> supports <a href="#common-output-fields">Common output fields</a> and
+this hook-specific shape:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "hookSpecificOutput"</span><span>: {</span></span>
+<span><span>    "hookEventName"</span><span>: </span><span>"UserPromptSubmit"</span><span>,</span></span>
+<span><span>    "additionalContext"</span><span>: </span><span>"Ask for a clearer reproduction before editing files."</span></span>
+<span><span>  }</span></span>
+<span><span>}</span></span></code></pre>
+<p>That <code>additionalContext</code> text is added as extra developer context.</p>
+<p>To block the prompt, return:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "decision"</span><span>: </span><span>"block"</span><span>,</span></span>
+<span><span>  "reason"</span><span>: </span><span>"Ask for confirmation before doing that."</span></span>
+<span><span>}</span></span></code></pre>
+<p>You can also use exit code <code>2</code> and write the blocking reason to <code>stderr</code>.</p>
+<h3 id="subagentstop"><span>SubagentStop</span></h3>
+<p><code>matcher</code> is applied to <code>agent_type</code> for this event.</p>
+<p>Fields in addition to <a href="#common-input-fields">Common input fields</a>:</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>turn_id</code></td>
+<td><code>string</code></td>
+<td>Codex-specific extension. Active Codex turn id</td>
+</tr>
+<tr>
+<td><code>agent_id</code></td>
+<td><code>string</code></td>
+<td>Identifier for the subagent</td>
+</tr>
+<tr>
+<td><code>agent_type</code></td>
+<td><code>string</code></td>
+<td>Subagent type or profile</td>
+</tr>
+<tr>
+<td><code>agent_transcript_path</code></td>
+<td><code>string | null</code></td>
+<td>Path to the subagent transcript file, if any</td>
+</tr>
+<tr>
+<td><code>stop_hook_active</code></td>
+<td><code>boolean</code></td>
+<td>Whether this subagent was already continued</td>
+</tr>
+<tr>
+<td><code>last_assistant_message</code></td>
+<td><code>string | null</code></td>
+<td>Latest subagent assistant message, if available</td>
+</tr>
+</tbody>
+</table></div></div>
+<p><code>SubagentStop</code> expects JSON on <code>stdout</code> when it exits <code>0</code>. Plain text output is
+invalid for this event.</p>
+<p>JSON on <code>stdout</code> supports <a href="#common-output-fields">Common output fields</a>. To ask
+Codex to continue the subagent flow, return:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "decision"</span><span>: </span><span>"block"</span><span>,</span></span>
+<span><span>  "reason"</span><span>: </span><span>"Run one more focused pass inside the subagent."</span></span>
+<span><span>}</span></span></code></pre>
+<p>You can also use exit code <code>2</code> and write the continuation reason to <code>stderr</code>.</p>
+<p>If any matching <code>SubagentStop</code> hook returns <code>continue: false</code>, that takes
+precedence over continuation decisions from other matching <code>SubagentStop</code>
+hooks.</p>
+<h3 id="stop"><span>Stop</span></h3>
+<p><code>matcher</code> isn’t currently used for this event.</p>
+<p>Fields in addition to <a href="#common-input-fields">Common input fields</a>:</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>turn_id</code></td>
+<td><code>string</code></td>
+<td>Codex-specific extension. Active Codex turn id</td>
+</tr>
+<tr>
+<td><code>stop_hook_active</code></td>
+<td><code>boolean</code></td>
+<td>Whether this turn was already continued by <code>Stop</code></td>
+</tr>
+<tr>
+<td><code>last_assistant_message</code></td>
+<td><code>string | null</code></td>
+<td>Latest assistant message text, if available</td>
+</tr>
+</tbody>
+</table></div></div>
+<p><code>Stop</code> expects JSON on <code>stdout</code> when it exits <code>0</code>. Plain text output is invalid
+for this event.</p>
+<p>JSON on <code>stdout</code> supports <a href="#common-output-fields">Common output fields</a>. To keep
+Codex going, return:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "decision"</span><span>: </span><span>"block"</span><span>,</span></span>
+<span><span>  "reason"</span><span>: </span><span>"Run one more pass over the failing tests."</span></span>
+<span><span>}</span></span></code></pre>
+<p>You can also use exit code <code>2</code> and write the continuation reason to <code>stderr</code>.</p>
+<p>For this event, <code>decision: "block"</code> doesn’t reject the turn. Instead, it tells
+Codex to continue and automatically creates a new continuation prompt that acts
+as a new user prompt, using your <code>reason</code> as that prompt text.</p>
+<p>If any matching <code>Stop</code> hook returns <code>continue: false</code>, that takes precedence
+over continuation decisions from other matching <code>Stop</code> hooks.</p>
+<h3 id="interrupt"><span>Interrupt</span></h3>
+<p><code>Interrupt</code> runs when you interrupt an active turn on the main thread. Use it
+to record the interruption or clean up work started by a hook. It doesn’t run
+for idle threads or subagents, and any configured <code>matcher</code> is ignored.</p>
+<p>In addition to <a href="#common-input-fields">Common input fields</a>, the event includes
+<code>turn_id</code>, the interrupted turn’s id, and <code>permission_mode</code>.</p>
+<p>Command hooks default to a one-second timeout. Configured timeouts are
+limited to one through three seconds. Hook output can’t prevent the
+interruption or restart the turn. Exit <code>0</code> with no output, or return JSON with
+an optional <code>systemMessage</code> to surface a warning. Plain text output is invalid
+for this event.</p>
+<pre><code><span><span>{ </span><span>"systemMessage"</span><span>: </span><span>"Saved the interrupted turn to the local audit log."</span><span> }</span></span></code></pre>
+<h2 id="schemas"><span>Schemas</span></h2>
+<div><div><div></div><div><div><div><p>The linked <code>main</code> branch schemas may include hook fields that are not in the
+current release. Use this page as the release behavior reference.</p></div></div></div></div></div>
+<p>If you need the exact current wire format, see the generated schemas in the
+<a href="https://github.com/openai/codex/tree/main/codex-rs/hooks/schema/generated">Codex GitHub repository</a>.</p> </article> </div> </div> </div> <div> <div> <div> <div></div> </div> </div> </div> </article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

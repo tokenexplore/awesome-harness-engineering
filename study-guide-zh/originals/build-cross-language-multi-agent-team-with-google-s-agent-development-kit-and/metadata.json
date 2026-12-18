@@ -1,0 +1,24 @@
+{
+  "id": "build-cross-language-multi-agent-team-with-google-s-agent-development-kit-and",
+  "source_id": "374",
+  "title": "Build Cross-Language Multi-Agent Team with Google’s Agent Development Kit and A2A- Google Developers Blog",
+  "indexed_title": "Build Cross-Language Multi-Agent Team with Google's Agent Development Kit and A2A",
+  "source_url": "https://developers.googleblog.com/en/build-cross-language-multi-agent-team-with-google-agent-development-kit-and-a2a/",
+  "read_url": "https://developers.googleblog.com/en/build-cross-language-multi-agent-team-with-google-agent-development-kit-and-a2a/",
+  "module": "08-orchestration-and-recovery",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "08-orchestration-and-recovery/build-cross-language-multi-agent-team-with-google-s-agent-development-kit-and.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/diagram_1_2.original.png",
+      "alt": "Python 与 Go 代理协作",
+      "file": "fde9130426f649455d.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 13583
+}

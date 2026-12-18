@@ -1,0 +1,24 @@
+{
+  "id": "unlocking-the-codex-harness-how-we-built-the-app-server",
+  "source_id": "120",
+  "title": "Unlocking the Codex harness: how we built the App Server",
+  "indexed_title": "Unlocking the Codex Harness: How We Built the App Server",
+  "source_url": "https://openai.com/index/unlocking-the-codex-harness/",
+  "read_url": "https://openai.com/index/unlocking-the-codex-harness/",
+  "module": "02-loop-and-planning",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-02-04",
+  "note": "02-loop-and-planning/unlocking-the-codex-harness-how-we-built-the-app-server.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://images.ctfassets.net/kftzwdyauwt9/6GFxYOY7QzdeoFtAV45izd/e821e0f39c72c78312f1a5dca030d983/OAI_Unlocking_the_Codex_harness_2_Thread_and_turn_lifecycle_desktop-light.svg?w=3840&q=90",
+      "alt": "App Server 的线程与轮次生命周期",
+      "file": "875f0760a9eb6ecd8b.svg"
+    }
+  ],
+  "status": "archived",
+  "chars": 17407
+}

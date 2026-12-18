@@ -1,0 +1,24 @@
+{
+  "id": "context-management-in-agent-harnesses-memory-files-and-subagents",
+  "source_id": "196",
+  "title": "Context management in agent harnesses: memory, files, and subagents",
+  "indexed_title": "Context management in agent harnesses: memory, files, and subagents",
+  "source_url": "https://arize.com/blog/context-management-in-agent-harnesses/",
+  "read_url": "https://arize.com/blog/context-management-in-agent-harnesses/",
+  "module": "03-context-and-memory",
+  "archive_date": "2026-12-18",
+  "author": "Aparna Dhinakaran",
+  "published": "2026-04-28",
+  "note": "03-context-and-memory/context-management-in-agent-harnesses-memory-files-and-subagents.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://arize.com/wp-content/uploads/2026/04/image-HG21GZqbEAA1ZzV.png",
+      "alt": "四款 Harness 的上下文能力对照",
+      "file": "f7cdbcc4ce70e9030b.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 20466
+}

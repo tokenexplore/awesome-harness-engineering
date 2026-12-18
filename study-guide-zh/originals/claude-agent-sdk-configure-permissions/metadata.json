@@ -1,0 +1,24 @@
+{
+  "id": "claude-agent-sdk-configure-permissions",
+  "source_id": "299",
+  "title": "Configure permissions - Claude Code Docs",
+  "indexed_title": "Claude Agent SDK — Configure Permissions",
+  "source_url": "https://platform.claude.com/docs/en/agent-sdk/permissions",
+  "read_url": "https://code.claude.com/docs/en/agent-sdk/permissions",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "05-permissions-and-oversight/claude-agent-sdk-configure-permissions.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://mintcdn.com/claude-code/jYgs7qigNjO1Badj/images/agent-sdk/permissions-flow.svg?fit=max&auto=format&n=jYgs7qigNjO1Badj&q=85&s=c771ad9085b1277d3708027a49c744bc",
+      "alt": "工具权限的判定顺序",
+      "file": "1b8ae62159ab262e57.svg"
+    }
+  ],
+  "status": "archived",
+  "chars": 24649
+}

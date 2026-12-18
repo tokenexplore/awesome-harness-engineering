@@ -1,0 +1,1347 @@
+[
+  {
+    "id": "unrolling-the-codex-agent-loop",
+    "module": "02-loop-and-planning",
+    "note": "02-loop-and-planning/unrolling-the-codex-agent-loop.md",
+    "source_url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+    "zh_title": "用 Codex 看清一次 Agent 循环",
+    "edited": "2026-12-18",
+    "opening": [
+      "运行时把系统和开发者指令、消息及工具定义组织成模型输入。模型产出工具调用后，由客户端执行，再将工具结果回填，直到模型给出终止输出。",
+      "文章追踪 Responses API 的消息项目、会话前缀复用和压缩。稳定前缀有利于缓存，过长历史则需要运行时提供更短的后续上下文。"
+    ],
+    "sections": [
+      {
+        "title": "从用户消息到一次推理请求",
+        "body": "Codex CLI 收到用户请求以后，构造 Responses API 请求，其中包含系统和开发者要求、消息、工具 schema 以及当前模型配置。工具定义要让模型知道能请求什么参数，客户端负责把这些请求落实到真实环境。原文逐项展示 JSON 以及首轮输入由哪些部分组成，这对排查规则优先级和实际投放内容尤其有用。"
+      },
+      {
+        "title": "工具调用及回填如何延长会话",
+        "body": "一次推理可能产生工具请求，运行时记录调用 ID、解析输入并执行，再将对应的输出加入后续请求。最终文本、工具结果和模型中间项目属于不同类型。失败也应以结构化结果进入下一轮，模型看到证据后才能换路线。工具执行与模型请求各有超时和重试，外部写操作需要有自己的幂等或核验。"
+      },
+      {
+        "title": "缓存前缀和压缩的工程差异",
+        "body": "长会话重复发送日益累积的项目，会增加请求量。稳定前缀可被缓存，之前的推理或工具顺序改变则影响复用。压缩改变后续可见的历史，用更短表示接续任务。记录发送 token、缓存读数和摘要后的证据，才能区分成本下降与质量偏移。内容由运行时构造，调试时应查看真实请求而不是单看聊天窗口。"
+      }
+    ],
+    "exercise": "画出一轮工具调用的请求、执行、结果和下一次推理。给调用和结果匹配 ID，明确重试由哪一层负责。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Unrolling the Codex agent loop",
+        "title": "解开代码代理循环",
+        "paragraphs": [
+          {
+            "zh": "Codex CLI 是我们跨平台的本地软件代理，设计的目的是在您机器上安全高效地运行的同时产生高质量、可靠的软件变化。 我们从4月份我们首次推出CLI以来，已经学到了如何建立一个世界级软件代理的大量知识。 为了解开这些见解，我们将在一系列中探讨Codex工作的各个方面，以及难得的教训。 (对于Codex C LI 是如何构建的，请查看我们的开放源代码库https://github.com/openai/codex。",
+            "en": "Codex CLI is our cross-platform local software agent, designed to produce high-quality, reliable software changes while operating safely and efficiently on your machine. We’ve learned a tremendous amount about how to build a world-class software agent since we first launched the CLI in April. To unpack those insights, this is the first post in an ongoing series where we’ll explore various aspects of how Codex works, as well as hard-earned lessons. (For an even more granular view on how the Codex CLI is built, check out our open source repository at https://github.com/openai/codex."
+          },
+          {
+            "zh": "为了启动，我们将关注代理循环，这是Codex CLI中的核心逻辑，负责协调用户、模型和模型引用的工具之间的交互关系，以进行有意义的软件工作。 我们希望这篇文章能让大家很好地了解我们的代理(或“糟糕 ” ) 在使用LLM时扮演的角色。",
+            "en": "To kick off, we’ll focus on the agent loop, which is the core logic in Codex CLI that is responsible for orchestrating the interaction between the user, the model, and the tools the model invokes to perform meaningful software work. We hope this post gives you a good view into the role our agent (or “harness”) plays in making use of an LLM."
+          }
+        ]
+      },
+      {
+        "section": "The agent loop",
+        "title": "代理循环",
+        "paragraphs": [
+          {
+            "zh": "首先，代理从用户处获取输入，将它准备的一套文本指令包含在它为被称为\"提示\"的模型准备的一组文本指令中。",
+            "en": "To start, the agent takes input from the user to include in the set of textual instructions it prepares for the model known as a prompt."
+          },
+          {
+            "zh": "下一步是通过发送我们的指示来查询模型，并请求它生成一个称为推论的响应过程。在推论期间，文字提示首先被翻译成一系列输入符号——索引为模型词汇的输入符号。这些符号随后被用来对模型进行抽样，产生一个新的输出符号序列。",
+            "en": "The next step is to query the model by sending it our instructions and asking it to generate a response, a process known as inference. During inference, the textual prompt is first translated into a sequence of input tokens—integers that index into the model’s vocabulary. These tokens are then used to sample the model, producing a new sequence of output tokens."
+          }
+        ]
+      },
+      {
+        "section": "Model inference",
+        "title": "模型推论",
+        "paragraphs": [
+          {
+            "zh": "Codex CLI 将 HTTP 请求发送给 Response API 来运行模型推论。 我们将检查信息如何通过 Codex 来流动，它使用 Responsence API来驱动代理环路。",
+            "en": "The Codex CLI sends HTTP requests to the Responses API to run model inference. We’ll examine how information flows through Codex, which uses the Responses API to drive the agent loop."
+          },
+          {
+            "zh": "Presensive API的终点是 Codex CLI 使用的可配置，因此可以使用执行 API 的任意终点：",
+            "en": "The Responses API endpoint that the Codex CLI uses is configurable, so it can be used with any endpoint that implements the Responses API:"
+          }
+        ]
+      },
+      {
+        "section": "Building the initial prompt",
+        "title": "构建初始提示",
+        "paragraphs": [
+          {
+            "zh": "作为终端用户，您不指定用于在查询响应 API 时对模型进行逐字抽样的提示。 相反，您指定了各种输入类型作为您查询的一部分，而响应 AP I 服务器决定如何将这些信息构建为该模型设计要消耗的提示。 您可以将提示视为“ 项列表 ” ; 本节将解释您的询问是如何转换成该列表的。",
+            "en": "As an end user, you don’t specify the prompt used to sample the model verbatim when you query the Responses API. Instead, you specify various input types as part of your query, and the Responses API server decides how to structure this information into a prompt that the model is designed to consume. You can think of the prompt as a “list of items”; this section will explain how your query gets transformed into that list."
+          },
+          {
+            "zh": "在初始提示中，列表中的每个项目都与一个角色相关。 角色表示关联内容应有多少份量，并且是以下的值之一(按照优先级的递减顺序):系统，开发者，用户，助手。",
+            "en": "In the initial prompt, every item in the list is associated with a role. The role indicates how much weight the associated content should have and is one of the following values (in decreasing order of priority): system, developer, user, assistant."
+          }
+        ]
+      },
+      {
+        "section": "Plain text",
+        "title": "纯文本",
+        "paragraphs": [
+          {
+            "zh": "1<许可指令>2 - 沙盒解释文件权限和网络访问权限的说明3 - 何时向用户请求权限以运行 shell 命令的指示4 - 可被 Codex 写入文件夹列表，如果有5</许可指令>",
+            "en": "1<permissions instructions>2 - description of the sandbox explaining file permissions and network access3 - instructions for when to ask the user for permissions to run a shell command4 - list of folders writable by Codex, if any5</permissions instructions>"
+          },
+          {
+            "zh": "2. (可选) 带有角色的訊息=开发者，其内容为开发者_指令值从用户的config.toml文件中读取。",
+            "en": "2. (Optional) A message with role=developer whose contents are the developer_instructions value read from the user’s config.toml file."
+          }
+        ]
+      },
+      {
+        "section": "The first turn",
+        "title": "第一次转弯",
+        "paragraphs": [
+          {
+            "zh": "HTTP 向响应 API 请求启动 Codex 中的第一个对话“ 回合 ”。 服务器用服务器- 恒定事件( SSE) 流响应。 每个事件的数据都是 JSON 的有效载荷，它以“ 响应” 开头，这可能是类似的东西( 可以在我们的 API 文件中找到完整的事件列表 ):",
+            "en": "This HTTP request to the Responses API initiates the first “turn” of a conversation in Codex. The server replies with a Server-Sent Events (SSE) stream. The data of each event is a JSON payload with a \"type\" that starts with \"response\", which could be something like this (a full list of events can be found in our API docs):"
+          },
+          {
+            "zh": "Codex 消耗事件流并将其重写为可以被客户端使用的内部事件对象。 exput_text.delta等事件用于支持UI中的流流，而其他事件如resput_ item. excution则被转换为对象，附加在之后的响应API调用输入中。",
+            "en": "Codex consumes the stream of events and republishes them as internal event objects that can be used by a client. Events like response.output_text.delta are used to support streaming in the UI, whereas other events like response.output_item.added are transformed into objects that are appended to the input for subsequent Responses API calls."
+          }
+        ]
+      },
+      {
+        "section": "Performance considerations",
+        "title": "业绩考量",
+        "paragraphs": [
+          {
+            "zh": "你可能问自己，“等等，从JSON在谈话过程中发送到反应API的数量来看，代理循环不是四进制吗？”你是对的。 虽然答复API确实支持一个可选的先前的_Resign_id参数来缓解这个问题，但Codex今天并没有使用它，主要是将请求完全保留在无国籍状态，并支持零数据保留(ZDR)配置。",
+            "en": "You might be asking yourself, “Wait, isn’t the agent loop quadratic in terms of the amount of JSON sent to the Responses API over the course of the conversation?” And you would be right. While the Responses API does support an optional previous_response_id parameter to mitigate this issue, Codex does not use it today, primarily to keep requests fully stateless and to support Zero Data Retention (ZDR) configurations."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "run-long-horizon-tasks-with-codex",
+    "module": "02-loop-and-planning",
+    "note": "02-loop-and-planning/run-long-horizon-tasks-with-codex.md",
+    "source_url": "https://developers.openai.com/blog/run-long-horizon-tasks-with-codex/",
+    "zh_title": "通过里程碑文件支撑长任务",
+    "edited": "2026-12-18",
+    "opening": [
+      "作者用空仓库和设计工具规格做长时间运行实验，将期望产品、实施步骤、执行约定和项目日志外置为 Prompt.md、Plan.md、Implement.md、Documentation.md。",
+      "验证嵌在每个里程碑，代理完成一个阶段就运行检查并记录决策。这样即使发生压缩或换会话，后续工作也能从可见进展恢复。"
+    ],
+    "sections": [
+      {
+        "title": "用四份产物建立跨阶段连续性",
+        "body": "Prompt.md 表达目标、约束和应交付的产品。Plan.md 把目标拆成里程碑与验收命令。Implement.md 规定代理如何按计划执行、检查和处理失败。Documentation.md 保存实际状态、决定和剩余问题。将任务意图、未来安排和已经发生的工作分开，压缩或换会话以后可以交叉确认，而不是凭摘要推断进度。"
+      },
+      {
+        "title": "案例怎样利用里程碑而非活动时长",
+        "body": "作者让 Codex 在空仓库里建一个设计工具，并在较长运行中持续验证。完成每阶段后看 lint、类型、测试、构建等结果。检查失败就回到相应代码，不把已尝试当成完成。特定模型、推理配置和允许执行范围属于测试条件，持续时间说明它能推进多阶段工作，无法单独证明输出质量。"
+      },
+      {
+        "title": "练习失败与重新接手",
+        "body": "为第一里程碑写可运行的验证命令和生成物位置，人工打断一次。下一会话先读规范、计划和日志，确认最新可观察状态，再选下一步。如果日志说完成但验证失败，应保留失败输出并纠正时间线。用这次接手检验规格和执行记录是否真能承接长任务。"
+      },
+      {
+        "title": "一份可以拿来试的里程碑记录",
+        "body": "把示例需求换成「设计稿导出为可复用文件」。规格文件先固定输入、输出和不包含的功能。计划文件提出第一阶段能从页面生成文件、第二阶段重新打开并核对结构。执行说明要求每阶段运行对应的验证，项目日志记录真实输出路径、日期、已知缺陷和下一次切入点。若第二阶段未通过，应保留能导出这一独立成果并说明卡在哪个输入。"
+      }
+    ],
+    "exercise": "为第一个里程碑写结果、可执行验收和失败时的下一步。文章的长时间案例用了完整权限，组织可按任务风险限定可写范围。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Run long horizon tasks with Codex",
+        "title": "用 Codex 运行长视野任务",
+        "paragraphs": [
+          {
+            "zh": "2025年9月，OpenAI引入了GPT-5-Codex作为GPT-5)的首个优化版，用于代理编码。 2025 年 12 月，我们推出了5.2,这时人们开始相信使用自主编码代理可以可靠，特别是我们看到模型在可可靠地遵循指令的时间上发生了巨大的跳跃。",
+            "en": "In September 2025, OpenAI introduced GPT-5-Codex as the first version of GPT-5 optimized for agentic coding. In December 2025, we launched 5.2 which was the moment that people began to believe that using autonomous coding agents could be reliable. In particular, we saw a huge jump in how long the model could reliably follow instructions."
+          },
+          {
+            "zh": "我想测试这个阈值。所以我给了Codex一个空白的回波，全程访问，还有一项工作：从零开始构建一个设计工具。然后我让它和GPT-5.3-Codex在“Extra High”推理中运行。 Codex运行了大约25个小时，不间断地运行了大约13M个符号，并产生了大约30k行的代码。",
+            "en": "I wanted to stress-test that threshold. So I gave Codex a blank repo, full access, and one job: build a design tool from scratch. Then I let it run with GPT-5.3-Codex at “Extra High” reasoning. Codex ran for about 25 hours uninterrupted, used about 13M tokens, and generated about 30k lines of code."
+          }
+        ]
+      },
+      {
+        "section": "The real shift is time horizon",
+        "title": "真正的转变是时间范围",
+        "paragraphs": [
+          {
+            "zh": "这不仅仅是“模型变得更加聪明 ”。 实际变化是，代理可以保持更长时间的一致性，完成更大的工作端对端，从错误中恢复，而不失去线程。",
+            "en": "This is not only “models got smarter.” The practical change is that agents can stay coherent for longer, complete larger chunks of work end-to-end, and recover from errors without losing the thread."
+          },
+          {
+            "zh": "METR关于时间范围基准的工作是这一趋势的一个有益框架：软件任务前沿代理的长度可以~50%完成，80%的可靠性正在快速攀升，粗糙~7个月翻倍的时间。 参见“衡量AI完成长期任务的能力 ” ( METR)。",
+            "en": "METR’s work on time-horizon benchmarks is a helpful framing for this trend: the length of software tasks frontier agents can complete with ~50% and 80% reliability has been climbing fast, with a rough ~7 month doubling time. Refer to Measuring AI Ability to Complete Long Tasks (METR)."
+          }
+        ]
+      },
+      {
+        "section": "My setup for the test",
+        "title": "测试的布局",
+        "paragraphs": [
+          {
+            "zh": "我为这个“实验”选择了一个设计工具，因为它是一个不可原谅的测试：UI+数据模型+编辑操作+大量的边缘案例。 如果架构错误，它会很快破裂。",
+            "en": "I picked a design tool for this “experiment” because it’s an unforgiving test: UI + data model + editing operations + lots of edge cases. If the architecture is wrong, it breaks quickly."
+          },
+          {
+            "zh": "我给了GPT-5.3-Codex一个肉质的光谱，在“Extra High ” 的推理中运行了它，最终连续运行了~25小时，并且能够保持一致性和船舶质量代码。 该模型还对其完成的每一个里程碑都进行了核查步骤(测试、林特、类型检查 )。",
+            "en": "I gave GPT-5.3-Codex a meaty spec, ran it at “Extra High” reasoning, and it ended up running uninterrupted for ~25 hours and was able to stay coherent and ship quality code. The model also ran verification steps (tests, lint, typecheck) for every milestone it completed."
+          }
+        ]
+      },
+      {
+        "section": "The key idea: durable project memory",
+        "title": "关键想法：持久的项目内存",
+        "paragraphs": [
+          {
+            "zh": "最重要的技术是持久的工程记忆。 我在马克斯文件上写了代码解码器可以反复重温的规格、计划、约束和状态。 这防止了漂移，并保持了“done”的稳定定义。",
+            "en": "The most important technique was durable project memory. I wrote the spec, plan, constraints, and status in markdown files that Codex could revisit repeatedly. That prevented drift and kept a stable definition of “done.”"
+          }
+        ]
+      },
+      {
+        "section": "Try Codex on your own long-running task",
+        "title": "在您自己长期运行的任务中尝试代码",
+        "paragraphs": [
+          {
+            "zh": "这一25小时的Codex运行预览了有代码的建筑正在往何处发展。 我们正超越单镜头提示和紧凑的对线程序循环，转向长期运行的队友，他们需要真正的一线工作结束，而你则在里程碑上进行引导，而不是微观管理每条线。",
+            "en": "This 25-hour Codex run is a preview of where building with code is going. We’re moving beyond single-shot prompts and tight pair-programming loops toward long-running teammates that can take a real slice of work end to end, with you steering at milestones instead of micromanaging every line."
+          },
+          {
+            "zh": "我们与Codex的关系很简单：团队行为更强，与你真实背景的结合更紧密，以及能保证工作可靠、可审查、易于交付的护栏。 我们已经看到当代理机吸收常规执行和核查时，开发商动作更快，让人类腾出时间去寻找最重要的部分：设计、架构、产品决策以及没有模板的新问题。",
+            "en": "Our direction with Codex is simple: stronger teammate behavior, tighter integration with your real context, and guardrails that keep work reliable, reviewable, and easy to ship. We’re already seeing developers move faster when the agent absorbs routine implementation and verification, freeing humans up for the parts that matter most: design, architecture, product decisions, and the novel problems that don’t have a template."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "harness-design-for-long-running-application-development",
+    "module": "02-loop-and-planning",
+    "note": "02-loop-and-planning/harness-design-for-long-running-application-development.md",
+    "source_url": "https://www.anthropic.com/engineering/harness-design-long-running-apps",
+    "zh_title": "给长时间应用开发分配规划、实现和评审角色",
+    "edited": "2026-12-18",
+    "opening": [
+      "文章先解决前端设计难评分，再将经过测试的设计 rubric 扩展到全栈开发。规划者把宽泛要求变成规格，实现者交付功能，评价者用浏览器操作和检查行为。",
+      "团队尝试了清空上下文并从外部产物交接，以及把实现拆成 sprint。更强模型降低了强制切分的必要性，浏览器和评价反馈仍能揭露遗漏。"
+    ],
+    "sections": [
+      {
+        "title": "把主观设计变成可检查的反馈",
+        "body": "文章先拆前端界面的主观质量。作者用具体设计 rubric 将视觉判断分成可观察维度，并让评审模型查看浏览器结果。一个孤立的实现代理容易产出能启动但功能浅或视觉粗糙的结果。独立反馈可以指出它漏过的交互或设计要求，并要求附可复查的截图。"
+      },
+      {
+        "title": "三种角色的职责及项目交接",
+        "body": "规划者根据宽泛目标形成完整规格，实现者推进工作，评价者通过真实界面和功能路径验收。把状态和决策放进仓库，有时用全新上下文接续，可以减少长会话中陈旧信息或早期误判的影响。文章试过以 sprint 强制分段，也比较过让实现者自由推进的版本。"
+      },
+      {
+        "title": "让消融结果决定复杂度",
+        "body": "更强的模型让硬性 sprint 切分的必要性下降，不过独立评价与真实交互反馈仍帮助找遗漏。原文的多组演示同时有更高费用和时间，不能由单次漂亮截图推导性价比。可先给一个功能准备浏览器验收和设计标准，固定版本跑单角色与多角色，比较全功能、返工和 token。"
+      }
+    ],
+    "exercise": "把硬功能验收和主观设计评价分别写清楚。每次增加角色或环节都比较质量、耗时和 token 成本，并在模型升级时重新做消融测试。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Harness design for long-running application development",
+        "title": "长期应用开发的利用性设计",
+        "paragraphs": [
+          {
+            "zh": "过去几个月来，我一直在研究两个相互关联的问题：让克劳德生产高质量的前端设计，并在没有人类干预的情况下建立完整的应用。 这项工作起源于我们前端设计技巧和长期编码代理工具的早期努力，我的同事和我通过提示工程和Harness 设计能够改善克劳德的性能，大大超过基线。但两者最终都达到了顶点。",
+            "en": "Over the past several months I’ve been working on two interconnected problems: getting Claude to produce high-quality frontend designs, and getting it to build complete applications without human intervention. This work originated with earlier efforts on our frontend design skill and long-running coding agent harness, where my colleagues and I were able to improve Claude’s performance well above baseline through prompt engineering and harness design—but both eventually hit ceilings."
+          },
+          {
+            "zh": "为了突破这一困境，我探索了跨越两个相当不同的领域的新颖的AI工程方法，一个由主观品味所定义，另一个由可核查的正确性和可用性所定义。 我从基因反导网络(GANs)中汲取灵感，设计了一个多代理结构，并配有一台发电机和评估器。 建立一个能可靠地、有品味地对产出进行分级的评审者首先制定一套标准，可以将“这种设计好？”这样的主观判断转化为具体、可升级的术语。",
+            "en": "To break through, I sought out novel AI engineering approaches that held across two quite different domains, one defined by subjective taste, the other by verifiable correctness and usability. Taking inspiration from Generative Adversarial Networks (GANs), I designed a multi-agent structure with a generator and evaluator agent. Building an evaluator that graded outputs reliably—and with taste—meant first developing a set of criteria that could turn subjective judgments like “is this design good?” into concrete, gradable terms."
+          }
+        ]
+      },
+      {
+        "section": "Why naive implementations fall short",
+        "title": "为何天真的执行不足",
+        "paragraphs": [
+          {
+            "zh": "我们之前已经表明，Harness 设计对长期运行的代理编码的有效性有实质性的影响。 在较早的实验中，我们使用一种初始化代理将一个产品谱分解成任务列表，以及一种编码代理，在将产物交送各届上下文之前一次执行一个功能的任务。 更广泛的开发者社区已经凝聚了相似的洞察力，类似\"拉尔夫·维格姆\"方法的方法使用钩子或脚本使代理保持连续的迭代周期。",
+            "en": "We've previously shown that harness design has a substantial impact on the effectiveness of long running agentic coding. In an earlier experiment, we used an initializer agent to decompose a product spec into a task list, and a coding agent that implemented the tasks one feature at a time before handing off artifacts to carry context across sessions. The broader developer community has converged on similar insights, with approaches like the \"Ralph Wiggum\" method using hooks or scripts to keep agents in continuous iteration cycles."
+          },
+          {
+            "zh": "但是，有些问题仍然存在。 对于更复杂的任务来说，代理仍然倾向于随时间推移而脱轨。 在分解这一问题的同时，我们看到两种常见的失败模式，即代理执行这些任务。",
+            "en": "But some problems remained persistent. For more complex tasks, the agent still tends to go off the rails over time. While decomposing this issue, we observed two common failure modes with agents executing these sorts of tasks."
+          }
+        ]
+      },
+      {
+        "section": "Frontend design: making subjective quality gradable",
+        "title": "前端设计：使主观质量可降解",
+        "paragraphs": [
+          {
+            "zh": "我首先尝试了前端的设计，在前端的自我评估问题最为明显。 由于没有任何干预，克劳德通常倾向于安全、可预测的布局，这些布局技术上是实用的，但在视觉上却不值得注意。",
+            "en": "I started by experimenting on frontend design, where the self-evaluation issue was most visible. Absent any intervention, Claude normally gravitates toward safe, predictable layouts that are technically functional but visually unremarkable."
+          },
+          {
+            "zh": "两种见解塑造了我为前端设计而构建的Harness。 首先，虽然美学不能完全降格为分数——而且个人的品味总是会有所不同——但是可以用编码设计原则和偏好的标准来改进。 “这种设计是否美丽？”很难一致回答，但“这是否遵循了我们的良好设计原则？”让克劳德有具体的东西可以进行分级。 其次，通过将前端一代从前端分级中分离出来，我们可以建立一个反馈循环，推动发电机向更强大的产出方向发展。",
+            "en": "Two insights shaped the harness I built for frontend design. First, while aesthetics can’t be fully reduced to a score—and individual tastes will always vary—they can be improved with grading criteria that encode design principles and preferences. \"Is this design beautiful?\" is hard to answer consistently, but \"does this follow our principles for good design?\" gives Claude something concrete to grade against. Second, by separating frontend generation from frontend grading, we can create a feedback loop that drives the generator toward stronger outputs."
+          }
+        ]
+      },
+      {
+        "section": "The architecture",
+        "title": "建筑结构",
+        "paragraphs": [
+          {
+            "zh": "在我们早期的长效Harness中，我们解决了与一个初始化代理、一次工作一个特性的编码代理和会话之间的上下文重排一致的多会话编码问题。背景重排是一个关键解锁：它使用了Sonnet 4.5, 显示了前面提到的“文字焦虑”趋势。 创建一个在上下文重装器之间运行良好的Harness是保持模型执行任务的关键。 Opus 4.5 在很大程度上自己消除了这种行为，所以我能够完全从这个Harness上将上下文重放。",
+            "en": "In our earlier long-running harness, we had solved for coherent multi-session coding with an initializer agent, a coding agent that worked one feature at a time, and context resets between sessions. Context resets were a key unlock: the harness used Sonnet 4.5, which exhibited the “context anxiety” tendency mentioned earlier. Creating a harness that worked well across context resets was key to keeping the model on task. Opus 4.5 largely removed that behavior on its own, so I was able to drop context resets from this harness entirely."
+          },
+          {
+            "zh": "对于这项工作，我从最初的Harness上用三剂系统为基础，每个剂处理我以前所观察到的一个具体漏洞。",
+            "en": "For this work I built on the foundation from the original harness with a three-agent system, with each agent addressing a specific gap I'd observed in prior runs. The system contained the following agent personas:"
+          }
+        ]
+      },
+      {
+        "section": "Iterating on the harness",
+        "title": "挂在绳子上",
+        "paragraphs": [
+          {
+            "zh": "第一套牵引结果令人鼓舞，但同时也是大宗、缓慢和昂贵的。 逻辑下一步是在不降低其性能的情况下寻找简化牵引方式。 这部分是常识，部分是更普遍原则的功能：牵引装置中的每个组件都编码了一个关于模型无法自行完成的假设，这些假设值得进行压力测试，因为两者可能不正确，而且随着模型的改进，它们可以很快地被扭曲。",
+            "en": "The first set of harness results was encouraging, but it was also bulky, slow, and expensive. The logical next step was to find ways to simplify the harness without degrading its performance. This was partly common sense and partly a function of a more general principle: every component in a harness encodes an assumption about what the model can't do on its own, and those assumptions are worth stress testing, both because they may be incorrect, and because they can quickly go stale as models improve."
+          },
+          {
+            "zh": "在我第一次尝试简化的时候，我彻底地把绳子切回，并尝试了一些创造性的新想法，但是我无法复制原作的性能。 也很难分辨这些绳子设计中哪些部分实际上带有负载，以及用什么方式。基于这一经验，我转向了一种更加有条不紊的方法，一次移除一个部件，并审查它对最终结果的影响。",
+            "en": "In my first attempt to simplify, I cut the harness back radically and tried a few creative new ideas, but I wasn't able to replicate the performance of the original. It also became difficult to tell which pieces of the harness design were actually load-bearing, and in what ways. Based on that experience, I moved to a more methodical approach, removing one component at a time and reviewing what impact it had on the final result."
+          }
+        ]
+      },
+      {
+        "section": "What comes next",
+        "title": "接下来会怎样？",
+        "paragraphs": [
+          {
+            "zh": "随着模型的不断改进，我们可以大致期望它们能够更长时间地工作，并完成更复杂的任务。 在某些情况下，这意味着围绕模型的脚手架会随着时间而减少，开发者可以等待下一个模型，看到某些问题解决自己。 另一方面，模型越好，就越有空间来开发能完成超出模型基线所能完成的复杂任务的Harness。",
+            "en": "As models continue to improve, we can roughly expect them to be capable of working for longer, and on more complex tasks. In some cases, that will mean the scaffold surrounding the model matters less over time, and developers can wait for the next model and see certain problems solve themselves. On the other hand, the better the models get, the more space there is to develop harnesses that can achieve complex tasks beyond what the model can do at baseline."
+          }
+        ]
+      },
+      {
+        "section": "Appendix",
+        "title": "附 录",
+        "paragraphs": [
+          {
+            "zh": "RetroForge是一个基于网络的创意工作室，用于设计和建造2D反转式电子游戏，它将经典8位和16位游戏美学的怀旧魅力与现代，直观的编辑工具——让任何从爱好者创造者到Indie开发者的人在不写传统代码的情况下将游戏理念引入生活。",
+            "en": "RetroForge is a web-based creative studio for designing and building 2D retro-style video games. It combines the nostalgic charm of classic 8-bit and 16-bit game aesthetics with modern, intuitive editing tools—enabling anyone from hobbyist creators to indie developers to bring their game ideas to life without writing traditional code."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "harness-engineering-structured-workflows-for-ai-assisted-development",
+    "module": "02-loop-and-planning",
+    "note": "02-loop-and-planning/harness-engineering-structured-workflows-for-ai-assisted-development.md",
+    "source_url": "https://developers.redhat.com/articles/2026/04/07/harness-engineering-structured-workflows-ai-assisted-development",
+    "zh_title": "先画仓库影响图，再让代理实施",
+    "edited": "2026-12-18",
+    "opening": [
+      "Red Hat 的双阶段做法先生成仓库影响图，标明业务改动触及的现有模块、边界和数据流。确认地图以后，再生成适合交付的结构化任务。",
+      "人工检查点前移到规划阶段，容易识别能编译却解决错问题的方案。任务模板明确范围、预期行为、约束和验证。"
+    ],
+    "sections": [
+      {
+        "title": "先弄清改动会穿过什么边界",
+        "body": "文章从模糊工单会让代理作大量架构猜测的问题出发。阶段一先让代理查看代码并输出仓库影响图，覆盖改动涉及的组件、已有依赖、数据流和预期变更边界。维护者在还没有代码时就能指出风险，例如已有工作流该复用或目标数据属于另一层。"
+      },
+      {
+        "title": "把确认过的地图变成可以交付的任务",
+        "body": "阶段二使用结构化模板表达期望行为、范围、约束及验证。先确定实施必需的修改和明显不相关的区域，再给验收入口。人工检查点放在规划与实现之间，以少量时间纠正架构假设。针对任务有现成流程的团队，可以用一个标准的模板把影响图和后续决策交给执行者。"
+      },
+      {
+        "title": "用同一旧工单作对照",
+        "body": "让同一模型根据旧工单和结构化任务各跑一次，记录多余修改、是否找到目标模块、产物能否满足业务行为。保留原始影响图及重新规划的理由。批量生成详细文档会占注意力，地图的价值来自能提前发现哪个实现假设错了。"
+      }
+    ],
+    "exercise": "拿一个旧工单重写影响图，请维护者核对受影响文件和依赖，然后比较代理按旧工单和新任务产生的差异。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "The problem: Vague in, vague out",
+        "title": "问题：模糊不清，模糊不清",
+        "paragraphs": [
+          {
+            "zh": "我当时正在研究一个多存储器项目，包括一个Rust后端，一个TypeScript前端，Helm图表和性能测试。我想用AI来加速软件开发生命周期(SDLC )。 最初的尝试是这样的：将一个Jira功能描述粘贴在AI编码工具中，告诉它\"执行这个\",希望得到最好的效果。",
+            "en": "I was working on a multi-repository project that included a Rust backend, a TypeScript frontend, Helm charts, and performance tests. I wanted to use AI to accelerate the software development lifecycle (SDLC). The first attempts went like this: paste a Jira feature description into an AI coding tool, tell it to \"implement this,\" and hope for the best."
+          },
+          {
+            "zh": "结果无法预测，有时AI会成功。 有时它会幻觉文件路径，发明不存在的 API, 或者完全修改错误的模块。 失败模式总是一样：AI在猜测代码基础而不是查看它。",
+            "en": "The results were unpredictable. Sometimes the AI would succeed. Other times it would hallucinate file paths, invent APIs that didn't exist, or modify the wrong module entirely. The failure mode was always the same: the AI was guessing about the code base instead of looking at it."
+          }
+        ]
+      },
+      {
+        "section": "Phase 1: The repository impact map",
+        "title": "第一阶段：储存库影响图",
+        "paragraphs": [
+          {
+            "zh": "在创建任何任务之前，我先有AI扫描实际的代码基础，并制作一个寄存器撞击图，它以寄存器为基础，作为真理的单一来源。",
+            "en": "Before any tasks are created, I have the AI scan the actual code base and produce a repository impact map. It's grounded in the repository as the single source of truth."
+          },
+          {
+            "zh": "AI使用语言服务器协议(LSP)和模式上下文协议(MCP)服务器来检查寄存器结构：它找到符号，追踪引用，并搜索图案。然后生成这样一张地图：",
+            "en": "The AI uses Language Server Protocol (LSP) and Model Context Protocol (MCP) servers to inspect the repository structure: it finds symbols, traces references, and searches for patterns. Then it produces a map like this:"
+          }
+        ]
+      },
+      {
+        "section": "Why this works",
+        "title": "为什么这样行得通",
+        "paragraphs": [
+          {
+            "zh": "当AI针对真实代码进行计划时，它会生成被基于的计划。 当它针对一个结构化的有真实文件路径和符号名称的光谱执行时，它会产生目标明确的代码修改。",
+            "en": "When the AI plans against real code, it produces grounded plans. When it implements against a structured spec with real file paths and symbol names, it produces targeted code changes."
+          },
+          {
+            "zh": "我对此进行了反复研究，每次都收紧反馈循环。 早期的规划技巧会丢弃一堵分析墙，而无需检查检查点。 结果，AI会从“我发现的”直接赶到创建任务。 加入对撞击图进行人文审查的明确暂停是一个小的改变，明显减少了错误。",
+            "en": "I iterated on this, tightening the feedback loop each time. Early versions of the planning skill would dump a wall of analysis without a review checkpoint. As a result, the AI would rush from \"here's what I found\" straight to creating tasks. Adding the explicit pause for human review of the impact map was a small change that reduced errors noticeably."
+          }
+        ]
+      },
+      {
+        "section": "The takeaway",
+        "title": "外卖",
+        "paragraphs": [
+          {
+            "zh": "如果你正在构建AI辅助开发工作流，请不要从写代码开始。首先通过设计环境来创建绳带工程：",
+            "en": "If you're building AI-assisted development workflows, don't start by writing code. Start with harness engineering by designing the environment:"
+          },
+          {
+            "zh": "让AI在规划前查看真实的代码，一个从符号分析中构建的寄存器撞击图在真实代码中每个下游任务的位置。",
+            "en": "Make the AI look at real code before planning. A repository impact map built from symbol analysis grounds every downstream task in real code."
+          }
+        ]
+      },
+      {
+        "section": "Next steps",
+        "title": "今后步骤",
+        "paragraphs": [
+          {
+            "zh": "使寄存器成为包括惯例在内的单一真理来源。 将样式指南、 命名规则和建筑决定移入回存器本身( 例如 CLAUDE. md 或 ConventionS. md)。 当 AI 读取代码基础时，它会自动拾取规则—— 不复制复制到提示中。",
+            "en": "Make the repository the single source of truth, including conventions. Move style guides, naming rules, and architectural decisions into the repo itself (for example, CLAUDE.md or CONVENTIONS.md). When the AI reads the code base, it picks up the rules automatically—no copy-pasting into prompts."
+          },
+          {
+            "zh": "将Harness视为您维护的软件。 技能、 提示和 MCP 配置是代码。 版本后，用 PR 来检讨，当它们漂移时再重构它们。 一个 steal fail 腐烂就像一个 steal test。",
+            "en": "Treat the harness as software you maintain. Skills, prompts, and MCP configurations are code. Version them, review them in PRs, and refactor them when they drift. A stale prompt rots just like a stale test."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "langgraph-low-level-concepts",
+    "module": "02-loop-and-planning",
+    "note": "02-loop-and-planning/langgraph-low-level-concepts.md",
+    "source_url": "https://langchain-ai.github.io/langgraph/concepts/low_level/",
+    "zh_title": "用节点、状态和边表达 LangGraph 工作流",
+    "edited": "2026-12-18",
+    "opening": [
+      "图以 schema 定义共享状态，节点执行工作，边决定下一步。条件边和 Command 可依据结果路由，reducer 定义多个更新怎样合并。",
+      "图可按 super-step 执行，节点恢复时可能重跑。采用 checkpointer 和稳定线程 ID 时，副作用必须有清楚的幂等设计。"
+    ],
+    "sections": [
+      {
+        "title": "状态、节点和边的各自责任",
+        "body": "StateGraph 用 schema 定义业务共享状态，节点接状态并返回更新，边决定接下来如何调度。默认 reducer 覆盖键，自定义 reducer 可追加消息或合并并行结果。条件边适合根据已知状态选路线，Command 能将状态变更和路由写在同次决策。图编译时选择 checkpointer 等运行能力。"
+      },
+      {
+        "title": "理解 super-step 与恢复语义",
+        "body": "同一个 super-step 可能运行多个节点，合并策略要能解释并发更新。检查点让图可用线程 ID 继续，节点被重新进入时可能发生重复执行。将外部不可逆动作拆成独立的可核验工作，保存外部操作标识，减少重试造成双写。节点缓存和业务持久化处理的职责不同。"
+      },
+      {
+        "title": "以并行收集与汇总测试图",
+        "body": "让两个只读节点读取不同资料，接共享 reducer 汇总结果。给一个节点插入中断和重启，确认恢复时只处理需要重做的部分。图仍需上限控制如 recursion limit，避免条件边回到自身且没有可观察的退出信号。旧链接迁到当前 Graph API，字段和示例应以阅读入口版本为准。"
+      },
+      {
+        "title": "把图 API 的三种运行动作放在同一示例",
+        "body": "例如处理资料时，节点可返回待提交的状态更新，条件边按结果选择下一步，若需要针对每份资料动态派发，可在分支中传入对应输入。汇总节点用 reducer 合并结果，对相同键的覆盖和合并行为须明确。把线程 ID、状态字段和目标节点持久化，运行期才可从正确的状态恢复。核对字段更新不会因并发写入而丢失。"
+      }
+    ],
+    "exercise": "建两个条件分支及一个共享状态字段。模拟节点中断后恢复，验证状态合并和终止条件。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Choose the unit of work",
+        "title": "选择工作单位",
+        "paragraphs": [
+          {
+            "zh": "节点内有普通功能。 它运行在节点的超级步骤内。 当节点重运行时，节点后不能运行分叉。 在节点之后不能运行，并重复其余节点。 任务不新建图表检查点。 结果与正在运行的入口或母检查点一起保存。 从开始，将输入点或节点重新播放。 完成的任务返回存储结果。 该步骤具有副作用或费用高昂，并且不得在恢复时重复。 Subgraph是状态模式：在父线的命名空间下设置节点检查点。",
+            "en": "Plain function inside a nodeNo. It runs inside the node’s super-step.Re-runs whenever the node re-runs.No routing fork after the step, and repeating it with the rest of the node is acceptable.TaskNo new graph checkpoint. The result is stored with the running entrypoint or parent checkpoint.The enclosing entrypoint or node replays from the start. Completed tasks return stored results.The step has a side effect or is expensive, and must not repeat on resume.SubgraphYes for stateful modes: nodes checkpoint under a namespace of the parent thread."
+          }
+        ]
+      },
+      {
+        "section": "Graph migrations",
+        "title": "图表迁移",
+        "paragraphs": [
+          {
+            "zh": "中断的线程：您可以更改边缘并添加节点。 不要重命名或删除要输入的节点。 在恢复时，LangGraph 按名称查看节点，丢失的名称会失败运行。",
+            "en": "Interrupted threads: you can change edges and add nodes. Do not rename or remove a node the thread is about to enter. On resume, LangGraph looks up that node by name, and a missing name fails the run."
+          },
+          {
+            "zh": "在现有密钥上发生不兼容的类型变化(例如缩小或要求旧检查站省略的字段)可以打破旧线程状态。",
+            "en": "Incompatible type changes on an existing key (for example, narrowing or requiring a field that old checkpoints omit) can break older thread state."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unlocking-the-codex-harness-how-we-built-the-app-server",
+    "module": "02-loop-and-planning",
+    "note": "02-loop-and-planning/unlocking-the-codex-harness-how-we-built-the-app-server.md",
+    "source_url": "https://openai.com/index/unlocking-the-codex-harness/",
+    "zh_title": "把 Codex 的运行时和客户端解耦",
+    "edited": "2026-12-18",
+    "opening": [
+      "App Server 把已有 Codex 核心包装为双向 JSON-RPC。客户端用线程、轮次和条目呈现会话进度，服务端可以主动发送流式通知和审批请求。",
+      "文章比较本地应用、云端、TUI 和 MCP 等集成方式。完整交互客户端需要维护会话语义和展示执行过程，单次自动化还有 exec 和 SDK。"
+    ],
+    "sections": [
+      {
+        "title": "为什么让多端共用 App Server",
+        "body": "CLI、IDE、本地应用和网页都需要同一套 Codex 核心行为。将运行时通过双向 JSON-RPC 暴露后，UI 可以展示过程和请求审批，并保持对线程与输出语义的一致理解。核心实现继续负责模型、工具和执行状态，客户端不必各自复刻代理循环。"
+      },
+      {
+        "title": "会话由线程、轮次和条目组成",
+        "body": "thread 标识持久会话，turn 表示由一次输入发起的处理，item 对应用户内容、助手输出、工具动作或其他事件。客户端会收到生命周期和内容的通知。服务端可以主动向客户端请求批准，客户端必须匹配请求 ID 并在 UI 告知影响。验证顺序很重要，流式输出完成和整个轮次完成是两个节点。"
+      },
+      {
+        "title": "按交互的复杂度决定入口",
+        "body": "无人值守单次执行可以使用 Codex Exec，简单程序集成可从 SDK 起步。需要流式状态、操作审批和深度嵌入编辑器时，更接近 App Server 的职责。一个接入验收应覆盖初始化、发消息、取消、正常结束、审批拒绝和客户端断联恢复，避免仅凭一次成功回答判断完成。"
+      }
+    ],
+    "exercise": "先列清客户端必须处理的生命周期事件，随后分别测试事件顺序、取消、断线恢复和审批请求。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Unlocking the Codex harness: how we built the App Server",
+        "title": "解锁 Codex 抓取：我们如何构建 App 服务器",
+        "paragraphs": [
+          {
+            "zh": "OpenAI 的编码代理 Codex 存在于许多不同的表面：网络应用、CLI、IDE扩展和新的 Codex macOS app。在引擎盖下，它们都由同样的Codex 控制器提供动力，即所有Codex经验背后的代理循环和逻辑。它们之间的关键链接？Codex App Server是一个方便客户的双向JSON-RPC1 API。",
+            "en": "OpenAI’s coding agent Codex exists across many different surfaces: the web app, the CLI, the IDE extension, and the new Codex macOS app. Under the hood, they’re all powered by the same Codex harness—the agent loop and logic that underlies all Codex experiences. The critical link between them? The Codex App Server, a client-friendly, bidirectional JSON-RPC1 API."
+          },
+          {
+            "zh": "在本文中，我们将介绍Codex App Server;我们将分享我们迄今为止在将Codex的能力带入您的产品以帮助您的用户超载工作流的最佳方法上所学到的知识。 我们将覆盖App Servier的架构和协议，以及它如何与不同的Codex表面融合，以及调用Codex的提示，无论是你想把Codex变成代码审查员、SRE代理或编码助理。",
+            "en": "In this post, we’ll introduce the Codex App Server; we’ll share our learnings so far on the best ways to bring Codex’s capabilities into your product to help your users supercharge their workflows. We’ll cover the App Server’s architecture and protocol and how it integrates with different Codex surfaces, as well as tips on leveraging Codex, whether you want to turn Codex into a code reviewer, an SRE agent, or a coding assistant."
+          }
+        ]
+      },
+      {
+        "section": "Origin of the App Server",
+        "title": "App 服务器的起源",
+        "paragraphs": [
+          {
+            "zh": "在潜入架构之前，了解App Server的背面很有助益。 最初，App 服务器是跨产品重新使用Codex的实用方法，这些产品逐渐演变成我们的标准协议。",
+            "en": "Before diving into architecture, it’s helpful to know the App Server’s backstory. Initially, the App Server was a practical way to reuse the Codex harness across products that gradually evolved into our standard protocol."
+          },
+          {
+            "zh": "Codex CLI 开始于 TUI (terminal user 接口),意思是 Codex 是通过终端访问的。 当我们建造 VS 代码扩展(一种更方便与 Codex代理交互的方式) 时，我们需要用同样的控制器来驱动一个 IDE UI 的同一代理循环，而无需重新执行它。 这意味着支持超出请求/响应的丰富的交互模式，如探索工作空间，将进度作为代理原因流到源头，并释放diffs。 我们首先尝试了将 Codex 作为 MCP 服务器曝光，但维持 MCP 语义学的方式被证明很困难。",
+            "en": "Codex CLI started as a TUI (terminal user interface), meaning Codex is accessed through the terminal. When we built the VS Code extension (a more IDE-friendly way to interact with Codex agents), we needed a way to use the same harness so as to drive the same agent loop from an IDE UI without re-implementing it. That meant supporting rich interaction patterns beyond request/response, such as exploring the workspace, streaming progress as the agent reasons, and emitting diffs. We first experimented with exposing Codex as an MCP server, but maintaining MCP semantics in a way that made sense for VS Code proved difficult."
+          }
+        ]
+      },
+      {
+        "section": "Inside the Codex harness",
+        "title": "密码带内部",
+        "paragraphs": [
+          {
+            "zh": "首先，让我们放大一下Codex的套路和Codex App Server如何将其暴露给客户。 在我们上一个Codex博客中，我们打破了协调用户、模型和工具之间互动的核心代理循环。 这是Codex套路的核心逻辑，但完整的代理体验更多：",
+            "en": "First, let’s zoom in on what’s inside the Codex harness and how the Codex App Server exposes it to clients. In our last Codex blog, we broke down the core agent loop that orchestrates the interaction between the user, the model, and the tools. This is the core logic of the Codex harness, but there’s more to the full agent experience:"
+          },
+          {
+            "zh": "线索生命周期和持久性。 线程是用户和代理之间的代码对话。 代码x创建、 恢复、 叉子和档案线程，并坚持事件历史，以便客户端可以重联并生成一个一致的时间表。",
+            "en": "Thread lifecycle and persistence. A thread is a Codex conversation between a user and an agent. Codex creates, resumes, forks, and archives threads, and persists the event history so clients can reconnect and render a consistent timeline."
+          }
+        ]
+      },
+      {
+        "section": "The conversation primitives",
+        "title": "对话的原始人",
+        "paragraphs": [
+          {
+            "zh": "接下来，我们将拆解对话原始内容，即App Server协议的构件。为代理循环设计一个API很困难，因为用户/代理交互不是一个简单的请求/响应。一个用户请求可以展开到客户端需要忠实代表的有序动作序列：用户输入，代理的增量进步，沿途产生的产物(如diffs). 为了使该交互流容易整合和适应跨UIs,我们降落在三个具有明确边界和生命周期的核心原始上：",
+            "en": "Next, we’ll break down the conversation primitives, the building blocks of the App Server protocol. Designing an API for an agent loop is tricky because the user/agent interaction is not a simple request/response. One user request can unfold into a structured sequence of actions that the client needs to represent faithfully: the user’s input, the agent’s incremental progress, artifacts produced along the way (e.g., diffs). To make that interaction stream easy to integrate and resilient across UIs, we landed on three core primitives with clear boundaries and lifecycles:"
+          },
+          {
+            "zh": "物品：一个物品是 Codex 输入/输出的原子单位。 物品被键入(例如用户消息，代理消息，工具执行，批准请求，diff),每个物品都有明确的生命周期：",
+            "en": "Item: An item is the atomic unit of input/output in Codex. Items are typed (e.g., user message, agent message, tool execution, approval request, diff) and each has an explicit lifecycle:"
+          }
+        ]
+      },
+      {
+        "section": "Local Apps & IDEs",
+        "title": "本地应用程序和IDE",
+        "paragraphs": [
+          {
+            "zh": "本地客户端通常会捆绑或获取一个平台专用的App Server二进制，作为长期运行的子进程启动，并为JSON-RPC保持双向 stdio通道打开。 例如在我们VS代码扩展和桌面App中，运出的物品包括了平台专用的Codex二进制并被固定在一个测试版本上，这样客户端总是运行我们验证的确切位数。",
+            "en": "Local clients typically bundle or fetch a platform-specific App Server binary, launch it as a long-running child process, and keep a bidirectional stdio channel open for JSON-RPC. In our VS Code extension and Desktop App, for example, the shipped artifact includes the platform-specific Codex binary and is pinned to a tested version so the client always runs the exact bits we validated."
+          },
+          {
+            "zh": "并不是每个集成都能经常传送客户端的更新。一些合作伙伴如Xcode 解密发布周期，通过保持客户端的稳定，并允许其在需要时指向更新的 App 服务器二进制。这样他们就可以采用服务器侧的改进(例如，在 Codex 核心或新支持的配置密钥中更好的自动比对),并推出错误修正，而无需等待客户端的发布。 App Server 的 JSON-RPC 表面设计为后向兼容，因此老客户端可以安全地与更新的服务器交谈。",
+            "en": "Not every integration can ship client updates frequently. Some partners like Xcode decouple release cycles by keeping the client stable and allowing it to point to a newer App Server binary when needed. That way they can adopt server-side improvements (for example, better auto-compaction in Codex core or newly supported config keys) and roll out bug fixes without waiting for a client release. The App Server’s JSON-RPC surface is designed to be backward compatible, so older clients can talk to newer servers safely."
+          }
+        ]
+      },
+      {
+        "section": "Codex Web",
+        "title": "代码网络",
+        "paragraphs": [
+          {
+            "zh": "Codex Web 使用 Codex 的Harness,但在容器环境中运行。一个工人提供一个带有已检查的工作空间的容器，在它内部启动 App 服务器二进制，并在 stdio2 信道上维持一个寿命长的 JSON- RPC。 Web app(运行在用户浏览器标签中) 在 HTTP 和 SSE 上向 Codex后端说话，后者流出由工人制作的任务事件。这保持了浏览器侧 UI 轻量，同时仍然给我们一个连续的运行时间，贯穿桌面和网络。",
+            "en": "Codex Web uses the Codex harness, but runs it in a container environment. A worker provisions a container with the checked-out workspace, launches the App Server binary inside it, and maintains a long-lived JSON-RPC over stdio2 channel. The web app (running in the user’s browser tab) talks to the Codex backend over HTTP and SSE, which streams task events produced by the worker. This keeps the browser-side UI lightweight while still giving us a consistent runtime across desktop and web."
+          },
+          {
+            "zh": "因为网络会话是ephemeral(tabs close,web streets dropp),所以网络app不能成为长期运行的任务的真相来源。 保持状态和服务器上的进展意味着即使标签消失，工作也会继续。 流线协议和保存的线程会话使得新会话很容易重新连接，拾回它遗留下来的地方，并且在客户端中不重建状态而赶超。",
+            "en": "Because web sessions are ephemeral (tabs close, networks drop), the web app cannot be the source of truth for long-running tasks. Keeping state and progress on the server means work continues even if the tab disappears. The streaming protocol and saved thread sessions make it easy for a new session to reconnect, pick up where it left off, and catch up without rebuilding state in the client."
+          }
+        ]
+      },
+      {
+        "section": "TUI/Codex CLI",
+        "title": "TUI/Codex CLI 软件",
+        "paragraphs": [
+          {
+            "zh": "历史上，TUI是一个“本土”客户端，它和代理环路运行在同一个过程中，直接与Rust核心类型对话，而不是应用服务器协议。 这让早期的迭代速度很快，但也使得TUI成为了特例表面。",
+            "en": "Historically, the TUI was a “native” client that ran in the same process as the agent loop and talked directly to Rust core types rather than the app-server protocol. That made early iteration fast, but it also made the TUI a special-case surface."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hooks-codex",
+    "module": "02-loop-and-planning",
+    "note": "02-loop-and-planning/hooks-codex.md",
+    "source_url": "https://developers.openai.com/codex/hooks",
+    "zh_title": "通过 Codex Hooks 执行生命周期规则",
+    "edited": "2026-12-18",
+    "opening": [
+      "配置用事件与 matcher 选择脚本或已连接的 MCP 工具。文档分别说明挂钩的输入输出、项目配置是否受信，以及已有会话和客户端的支持范围。",
+      "在进入上下文、工具运行前后及停止时挂接逻辑，可以注入规则、收集结果或应用政策。受支持的动作与事件类型有关。"
+    ],
+    "sections": [
+      {
+        "title": "挂钩是运行时事件和处理逻辑的绑定",
+        "body": "配置按事件选择 handler，可进一步通过 matcher 判断工具或输入。项目、本机和管理员配置有各自的匹配范围，同一环境里的信任决定 Hooks 是否能运行。命令与 MCP handler 的执行、输出和权限行为有差别。选择前先确认文档支持的运行时与事件。"
+      },
+      {
+        "title": "知道何时能注入反馈或拦住动作",
+        "body": "SessionStart 可把必要规则送入新会话。PreToolUse 等执行前事件适合校验将执行的动作；PostToolUse 更适合观察结果及提供验证反馈。停止、权限请求等节点有专用字段。拒绝的语义随事件而定，记录用途的后台任务也可能延后完成。给 Hook 补一个能复跑的输入与期望输出。"
+      },
+      {
+        "title": "把超时、信任与输出视为功能的一部分",
+        "body": "尝试用一次只读操作演练允许、明确拒绝、异常返回和超时。不依赖 Hook 日志证明底层被挡住，检查实际调用是否发生。大型输出要避免占满上下文。共享配置旁记录生效版本、触发时机及关闭方式，团队升级 Codex 后能快速发现行为差异。"
+      },
+      {
+        "title": "异常不能当成明确拒绝",
+        "body": "文档区分处理程序成功返回拦截决定，与遇到超时、错误或无效响应。某些前置事件的异常不会保证阻止操作。对重要访问要求另外靠执行层强制政策，并分别验收显式拒绝、故意异常以及不命中 matcher。用管理配置或组织可控设置保护必须执行的规则，防止项目目录更改引发不确定行为。"
+      },
+      {
+        "title": "把使用表面也加入回归条件",
+        "body": "本地、托管以及工具类型能支持的事件与 handler 并不总一致。文档对本地命令与云端 Global MCP Hooks 做了区别，也说明某些事件的时间上限。升级或迁移前列明每条 Hook 配置来源、触发的客户端、是否可阻断动作，以及日志在哪里。再从命令、MCP 工具和跨轮事件各取一条进行验证。"
+      }
+    ],
+    "exercise": "给挂钩准备允许、拒绝和超时三个测试。清楚区分能够拦截动作的规则与仅记录执行的挂钩。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Hooks with cloud orchestration",
+        "title": "有云彩的钩子",
+        "paragraphs": [
+          {
+            "zh": "在启用有管理政策和远程钩子的工作空间中，具有本地计算机访问和点的Work Cloud可以在支持的任务和工具事件时调用 MCP 服务。这些调用使用 mcp_tool 处理器，您在代理安全中配置了工作空间管理员。没有本地计算机访问和个人账户的工作云不使用这些企业钩子。",
+            "en": "In workspaces with managed policy and remote hooks enabled, Work Cloud with local computer access and dots can call an MCP service at supported task and tool events. These calls use the mcp_tool handlers your workspace admin configures in Agent Security. Work Cloud without local computer access and personal accounts do not use these enterprise hooks."
+          },
+          {
+            "zh": "Cloud 管弦乐只支持 Global MCP 钩子，即使一个工具运行在连接的计算机上。 它不支持命令、 即时或代理处理器、 来自本地配置的钩子、 插件、 或本地目录、 环境范围钩子，或Session End MCP 勾子。 当管弦乐和执行都是局部时，本地仅限 Work 和 Codex 线程继续支持它们现有的钩子。",
+            "en": "Cloud orchestration supports only Global MCP hooks, even when a tool runs on a connected computer. It does not support command, prompt, or agent handlers, hooks from local configuration, plugins, or local directories, environment-scoped hooks, or SessionEnd MCP hooks. Local-only Work and Codex threads continue to support their existing hooks when both orchestration and execution are local."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "extended-thinking-claude-api-docs",
+    "module": "02-loop-and-planning",
+    "note": "02-loop-and-planning/extended-thinking-claude-api-docs.md",
+    "source_url": "https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking",
+    "zh_title": "在 Claude 请求里配置和保留扩展思考",
+    "edited": "2026-12-18",
+    "opening": [
+      "文档区分固定 budget_tokens 与支持模型的自适应思考，展示返回的 thinking、摘要和文本块，以及这些块如何在工具轮次中继续传递。",
+      "思考预算受模型和请求参数约束。流式响应、工具调用和缓存场景都依赖正确地保留消息块边界。"
+    ],
+    "sections": [
+      {
+        "title": "从请求到结果理解思考块",
+        "body": "Claude 的扩展思考允许应用在支持模型用固定 budget_tokens 或自适应模式。输出可能包括思考块或其摘要、文本以及工具项目，用于维持连续工具轮次。研究性能时记录模型与模式、实际输入和输出 token 以及成功条件，推理预算影响延迟、费用和任务完成节奏。"
+      },
+      {
+        "title": "工具之间继续推理时保存协议边界",
+        "body": "使用交错思考时，模型在工具结果后仍可产出后续推理。应用要根据消息协议保存并返还需要的思考块，不能只拼用户可见的文本。与缓存结合时，稳定前缀和旧块保留方式会影响命中。API 返回的摘要与模型内部所有推理细节有不同可见性。"
+      },
+      {
+        "title": "用真实任务评估预算效果",
+        "body": "先选模型兼容表确认可调参数，再用两个难度不同的工具任务比较低预算、高预算或自适应模式。既看最终状态，也看是否绕圈、跨轮忘了工具结果或付出过长等待。保存原始响应结构做 SDK 升级回归，检查端点和预览能力变化。"
+      }
+    ],
+    "exercise": "按目标模型的兼容表选择配置，记录实际用量与结果。把保留思考块的行为写进会话恢复测试。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Extended thinking",
+        "title": "扩展思维",
+        "paragraphs": [
+          {
+            "zh": "在支持它的克劳德模型上配置一个固定的预算_tokens预算的手动扩展思维，并迁移到适应性思维。",
+            "en": "Configure manual extended thinking with a fixed budget_tokens budget on Claude models that support it, and migrate to adaptive thinking."
+          },
+          {
+            "zh": "手动模式的扩展思维可以直接控制克劳德的思考。您为每个请求设定一个思维符号预算，并设定了如下思维：{类型：“启用”,预算_tokens:N},以及克劳德在预算开始最后答案前会与之对立。当您的工作量需要可预测的时间或对思维成本的精确控制时，手动模式仍然有用。本页面涵盖了如何设置和调整预算，人工模式如何与互换思维和快速缓存互动，以及如何向适应思维迁移。",
+            "en": "Extended thinking in manual mode gives you direct control over how much Claude thinks. You set a thinking token budget on each request with thinking: {type: \"enabled\", budget_tokens: N}, and Claude thinks against that budget before it starts its final answer. Manual mode remains useful when your workload requires predictable latency or precise control over thinking costs. This page covers how to set and tune the budget, how manual mode interacts with interleaved thinking and prompt caching, and how to migrate to adaptive thinking."
+          }
+        ]
+      },
+      {
+        "section": "Supported models",
+        "title": "支持的模型",
+        "paragraphs": [
+          {
+            "zh": "每个模型的扩展思维可用性，包括扩展思维是唯一模式的模型，均列在每个模型的配置表中。",
+            "en": "Extended thinking availability for each model, including the models where extended thinking is the only mode, is listed in the per-model configuration table."
+          }
+        ]
+      },
+      {
+        "section": "Budget rules and tuning",
+        "title": "预算规则和调整",
+        "paragraphs": [
+          {
+            "zh": "思考符号数到最大值的极限值，因此预算必须留有空间进行最后反应。 一个例外是在人工模式下进行相互思考，因为预算跨了一个助手回合内的所有思维块，所以可以超过最大值。",
+            "en": "Thinking tokens count toward the max_tokens limit for the turn, so the budget must leave room for the final response. The one exception is interleaved thinking in manual mode, where budget_tokens can exceed max_tokens because the budget spans all thinking blocks within one assistant turn."
+          },
+          {
+            "zh": "由于预算_tokens必须小于最大_tokins,所以扩展思维不能与最大_tokes结合：0(缓存预升温).",
+            "en": "Because budget_tokens must be less than max_tokens, extended thinking cannot be combined with max_tokens: 0 (cache pre-warming)."
+          }
+        ]
+      },
+      {
+        "section": "Interleaved thinking in manual mode",
+        "title": "以手动模式交互思维",
+        "paragraphs": [
+          {
+            "zh": "交互思维让克劳德在单个助手回合内的工具调用之间思考，在决定下一步要做什么之前先对每个工具进行推理。对于概念，转动结构，以及它如何在适应思维模型上的行为，请参见思维概览中的交互思维。本节介绍当您使用手动类型时如何启用：“被激活”思维。",
+            "en": "Interleaved thinking lets Claude think between tool calls within a single assistant turn, reasoning about each tool result before determining what to do next. For the concept, the turn structure, and how it behaves on adaptive-thinking models, see interleaved thinking in the thinking overview. This section covers how to enable it when you use manual type: \"enabled\" thinking."
+          },
+          {
+            "zh": "在Claude Opus4.5上，Claude Sonnet4.5上，克洛德·海库4.5下，克洛尔·奥普思4.1上，克罗德·索內4下，克罗尔·奥珀斯4下，加上了相互间思考的2025-05-14β头部。 用亚马逊·贝德罗克的InvokeModel API,将β放入请求体的人类_β阵列中而不是一个头部中。",
+            "en": "On Claude Opus 4.5, Claude Sonnet 4.5, Claude Haiku 4.5, Claude Opus 4.1, Claude Sonnet 4, and Claude Opus 4, add the interleaved-thinking-2025-05-14 beta header to your request. With Amazon Bedrock’s InvokeModel API, put the beta in the anthropic_beta array of the request body instead of in a header."
+          }
+        ]
+      },
+      {
+        "section": "Turn structure in manual mode",
+        "title": "以手动模式转换结构",
+        "paragraphs": [
+          {
+            "zh": "一般性的转弯结构规则，包括单转弯工具-使用循环，中间转弯冲突处理，以及转弯之间的思维交融，都是在用工具进行思考。",
+            "en": "The general turn-structure rules, including the single-turn tool-use loop, mid-turn conflict handling, and toggling thinking between turns, are on Thinking with tool use."
+          },
+          {
+            "zh": "手动模式增加了一个要求：一个思维驱动请求的最终助手转弯必须从思维块开始(适应思维会降低该要求),在转弯之间改变思维配置也会使快速缓存无效；参见下一节。",
+            "en": "Manual mode adds one requirement: the final assistant turn of a thinking-enabled request must start with a thinking block (adaptive thinking drops that requirement). Changing the thinking configuration between turns also invalidates prompt caching; see the following section."
+          }
+        ]
+      },
+      {
+        "section": "Prompt caching in manual mode",
+        "title": "在手动模式下快速缓存",
+        "paragraphs": [
+          {
+            "zh": "手动模式在思维和即时缓存中描述的模式缓存行为之上添加一条规则：请求之间改变预算_tokens会使缓存断点无效，就像切换思维模式一样，因为预算值会变成即时。在预算变化后，消息级别断点总是丢失；工具和系统即时断点是否太错，取决于模型使配置产生的地方。",
+            "en": "Manual mode adds one rule on top of the mode-neutral caching behavior described in thinking and prompt caching: changing budget_tokens between requests invalidates cache breakpoints, just as switching thinking modes does, because the budget value is rendered into the prompt. Message-level breakpoints always miss after a budget change; whether tool and system-prompt breakpoints miss too depends on where the model renders the configuration."
+          }
+        ]
+      },
+      {
+        "section": "Migrating to adaptive thinking",
+        "title": "适应性思维",
+        "paragraphs": [
+          {
+            "zh": "Claude Opus4.5,Claude Sonnet4.5,克劳达·海库4.5,克劳得·奥普思4.1,克劳德-索内4,克劳德•奥普斯4支持的只是扩展思维，在这些模型上，类型：\"适应\"返回一个400个错误。 保留预算_tokens直到你转向支持适应思维的模式。",
+            "en": "Claude Opus 4.5, Claude Sonnet 4.5, Claude Haiku 4.5, Claude Opus 4.1, Claude Sonnet 4, and Claude Opus 4 support only extended thinking. On these models, type: \"adaptive\" returns a 400 error. Keep budget_tokens until you move to a model that supports adaptive thinking."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "getting-started-with-loops",
+    "module": "02-loop-and-planning",
+    "note": "02-loop-and-planning/getting-started-with-loops.md",
+    "source_url": "https://claude.com/blog/getting-started-with-loops",
+    "zh_title": "Loop 工程：上手 Claude Code 的循环",
+    "edited": "2026-12-18",
+    "opening": [
+      "文章按触发机制和持续性区分普通交互、目标达成、定时执行、主动响应事件等循环。各自依赖可见的完成信号和运行时权限。",
+      "目标循环要能检查条件。时间循环需要定义频率和重启语义。主动循环还要决定哪些事件配得上动作和通知。"
+    ],
+    "sections": [],
+    "exercise": "先把轮询或事件触发与任务逻辑分开。写清每类执行何时成功、何时退出及什么时候向人报告。",
+    "edition_note": null,
+    "examples": [],
+    "body_html": "\n<div class=\"callout\">\n<div class=\"qicon\">❝</div>\n<p>在 Claude Code 团队的定义里，<b>循环（loop）= 智能体重复工作周期，直到满足停止条件</b>。按 <b>如何触发 / 如何停止 / 用了哪个 Claude Code 原语 / 最适合什么任务</b> 分成几类。<b>不是所有任务都需要复杂循环——从最简单的方案开始，按需选用这些模式。</b></p>\n</div>\n<!-- 01 -->\n<section>\n<div class=\"sec-head\"><span class=\"sec-num\">01</span><h2>定义与分类 <small>什么是 loop engineering</small></h2></div>\n<div class=\"card\">\n<ul class=\"clean\">\n<li>与其纠结\"循环到底是什么\"的各种说法，团队给出清晰定义：<b>智能体重复工作周期，直到满足停止条件</b></li>\n<li>分类依据四个问题：<b>如何触发</b>、<b>如何停止</b>、<b>用哪个 Claude Code 原语</b>、<b>最适合哪类任务</b></li>\n<li>落点：<span class=\"tagwarn\">不是所有任务都要复杂循环</span>——先上最简单的方案，再按情况选择性使用这些模式</li>\n</ul>\n</div>\n</section>\n<!-- 02 -->\n<section>\n<div class=\"sec-head\"><span class=\"sec-num\">02</span><h2>四类循环速览 <small>该交出什么、何时用、用什么</small></h2></div>\n<div class=\"card\">\n<div class=\"tbl-scroll\">\n<table>\n<thead><tr><th>循环</th><th>你交出的</th><th>何时用</th><th>用什么</th></tr></thead>\n<tbody>\n<tr><td><b>回合制</b><br/><span style=\"color:var(--muted);font-size:12px\">Turn-based</span></td><td>检查（verification）</td><td>你在探索或做决策</td><td>自定义 verification skill</td></tr>\n<tr><td><b>目标制</b><br/><span style=\"color:var(--muted);font-size:12px\">Goal-based</span></td><td>停止条件</td><td>你清楚\"做完\"长什么样</td><td><code>/goal</code></td></tr>\n<tr><td><b>时间制</b><br/><span style=\"color:var(--muted);font-size:12px\">Time-based</span></td><td>触发器</td><td>工作在项目之外、按计划发生</td><td><code>/loop</code>、<code>/schedule</code></td></tr>\n<tr><td><b>主动式</b><br/><span style=\"color:var(--muted);font-size:12px\">Proactive</span></td><td>提示词</td><td>工作重复且定义清晰</td><td>以上全部 + dynamic workflows</td></tr>\n</tbody>\n</table>\n</div>\n</div>\n</section>\n<!-- 03 -->\n<section>\n<div class=\"sec-head\"><span class=\"sec-num\">03</span><h2>回合制循环 <small>Turn-based</small></h2></div>\n<div class=\"card\">\n<div class=\"loop-meta\">\n<div><b>触发</b>：用户发一条提示词</div>\n<div><b>停止</b>：Claude 判断任务已完成、或需要额外上下文</div>\n<div><b>适用</b>：较短、不属于常规流程/日程的任务</div>\n<div><b>控用量</b>：写具体提示词 + 用 skill 改进 verification，减少轮数</div>\n</div>\n<ul class=\"clean\">\n<li>你发出的每条提示都会启动一个<b>手动循环</b>——由你指挥每一轮</li>\n<li><b>智能体循环</b>：Claude 收集上下文 → 执行动作 → 检查结果 → 必要时重复 → 回应</li>\n<li>你能改进的是<b>检查（verification）环节</b>：把手工步骤写成 <code>SKILL.md</code>，让 Claude 能端到端自检更多</li>\n<li>应包含让 Claude 能 <b>看 / 量 / 交互</b> 结果的工具或连接器；<b>检查越定量，越容易自检</b></li>\n</ul>\n<figure class=\"imgfig\">\n<img alt=\"回合制循环（Turn-based loop）示意图\" loading=\"lazy\" src=\"https://assets.claude.com/84b1736ddd601209f65849c09d999d15bb4ccb96.png\"/>\n<figcaption>回合制循环（原图来自 Anthropic 原文）</figcaption>\n</figure>\n<p class=\"sub\" style=\"margin-top:6px\">示例：把 verification 编码进 SKILL.md</p>\n<pre><code>---\nname: verify-frontend-change\ndescription: Verify any UI change end-to-end before declaring it done.\n---\n# Verifying frontend changes\nNever report a UI change as complete based on a successful edit alone.\nVerify it the way a human reviewer would:\n1. Start the dev server and open the edited page in the browser.\n2. Interact with the change directly. For a new control (button, input, toggle):\n   click it, confirm the expected state change, and screenshot before/after.\n3. Check the browser console: zero new errors or warnings.\n4. Use the Chrome Devtools MCP, run a performance trace and audit Core Web Vitals.\nIf any step fails, fix the issue and rerun from step 1 — do not hand back\npartially verified work.</code></pre>\n</div>\n</section>\n<!-- 04 -->\n<section>\n<div class=\"sec-head\"><span class=\"sec-num\">04</span><h2>目标制循环 <small>Goal-based · <code>/goal</code></small></h2></div>\n<div class=\"card\">\n<div class=\"loop-meta\">\n<div><b>触发</b>：实时的手动提示词</div>\n<div><b>停止</b>：达成目标 OR 达到最大轮数</div>\n<div><b>适用</b>：有<b>可验证退出条件</b>的任务</div>\n<div><b>控用量</b>：设具体完成标准 + 明确轮数上限（\"5 次后停止\"）</div>\n</div>\n<ul class=\"clean\">\n<li>单轮不够时——智能体<b>能迭代会做得更好</b>；用 <code>/goal</code> 定义\"做完\"是什么样，把迭代拉长</li>\n<li>定义成功标准后，Claude <b>不必自己判断\"够不够好\"而过早结束</b>：每当它想停，<b>评估器模型（evaluator）</b>会检查你的条件，把它<b>打回去继续干</b>，直到达成目标或到达你设定的轮数</li>\n<li>因此<b>确定性标准</b>（通过的测试数、达到某个分数阈值）特别有效</li>\n</ul>\n<figure class=\"imgfig\">\n<img alt=\"目标制循环（Goal-based loop）示意图\" loading=\"lazy\" src=\"https://assets.claude.com/0c0fab39c03f3bef320d3a017d73ecd8592dd7b6.png\"/>\n<figcaption>目标制循环（原图来自 Anthropic 原文）</figcaption>\n</figure>\n<pre><code>/goal get the homepage Lighthouse score to 90 or above, stop after 5 tries.</code></pre>\n</div>\n</section>\n<!-- 05 -->\n<section>\n<div class=\"sec-head\"><span class=\"sec-num\">05</span><h2>时间制循环 <small>Time-based · <code>/loop</code> 与 <code>/schedule</code></small></h2></div>\n<div class=\"card\">\n<div class=\"loop-meta\">\n<div><b>触发</b>：指定的时间间隔</div>\n<div><b>停止</b>：你取消，或工作完成（PR 合并、队列清空）</div>\n<div><b>适用</b>：重复性工作，或对接外部环境/系统</div>\n<div><b>控用量</b>：拉长间隔，或改为按事件响应而非按时间</div>\n</div>\n<ul class=\"clean\">\n<li>有些工作是<b>重复</b>的——任务不变、只有输入变（如每天早上汇总 Slack 消息）</li>\n<li>另一些依赖<b>外部系统</b>——简单办法就是按间隔检查、对变化作出反应（如可能收到 review 或 CI 失败的 PR）</li>\n<li><code>/loop</code> 按间隔<b>重跑一条提示词</b></li>\n<li><code>/loop</code> 跑在<b>你的电脑上</b>——关机就停；用 <code>/schedule</code> 把它移到<b>云端</b>（创建 routine）</li>\n</ul>\n<pre><code>/loop 5m check my PR, address review comments, and fix failing CI</code></pre>\n</div>\n</section>\n<!-- 06 -->\n<section>\n<div class=\"sec-head\"><span class=\"sec-num\">06</span><h2>主动式循环 <small>Proactive</small></h2></div>\n<div class=\"card\">\n<div class=\"loop-meta\">\n<div><b>触发</b>：事件或日程，<b>实时无人参与</b></div>\n<div><b>停止</b>：每个任务达成各自目标即退出；routine 本身运行到你关掉</div>\n<div><b>适用</b>：重复且定义清晰的工作流（bug 报告、issue 分诊、迁移、依赖升级）</div>\n<div><b>控用量</b>：把 routine 路由到更小更快的模型，用最强模型做判断类决策</div>\n</div>\n<ul class=\"clean\">\n<li>把上面的原语，连同 <b>auto mode</b> 与 <b>dynamic workflows</b>（研究预览）组合，用于长期运行的工作</li>\n<li>示例（处理外部反馈）：<code>/schedule</code> 定时检查新报告 → <code>/goal</code> 定义\"做完\"并为 verification 建 skill → dynamic workflows 编排\"分诊 / 修复 / 复查\" → auto mode 让 routine 不中断地跑（不再停下问权限）</li>\n</ul>\n<figure class=\"imgfig\">\n<img alt=\"主动式循环（Proactive loop）示意图\" loading=\"lazy\" src=\"https://assets.claude.com/1df86a865356e379c8eb780517c24479c0f59489.png\"/>\n<figcaption>主动式循环（原图来自 Anthropic 原文）</figcaption>\n</figure>\n<pre><code>/schedule every hour: check #project-feedback for bug reports.\n/goal: don't stop until every report found this run is triaged, actioned,\nand responded to. When fixing a bug, use a workflow to explore three\nsolutions in parallel worktrees and have a judge adversarially review them.</code></pre>\n</div>\n</section>\n<!-- 07 -->\n<section>\n<div class=\"sec-head\"><span class=\"sec-num\">07</span><h2>维护代码质量 <small>循环产出的质量取决于它周围的体系</small></h2></div>\n<div class=\"card\">\n<ul class=\"clean\">\n<li><b>保持代码库本身干净</b>：Claude 会沿用它已有的模式与约定</li>\n<li><b>给 Claude 自检的能力</b>：用 <a href=\"https://code.claude.com/docs/en/skills\" rel=\"noopener\" target=\"_blank\">skills</a> 把你和团队认可的\"好\"编码下来</li>\n<li><b>让文档易于获取</b>：框架/库的文档有最新的最佳实践</li>\n<li><b>用第二个智能体做代码评审</b>：新上下文的 reviewer 偏见更少、不受主智能体推理影响；可用内置 <code>/code-review</code> skill 或面向 GitHub 的 <a href=\"https://code.claude.com/docs/en/code-review\" rel=\"noopener\" target=\"_blank\">Code Review</a></li>\n<li>一句话：<b>会写代码的循环，需要会检查代码的循环</b></li>\n<li>当单个结果不达标，<b>不要只修这一处</b>——尽量把它<b>编码进体系</b>，让未来所有迭代都变好</li>\n</ul>\n</div>\n</section>\n<!-- 08 -->\n<section>\n<div class=\"sec-head\"><span class=\"sec-num\">08</span><h2>管理 token 用量 <small>循环要有清晰的边界</small></h2></div>\n<div class=\"card\">\n<ul class=\"clean\">\n<li><b>选对原语与模型</b>：小任务不需要多智能体/循环；有些任务用更便宜更快的模型即可</li>\n<li><b>定义清晰的成功与停止标准</b>：具体说明\"做完\"是什么样，让 Claude 更快到达解（但别太快）</li>\n<li><b>大运行前先试点</b>：dynamic workflows 可能生成上百个智能体，先在小切片上估量用量</li>\n<li><b>确定性工作用脚本</b>：跑脚本比逐步推理便宜（如 PDF skill 直接带一个填表脚本，而非每次重新推导代码）</li>\n<li><b>别比需要的频率更频繁地跑 routine</b>：间隔要匹配被观察对象的实际变化频率</li>\n<li><b>审查用量</b>：<code>/usage</code> 按 skills / subagents / MCPs 拆解近期用量；<code>/goal</code>（不带参数）显示已用轮数与 token；<code>/workflows</code> 显示每个智能体的 token 用量，且可随时停止某个智能体</li>\n<li><span class=\"tagwarn\">模型与 effort 档位的选择，是影响循环成本最大的杠杆之一</span></li>\n</ul>\n</div>\n</section>\n<!-- 09 -->\n<section>\n<div class=\"sec-head\"><span class=\"sec-num\">09</span><h2>如何上手 <small>Getting started</small></h2></div>\n<div class=\"card\">\n<p>做法：<b>看看你现在已经在做的工作</b>，挑一个你正卡在中间的任务，问自己哪一块可以交出去——</p>\n<ul class=\"clean\">\n<li>你能写出那个<b>检查（verification）</b>吗？→ 回合制</li>\n<li><b>目标</b>够清晰吗？→ 目标制 <code>/goal</code></li>\n<li>这项工作是否<b>按日程到来</b>？→ 时间制 <code>/loop</code> / <code>/schedule</code></li>\n</ul>\n<div class=\"quote\">有了想法就跑起来，观察结果（在哪里卡住、哪里越界），别怕反复迭代。</div>\n</div>\n</section>\n<!-- 术语 -->\n<section>\n<div class=\"sec-head\"><span class=\"sec-num\">10</span><h2>术语速查</h2></div>\n<div class=\"grid cols-2\">\n<div class=\"card\"><h4><span class=\"dot\"></span>Loop（循环）</h4><p>智能体重复工作周期直到满足停止条件。</p></div>\n<div class=\"card\"><h4><span class=\"dot\"></span>/goal</h4><p>定义\"做完\"是什么样；每次想停由评估器检查条件、打回继续，直到达标或到轮数上限。</p></div>\n<div class=\"card\"><h4><span class=\"dot\"></span>/loop</h4><p>按时间间隔重跑一条提示词；运行在<b>本机</b>，关机即停。</p></div>\n<div class=\"card\"><h4><span class=\"dot\"></span>/schedule</h4><p>把循环移到<b>云端</b>（创建 routine），脱离本机运行。</p></div>\n<div class=\"card\"><h4><span class=\"dot\"></span>auto mode</h4><p>让 routine 不中断地运行，不再停下请求权限。</p></div>\n<div class=\"card\"><h4><span class=\"dot\"></span>dynamic workflows</h4><p>研究预览；可编排大规模子智能体（如并行 worktree 探索 + judge 评审）。</p></div>\n</div>\n</section>\n"
+  },
+  {
+    "id": "how-middleware-lets-you-customize-your-agent-harness",
+    "module": "02-loop-and-planning",
+    "note": "02-loop-and-planning/how-middleware-lets-you-customize-your-agent-harness.md",
+    "source_url": "https://blog.langchain.com/how-middleware-lets-you-customize-your-agent-harness/",
+    "zh_title": "在循环中间件统一插入可复用行为",
+    "edited": "2026-12-18",
+    "opening": [
+      "中间件在代理循环已有的节点上处理任务状态、动态提示、工具包装和模型调用。组合行为可以复用，同时仍保留业务代码对工作流的控制。",
+      "不同 Hook 适用于模型或工具调用前后，以及包裹调用本身。上下文裁剪、审批、重试和遥测适合从重复业务代码移到生命周期层。"
+    ],
+    "sections": [
+      {
+        "title": "把共同行为挂在固定事件面",
+        "body": "中间件接入代理调用模型、执行工具等生命周期节点。可在调用前整理环境或审批，在调用后添加日志或裁剪结果，也可以包装调用实现重试与别名适配。业务开发者保留任务控制，横跨任务的行为集中维护，减少每个项目重复接相同逻辑。"
+      },
+      {
+        "title": "组合顺序本身会改变结果",
+        "body": "在权限动作之前或之后做重试、日志和数据裁剪，得到不同轨迹。如果先过滤结果，后续观测可能看不到审核所需信息。Deep Agents 将诸如任务清单、文件操作和子代理能力构造成中间件，项目可以按需求组合。组件要写清输入输出和状态 ownership。"
+      },
+      {
+        "title": "以测试验证新挂钩的边界",
+        "body": "从一条单轮工具调用开始，在调用前加入权限边界，在包装处加入有限重试，调用后记录状态。测试在拦截、失败与成功三种情况下哪个中间件运行、何时运行以及结果能否回给模型。用 trace 对比改动，也能识别叠加中间件后引入的延迟。"
+      }
+    ],
+    "exercise": "给中间件定义执行顺序和可变更的字段。用一个小场景检查当策略、遥测和异常处理同时生效的结果。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "What are agent harnesses",
+        "title": "是什么特工的牵引装置",
+        "paragraphs": [
+          {
+            "zh": "一个代理是一个围绕一个模型构建的系统。这个模型需要连接到环境、数据、内存和工具。代理牵引器是帮助你做到这一点的系统。",
+            "en": "An agent is a system built around a model. The model needs to be connected to an environment, data, memory, and tools. Agent harnesses are the system that helps you do that."
+          },
+          {
+            "zh": "每个特工的调制核心都是一样的，非常简单：一个LLM,在循环中运行，召唤工具。尽管如此简单，这个核心循环中有力量。",
+            "en": "The core of every agent harness is the same, and remarkably simple: an LLM, running in a loop, calling tools. Simple as it is, there's power in this core loop."
+          }
+        ]
+      },
+      {
+        "section": "Why you would want to customize your agent harnesses",
+        "title": "为什么你想自定义你的经纪人 绑带",
+        "paragraphs": [
+          {
+            "zh": "代理工具的有些部分，如指令或工具，非常容易自定义。 在 LangChain 中创建_ agent 允许您在系统即时通过，例如工具。",
+            "en": "Some parts of the an agent harness - like instructions or tools - are pretty easy to customize. create_agent in LangChain lets you pass in a system prompt and tools for example."
+          },
+          {
+            "zh": "其它部分更多涉及。 如果您想要在模型执行前总是运行某个步骤，怎么办？如果您总是想要检查工具输出某些东西？",
+            "en": "Other parts are more involved. What if you want always run a certain step before the model executes? What if you always want to check the tool output for certain things?"
+          }
+        ]
+      },
+      {
+        "section": "What is agent middleware?",
+        "title": "什么是特工中间软件？",
+        "paragraphs": [
+          {
+            "zh": "“中间软件”是其他软件工程实践中经常使用的一般术语，但下面我们指的是一种不同的系统，我们称之为代理中间软件。",
+            "en": "“Middleware” is a general term often used in other software engineering practices, but below we refer to a different system which we call agent middleware."
+          },
+          {
+            "zh": "Middleware 暴露出一组钩子，让您在每一步前后运行自定义逻辑，这样您就可以控制在循环的每个阶段发生的事情：",
+            "en": "Middleware exposes a set of hooks that let you run custom logic before and after each step, so you can control what happens at every stage of the loop:"
+          }
+        ]
+      },
+      {
+        "section": "Examples of Middleware",
+        "title": "中件的示例",
+        "paragraphs": [
+          {
+            "zh": "商业逻辑和合规。 有些东西不能在快速中生活，比如 PII 编辑和内容节制。 这些是决定性的政策，每次必须发射。 您无法启动 HIPAA 合规。",
+            "en": "Business logic & compliance. Some things can't live in a prompt, like PII redaction and content moderation. These are deterministic policies that have to fire every time. You can't prompt your way to HIPAA compliance."
+          },
+          {
+            "zh": "LangChain 建在 PIIMiddleware 的元件先于_model和后于_moder hooks。它有能力在模型输入、输出和工具输出上遮盖/重写/hash PII。它还可以为最关键的 PII 检测情况提出 PII 探测器。",
+            "en": "LangChain’s builtin PIIMiddleware implements before_model and after_model hooks. It has the ability to mask/redact/hash PII on model inputs, outputs, and tool outputs. It can also raise a PIIDetectionError for the most critical PII detection situations."
+          }
+        ]
+      },
+      {
+        "section": "Why we’re betting on agent middleware",
+        "title": "为何我们打赌代理中间软件",
+        "paragraphs": [
+          {
+            "zh": "模型的能力越来越强，这将会改变中件堆栈的部分。 深层代理公司今天所做的一些工作——总结、工具选择、输出修饰——最终将吸收到模型本身中。",
+            "en": "Models are getting more capable, and that will change parts of the middleware stack. Some of what Deep Agents does today — summarization, tool selection, output trimming — will eventually be absorbed into the model itself."
+          },
+          {
+            "zh": "但基本需求不会改变。 构建者总是需要定制的杠杆：确定性的政策执行、生产准备状态的护栏、针对具体用途的业务逻辑。这些都未进入模型。 Harness仍然在它所居住的地方，中间的软件仍然是最干净的曝光方式。",
+            "en": "But the underlying need won't change. Builders will always need levers for customization: deterministic policy enforcement, production readiness guardrails, use-case-specific business logic. None of that moves into the model. The harness is still where it lives, and middleware is still the cleanest way to expose it."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "the-art-of-loop-engineering",
+    "module": "02-loop-and-planning",
+    "note": "02-loop-and-planning/the-art-of-loop-engineering.md",
+    "source_url": "https://www.langchain.com/blog/the-art-of-loop-engineering",
+    "zh_title": "把四种循环放在各自的时间尺度上",
+    "edited": "2026-12-18",
+    "opening": [
+      "文章逐步搭建工具动作循环、结果验证循环、事件驱动循环，以及根据运行记录反复提升系统的 hill-climbing 循环。",
+      "事件让系统在请求外启动，验证给单次执行提供收口依据，长期改进以人类判断、评价和轨迹反馈推动脚手架迭代。"
+    ],
+    "sections": [
+      {
+        "title": "从最内层动作循环开始",
+        "body": "第一层代理循环用模型选择、工具执行和观察更新把任务推进。第二层用 verifier 评估产物或真实行为，将错误送回执行者再迭代。验证的通过条件可以是可执行测试、规则或经校准的评价。把动作反馈与验收反馈做成不同的信号，更容易知道哪层出错。"
+      },
+      {
+        "title": "事件让任务在请求外运行",
+        "body": "第三层按外部事件、计划或监控状态触发代理。事件可能重复到达或在上下文过时后抵达，因此要持久化任务标识和去重状态。人保留配置触发范围，规定什么时候通知和暂停。持续运行的成本应按任务、事件频率和失败重试统计。"
+      },
+      {
+        "title": "第四层用失败数据改进系统",
+        "body": "Hill-climbing 循环查看线上轨迹、专家意见和评估结果，然后调整提示、工具或运行规则，复测后才能发布。它的对象是 Harness 配置，周期通常长于单次业务执行。可以给文档编写代理在第一层完成草稿、第二层跑链接检查、第三层监听源变更、第四层复用历史失败校准检查。"
+      }
+    ],
+    "exercise": "为每层写输入信号、停止条件和负责人。把连续重复失败、权限申请及需要业务判断的结果接给人工。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "The Art of Loop Engineering",
+        "title": "循环工程艺术",
+        "paragraphs": [
+          {
+            "zh": "代理是有用的，因为他们帮助我们通过在现实世界中采取行动实现工作自动化。 但让代理可靠地做有价值的工作需要的不仅仅是一个好的模型：它需要一个精心设计的适合一系列任务的操纵器。",
+            "en": "Agents are useful because they help us automate work by taking actions in the real world. But getting agents to do valuable work reliably takes more than just a good model: it requires a carefully designed harness that's fit to a set of tasks."
+          },
+          {
+            "zh": "核心代理算法很简单：给LLM上下文，并让它调用一个循环中的工具，直到完成。这是最根本的循环。但它远远不是权力代理的唯一循环。 Swyx最近写了一篇关于“loopcraft:堆叠循环的艺术”的伟大作品，即你可以堆叠和扩展循环来构建更有效的代理。",
+            "en": "The core agent algorithm is simple: give the LLM context and let it call tools in a loop until it's done. This is the most fundamental loop. But it’s far from the only loop that powers agents. Swyx recently wrote a great piece on \"loopcraft: the art of stacking loops\", the idea that you can stack and extend loops to build more effective agents."
+          }
+        ]
+      },
+      {
+        "section": "Level 2: Verification loop",
+        "title": "第2级：核查循环",
+        "paragraphs": [
+          {
+            "zh": "代理环路获得工作完成，但并不总能产生正确或一致的第一通路段的工作，当一致性重要时，往往有用地将其包裹在检查输出的验证环路中，当输出不足时将反馈回模型。",
+            "en": "The agent loop gets work done, but it doesn't always produce correct or consistent work on the first pass. When consistency matters, it's often useful to wrap it in a verification loop that checks the output and sends feedback back to the model when it falls short."
+          },
+          {
+            "zh": "校验循环会添加一个分级器：可以检查代理的输出相对于一个字段，如果它失败，则会将结果带回反馈。分级器可以是确定性的，也可以是代理性的(LLM作为判断器是一个经典的例子，在这里)。",
+            "en": "The verification loop adds a grader: something that checks the agent's output against a rubric and, if it fails, sends the result back with feedback. Graders can either be deterministic or agentic (LLM as a judge is a classic example, here)."
+          }
+        ]
+      },
+      {
+        "section": "Level 3: Event driven loop",
+        "title": "第3级：事件驱动循环",
+        "paragraphs": [
+          {
+            "zh": "物剂开发最重要的部分之一是集成层：将你的物剂与你的生态系统连接起来，使其能在背景中运行。",
+            "en": "One of the most important parts of agent development is the integrations layer: connecting your agent to your ecosystem so that it can run in the background."
+          },
+          {
+            "zh": "事件驱动的环路将你的代理连接到你的生态系统。一个事件火灾——一个新的文件着陆，一个时间表触发器，一个网络呼号到达了——而代理运行。这个代理并不是你手动引用的东西；它是一个在更大的系统内持续运行的组件。",
+            "en": "The event-driven loop connects your agent to your ecosystem. An event fires — a new document lands, a schedule triggers, a webhook arrives — and the agent runs. The agent isn't something you invoke manually; it's a component running continuously inside a larger system."
+          }
+        ]
+      },
+      {
+        "section": "Level 4: Hill climbing loop",
+        "title": "4级：登山环路",
+        "paragraphs": [
+          {
+            "zh": "每个代理运行都会产生一个跟踪：一个模型的运行记录，它称之为工具，分级反馈等等。这些跟踪包含着高值的信号，说明什么是有效的，什么不是。山丘爬行环绕在这些跟踪上运行一个分析代理，并使用这些结果来重写带子的改进配置。这可以包括即时/工具的微调或分级器的微调。",
+            "en": "Every agent run produce a trace: a record of what the model did, the tools it called, grader feedback, etc. Those traces contain high value signal regarding what's working and what isn't. The hill climbing loop runs an analysis agent over those traces and uses the findings to rewrite the harness with improved configuration. That can include prompt/tool tweaks or grader tweaks."
+          },
+          {
+            "zh": "将 Docs 代理类比整理后，我们运行引擎在 docs 代理的痕迹上检测任何问题。 当多个痕迹显示潜在问题时，一个问题会被归档，请求更改违法的即时或工具。",
+            "en": "Wrapping up the docs agent analogy, we run engine over the docs agent traces to detect any issues. When multiple traces signal a potential problem, an issue is filed requesting changes to the offending prompt or tool."
+          }
+        ]
+      },
+      {
+        "section": "Putting it all together",
+        "title": "拼凑起来",
+        "paragraphs": [
+          {
+            "zh": "这就是环路工程。或者如Swyx所言的环路工艺。实际上在实践上看起来是这样的。 像Steipete、Boris和Andrej这样的AI领导者都得出了同样的结论：代理的潜力在于你围绕他们构建的环路。",
+            "en": "This is what loop engineering — or loopcraft, as swyx puts it — actually looks like in practice. AI leaders like Steipete, Boris, and Andrej have all arrived at the same conclusion: the potential in agents is in the loops you build around them."
+          },
+          {
+            "zh": "我们一直在考虑第1和第2个循环。 但应该把注意力放在第3和第4个循环中，通过将物剂嵌入你的生态系统来不断改善它以适应你的标准。",
+            "en": "We’ve been thinking about loops 1 and 2 for a while. But focus should pivot to loops 3 and 4 where value compounds by embedding agents into your ecosystem that continuously improve in response to your criteria."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "the-coding-harness-behind-github-copilot-in-vs-code",
+    "module": "02-loop-and-planning",
+    "note": "02-loop-and-planning/the-coding-harness-behind-github-copilot-in-vs-code.md",
+    "source_url": "https://code.visualstudio.com/blogs/2026/05/15/agent-harnesses-github-copilot-vscode",
+    "zh_title": "把 Copilot 的产品行为作为可持续评估的编辑面",
+    "edited": "2026-12-18",
+    "opening": [
+      "VS Code 将上下文、工具、权限和 UI 反馈放在编辑器运行时，模型生成的动作由实际环境执行。循环设计足以改变相同模型的体验。",
+      "团队用 VSC-Bench 等本地及大规模任务比较 Harness 修改，并在合并前检查输出质量及成本。测试记录可归因到完整的模型与运行时组合。"
+    ],
+    "sections": [
+      {
+        "title": "VS Code 如何把模型能力变成产品体验",
+        "body": "编码代理每轮选工具，编辑器运行时协调工作区信息、搜索、编辑、终端与用户消息。会话结果需要与 UI 状态和实际文件变更对应。不同工具表面、上下文投放与默认权限，即使在同一模型下也会改变完成率、延迟和可控性。"
+      },
+      {
+        "title": "基准为何属于运行时改动的一部分",
+        "body": "团队建立带真实仓库任务的 VSC-Bench，比较多种模型与 Harness 配置。评估管道收集运行、证据和成本，合并前检查是否有回归。仅看最后输出或一项统计难以解释数字变化，跨配置需固定任务、环境、模型与成功判据。"
+      },
+      {
+        "title": "用一个 IDE 场景重做对照",
+        "body": "选修一处诊断失败的任务，两组只改编辑工具组织或上下文投放方式。记录代理看到的错误、是否运行检查、用了哪些工具以及最终改动。加入短任务和长任务，避免为典型例子优化而伤害常见行为。每轮结果应能定位到运行时版本与模型设置。"
+      }
+    ],
+    "exercise": "为工具与上下文改动选真实编辑器任务，固定模型对比行为证据。让版本更新后的结果可以追溯到配置。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "What is the coding harness?",
+        "title": "密码带是什么？",
+        "paragraphs": [
+          {
+            "zh": "语言模型不编辑文件，执行命令，或自行进行测试。编码工具是充当代码编辑器与语言模型之间桥梁的系统。它将文本变成行动，并将结果反馈给模型，以便模型可以决定下一步要做什么。",
+            "en": "Language models do not edit files, execute commands, or run tests by themselves. The coding harness is the system that acts as a bridge between the code editor and the language model. It turns that text into action and feeds the results back so the model can decide what to do next."
+          },
+          {
+            "zh": "背景集合：在任何请求到达模型前，控制器会构建一个快捷。 快捷键包括包含行为指令的系统消息、 用户的查询、 工作空间结构( 语言、 框架、 开放编辑器)、 前轮的对话历史、 工具结果、 自定义指令以及前期会话的内存。 控制器决定模型所看到的，这些决定会直接影响质量。",
+            "en": "Context assembly: Before any request reaches the model, the harness builds a prompt. That prompt includes a system message with behavioral instructions, the user's query, workspace structure (languages, frameworks, open editors), conversation history from prior turns, tool results, custom instructions, and memory from earlier sessions. The harness decides what the model sees, and those decisions directly affect quality."
+          }
+        ]
+      },
+      {
+        "section": "The agent loop",
+        "title": "代理循环",
+        "paragraphs": [
+          {
+            "zh": "其核心是，当您使用 VS 代码中的代理时，一个工具调用循环会发生：“ 思考 —— 行为 —— 观察 —— 重新思考” 循环。 在每次迭代上，代理调用符会构建即时( 系统指令 + 上下文 + 历史 + 到目前为止的所有工具结果) , 发送到模型中，并检查响应。 如果响应包含工具调用，则该调用符执行这些工具，捕捉其结果，并循环回旋。 如果没有工具调，循环就可以完成，助手的文本成为最后的响应。",
+            "en": "At its core, when you use an agent in VS Code, a tool-calling loop happens: a \"think → act → observe → think again\" cycle. On each iteration, the agent harness builds the prompt (system instructions + context + history + all tool results so far), sends it to the model, and checks the response. If the response includes tool calls, the harness executes those tools, captures their results, and loops back. If there are no tool calls, the loop can finish and the assistant’s text becomes the final response."
+          }
+        ]
+      },
+      {
+        "section": "The harness is the product",
+        "title": "绳子就是产品",
+        "paragraphs": [
+          {
+            "zh": "当一个新的模型船时，它需要适应一个已有的Harness。系统提示、工具定义、环路逻辑、上下文组装，都是在实际世界使用的几个月里建造和调制的。这个模型更能填入空白，但Harness决定了空白是什么。",
+            "en": "When a new model ships, it needs to fit into an existing harness. The system prompt, the tool definitions, the loop logic, the context assembly, all of it was built and tuned over many months of real-world use. The model gets better at filling in the blanks, but the harness defines what the blanks are."
+          },
+          {
+            "zh": "这更为重要，因为GitHub Copilot允许您使用来自多个模型提供者的模型。 VS 代码中的GitHob Copiro支持一个不断发展的模型生态系统。开发者可以在模型之间切换，使用自动选择，带回自己的钥匙，或者通过扩展安装额外的提供者。这意味着VS代码必须处理一个广泛且不断发展的生态系统，而不是一个稳定的API。",
+            "en": "This matters even more because GitHub Copilot lets you use models from multiple model providers. And GitHub Copilot in VS Code supports a growing model ecosystem. Developers can switch between models, use auto-selection, bring their own keys, or install extra providers via extensions. This means that VS Code has to deal with a broad and continuously evolving ecosystem, not a single stable API."
+          }
+        ]
+      },
+      {
+        "section": "Evaluation keeps the harness honest",
+        "title": "评估保持诚实",
+        "paragraphs": [
+          {
+            "zh": "正如您在发货前需要测试一个新的特性一样，模型也需要测试。这就是模型评估的出现之处。在VS代码中的模型飞船之前，我们从多个角度来评估它。我们运行离线基准，内部测试，并与产品中已有的模型进行比较。在模型被激活后，我们继续测量：A/B测试，总体使用信号，每周报告帮助我们了解模型在真正的开发者工作流中的表现。",
+            "en": "Just like you need to test a new feature before you ship it, models also need to be tested. That's where model evaluation comes in. Before a model ships in VS Code, we evaluate it from multiple angles. We run offline benchmarks, test it internally, and compare it against the models already available in the product. After the model is live, we keep measuring: A/B tests, aggregate usage signals, and weekly reporting help us understand how the model behaves in real developer workflows."
+          },
+          {
+            "zh": "有许多公共模型基准，它们作为一个共同的参考点是有用的。 我们使用这些基准来与更广泛的模型生态系统进行比较并捕捉明显的回归。 但在前沿层面，它们不再足以作为质量指标。 OpenAI在发现前沿模型有时可以复制记忆中的金块后，停止了报告SWE-bench验证结果，这使得污染更难被忽略。",
+            "en": "There are multiple public model benchmarks, which are useful as a shared reference point. We use these benchmarks to compare against the broader model ecosystem and to catch obvious regressions. But at frontier levels, they are no longer sufficient as a quality indicator. OpenAI stopped reporting SWE-bench Verified results after finding that frontier models could sometimes reproduce gold patches from memory, making contamination harder to ignore."
+          }
+        ]
+      },
+      {
+        "section": "Building VSC-Bench",
+        "title": "建筑VSC-Bench",
+        "paragraphs": [
+          {
+            "zh": "这就是为什么我们建造了VSC-Bench,我们的VS代码代理行为的离线评估套件。 VSC-Benth专注于VS代码特定开发者的任务，公共基准并不很好地涵盖这些任务：自定义代理模式，扩展工作流，MCP和工具使用，终端和浏览器交互，多回合对话，以及跨TypeScript,Python,C++等多种语言的编码任务。",
+            "en": "That's why we built VSC-Bench, our offline evaluation suite for VS Code agent behavior. VSC-Bench focuses on VS Code-specific developer tasks that public benchmarks do not cover well: custom agent modes, extension workflows, MCP and tool use, terminal and browser interaction, multi-turn conversations, and multi-language coding tasks across TypeScript, Python, C++, and others."
+          },
+          {
+            "zh": "我们用 VSC- Bench 测量模型行为跨越解决方案正确性、代理努力、符号效率、和延迟。下图侧重于分辨率率和符号使用，但在一个模型成为VS代码体验的一部分之前，我们评估了完整的维度。在模型或推理设定成为编辑器默认值之前，权衡问题就已经存在。",
+            "en": "We use VSC-Bench to measure model behavior across solution correctness, agent effort, token efficiency, and latency. The chart below focuses on resolution rate and token usage, but before a model becomes part of the VS Code experience, we evaluate the full set of dimensions. That trade-off matters before a model or reasoning setting becomes a default in the editor."
+          }
+        ]
+      },
+      {
+        "section": "How we benchmark agent changes before they merge",
+        "title": "我们如何在他们合并前 改变基准代理",
+        "paragraphs": [
+          {
+            "zh": "基准不仅仅是运输模型。它们也是我们在着陆前如何审查驾驭变化。如果一个公关触及到核心工具，系统提示，或者其他任何可以移动代理行为的东西，我们需要基准数，然后才能合并。",
+            "en": "Benchmarks aren't just for shipping models. They're also how we vet harness changes before they land. If a PR touches a core tool, a system prompt, or anything else that could move agent behavior, we want benchmark numbers before it merges."
+          },
+          {
+            "zh": "对于这些PR,VS代码团队使用自动的eval评估流程。 将 ~requires-eval assessment 标签添加到 PR 踢出进程：PR 构建，作为 eval 代理，设定基准，结果发布在 PR 上：",
+            "en": "For those PRs, the VS Code team uses an automated eval assessment flow. Adding the ~requires-eval-assessment label to a PR kicks off the process: the PR is built, shipped as an eval agent, benchmarked, and the results are posted back on the PR:"
+          }
+        ]
+      },
+      {
+        "section": "The model is the engine. The harness is the car.",
+        "title": "模型是引擎，绳子是汽车。",
+        "paragraphs": [
+          {
+            "zh": "我们开始每几个月问一个问题：哪个型号是最好的？但是对于一个编码代理来说，这个问题有点像问：哪个发动机是最好的？发动机很重要，但单靠它是不够的。模型看到的是背景，可以达到的工具，保持它的循环，以及确保它全部起作用的评估。这就是我们大部分的工程时间都花在了上面。",
+            "en": "We started with a question developers ask every few months: which model is best? But for a coding agent, that question is a little like asking: which engine is best? The engine matters, but it's not enough on its own. It's the context the model sees, the tools it can reach, the loop that keeps it going, and the evaluation that makes sure it all works. That's the harness, and it's what we spend most of our engineering time on."
+          },
+          {
+            "zh": "随着模型获得新的能力，比如更长的背景、更好的规划以及本土工具的使用，这些工具将逐渐得到利用。 当开发人员将代理模式推向新的工作流时，我们把学到的东西反馈到循环、工具和评估中。每个VS代码都会释放船舶在模型更新的同时利用改进。",
+            "en": "As models gain new capabilities like longer context, better planning, and native tool use, the harness evolves to take advantage of them. And as developers push agent mode into new workflows, we feed what we learn back into the loop, the tools, and the evaluations. Every VS Code release ships harness improvements alongside model updates."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "plan-and-execute-agents",
+    "module": "02-loop-and-planning",
+    "note": "02-loop-and-planning/plan-and-execute-agents.md",
+    "source_url": "https://blog.langchain.com/plan-and-execute-agents/",
+    "zh_title": "把高层规划与逐步执行拆开",
+    "edited": "2026-12-18",
+    "opening": [
+      "早期 LangChain 实现由 planner 生成步骤，由 executor 借助工具落实每一步。独立执行器可以让成本和模型配置按阶段变化。",
+      "预先规划可保持目标一致，但对子任务依赖和变化中的结果需要补充重规划，推进时需要可复用的进展记录。"
+    ],
+    "sections": [
+      {
+        "title": "Planner 和 Executor 如何交接",
+        "body": "早期 LangChain 的 Plan-and-Execute 演示用高层模型先生成步骤，执行器逐段调用工具并记录中间结果。规划阶段可以利用更强模型理解目标，执行阶段可以复用简单能力。上下游接口应保留步骤目的、必要输入和预期产物。"
+      },
+      {
+        "title": "预设计划遇到变化怎样处理",
+        "body": "计划中出现过时前提、结果与猜测不同或者新依赖时，执行器需要明确报阻塞或重新规划，否则任务会在错误路径上消耗。整段重做也有成本，可让计划随已验证产物更新，保持旧决策可追溯。该例来自早期 API，仍适合比较显式阶段和每步动态决策的工程取舍。"
+      },
+      {
+        "title": "把方案拆分是否真有收益",
+        "body": "构造一个标准输入和一个其中一项前提变化的输入，比较单代理即时决策与分阶段方案。看能否解释规划错误，原先成功的步骤是否被保留，完成是否使用了最新证据。必要时加入重规划预算和手动处理退出分支。"
+      }
+    ],
+    "exercise": "把文章当作架构模式和历史 API 示例。实施时用当前所属框架的参考文档，并为计划过期设计测试。",
+    "edition_note": "早期 LangChain API 示例",
+    "examples": [
+      {
+        "section": "Plan-and-Execute Agents",
+        "title": "计划和执行人员",
+        "paragraphs": [
+          {
+            "zh": "TL;DR:我们正在引入一种新型代理执行器，我们称之为“计划与执行 ”。 这与我们所支持的前几类代理形成对比，我们称之为 “行动 ” 代理。 计划与执行代理深受BabyAGI 和最近的计划与保护论文的启发。 我们认为，计划与执行对于更复杂的长期规划来说是伟大的，而牺牲了对语言模式的更多呼声。 我们正把这个最初版本放在实验模块中，因为我们期待迅速变化。",
+            "en": "TL;DR: We’re introducing a new type of agent executor, which we’re calling “Plan-and-Execute”. This is to contrast against the previous types of agent we supported, which we’re calling “Action” agents. Plan-and-Execute agents are heavily inspired by BabyAGI and the recent Plan-and-Solve paper. We think Plan-and-Execute is great for more complex long term planning, at the cost of more calls to the language model. We're putting the initial version of this in the experimental module as we expect rapid changes."
+          },
+          {
+            "zh": "直到现在，LangChain的所有特工都遵循ReAct文件所开创的框架。 让我们把这些代理称为“行动代理 ”。 这些代理的算法大致可以用以下伪码来表示：",
+            "en": "Up until now, all agents in LangChain followed the framework pioneered by the ReAct paper. Let’s call these “Action Agents”. The algorithm for these can roughly be expressed in the following pseudo-code:"
+          }
+        ]
+      },
+      {
+        "section": "Plan-and-Execute Implementation",
+        "title": "计划和执行",
+        "paragraphs": [
+          {
+            "zh": "由此，我们看到了一种新的代理框架风格。这些代理框架试图将更高层次的规划与短期执行分开。具体地说，它们首先计划采取的步骤，然后在这些步骤上反复执行。当然在这个核心算法上有一些有趣的变体(我们可以稍后再讨论 )。 我们称之为“计划和执行”代理的这些代理的伪代码看起来是：",
+            "en": "In that vein we’ve seen a new style of agent frameworks pop up. These agent frameworks attempt to separate higher level planning from shorter term execution. Specifically, they first plan steps to take, and then iteratively execute on those steps. There are of course a few interesting variants on this core algorithm (which we can talk about later). The pseudo-code for these agents, which we’re calling “Plan-and-Execute” agents, looks like:"
+          },
+          {
+            "zh": "这是在 Python 和 TypeScript 中执行的核心代理框架。这个代理框架依赖于两个方面：一个计划员和一个执行员。",
+            "en": "This is the core agent framework which is implemented in Python and TypeScript. This agent framework relies on two things: a planner and an executor."
+          }
+        ]
+      },
+      {
+        "section": "Future Directions",
+        "title": "未来方向",
+        "paragraphs": [
+          {
+            "zh": "更好的支持长序步骤。 现在，前面的步骤被作为列表来传递。随着规划步骤越来越长，我们想要将它存储在一个矢量仓库中并检索中间步骤。",
+            "en": "Better support for long sequences of steps. Right now the previous steps are passed around as a list - as planning steps getting longer and longer, we’ll want to store this in a vectorstore and retrieve intermediate steps"
+          },
+          {
+            "zh": "现在有一个规划步骤是开始的，但这一步骤再也没有被重新审视过。 我们很可能希望有某种机制来重新审查和调整计划，无论是每一步还是必要时。",
+            "en": "Right now there is one planning step at the start, but then that is never revisited. It is likely we will want to have some mechanism for revisiting and adjusting the plan, either every step or as needed."
+          }
+        ]
+      },
+      {
+        "section": "Conclusion",
+        "title": "结论",
+        "paragraphs": [
+          {
+            "zh": "我们非常兴奋地看到这个新的代理范式出现在了BabyAGI(我们几周前曾强调过这一点，认为它是我们文章中最大的不同派之一 )。 我们同样兴奋地看到计划与保护文件是对类似想法的严格评估。 我们期待着看到计划与执行方法的发展。在这里(Python)或在这里(JS)尝试一下。",
+            "en": "We were really excited to see this new agent paradigm pop up in BabyAGI (we highlighted this as one of the big differentiators in our post a few weeks ago). We were equally excited to see the Plan-and-Solve paper emerge as a rigorous evaluation of similar ideas. We look forward to seeing how the Plan-and-Execute approach evolves - try it out here (Python) or here (JS)."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "effective-harnesses-for-long-running-agents",
+    "module": "02-loop-and-planning",
+    "note": "02-loop-and-planning/effective-harnesses-for-long-running-agents.md",
+    "source_url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+    "zh_title": "通过初始化器和进度产物保持跨会话开发",
+    "edited": "2026-12-18",
+    "opening": [
+      "初始化代理写好可启动环境、功能清单和进度文件。执行代理接手时先定位目录、读历史并运行冒烟测试，再挑一个功能推进。",
+      "清单要求逐项验证，防止过早宣布完成。提交与进度文档交代改动和遗留问题，浏览器端到端测试覆盖真实使用行为。"
+    ],
+    "sections": [
+      {
+        "title": "让下一次会话知道机器当前状态",
+        "body": "初始化器写好环境入口、功能列表、初始状态与进展记录。执行器每次读取工作目录、Git 状态、上一回合计划和工作进展，再跑最小冒烟检查。可启动脚本减少每次重新摸索环境的时间。项目只把已有实际证据的功能标成通过。"
+      },
+      {
+        "title": "一次实现一个可验证增量",
+        "body": "功能列表用结构化记录描述场景和验收路径，避免代理为通过而改掉标准。每轮做一个功能，运行真实用户路径后更新状态与提交。文章使用浏览器验证应用，并强调发现新会话打开应用即失效时先修环境，给后续增量恢复基线。"
+      },
+      {
+        "title": "设计一次真正的换会话演练",
+        "body": "执行到一半主动结束，另起会话从最新 commit、进度文件与功能列表继续。成功表现是定位到原已完成工作、复测旧功能并挑到合适下一步。额外检查已回填任务状态与实际结果有无冲突。越依赖某次聊天才解释得清的内容，越适合纳入结构化交接。"
+      }
+    ],
+    "exercise": "安排一轮中途换会话演练。新会话应能从仓库判断下一步，并以明确验收证据更新功能状态。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Effective harnesses for long-running agents",
+        "title": "对长期代理的有效利用",
+        "paragraphs": [
+          {
+            "zh": "随着AI代理的能力增强，开发商越来越多地要求他们承担需要工作时长甚至几天的复杂任务。 然而，让代理在多个上下文窗口中取得一致进展仍然是一个公开的问题。",
+            "en": "As AI agents become more capable, developers are increasingly asking them to take on complex tasks requiring work that spans hours, or even days. However, getting agents to make consistent progress across multiple context windows remains an open problem."
+          },
+          {
+            "zh": "长期代理的核心挑战在于它们必须在独立的会话中工作，而每一次新的会话开始时对之前发生的事情没有记忆。想象一个由工程师轮流工作的软件项目，每个新工程师在到达时对之前的会话没有记忆。因为上下文窗口有限，并且由于大多数复杂的项目无法在一个窗口内完成，代理需要一种弥补编码会话之间差距的方法。",
+            "en": "The core challenge of long-running agents is that they must work in discrete sessions, and each new session begins with no memory of what came before. Imagine a software project staffed by engineers working in shifts, where each new engineer arrives with no memory of what happened on the previous shift. Because context windows are limited, and because most complex projects cannot be completed within a single window, agents need a way to bridge the gap between coding sessions."
+          }
+        ]
+      },
+      {
+        "section": "The long-running agent problem",
+        "title": "长期代理问题",
+        "paragraphs": [
+          {
+            "zh": "Claude Agent SDK 是一个强大的通用代理工具，在编码时很适合使用，以及其它需要模型使用工具来收集上下文、计划和执行的任务。它具有上下文管理能力，如压缩，使代理能够不耗尽上下文窗口来完成某项任务。理论上，鉴于这种设置，代理应该可以任意长时间地继续做有益的工作。",
+            "en": "The Claude Agent SDK is a powerful, general-purpose agent harness adept at coding, as well as other tasks that require the model to use tools to gather context, plan, and execute. It has context management capabilities such as compaction, which enables an agent to work on a task without exhausting the context window. Theoretically, given this setup, it should be possible for an agent to continue to do useful work for an arbitrarily long time."
+          },
+          {
+            "zh": "然而，压缩还是不够的。 从盒子里，即使是像Opus 4.5这样的前沿编码模型，在Claude Agent SDK上运行的环绕多处上下文窗口，如果只给它一个高水平的提示(比如“建立claude.ai的克隆 ” ) , 将无法建立生产质量的网络应用程序。",
+            "en": "However, compaction isn’t sufficient. Out of the box, even a frontier coding model like Opus 4.5 running on the Claude Agent SDK in a loop across multiple context windows will fall short of building a production-quality web app if it’s only given a high-level prompt, such as “build a clone of claude.ai.”"
+          }
+        ]
+      },
+      {
+        "section": "Feature list",
+        "title": "特性列表",
+        "paragraphs": [
+          {
+            "zh": "为了解决代理机构一拍一拍或过早考虑项目完成的问题，我们促使初始化代理机构在用户的初始提示上写出一个扩展功能要求的全面文件。 在claude.ai克隆例子中，这意味着超过200个功能，比如“用户可以打开一个新的聊天，在查询中输入，按下输入，并看到AI响应 ”。 这些功能最初都被标记为“flaking ” , 这样以后的编码代理就可以有完整的功能的清晰的轮廓。",
+            "en": "To address the problem of the agent one-shotting an app or prematurely considering the project complete, we prompted the initializer agent to write a comprehensive file of feature requirements expanding on the user’s initial prompt. In the claude.ai clone example, this meant over 200 features, such as “a user can open a new chat, type in a query, press enter, and see an AI response.” These features were all initially marked as “failing” so that later coding agents would have a clear outline of what full functionality looked like."
+          },
+          {
+            "zh": "我们只通过改变通过字段状态来促使编码代理编辑此文件，我们使用强烈的文字指示，如“删除或编辑测试是不可接受的，因为这可能导致缺失或buggy功能。” 经过一些实验后，我们开始使用JSON来完成这项工作，因为与Markdown文件相比，该模型不太可能不适当地更改或覆盖JSON文件。",
+            "en": "We prompt coding agents to edit this file only by changing the status of a passes field, and we use strongly-worded instructions like “It is unacceptable to remove or edit tests because this could lead to missing or buggy functionality.” After some experimentation, we landed on using JSON for this, as the model is less likely to inappropriately change or overwrite JSON files compared to Markdown files."
+          }
+        ]
+      },
+      {
+        "section": "Incremental progress",
+        "title": "渐进进展",
+        "paragraphs": [
+          {
+            "zh": "考虑到这种最初的环境脚手架，接下来的编码代理被要求一次只研究一个功能。 这一渐进方式对于解决代理同时做太多事情的趋势至关重要。",
+            "en": "Given this initial environment scaffolding, the next iteration of the coding agent was then asked to work on only one feature at a time. This incremental approach turned out to be critical to addressing the agent’s tendency to do too much at once."
+          },
+          {
+            "zh": "一旦逐步工作，模型在修改代码后仍然必须让环境保持干净。 在我们的实验中，我们发现引导这一行为的最佳方式是要求模型承诺其进步以描述性承诺信息，并将其进展摘要写在一个进步文件中。 这让模型能够使用git来恢复错误的代码修改和恢复代码基础的工作状态。",
+            "en": "Once working incrementally, it’s still essential that the model leaves the environment in a clean state after making a code change. In our experiments, we found that the best way to elicit this behavior was to ask the model to commit its progress to git with descriptive commit messages and to write summaries of its progress in a progress file. This allowed the model to use git to revert bad code changes and recover working states of the code base."
+          }
+        ]
+      },
+      {
+        "section": "Testing",
+        "title": "测试",
+        "paragraphs": [
+          {
+            "zh": "我们观察到的最后一个重大故障模式是克劳德倾向于在未进行适当测试的情况下将一个特性标为完整。 在没有明确提示的情况下，克劳德往往会修改代码，甚至会对开发服务器进行单位测试或卷曲指令测试，但不会意识到该特性没有起到端到端的作用。",
+            "en": "One final major failure mode that we observed was Claude’s tendency to mark a feature as complete without proper testing. Absent explicit prompting, Claude tended to make code changes, and even do testing with unit tests or curl commands against a development server, but would fail recognize that the feature didn’t work end-to-end."
+          },
+          {
+            "zh": "在构建网络应用时，克劳德在验证功能端到端方面大多表现良好，一度明确要求使用浏览器自动化工具，并作为人类用户进行所有测试。",
+            "en": "In the case of building a web app, Claude mostly did well at verifying features end-to-end once explicitly prompted to use browser automation tools and do all testing as a human user would."
+          }
+        ]
+      },
+      {
+        "section": "Getting up to speed",
+        "title": "达到速度",
+        "paragraphs": [
+          {
+            "zh": "随着上述所有内容的到位，每个编码代理都受到激励，要通过一系列步骤来获得其轴承，有些是相当基本但仍然有帮助的：",
+            "en": "With all of the above in place, every coding agent is prompted to run through a series of steps to get its bearings, some quite basic but still helpful:"
+          },
+          {
+            "zh": "这种方法在每个会话中都省下一些符号，因为它不需要想出如何测试代码。它也有助于要求初始化代理写一个可以运行开发服务器的 init.sh 脚本，然后在执行新功能之前通过基本的端到端测试。",
+            "en": "This approach saves Claude some tokens in every session since it doesn’t have to figure out how to test the code. It also helps to ask the initializer agent to write an init.sh script that can run the development server, and then run through a basic end-to-end test before implementing a new feature."
+          }
+        ]
+      },
+      {
+        "section": "Future work",
+        "title": "今后的工作",
+        "paragraphs": [
+          {
+            "zh": "这项研究显示了一种长期利用代理的一套可能的解决办法，使该模型能够在许多上下文窗口中逐步取得进展。",
+            "en": "This research demonstrates one possible set of solutions in a long-running agent harness to enable the model to make incremental progress across many context windows. However, there remain open questions."
+          },
+          {
+            "zh": "最明显的是，目前还不清楚单一的通用编码代理在各种情况下是否发挥得最好，或者能否通过多代理架构实现更好的性能。 似乎合理的是，像测试代理、质量保证代理或代码清理代理这样的专业代理可以在软件开发整个生命周期的子任务中做得更好。",
+            "en": "Most notably, it’s still unclear whether a single, general-purpose coding agent performs best across contexts, or if better performance can be achieved through a multi-agent architecture. It seems reasonable that specialized agents like a testing agent, a quality assurance agent, or a code cleanup agent, could do an even better job at sub-tasks across the software development lifecycle."
+          }
+        ]
+      }
+    ]
+  }
+]

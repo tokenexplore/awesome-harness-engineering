@@ -1,0 +1,24 @@
+{
+  "id": "improving-deep-agents-with-harness-engineering",
+  "source_id": "124",
+  "title": "Improving Deep Agents with harness engineering",
+  "indexed_title": "Improving Deep Agents with Harness Engineering",
+  "source_url": "https://blog.langchain.com/improving-deep-agents-with-harness-engineering/",
+  "read_url": "https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering",
+  "module": "11-evolution-and-research",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "11-evolution-and-research/improving-deep-agents-with-harness-engineering.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cba9e9e691fa7cd1fac8c3_self-verification-loop.png",
+      "alt": "将自我验证加入运行循环",
+      "file": "cc951e7b74b53e3a15.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 12048
+}

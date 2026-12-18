@@ -1,0 +1,29 @@
+{
+  "id": "demystifying-evals-for-ai-agents",
+  "source_id": "77",
+  "title": "Demystifying evals for AI agents",
+  "indexed_title": "Demystifying Evals for AI Agents",
+  "source_url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+  "read_url": "https://www.anthropic.com/research/demystifying-evals-for-ai-agents",
+  "module": "06-verification-and-evals",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-01-09",
+  "note": "06-verification-and-evals/demystifying-evals-for-ai-agents.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://assets.claude.com/0205b36f9639fc27f2f6566f73cb56b06f59d555.png?w=2560&q=70&fm=webp&fit=max",
+      "alt": "代理评估的构成",
+      "file": "04f02a07693d3dda55.webp"
+    },
+    {
+      "url": "https://assets.claude.com/3ddac5be07a0773922ec9df06afec55922f8194a.png?w=2560&q=70&fm=webp&fit=max",
+      "alt": "随着试验次数增长，两个成功率指标的变化",
+      "file": "6e6cd26586d0612234.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 39835
+}

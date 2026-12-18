@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>把上下文当作有限的工作记忆 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">上下文、压缩与持久记忆</p><h1>把上下文当作有限的工作记忆</h1><p lang="en" class="original-title">Effective context engineering for AI agents</p><dl class="meta"><div><dt>发布</dt><dd>2025-09-29</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/effective-context-engineering-for-ai-agents/source.html" class="btn">阅读本地原文</a><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">打开发布者原文</a><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">上下文包含全部模型可见输入</a></li><li><a href="#section-3">提前检索和按需探索怎么结合</a></li><li><a href="#section-4">比较压缩、笔记和子代理</a></li><li><a href="#section-5">长程手段选型</a></li><li><a href="#section-6">原文细读</a></li><li><a href="#section-7">人工智能代理的有效环境工程</a></li><li><a href="#section-8">环境工程与即时工程</a></li><li><a href="#section-9">有效背景的解剖</a></li><li><a href="#section-10">上下文检索和代理搜索</a></li><li><a href="#section-11">压缩</a></li><li><a href="#section-12">副代理架构</a></li><li><a href="#section-13">原文图表</a></li><li><a href="#section-14">结论与取舍</a></li><li><a href="#section-15">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>上下文涵盖系统提示、工具、消息、检索结果和环境状态。随着 token 增加，模型定位重点的能力可能下降，选入信息比堆入信息更重要。</p></div>
+<section class="section"><h2 id="section-2">上下文包含全部模型可见输入</h2><p>系统指令、任务消息、工具 schema、检索文档、设定示例和返回值共同花费 token。上下文预算增长后，模型仍会难以稳定找到最有关信息。文中给出保持合适抽象层的建议。规则明确指出执行条件与结果，少用大量树状细节，也避免过于空泛。工具去重、使用高辨识命名，少量例子覆盖典型任务。</p>
+</section>
+<section class="section"><h2 id="section-3">提前检索和按需探索怎么结合</h2><p>可预先加载常用短材料，再让代理借助文件路径、文档索引或查询工具探索新证据。按需搜索的必要条件是可发现的入口、合理命名与小体积结果。常用数据可缓存，动态查得的内容要记录来源。过多工具结果可通过分页或环境内处理，只将能支撑判断的片段送回。</p>
+</section>
+<section class="section"><h2 id="section-4">比较压缩、笔记和子代理</h2><p>压缩从旧对话生成较短历史，需要特别保留关键约束、已有决定和待办。结构化笔记落盘使下一会话可继续使用历史证据。子代理把探索放在独立窗口，回传短结果和引用。给相同长任务设计恢复验收，检查重启后是否能准确复述事实、找出未完成动作和定位原文件。</p>
+</section>
+<section class="section"><h2 id="section-5">长程手段选型</h2><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>观察到的故障</th>
+<th>候选机制</th>
+<th>验收信号</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>单次工具返回太大</td>
+<td>在环境里过滤并返回路径</td>
+<td>仍能按来源定位完整结果</td>
+</tr>
+<tr>
+<td>旧历史不断挤掉当前工作</td>
+<td>有损压缩</td>
+<td>后续轮保住约束、已决事项和下一步</td>
+</tr>
+<tr>
+<td>新会话要重学项目事实</td>
+<td>结构化笔记</td>
+<td>不依靠前一对话也能继续</td>
+</tr>
+<tr>
+<td>调研任务把大量资料灌给主过程</td>
+<td>子代理隔离</td>
+<td>回传带引用的精炼结论</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="evidence"><h2 id="section-6">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
+<section class="section"><h3 id="section-7">人工智能代理的有效环境工程</h3><p>在应用AI中，几年的快速工程成为关注焦点之后，一个新的名词开始显露出来：上下文工程。 语言模型的构建越来越没有为您的提示找到合适的字词和短语，而更多的是回答更广泛的问题：“ 什么样的上下文配置最有可能产生我们模型的理想行为 ”。</p><p>上下文是指从大语言模型(LLM)取样时包含的一组符号。 眼前的工程问题在于优化这些符号的用途与LLMs的固有限制，以便一致地取得预期的结果。 有效纠缠LLM常常需要从上下文中思考——换句话说：考虑到LLM在任何特定时间可以获得的整体状态以及该状态可能产生的潜在行为。</p><details class="quotation"><summary>核对原文 · Effective context engineering for AI agents</summary><blockquote lang="en"><p>After a few years of prompt engineering being the focus of attention in applied AI, a new term has come to prominence: context engineering. Building with language models is becoming less about finding the right words and phrases for your prompts, and more about answering the broader question of “what configuration of context is most likely to generate our model’s desired behavior?&quot;</p><p>Context refers to the set of tokens included when sampling from a large-language model (LLM). The engineering problem at hand is optimizing the utility of those tokens against the inherent constraints of LLMs in order to consistently achieve a desired outcome. Effectively wrangling LLMs often requires thinking in context — in other words: considering the holistic state available to the LLM at any given time and what potential behaviors that state might yield.</p></blockquote></details></section>
+<section class="section"><h3 id="section-8">环境工程与即时工程</h3><p>在Anthropic,我们把背景工程看作是即时工程的自然进步。即时工程指的是为最佳结果撰写和组织LLM指令的方法(请参见我们的文件概述和实用的即时工程战略 )。 背景工程是指一套在LLM推论期间用于校准和维护最优化的套符(信息)的战略，包括所有可能降落在提示之外的其他信息。</p><details class="quotation"><summary>核对原文 · Context engineering vs. prompt engineering</summary><blockquote lang="en"><p>At Anthropic, we view context engineering as the natural progression of prompt engineering. Prompt engineering refers to methods for writing and organizing LLM instructions for optimal outcomes (see our docs for an overview and useful prompt engineering strategies). Context engineering refers to the set of strategies for curating and maintaining the optimal set of tokens (information) during LLM inference, including all the other information that may land there outside of the prompts.</p></blockquote></details></section>
+<section class="section"><h3 id="section-9">有效背景的解剖</h3><p>鉴于有限关注预算对地方政府的制约，良好的环境工程意味着找到尽可能小的一套高信号符，最大限度地实现某些预期结果的可能性。 实施这种做法比做起来容易得多，但在下一节中，我们概述了这一指导原则在不同的环境组成部分的实际含义。</p><p>系统提示应当非常清晰，并使用简单、直接的语言为代理在正确的高度上提出想法。正确的高度是两个常见故障模式之间的Goldilocks区。在一个极端，我们看到工程师的硬编码复杂、简洁的逻辑在提示中引出精确的代理行为。这种方法造成了脆弱性，并随着时间的推移增加了维护的复杂性。另一个极端，工程师有时会提供模糊、高层次的指导，未能给所期望的产出给出LLM具体信号，或者错误地假设了共同的上下文。</p><details class="quotation"><summary>核对原文 · The anatomy of effective context</summary><blockquote lang="en"><p>Given that LLMs are constrained by a finite attention budget, good context engineering means finding the smallest possible set of high-signal tokens that maximize the likelihood of some desired outcome. Implementing this practice is much easier said than done, but in the following section, we outline what this guiding principle means in practice across the different components of context.</p><p>System prompts should be extremely clear and use simple, direct language that presents ideas at the right altitude for the agent. The right altitude is the Goldilocks zone between two common failure modes. At one extreme, we see engineers hardcoding complex, brittle logic in their prompts to elicit exact agentic behavior. This approach creates fragility and increases maintenance complexity over time. At the other extreme, engineers sometimes provide vague, high-level guidance that fails to give the LLM concrete signals for desired outputs or falsely assumes shared context.</p></blockquote></details></section>
+<section class="section"><h3 id="section-10">上下文检索和代理搜索</h3><p>在构建有效的人工智能代理时，我们强调了基于LLM的工作流和代理之间的区别。 自从我们写了这篇文章以来，我们一直倾向于对代理的简单定义：LLMs在循环中自主使用工具。</p><p>与我们的客户一起工作，我们已经看到这个简单模式的场面趋同。 随着基本模式的能力增强，代理的自主程度可以扩大：更聪明的模型允许代理独立导航细微的问题空间并从错误中恢复。</p><details class="quotation"><summary>核对原文 · Context retrieval and agentic search</summary><blockquote lang="en"><p>In Building effective AI agents, we highlighted the differences between LLM-based workflows and agents. Since we wrote that post, we’ve gravitated towards a simple definition for agents: LLMs autonomously using tools in a loop.</p><p>Working alongside our customers, we’ve seen the field converging on this simple paradigm. As the underlying models become more capable, the level of autonomy of agents can scale: smarter models allow agents to independently navigate nuanced problem spaces and recover from errors.</p></blockquote></details></section>
+<section class="section"><h3 id="section-11">压缩</h3><p>紧凑是接近上下文窗口限制的对话，总结其内容，并重新启用新的上下文窗口与摘要。紧凑通常成为上下文工程中第一个推动更长期一致性的工具。在核心方面，紧凑以高纯度的方式提炼上下文窗口的内容，使代理能够继续最小程度的性能退化。</p><p>例如，在Claude Code 中，我们通过将消息历史传递到模型来归纳和压缩最关键的细节来实施这一点。该模型保存了建筑决定、未解决的错误和执行细节，同时丢弃了多余的工具输出或消息。然后代理机可以继续使用这种压缩上下文加上最近访问的五个文件。用户获得连续性而不用担心上下文窗口的限制。</p><details class="quotation"><summary>核对原文 · Compaction</summary><blockquote lang="en"><p>Compaction is the practice of taking a conversation nearing the context window limit, summarizing its contents, and reinitiating a new context window with the summary. Compaction typically serves as the first lever in context engineering to drive better long-term coherence. At its core, compaction distills the contents of a context window in a high-fidelity manner, enabling the agent to continue with minimal performance degradation.</p><p>In Claude Code, for example, we implement this by passing the message history to the model to summarize and compress the most critical details. The model preserves architectural decisions, unresolved bugs, and implementation details while discarding redundant tool outputs or messages. The agent can then continue with this compressed context plus the five most recently accessed files. Users get continuity without worrying about context window limitations.</p></blockquote></details></section>
+<section class="section"><h3 id="section-12">副代理架构</h3><p>这种方法可以明确区分各种关切——详细的搜索背景仍然孤立在子代理内部，而主导代理则侧重于合成和分析结果。 我们如何构建我们的多代理研究系统所讨论到的这一模式表明，与单一代理系统相比，复杂研究任务的单一代理系统有了重大改进。</p><details class="quotation"><summary>核对原文 · Sub-agent architectures</summary><blockquote lang="en"><p>This approach achieves a clear separation of concerns—the detailed search context remains isolated within sub-agents, while the lead agent focuses on synthesizing and analyzing the results. This pattern, discussed in How we built our multi-agent research system, showed a substantial improvement over single-agent systems on complex research tasks.</p></blockquote></details></section>
+</section>
+<section><h2 id="section-13">原文图表</h2>
+<figure><img loading="lazy" src="../../originals/media/542f42d81e5a1adea4.webp" alt="从写提示到持续选择上下文"><figcaption><span>从写提示到持续选择上下文</span><a href="https://assets.claude.com/40cb719b19a16e6b505519933a19250177f25bb8.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max">查看发布者原图</a></figcaption></figure>
+</section>
+<section class="section"><h2 id="section-14">结论与取舍</h2><p>建议用简洁明确的指令、少而清楚的工具和代表性例子。混合预先检索与按需打开资料。长任务可用压缩、结构化笔记和子代理隔离。</p></section>
+<section class="exercise"><h2 id="section-15">动手练习</h2><p>测一次长对话中信息的可恢复性，把大输出存外部并只传索引或摘要。保留约束、已证实事实和下一步。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

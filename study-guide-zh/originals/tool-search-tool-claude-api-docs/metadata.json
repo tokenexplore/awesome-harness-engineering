@@ -1,0 +1,18 @@
+{
+  "id": "tool-search-tool-claude-api-docs",
+  "source_id": "229",
+  "title": "Tool search tool",
+  "indexed_title": "Tool Search Tool — Claude API Docs",
+  "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
+  "read_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
+  "module": "04-tools-skills-protocols",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "04-tools-skills-protocols/tool-search-tool-claude-api-docs.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [],
+  "status": "archived",
+  "chars": 30434
+}

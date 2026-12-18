@@ -1,0 +1,24 @@
+{
+  "id": "google-developers-closing-the-knowledge-gap-with-agent-skills",
+  "source_id": "259",
+  "title": "Closing the knowledge gap with agent skills- Google Developers Blog",
+  "indexed_title": "Google Developers: Closing the Knowledge Gap with Agent Skills",
+  "source_url": "https://developers.googleblog.com/closing-the-knowledge-gap-with-agent-skills/",
+  "read_url": "https://developers.googleblog.com/closing-the-knowledge-gap-with-agent-skills/",
+  "module": "04-tools-skills-protocols",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "04-tools-skills-protocols/google-developers-closing-the-knowledge-gap-with-agent-skills.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Gemini_API_Skill_Benchmark_-_Model.original.png",
+      "alt": "Gemini API 技能的模型评估",
+      "file": "5a73d592f0ede4355c.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 5087
+}

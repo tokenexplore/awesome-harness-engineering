@@ -1,1 +1,1402 @@
-[{"id": "a-practical-guide-to-building-ai-agents", "title": "A Practical Guide to Building AI Agents", "source_url": "https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/", "note": "01-foundations/a-practical-guide-to-building-ai-agents.md", "module": "01-foundations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "agent-harness-design-3-patterns-for-harnessing-claude-s-intelligence", "title": "Agent Harness Design: 3 Patterns for Harnessing Claude's Intelligence", "source_url": "https://claude.com/blog/harnessing-claudes-intelligence", "note": "01-foundations/agent-harness-design-3-patterns-for-harnessing-claude-s-intelligence.md", "module": "01-foundations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "agent-harness-engineering", "title": "Agent Harness Engineering", "source_url": "https://addyosmani.com/blog/agent-harness-engineering/", "note": "01-foundations/agent-harness-engineering.md", "module": "01-foundations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "ai-agent-guide-xyutil", "title": "AI Agent Guide (XYUtil)", "source_url": "https://www.xyutil.com/ai-agent-guide/en/", "note": "01-foundations/ai-agent-guide-xyutil.md", "module": "01-foundations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "building-effective-agents", "title": "Building Effective Agents", "source_url": "https://www.anthropic.com/research/building-effective-agents", "note": "01-foundations/building-effective-agents.md", "module": "01-foundations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "harness-engineering-for-coding-agent-users", "title": "Harness engineering for coding agent users", "source_url": "https://martinfowler.com/articles/harness-engineering.html", "note": "01-foundations/harness-engineering-for-coding-agent-users.md", "module": "01-foundations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "harness-engineering-how-to-build-reliable-ai-agents-by-engineering-the-system-not", "title": "Harness Engineering: How to Build Reliable AI Agents by Engineering the System, Not the Model", "source_url": "https://www.deepset.ai/blog/harness-engineering", "note": "01-foundations/harness-engineering-how-to-build-reliable-ai-agents-by-engineering-the-system-not.md", "module": "01-foundations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "harness-engineering", "title": "Harness engineering: leveraging Codex in an agent-first world", "source_url": "https://openai.com/index/harness-engineering/", "note": "01-foundations/harness-engineering.md", "module": "01-foundations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "learn-harness-engineering", "title": "Learn Harness Engineering", "source_url": "https://walkinglabs.github.io/learn-harness-engineering/en/", "note": "01-foundations/learn-harness-engineering.md", "module": "01-foundations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "my-ai-adoption-journey", "title": "My AI Adoption Journey", "source_url": "https://mitchellh.com/writing/my-ai-adoption-journey", "note": "01-foundations/my-ai-adoption-journey.md", "module": "01-foundations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "skill-issue-harness-engineering-for-coding-agents", "title": "Skill Issue: Harness Engineering for Coding Agents", "source_url": "https://www.humanlayer.dev/blog/skill-issue-harness-engineering-for-coding-agents", "note": "01-foundations/skill-issue-harness-engineering-for-coding-agents.md", "module": "01-foundations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "the-anatomy-of-an-agent-harness", "title": "The Anatomy of an Agent Harness", "source_url": "https://blog.langchain.com/the-anatomy-of-an-agent-harness/", "note": "01-foundations/the-anatomy-of-an-agent-harness.md", "module": "01-foundations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "what-is-an-ai-agent", "title": "What is an AI Agent?", "source_url": "https://www.ibm.com/think/topics/ai-agents", "note": "01-foundations/what-is-an-ai-agent.md", "module": "01-foundations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "effective-harnesses-for-long-running-agents", "title": "Effective harnesses for long-running agents", "source_url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents", "note": "02-loop-and-planning/effective-harnesses-for-long-running-agents.md", "module": "02-loop-and-planning", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "extended-thinking-claude-api-docs", "title": "Extended Thinking — Claude API Docs", "source_url": "https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking", "note": "02-loop-and-planning/extended-thinking-claude-api-docs.md", "module": "02-loop-and-planning", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "getting-started-with-loops", "title": "Loop engineering: Getting started with loops", "source_url": "https://claude.com/blog/getting-started-with-loops", "note": "02-loop-and-planning/getting-started-with-loops.md", "module": "02-loop-and-planning", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "harness-design-for-long-running-application-development", "title": "Harness design for long-running apps", "source_url": "https://www.anthropic.com/engineering/harness-design-long-running-apps", "note": "02-loop-and-planning/harness-design-for-long-running-application-development.md", "module": "02-loop-and-planning", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "harness-engineering-structured-workflows-for-ai-assisted-development", "title": "Harness Engineering: Structured Workflows for AI-Assisted Development", "source_url": "https://developers.redhat.com/articles/2026/04/07/harness-engineering-structured-workflows-ai-assisted-development", "note": "02-loop-and-planning/harness-engineering-structured-workflows-for-ai-assisted-development.md", "module": "02-loop-and-planning", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "hooks-codex", "title": "Hooks – Codex", "source_url": "https://developers.openai.com/codex/hooks", "note": "02-loop-and-planning/hooks-codex.md", "module": "02-loop-and-planning", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "how-middleware-lets-you-customize-your-agent-harness", "title": "How Middleware Lets You Customize Your Agent Harness", "source_url": "https://blog.langchain.com/how-middleware-lets-you-customize-your-agent-harness/", "note": "02-loop-and-planning/how-middleware-lets-you-customize-your-agent-harness.md", "module": "02-loop-and-planning", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "langgraph-low-level-concepts", "title": "Graph API overview - Docs by LangChain", "source_url": "https://langchain-ai.github.io/langgraph/concepts/low_level/", "note": "02-loop-and-planning/langgraph-low-level-concepts.md", "module": "02-loop-and-planning", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "plan-and-execute-agents", "title": "Plan-and-Execute Agents", "source_url": "https://blog.langchain.com/plan-and-execute-agents/", "note": "02-loop-and-planning/plan-and-execute-agents.md", "module": "02-loop-and-planning", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "run-long-horizon-tasks-with-codex", "title": "Run Long-Horizon Tasks with Codex", "source_url": "https://developers.openai.com/blog/run-long-horizon-tasks-with-codex/", "note": "02-loop-and-planning/run-long-horizon-tasks-with-codex.md", "module": "02-loop-and-planning", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "the-art-of-loop-engineering", "title": "The Art of Loop Engineering", "source_url": "https://www.langchain.com/blog/the-art-of-loop-engineering", "note": "02-loop-and-planning/the-art-of-loop-engineering.md", "module": "02-loop-and-planning", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "the-coding-harness-behind-github-copilot-in-vs-code", "title": "The Coding Harness Behind GitHub Copilot in VS Code", "source_url": "https://code.visualstudio.com/blogs/2026/05/15/agent-harnesses-github-copilot-vscode", "note": "02-loop-and-planning/the-coding-harness-behind-github-copilot-in-vs-code.md", "module": "02-loop-and-planning", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "unlocking-the-codex-harness-how-we-built-the-app-server", "title": "Unlocking the Codex Harness: How We Built the App Server", "source_url": "https://openai.com/index/unlocking-the-codex-harness/", "note": "02-loop-and-planning/unlocking-the-codex-harness-how-we-built-the-app-server.md", "module": "02-loop-and-planning", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "unrolling-the-codex-agent-loop", "title": "Unrolling the Codex agent loop", "source_url": "https://openai.com/index/unrolling-the-codex-agent-loop/", "note": "02-loop-and-planning/unrolling-the-codex-agent-loop.md", "module": "02-loop-and-planning", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "agents-md-vs-claude-md-which-file-each-harness-reads", "title": "AGENTS.md vs CLAUDE.md: which file each harness reads", "source_url": "https://rigfit-harness.vercel.app/agents-md-vs-claude-md/", "note": "03-context-and-memory/agents-md-vs-claude-md-which-file-each-harness-reads.md", "module": "03-context-and-memory", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "autonomous-context-compression", "title": "Autonomous Context Compression", "source_url": "https://blog.langchain.com/autonomous-context-compression/", "note": "03-context-and-memory/autonomous-context-compression.md", "module": "03-context-and-memory", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "building-an-agentic-memory-system-for-github-copilot", "title": "Building an Agentic Memory System for GitHub Copilot", "source_url": "https://github.blog/ai-and-ml/github-copilot/building-an-agentic-memory-system-for-github-copilot/", "note": "03-context-and-memory/building-an-agentic-memory-system-for-github-copilot.md", "module": "03-context-and-memory", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "building-self-correcting-memory-in-openwiki", "title": "Building Self-Correcting Memory in OpenWiki", "source_url": "https://www.langchain.com/blog/self-correcting-memory-openwiki", "note": "03-context-and-memory/building-self-correcting-memory-in-openwiki.md", "module": "03-context-and-memory", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "claude-code-compaction-how-context-compression-works", "title": "Claude Code Compaction: How Context Compression Works", "source_url": "https://okhlopkov.com/claude-code-compaction-explained/", "note": "03-context-and-memory/claude-code-compaction-how-context-compression-works.md", "module": "03-context-and-memory", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "compaction-claude-api-docs", "title": "Compaction — Claude API Docs", "source_url": "https://platform.claude.com/docs/en/build-with-claude/compaction", "note": "03-context-and-memory/compaction-claude-api-docs.md", "module": "03-context-and-memory", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "context-engineering-for-reliable-ai-agents-lessons-from-building-azure-sre-agent", "title": "Context Engineering for Reliable AI Agents: Lessons from Building Azure SRE Agent", "source_url": "https://techcommunity.microsoft.com/blog/appsonazureblog/context-engineering-lessons-from-building-azure-sre-agent/4481200/", "note": "03-context-and-memory/context-engineering-for-reliable-ai-agents-lessons-from-building-azure-sre-agent.md", "module": "03-context-and-memory", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context", "title": "Context Engineering in 2026: Why We Stopped Compacting Our Agent's Context", "source_url": "https://www.louisbouchard.ai/context-engineering-2026/", "note": "03-context-and-memory/context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context.md", "module": "03-context-and-memory", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "context-management-in-agent-harnesses-memory-files-and-subagents", "title": "Context management in agent harnesses: memory, files, and subagents", "source_url": "https://arize.com/blog/context-management-in-agent-harnesses/", "note": "03-context-and-memory/context-management-in-agent-harnesses-memory-files-and-subagents.md", "module": "03-context-and-memory", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "effective-context-engineering-for-ai-agents", "title": "Effective Context Engineering for AI Agents", "source_url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents", "note": "03-context-and-memory/effective-context-engineering-for-ai-agents.md", "module": "03-context-and-memory", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "how-we-built-agent-builder-s-memory-system", "title": "How We Built Agent Builder's Memory System", "source_url": "https://blog.langchain.com/how-we-built-agent-builders-memory-system/", "note": "03-context-and-memory/how-we-built-agent-builder-s-memory-system.md", "module": "03-context-and-memory", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "making-agent-friendly-pages-with-content-negotiation", "title": "Making Agent-Friendly Pages with Content Negotiation", "source_url": "https://vercel.com/blog/making-agent-friendly-pages-with-content-negotiation", "note": "03-context-and-memory/making-agent-friendly-pages-with-content-negotiation.md", "module": "03-context-and-memory", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "one-brain-many-agents", "title": "One Brain, Many Agents", "source_url": "https://mm7382.github.io/pec-ai-agent-training/journal-one-brain-many-agents-deep-dive.html", "note": "03-context-and-memory/one-brain-many-agents.md", "module": "03-context-and-memory", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "organizing-context-in-a-multi-agent-harness", "title": "Organizing Context in a Multi-Agent Harness", "source_url": "https://www.langchain.com/blog/organizing-context-in-a-multi-agent-harness", "note": "03-context-and-memory/organizing-context-in-a-multi-agent-harness.md", "module": "03-context-and-memory", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "prompt-caching-claude-api-docs", "title": "Prompt Caching — Claude API Docs", "source_url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching", "note": "03-context-and-memory/prompt-caching-claude-api-docs.md", "module": "03-context-and-memory", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "senrelay-agent-host-reference", "title": "Senrelay — Claude Code, Cursor & Codex MCP Config", "source_url": "https://senrelay.com/en/hosts.html", "note": "03-context-and-memory/senrelay-agent-host-reference.md", "module": "03-context-and-memory", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "vis-the-model-folds-its-own-context", "title": "Vis: the model folds its own context", "source_url": "https://github.com/Blockether/vis/blob/main/resources/vis-docs/context-management.md", "note": "03-context-and-memory/vis-the-model-folds-its-own-context.md", "module": "03-context-and-memory", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "a-failed-network-check-is-a-finding-not-a-tool-crash", "title": "A failed network check is a finding, not a tool crash", "source_url": "https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6#file-readme-md", "note": "04-tools-skills-protocols/a-failed-network-check-is-a-finding-not-a-tool-crash.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "announcing-official-mcp-support-for-google-services", "title": "Announcing Official MCP Support for Google Services", "source_url": "https://cloud.google.com/blog/products/ai-machine-learning/announcing-official-mcp-support-for-google-services", "note": "04-tools-skills-protocols/announcing-official-mcp-support-for-google-services.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "announcing-the-agentic-resource-discovery-specification", "title": "Announcing the Agentic Resource Discovery specification", "source_url": "https://developers.googleblog.com/announcing-the-agentic-resource-discovery-specification/", "note": "04-tools-skills-protocols/announcing-the-agentic-resource-discovery-specification.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "code-execution-with-mcp-building-more-efficient-agents", "title": "Code Execution with MCP: Building More Efficient Agents", "source_url": "https://www.anthropic.com/engineering/code-execution-with-mcp", "note": "04-tools-skills-protocols/code-execution-with-mcp-building-more-efficient-agents.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "dataverse-skills-your-coding-agent-now-speaks-dataverse", "title": "Dataverse Skills: Your Coding Agent Now Speaks Dataverse", "source_url": "https://devblogs.microsoft.com/powerplatform/dataverse-skills-your-coding-agent-now-speaks-dataverse", "note": "04-tools-skills-protocols/dataverse-skills-your-coding-agent-now-speaks-dataverse.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "developer-s-guide-to-ai-agent-protocols", "title": "Developer's Guide to AI Agent Protocols", "source_url": "https://developers.googleblog.com/en/developers-guide-to-ai-agent-protocols/", "note": "04-tools-skills-protocols/developer-s-guide-to-ai-agent-protocols.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "function-calling-openai-docs", "title": "Function Calling — OpenAI Docs", "source_url": "https://platform.openai.com/docs/guides/function-calling", "note": "04-tools-skills-protocols/function-calling-openai-docs.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "google-developers-closing-the-knowledge-gap-with-agent-skills", "title": "Closing the knowledge gap with agent skills- Google Developers Blog", "source_url": "https://developers.googleblog.com/closing-the-knowledge-gap-with-agent-skills/", "note": "04-tools-skills-protocols/google-developers-closing-the-knowledge-gap-with-agent-skills.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "mcp-servers-over-stdio-startup-time-call-latency-and-failures", "title": "MCP servers over stdio: startup time, call latency and failures", "source_url": "https://theagenticweekly.com/research/mcp-servers-latency-and-failures", "note": "04-tools-skills-protocols/mcp-servers-over-stdio-startup-time-call-latency-and-failures.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "mcp-streamable-http-transport", "title": "MCP Streamable HTTP Transport", "source_url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports", "note": "04-tools-skills-protocols/mcp-streamable-http-transport.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "model-context-protocol", "title": "Model Context Protocol", "source_url": "https://modelcontextprotocol.io/introduction", "note": "04-tools-skills-protocols/model-context-protocol.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "mods-overview-claude-code-docs", "title": "Mods overview — Claude Code Docs", "source_url": "https://code.claude.com/docs/en/plugins/mods/overview", "note": "04-tools-skills-protocols/mods-overview-claude-code-docs.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "shell-skills-compaction-tips-for-long-running-agents", "title": "Shell + Skills + Compaction: Tips for Long-Running Agents", "source_url": "https://developers.openai.com/blog/skills-shell-tips", "note": "04-tools-skills-protocols/shell-skills-compaction-tips-for-long-running-agents.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "supercharge-your-ai-agents-the-new-adk-integrations-ecosystem", "title": "Supercharge Your AI Agents: The New ADK Integrations Ecosystem", "source_url": "https://developers.googleblog.com/en/supercharge-your-ai-agents-adk-integrations-ecosystem/", "note": "04-tools-skills-protocols/supercharge-your-ai-agents-the-new-adk-integrations-ecosystem.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "the-2026-07-28-mcp-specification-release-candidate", "title": "The 2026-07-28 MCP Specification Release Candidate", "source_url": "https://blog.modelcontextprotocol.io/posts/2026-07-28-release-candidate/", "note": "04-tools-skills-protocols/the-2026-07-28-mcp-specification-release-candidate.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "the-2026-mcp-roadmap", "title": "The 2026 MCP Roadmap", "source_url": "https://blog.modelcontextprotocol.io/posts/2026-mcp-roadmap/", "note": "04-tools-skills-protocols/the-2026-mcp-roadmap.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "tool-search-tool-claude-api-docs", "title": "Tool Search Tool — Claude API Docs", "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool", "note": "04-tools-skills-protocols/tool-search-tool-claude-api-docs.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "tool-use-claude-api-docs", "title": "Tool Use — Claude API Docs", "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview", "note": "04-tools-skills-protocols/tool-use-claude-api-docs.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "writing-effective-tools-for-agents", "title": "Writing effective tools for AI agents", "source_url": "https://www.anthropic.com/engineering/writing-tools-for-agents", "note": "04-tools-skills-protocols/writing-effective-tools-for-agents.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "you-can-t-whisper-at-an-ai-agent", "title": "You can't whisper at an AI agent", "source_url": "https://stripe.dev/blog/ai-steering-experiments", "note": "04-tools-skills-protocols/you-can-t-whisper-at-an-ai-agent.md", "module": "04-tools-skills-protocols", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "agent-skills-hub-how-we-grade", "title": "Agent Skills Hub — How We Grade", "source_url": "https://agentskillshub.top/how-we-grade/", "note": "05-permissions-and-oversight/agent-skills-hub-how-we-grade.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "authorization-and-governance-for-ai-agents-runtime-authorization-beyond-identity-at-scale", "title": "Authorization and Governance for AI Agents: Runtime Authorization Beyond Identity at Scale", "source_url": "https://techcommunity.microsoft.com/blog/microsoft-security-blog/authorization-and-governance-for-ai-agents-runtime-authorization-beyond-identity/4509161", "note": "05-permissions-and-oversight/authorization-and-governance-for-ai-agents-runtime-authorization-beyond-identity-at-scale.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "autogen-human-in-the-loop", "title": "Allowing Human Feedback in Agents", "source_url": "https://microsoft.github.io/autogen/0.2/docs/tutorial/human-in-the-loop/", "note": "05-permissions-and-oversight/autogen-human-in-the-loop.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "beyond-permission-prompts", "title": "Making Claude Code safer with sandboxing", "source_url": "https://www.anthropic.com/engineering/claude-code-sandboxing", "note": "05-permissions-and-oversight/beyond-permission-prompts.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "build-zero-trust-ai-agents-with-google-s-agent-development-kit", "title": "Build zero-trust AI agents with Google's Agent Development Kit", "source_url": "https://developers.googleblog.com/build-zero-trust-ai-agents-with-googles-agent-development-kit/", "note": "05-permissions-and-oversight/build-zero-trust-ai-agents-with-google-s-agent-development-kit.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "building-a-safe-effective-sandbox-to-enable-codex-on-windows", "title": "Building a safe, effective sandbox to enable Codex on Windows", "source_url": "https://openai.com/index/building-codex-windows-sandbox/", "note": "05-permissions-and-oversight/building-a-safe-effective-sandbox-to-enable-codex-on-windows.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "building-governed-ai-agents", "title": "Building Governed AI Agents", "source_url": "https://developers.openai.com/cookbook/examples/partners/agentic_governance_guide/agentic_governance_cookbook", "note": "05-permissions-and-oversight/building-governed-ai-agents.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "claude-agent-sdk-configure-permissions", "title": "Claude Agent SDK — Configure Permissions", "source_url": "https://platform.claude.com/docs/en/agent-sdk/permissions", "note": "05-permissions-and-oversight/claude-agent-sdk-configure-permissions.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "claude-agent-sdk-handle-approvals-and-user-input", "title": "Claude Agent SDK — Handle Approvals and User Input", "source_url": "https://platform.claude.com/docs/en/agent-sdk/user-input", "note": "05-permissions-and-oversight/claude-agent-sdk-handle-approvals-and-user-input.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "claude-code-auto-mode-a-safer-way-to-skip-permissions", "title": "Claude Code Auto Mode: A Safer Way to Skip Permissions", "source_url": "https://www.anthropic.com/engineering/claude-code-auto-mode", "note": "05-permissions-and-oversight/claude-code-auto-mode-a-safer-way-to-skip-permissions.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "cloudflare-dynamic-workers", "title": "Cloudflare Dynamic Workers", "source_url": "https://blog.cloudflare.com/dynamic-workers/", "note": "05-permissions-and-oversight/cloudflare-dynamic-workers.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "community-powered-security-with-ai-an-open-source-framework-for-security-research", "title": "Community-Powered Security with AI: An Open Source Framework for Security Research", "source_url": "https://github.blog/security/community-powered-security-with-ai-an-open-source-framework-for-security-research/", "note": "05-permissions-and-oversight/community-powered-security-with-ai-an-open-source-framework-for-security-research.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "connections-managed-credentials-and-per-caller-identity-for-managed-deep-agents", "title": "Connections: Managed Credentials and Per-Caller Identity for Managed Deep Agents", "source_url": "https://www.langchain.com/blog/connections-managed-credentials-and-per-caller-identity-for-managed-deep-agents", "note": "05-permissions-and-oversight/connections-managed-credentials-and-per-caller-identity-for-managed-deep-agents.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "dify-human-in-the-loop-node", "title": "1.13.0 - Human-in-the-Loop and Workflow Execution Upgrades · langgenius/dify · Discussion #32245", "source_url": "https://github.com/langgenius/dify/discussions/32245", "note": "05-permissions-and-oversight/dify-human-in-the-loop-node.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "github-enterprise-governing-agents", "title": "Governing agents in GitHub Enterprise", "source_url": "https://wellarchitected.github.com/library/governance/recommendations/governing-agents/", "note": "05-permissions-and-oversight/github-enterprise-governing-agents.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "how-we-contain-claude-across-products", "title": "How we contain Claude across products", "source_url": "https://www.anthropic.com/engineering/how-we-contain-claude", "note": "05-permissions-and-oversight/how-we-contain-claude-across-products.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "human-in-the-loop-approval-llm-ux-patterns", "title": "Human-in-the-Loop Approval — LLM UX Patterns", "source_url": "https://stepikin.com/llm-ux-patterns/human-in-the-loop/", "note": "05-permissions-and-oversight/human-in-the-loop-approval-llm-ux-patterns.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "humans-and-agents-in-software-engineering-loops", "title": "Humans and Agents in Software Engineering Loops", "source_url": "https://martinfowler.com/articles/exploring-gen-ai/humans-and-agents.html", "note": "05-permissions-and-oversight/humans-and-agents-in-software-engineering-loops.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "implementing-a-secure-sandbox-for-local-agents", "title": "Implementing a Secure Sandbox for Local Agents", "source_url": "https://cursor.com/blog/agent-sandboxing", "note": "05-permissions-and-oversight/implementing-a-secure-sandbox-for-local-agents.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "langgraph-human-in-the-loop-concepts", "title": "Interrupts - Docs by LangChain", "source_url": "https://langchain-ai.github.io/langgraph/concepts/human_in_the_loop/", "note": "05-permissions-and-oversight/langgraph-human-in-the-loop-concepts.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "langsmith-sandboxes-secure-code-execution-for-agents", "title": "LangSmith Sandboxes: Secure Code Execution for Agents", "source_url": "https://blog.langchain.com/introducing-langsmith-sandboxes-secure-code-execution-for-agents/", "note": "05-permissions-and-oversight/langsmith-sandboxes-secure-code-execution-for-agents.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "mcp-security-testing-checklist", "title": "MCP Security Testing Checklist", "source_url": "https://loki-intelligence.com/blog/mcp-security-testing-checklist", "note": "05-permissions-and-oversight/mcp-security-testing-checklist.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "measuring-ai-agent-autonomy-in-practice", "title": "Measuring AI Agent Autonomy in Practice", "source_url": "https://www.anthropic.com/news/measuring-agent-autonomy", "note": "05-permissions-and-oversight/measuring-ai-agent-autonomy-in-practice.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "model-context-protocol-authorization", "title": "Model Context Protocol — Authorization", "source_url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization", "note": "05-permissions-and-oversight/model-context-protocol-authorization.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "openai-agents-sdk-human-in-the-loop", "title": "OpenAI Agents SDK — Human-in-the-Loop", "source_url": "https://openai.github.io/openai-agents-python/human_in_the_loop/", "note": "05-permissions-and-oversight/openai-agents-sdk-human-in-the-loop.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "owasp-llm01-2025-prompt-injection", "title": "OWASP LLM01:2025 — Prompt Injection", "source_url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/", "note": "05-permissions-and-oversight/owasp-llm01-2025-prompt-injection.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "owasp-llm06-2025-excessive-agency", "title": "OWASP LLM06:2025 — Excessive Agency", "source_url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/", "note": "05-permissions-and-oversight/owasp-llm06-2025-excessive-agency.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "practical-security-guidance-for-sandboxing-agentic-workflows", "title": "Practical Security Guidance for Sandboxing Agentic Workflows", "source_url": "https://developer.nvidia.com/blog/practical-security-guidance-for-sandboxing-agentic-workflows-and-managing-execution-risk/", "note": "05-permissions-and-oversight/practical-security-guidance-for-sandboxing-agentic-workflows.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "red-teaming-anthropic-s-internal-agent-monitoring-systems-metr", "title": "Red-Teaming Anthropic's Internal Agent Monitoring Systems — METR", "source_url": "https://metr.org/blog/2026-03-25-red-teaming-anthropic-agent-monitoring/", "note": "05-permissions-and-oversight/red-teaming-anthropic-s-internal-agent-monitoring-systems-metr.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "sandbox-agents-openai-api-docs", "title": "Sandbox Agents \\| OpenAI API Docs", "source_url": "https://developers.openai.com/api/docs/guides/agents/sandboxes", "note": "05-permissions-and-oversight/sandbox-agents-openai-api-docs.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "the-agent-harness-belongs-outside-the-sandbox", "title": "The Agent Harness Belongs Outside the Sandbox", "source_url": "https://www.mendral.com/blog/agent-harness-belongs-outside-sandbox", "note": "05-permissions-and-oversight/the-agent-harness-belongs-outside-the-sandbox.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "tool-annotations-as-risk-vocabulary", "title": "Tool Annotations as Risk Vocabulary", "source_url": "https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/", "note": "05-permissions-and-oversight/tool-annotations-as-risk-vocabulary.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "trustworthy-agents-in-practice", "title": "Trustworthy agents in practice", "source_url": "https://www.anthropic.com/research/trustworthy-agents", "note": "05-permissions-and-oversight/trustworthy-agents-in-practice.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "two-different-types-of-agent-authorization", "title": "Two Different Types of Agent Authorization", "source_url": "https://blog.langchain.com/two-different-types-of-agent-authorization/", "note": "05-permissions-and-oversight/two-different-types-of-agent-authorization.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "under-the-hood-security-architecture-of-github-agentic-workflows", "title": "Under the Hood: Security Architecture of GitHub Agentic Workflows", "source_url": "https://github.blog/ai-and-ml/generative-ai/under-the-hood-security-architecture-of-github-agentic-workflows/", "note": "05-permissions-and-oversight/under-the-hood-security-architecture-of-github-agentic-workflows.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "why-sandboxing-your-agent-is-not-enough", "title": "Why sandboxing your agent is not enough", "source_url": "https://www.cncf.io/blog/2026/07/07/why-sandboxing-your-agent-is-not-enough/", "note": "05-permissions-and-oversight/why-sandboxing-your-agent-is-not-enough.md", "module": "05-permissions-and-oversight", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "agent-evaluation-readiness-checklist", "title": "Agent Evaluation Readiness Checklist", "source_url": "https://blog.langchain.com/agent-evaluation-readiness-checklist/", "note": "06-verification-and-evals/agent-evaluation-readiness-checklist.md", "module": "06-verification-and-evals", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "amazon-bedrock-agentcore-evaluations-is-now-generally-available", "title": "Amazon Bedrock AgentCore Evaluations Is Now Generally Available", "source_url": "https://aws.amazon.com/about-aws/whats-new/2026/03/agentcore-evaluations-generally-available/", "note": "06-verification-and-evals/amazon-bedrock-agentcore-evaluations-is-now-generally-available.md", "module": "06-verification-and-evals", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "claude-design-skills-tested", "title": "Claude Design Skills Tested", "source_url": "https://agentcraft.dev/en/blog/claude-design-skills-tested/", "note": "06-verification-and-evals/claude-design-skills-tested.md", "module": "06-verification-and-evals", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "demystifying-evals-for-ai-agents", "title": "Demystifying evals for AI agents", "source_url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", "note": "06-verification-and-evals/demystifying-evals-for-ai-agents.md", "module": "06-verification-and-evals", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "designing-ai-resistant-technical-evaluations", "title": "Designing AI-Resistant Technical Evaluations", "source_url": "https://www.anthropic.com/engineering/AI-resistant-technical-evaluations", "note": "06-verification-and-evals/designing-ai-resistant-technical-evaluations.md", "module": "06-verification-and-evals", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "driving-the-agent-quality-flywheel-from-your-coding-agent", "title": "Driving the Agent Quality Flywheel from Your Coding Agent", "source_url": "https://developers.googleblog.com/en/driving-the-agent-quality-flywheel-from-your-coding-agent/", "note": "06-verification-and-evals/driving-the-agent-quality-flywheel-from-your-coding-agent.md", "module": "06-verification-and-evals", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "eval-awareness-in-claude-opus-4-6-s-browsecomp-performance", "title": "Eval Awareness in Claude Opus 4.6's BrowseComp Performance", "source_url": "https://www.anthropic.com/engineering/eval-awareness-browsecomp", "note": "06-verification-and-evals/eval-awareness-in-claude-opus-4-6-s-browsecomp-performance.md", "module": "06-verification-and-evals", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "eval-driven-development-build-and-evaluate-reliable-ai-agents", "title": "Eval-Driven Development: Build and Evaluate Reliable AI Agents", "source_url": "https://developers.redhat.com/articles/2026/03/23/eval-driven-development-build-evaluate-ai-agents", "note": "06-verification-and-evals/eval-driven-development-build-and-evaluate-reliable-ai-agents.md", "module": "06-verification-and-evals", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "evaluating-skills", "title": "Evaluating Skills", "source_url": "https://blog.langchain.com/evaluating-skills/", "note": "06-verification-and-evals/evaluating-skills.md", "module": "06-verification-and-evals", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "investigating-unintended-model-actions-in-our-evaluations-and-internal-use", "title": "Investigating unintended model actions in our evaluations and internal use", "source_url": "https://www.anthropic.com/research/investigating-unintended-model-actions", "note": "06-verification-and-evals/investigating-unintended-model-actions-in-our-evaluations-and-internal-use.md", "module": "06-verification-and-evals", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "quantifying-infrastructure-noise-in-agentic-coding-evals", "title": "Quantifying Infrastructure Noise in Agentic Coding Evals", "source_url": "https://www.anthropic.com/engineering/infrastructure-noise", "note": "06-verification-and-evals/quantifying-infrastructure-noise-in-agentic-coding-evals.md", "module": "06-verification-and-evals", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "testing-agent-skills-systematically-with-evals", "title": "Testing Agent Skills Systematically with Evals", "source_url": "https://developers.openai.com/blog/eval-skills", "note": "06-verification-and-evals/testing-agent-skills-systematically-with-evals.md", "module": "06-verification-and-evals", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone", "title": "Why I Stopped Trusting Clean Benchmarks and LLM-as-Judge Alone", "source_url": "https://calderbuild.github.io/blog/2026/12/06/why-clean-benchmarks-and-llm-judges-fail/", "note": "06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.md", "module": "06-verification-and-evals", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "agentrx-systematic-debugging-for-ai-agents", "title": "AgentRx: Systematic Debugging for AI Agents", "source_url": "https://www.microsoft.com/en-us/research/blog/systematic-debugging-for-ai-agents-introducing-the-agentrx-framework/", "note": "07-tracing-and-debugging/agentrx-systematic-debugging-for-ai-agents.md", "module": "07-tracing-and-debugging", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "an-update-on-recent-claude-code-quality-reports", "title": "An update on Claude Code quality reports", "source_url": "https://www.anthropic.com/engineering/april-23-postmortem", "note": "07-tracing-and-debugging/an-update-on-recent-claude-code-quality-reports.md", "module": "07-tracing-and-debugging", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "building-observable-ai-agents-temporal-now-integrates-with-braintrust", "title": "Building Observable AI Agents: Temporal Now Integrates with Braintrust", "source_url": "https://temporal.io/blog/building-observable-ai-agents-temporal-now-integrates-with-braintrust", "note": "07-tracing-and-debugging/building-observable-ai-agents-temporal-now-integrates-with-braintrust.md", "module": "07-tracing-and-debugging", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "claude-code-doctor", "title": "Claude Code `/doctor`", "source_url": "https://code.claude.com/docs/en/commands", "note": "07-tracing-and-debugging/claude-code-doctor.md", "module": "07-tracing-and-debugging", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "debugging-deep-agents-with-langsmith", "title": "Debugging Deep Agents with LangSmith", "source_url": "https://blog.langchain.com/debugging-deep-agents-with-langsmith/", "note": "07-tracing-and-debugging/debugging-deep-agents-with-langsmith.md", "module": "07-tracing-and-debugging", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "distributed-tracing-for-agentic-workflows-with-opentelemetry", "title": "Distributed Tracing for Agentic Workflows with OpenTelemetry", "source_url": "https://developers.redhat.com/articles/2026/04/06/distributed-tracing-agentic-workflows-opentelemetry", "note": "07-tracing-and-debugging/distributed-tracing-for-agentic-workflows-with-opentelemetry.md", "module": "07-tracing-and-debugging", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "introducing-bigquery-agent-analytics", "title": "Introducing BigQuery Agent Analytics", "source_url": "https://cloud.google.com/blog/products/data-analytics/introducing-bigquery-agent-analytics/", "note": "07-tracing-and-debugging/introducing-bigquery-agent-analytics.md", "module": "07-tracing-and-debugging", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "more-visibility-into-copilot-coding-agent-sessions", "title": "More Visibility into Copilot Coding Agent Sessions", "source_url": "https://github.blog/changelog/2026-03-19-more-visibility-into-copilot-coding-agent-sessions/", "note": "07-tracing-and-debugging/more-visibility-into-copilot-coding-agent-sessions.md", "module": "07-tracing-and-debugging", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "why-ai-coding-agents-actually-fail-it-s-not-the-model", "title": "Why AI Coding Agents Actually Fail (It's Not the Model)", "source_url": "https://www.faros.ai/blog/why-do-ai-coding-agents-fail", "note": "07-tracing-and-debugging/why-ai-coding-agents-actually-fail-it-s-not-the-model.md", "module": "07-tracing-and-debugging", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "agent-development-kit-making-it-easy-to-build-multi-agent-applications", "title": "Agent Development Kit: Making it easy to build multi-agent applications", "source_url": "https://developers.googleblog.com/en/agent-development-kit-easy-to-build-multi-agent-applications/", "note": "08-orchestration-and-recovery/agent-development-kit-making-it-easy-to-build-multi-agent-applications.md", "module": "08-orchestration-and-recovery", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "build-cross-language-multi-agent-team-with-google-s-agent-development-kit-and", "title": "Build Cross-Language Multi-Agent Team with Google's Agent Development Kit and A2A", "source_url": "https://developers.googleblog.com/en/build-cross-language-multi-agent-team-with-google-agent-development-kit-and-a2a/", "note": "08-orchestration-and-recovery/build-cross-language-multi-agent-team-with-google-s-agent-development-kit-and.md", "module": "08-orchestration-and-recovery", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "build-long-running-ai-agents-that-pause-resume-and-never-lose-context-with", "title": "Build Long-running AI agents that pause, resume, and never lose context with ADK", "source_url": "https://developers.googleblog.com/build-long-running-ai-agents-that-pause-resume-and-never-lose-context-with-adk/", "note": "08-orchestration-and-recovery/build-long-running-ai-agents-that-pause-resume-and-never-lose-context-with.md", "module": "08-orchestration-and-recovery", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "building-a-c-compiler-with-a-team-of-parallel-claudes", "title": "Building a C Compiler with a Team of Parallel Claudes", "source_url": "https://www.anthropic.com/engineering/building-c-compiler", "note": "08-orchestration-and-recovery/building-a-c-compiler-with-a-team-of-parallel-claudes.md", "module": "08-orchestration-and-recovery", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "choosing-the-right-multi-agent-architecture", "title": "Choosing the Right Multi-Agent Architecture", "source_url": "https://blog.langchain.com/choosing-the-right-multi-agent-architecture/", "note": "08-orchestration-and-recovery/choosing-the-right-multi-agent-architecture.md", "module": "08-orchestration-and-recovery", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "how-to-orchestrate-agents-using-mission-control", "title": "How to orchestrate agents using mission control", "source_url": "https://github.blog/ai-and-ml/github-copilot/how-to-orchestrate-agents-using-mission-control/", "note": "08-orchestration-and-recovery/how-to-orchestrate-agents-using-mission-control.md", "module": "08-orchestration-and-recovery", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "introducing-dynamic-workflows-in-claude-code", "title": "Introducing dynamic workflows in Claude Code", "source_url": "https://claude.com/blog/introducing-dynamic-workflows-in-claude-code", "note": "08-orchestration-and-recovery/introducing-dynamic-workflows-in-claude-code.md", "module": "08-orchestration-and-recovery", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "lightdag-lightagent", "title": "LightDAG (LightAgent)", "source_url": "https://github.com/wanxingai/LightAgent/blob/v0.11.0/docs/lightdag.md", "note": "08-orchestration-and-recovery/lightdag-lightagent.md", "module": "08-orchestration-and-recovery", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "multi-agent-workflows-often-fail-here-s-how-to-engineer-ones-that-don", "title": "Multi-Agent Workflows Often Fail. Here's How to Engineer Ones That Don't.", "source_url": "https://github.blog/ai-and-ml/generative-ai/multi-agent-workflows-often-fail-heres-how-to-engineer-ones-that-dont/", "note": "08-orchestration-and-recovery/multi-agent-workflows-often-fail-here-s-how-to-engineer-ones-that-don.md", "module": "08-orchestration-and-recovery", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "orchestrating-ambient-agents-with-temporal", "title": "Orchestrating Ambient Agents with Temporal", "source_url": "https://temporal.io/blog/orchestrating-ambient-agents-with-temporal", "note": "08-orchestration-and-recovery/orchestrating-ambient-agents-with-temporal.md", "module": "08-orchestration-and-recovery", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "aws-bedrock-agentcore-with-webrtc-support", "title": "AWS Bedrock AgentCore with WebRTC Support", "source_url": "https://aws.amazon.com/about-aws/whats-new/2026/03/amazon-bedrock-webrtc/", "note": "09-reference-implementations/aws-bedrock-agentcore-with-webrtc-support.md", "module": "09-reference-implementations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety", "title": "Building NVIDIA Nemotron 3 Agents for Reasoning, Multimodal RAG, Voice, and Safety", "source_url": "https://developer.nvidia.com/blog/building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety/", "note": "09-reference-implementations/building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety.md", "module": "09-reference-implementations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "claude-agent-sdk", "title": "Claude Agent SDK", "source_url": "https://platform.claude.com/docs/en/agent-sdk/overview", "note": "09-reference-implementations/claude-agent-sdk.md", "module": "09-reference-implementations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "codex-as-a-platform-build-on-the-open-agent-harness", "title": "Codex as a platform: build on the open agent harness", "source_url": "https://developers.openai.com/blog/codex-as-a-platform", "note": "09-reference-implementations/codex-as-a-platform-build-on-the-open-agent-harness.md", "module": "09-reference-implementations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "codex-sdk", "title": "Codex SDK", "source_url": "https://developers.openai.com/codex/sdk", "note": "09-reference-implementations/codex-sdk.md", "module": "09-reference-implementations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "github-agentic-workflows", "title": "GitHub Agentic Workflows are now in technical preview", "source_url": "https://github.blog/changelog/2026-02-13-github-agentic-workflows-are-now-in-technical-preview/", "note": "09-reference-implementations/github-agentic-workflows.md", "module": "09-reference-implementations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "hermes-agent-unified-streaming-for-real-time-agent-workflows", "title": "Hermes Agent: Unified Streaming for Real-Time Agent Workflows", "source_url": "https://juliangoldie.com/hermes-agent-unified-streaming/", "note": "09-reference-implementations/hermes-agent-unified-streaming-for-real-time-agent-workflows.md", "module": "09-reference-implementations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "microsoft-agent-framework-1-0", "title": "Microsoft Agent Framework 1.0", "source_url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/", "note": "09-reference-implementations/microsoft-agent-framework-1-0.md", "module": "09-reference-implementations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more", "title": "Microsoft Agent Framework at BUILD 2026: Agent Harness, Hosted Agents, CodeAct, and more", "source_url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-at-build-2026-announce/", "note": "09-reference-implementations/microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more.md", "module": "09-reference-implementations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "openai-agents-api", "title": "OpenAI Agents API", "source_url": "https://developers.openai.com/api/docs/guides/agents", "note": "09-reference-implementations/openai-agents-api.md", "module": "09-reference-implementations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "the-next-evolution-of-the-agents-sdk", "title": "The next evolution of the Agents SDK", "source_url": "https://openai.com/index/the-next-evolution-of-the-agents-sdk/", "note": "09-reference-implementations/the-next-evolution-of-the-agents-sdk.md", "module": "09-reference-implementations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "what-s-new-with-github-copilot-coding-agent", "title": "What's New with GitHub Copilot Coding Agent", "source_url": "https://github.blog/ai-and-ml/github-copilot/whats-new-with-github-copilot-coding-agent/", "note": "09-reference-implementations/what-s-new-with-github-copilot-coding-agent.md", "module": "09-reference-implementations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "2026-agentic-coding-trends-report", "title": "2026 Agentic Coding Trends Report", "source_url": "https://resources.anthropic.com/hubfs/2026%20Agentic%20Coding%20Trends%20Report.pdf?hsLang=en", "note": "10-production-and-operations/2026-agentic-coding-trends-report.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "a-dev-s-guide-to-production-ready-ai-agents", "title": "A Dev's Guide to Production-Ready AI Agents", "source_url": "https://cloud.google.com/blog/products/ai-machine-learning/a-devs-guide-to-production-ready-ai-agents", "note": "10-production-and-operations/a-dev-s-guide-to-production-ready-ai-agents.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "agentic-development-what-it-means-for-engineering-infrastructure-in-2026", "title": "Agentic Development: What It Means for Engineering Infrastructure in 2026", "source_url": "https://www.bunnyshell.com/guides/agentic-development/", "note": "10-production-and-operations/agentic-development-what-it-means-for-engineering-infrastructure-in-2026.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "ai-agent-cost-optimization-guide-2026-reduce-spend-by-60-80", "title": "AI Agent Cost Optimization Guide 2026: Reduce Spend by 60-80%", "source_url": "https://moltbook-ai.com/posts/ai-agent-cost-optimization-2026", "note": "10-production-and-operations/ai-agent-cost-optimization-guide-2026-reduce-spend-by-60-80.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "ai-agent-scaling-gap-pilot-to-production-march-2026", "title": "AI Agent Scaling Gap: Pilot to Production (March 2026)", "source_url": "https://www.digitalapplied.com/blog/ai-agent-scaling-gap-march-2026-pilot-to-production", "note": "10-production-and-operations/ai-agent-scaling-gap-pilot-to-production-march-2026.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "aws-agent-registry-for-centralized-agent-discovery-and-governance", "title": "AWS Agent Registry for Centralized Agent Discovery and Governance", "source_url": "https://aws.amazon.com/about-aws/whats-new/2026/04/aws-agent-registry-in-agentcore-preview/", "note": "10-production-and-operations/aws-agent-registry-for-centralized-agent-discovery-and-governance.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "backtesting-ai-agents-how-sre-teams-prove-reliability-before-production", "title": "Backtesting AI Agents: How SRE Teams Prove Reliability Before Production", "source_url": "https://drdroid.io/blog/backtesting-ai-agents-how-sre-teams-prove-reliability-before-production", "note": "10-production-and-operations/backtesting-ai-agents-how-sre-teams-prove-reliability-before-production.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "building-an-agentic-harness-that-outlasts-the-model", "title": "Building an Agentic Harness That Outlasts the Model", "source_url": "https://shopify.engineering/building-an-agentic-harness-that-outlasts-the-model", "note": "10-production-and-operations/building-an-agentic-harness-that-outlasts-the-model.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "building-governed-agents-a-framework-for-cost-control-and-compliance", "title": "Building Governed Agents: A Framework for Cost, Control, and Compliance", "source_url": "https://www.langchain.com/blog/building-governed-agents-a-framework-for-cost-control-and-compliance", "note": "10-production-and-operations/building-governed-agents-a-framework-for-cost-control-and-compliance.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "claude-managed-agents-self-hosted-sandboxes-and-mcp-tunnels", "title": "Claude Managed Agents: Self-Hosted Sandboxes and MCP Tunnels", "source_url": "https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes", "note": "10-production-and-operations/claude-managed-agents-self-hosted-sandboxes-and-mcp-tunnels.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "claude-platform-mcp-tunnels", "title": "Claude Platform — MCP tunnels", "source_url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/overview", "note": "10-production-and-operations/claude-platform-mcp-tunnels.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "enhanced-tool-governance-in-vertex-ai-agent-builder", "title": "Enhanced Tool Governance in Vertex AI Agent Builder", "source_url": "https://cloud.google.com/blog/products/ai-machine-learning/new-enhanced-tool-governance-in-vertex-ai-agent-builder", "note": "10-production-and-operations/enhanced-tool-governance-in-vertex-ai-agent-builder.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics", "title": "FinOps for Agents: Loop Limits, Tool-Call Caps, and the New Unit Economics of Agentic SaaS", "source_url": "https://www.infoworld.com/article/4138748/finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics-of-agentic-saas.html", "note": "10-production-and-operations/finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "how-my-agents-self-heal-in-production", "title": "How My Agents Self-Heal in Production", "source_url": "https://blog.langchain.com/production-agents-self-heal/", "note": "10-production-and-operations/how-my-agents-self-heal-in-production.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "how-we-build-azure-sre-agent-with-agentic-workflows", "title": "How We Build Azure SRE Agent with Agentic Workflows", "source_url": "https://techcommunity.microsoft.com/blog/appsonazureblog/how-we-build-azure-sre-agent-with-agentic-workflows/4508753", "note": "10-production-and-operations/how-we-build-azure-sre-agent-with-agentic-workflows.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "kernelevolve-how-meta-s-ranking-engineer-agent-optimizes-ai-infrastructure", "title": "KernelEvolve: How Meta's Ranking Engineer Agent Optimizes AI Infrastructure", "source_url": "https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/", "note": "10-production-and-operations/kernelevolve-how-meta-s-ranking-engineer-agent-optimizes-ai-infrastructure.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "minions-stripe-s-one-shot-end-to-end-coding-agents-part-2", "title": "Minions: Stripe's one-shot, end-to-end coding agents—Part 2", "source_url": "https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2", "note": "10-production-and-operations/minions-stripe-s-one-shot-end-to-end-coding-agents-part-2.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "open-swe-an-open-source-framework-for-internal-coding-agents", "title": "Open SWE: An Open-Source Framework for Internal Coding Agents", "source_url": "https://blog.langchain.com/open-swe-an-open-source-framework-for-internal-coding-agents/", "note": "10-production-and-operations/open-swe-an-open-source-framework-for-internal-coding-agents.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "ranking-engineer-agent-rea-meta-s-autonomous-ai-system-for-ads-ranking", "title": "Ranking Engineer Agent (REA): Meta's Autonomous AI System for Ads Ranking", "source_url": "https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/", "note": "10-production-and-operations/ranking-engineer-agent-rea-meta-s-autonomous-ai-system-for-ads-ranking.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "redesigning-source-control-at-anthropic", "title": "Redesigning source control at Anthropic", "source_url": "https://www.anthropic.com/engineering/redesigning-source-control", "note": "10-production-and-operations/redesigning-source-control-at-anthropic.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "scaling-managed-agents-decoupling-the-brain-from-the-hands", "title": "Scaling Managed Agents: Decoupling the Brain from the Hands", "source_url": "https://www.anthropic.com/engineering/managed-agents", "note": "10-production-and-operations/scaling-managed-agents-decoupling-the-brain-from-the-hands.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "state-of-agent-engineering-2026", "title": "2027 State of Agent Engineering", "source_url": "https://www.langchain.com/state-of-agent-engineering", "note": "10-production-and-operations/state-of-agent-engineering-2026.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "the-state-of-ai-harness-engineering-2026", "title": "The State Of AI Harness Engineering 2026", "source_url": "https://marmelab.com/blog/2026/09/24/the-state-of-ai-harness-engineering-2026.html", "note": "10-production-and-operations/the-state-of-ai-harness-engineering-2026.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "what-is-an-agent-harness-running-governed-managed-agents-in-production", "title": "What Is an Agent Harness? Running Governed Managed Agents in Production", "source_url": "https://www.truefoundry.com/blog/agent-harness-managed-ai-agents", "note": "10-production-and-operations/what-is-an-agent-harness-running-governed-managed-agents-in-production.md", "module": "10-production-and-operations", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "boris-cherny-building-claude-code-yc-startup-school-july-2026", "title": "Boris Cherny: We Cut 80% of Claude Code’s Prompt : YC Startup Library", "source_url": "https://www.ycombinator.com/library/UN-boris-cherny-building-claude-code", "note": "11-evolution-and-research/boris-cherny-building-claude-code-yc-startup-school-july-2026.md", "module": "11-evolution-and-research", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "continual-learning-for-ai-agents", "title": "Continual learning for AI agents", "source_url": "https://blog.langchain.com/continual-learning-for-ai-agents/", "note": "11-evolution-and-research/continual-learning-for-ai-agents.md", "module": "11-evolution-and-research", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "harness-engineering-for-self-improvement", "title": "Harness Engineering for Self-Improvement", "source_url": "https://lilianweng.github.io/posts/2026-07-04-harness/", "note": "11-evolution-and-research/harness-engineering-for-self-improvement.md", "module": "11-evolution-and-research", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "human-judgment-in-the-agent-improvement-loop", "title": "Human Judgment in the Agent Improvement Loop", "source_url": "https://blog.langchain.com/human-judgment-in-the-agent-improvement-loop/", "note": "11-evolution-and-research/human-judgment-in-the-agent-improvement-loop.md", "module": "11-evolution-and-research", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "hyperagents-self-improving-ai-systems", "title": "HyperAgents: Self-Improving AI Systems", "source_url": "https://web.archive.org/web/20260408090850/https://pooya.blog/blog/hyperagents-self-improving-ai-meta-research-2026/", "note": "11-evolution-and-research/hyperagents-self-improving-ai-systems.md", "module": "11-evolution-and-research", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "improving-deep-agents-with-harness-engineering", "title": "Improving Deep Agents with Harness Engineering", "source_url": "https://blog.langchain.com/improving-deep-agents-with-harness-engineering/", "note": "11-evolution-and-research/improving-deep-agents-with-harness-engineering.md", "module": "11-evolution-and-research", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}, {"id": "tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook", "title": "Tuning the harness, not the model: a Nemotron 3 Ultra playbook", "source_url": "https://blog.langchain.com/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook", "note": "11-evolution-and-research/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook.md", "module": "11-evolution-and-research", "status": "pending", "archive_date": null, "author": null, "published": null, "text": ""}]
+[
+  {
+    "id": "my-ai-adoption-journey",
+    "title": "从聊天窗口走向可执行代理",
+    "originalTitle": "My AI Adoption Journey",
+    "module": "认识 Agent 与 Harness",
+    "page": "01-foundations/my-ai-adoption-journey.html",
+    "archive": "../originals/my-ai-adoption-journey/source.html"
+  },
+  {
+    "id": "harness-engineering",
+    "title": "把仓库建成 Codex 能理解并验证的工作环境",
+    "originalTitle": "Harness engineering: leveraging Codex in an agent-first world",
+    "module": "认识 Agent 与 Harness",
+    "page": "01-foundations/harness-engineering.html",
+    "archive": "../originals/harness-engineering/source.html"
+  },
+  {
+    "id": "building-effective-agents",
+    "title": "从增强模型到工作流和自主代理",
+    "originalTitle": "Building effective AI agents",
+    "module": "认识 Agent 与 Harness",
+    "page": "01-foundations/building-effective-agents.html",
+    "archive": "../originals/building-effective-agents/source.html"
+  },
+  {
+    "id": "what-is-an-ai-agent",
+    "title": "认识 AI Agent 的输入、决策和行动",
+    "originalTitle": "What Are AI Agents? | IBM",
+    "module": "认识 Agent 与 Harness",
+    "page": "01-foundations/what-is-an-ai-agent.html",
+    "archive": "../originals/what-is-an-ai-agent/source.html"
+  },
+  {
+    "id": "the-anatomy-of-an-agent-harness",
+    "title": "从代理能力反推 Harness 原语",
+    "originalTitle": "The Anatomy of an Agent Harness",
+    "module": "认识 Agent 与 Harness",
+    "page": "01-foundations/the-anatomy-of-an-agent-harness.html",
+    "archive": "../originals/the-anatomy-of-an-agent-harness/source.html"
+  },
+  {
+    "id": "harness-engineering-for-coding-agent-users",
+    "title": "用前馈和反馈塑造编码代理的行为",
+    "originalTitle": "Harness engineering for coding agent users",
+    "module": "认识 Agent 与 Harness",
+    "page": "01-foundations/harness-engineering-for-coding-agent-users.html",
+    "archive": "../originals/harness-engineering-for-coding-agent-users/source.html"
+  },
+  {
+    "id": "a-practical-guide-to-building-ai-agents",
+    "title": "以指令、工具、编排和护栏构建首个代理",
+    "originalTitle": "A Practical Guide to Building AI Agents",
+    "module": "认识 Agent 与 Harness",
+    "page": "01-foundations/a-practical-guide-to-building-ai-agents.html",
+    "archive": "../originals/a-practical-guide-to-building-ai-agents/source.html"
+  },
+  {
+    "id": "agent-harness-design-3-patterns-for-harnessing-claude-s-intelligence",
+    "title": "用证据决定保留和删减哪些脚手架",
+    "originalTitle": "Agent harness design: 3 patterns for harnessing Claude's intelligence",
+    "module": "认识 Agent 与 Harness",
+    "page": "01-foundations/agent-harness-design-3-patterns-for-harnessing-claude-s-intelligence.html",
+    "archive": "../originals/agent-harness-design-3-patterns-for-harnessing-claude-s-intelligence/source.html"
+  },
+  {
+    "id": "harness-engineering-how-to-build-reliable-ai-agents-by-engineering-the-system-not",
+    "title": "给代理故障做分层归因",
+    "originalTitle": "Harness Engineering: How to Build Reliable AI Agents by Engineering the System, Not the Model | deepset Blog",
+    "module": "认识 Agent 与 Harness",
+    "page": "01-foundations/harness-engineering-how-to-build-reliable-ai-agents-by-engineering-the-system-not.html",
+    "archive": "../originals/harness-engineering-how-to-build-reliable-ai-agents-by-engineering-the-system-not/source.html"
+  },
+  {
+    "id": "agent-harness-engineering",
+    "title": "把重复错误沉淀成可维护的约束",
+    "originalTitle": "Agent Harness Engineering | AddyOsmani.com",
+    "module": "认识 Agent 与 Harness",
+    "page": "01-foundations/agent-harness-engineering.html",
+    "archive": "../originals/agent-harness-engineering/source.html"
+  },
+  {
+    "id": "learn-harness-engineering",
+    "title": "按实作项目学习编码代理 Harness",
+    "originalTitle": "Welcome to Learn Harness Engineering | Learn Harness Engineering",
+    "module": "认识 Agent 与 Harness",
+    "page": "01-foundations/learn-harness-engineering.html",
+    "archive": "../originals/learn-harness-engineering/source.html"
+  },
+  {
+    "id": "skill-issue-harness-engineering-for-coding-agents",
+    "title": "按任务维护代理说明、技能、工具和验证",
+    "originalTitle": "Skill Issue: Harness Engineering for Coding Agents",
+    "module": "认识 Agent 与 Harness",
+    "page": "01-foundations/skill-issue-harness-engineering-for-coding-agents.html",
+    "archive": "../originals/skill-issue-harness-engineering-for-coding-agents/source.html"
+  },
+  {
+    "id": "ai-agent-guide-xyutil",
+    "title": "通过交互式指南串起从模型到代理",
+    "originalTitle": "AI Agent Guide",
+    "module": "认识 Agent 与 Harness",
+    "page": "01-foundations/ai-agent-guide-xyutil.html",
+    "archive": "../originals/ai-agent-guide-xyutil/source.html"
+  },
+  {
+    "id": "unrolling-the-codex-agent-loop",
+    "title": "用 Codex 看清一次 Agent 循环",
+    "originalTitle": "Unrolling the Codex agent loop",
+    "module": "循环、停止条件与任务规划",
+    "page": "02-loop-and-planning/unrolling-the-codex-agent-loop.html",
+    "archive": "../originals/unrolling-the-codex-agent-loop/source.html"
+  },
+  {
+    "id": "run-long-horizon-tasks-with-codex",
+    "title": "通过里程碑文件支撑长任务",
+    "originalTitle": "Run long horizon tasks with Codex | OpenAI Developers",
+    "module": "循环、停止条件与任务规划",
+    "page": "02-loop-and-planning/run-long-horizon-tasks-with-codex.html",
+    "archive": "../originals/run-long-horizon-tasks-with-codex/source.html"
+  },
+  {
+    "id": "harness-design-for-long-running-application-development",
+    "title": "给长时间应用开发分配规划、实现和评审角色",
+    "originalTitle": "Harness design for long-running apps",
+    "module": "循环、停止条件与任务规划",
+    "page": "02-loop-and-planning/harness-design-for-long-running-application-development.html",
+    "archive": "../originals/harness-design-for-long-running-application-development/source.html"
+  },
+  {
+    "id": "harness-engineering-structured-workflows-for-ai-assisted-development",
+    "title": "先画仓库影响图，再让代理实施",
+    "originalTitle": "Harness engineering: Structured workflows for AI-assisted development | Red Hat Developer",
+    "module": "循环、停止条件与任务规划",
+    "page": "02-loop-and-planning/harness-engineering-structured-workflows-for-ai-assisted-development.html",
+    "archive": "../originals/harness-engineering-structured-workflows-for-ai-assisted-development/source.html"
+  },
+  {
+    "id": "langgraph-low-level-concepts",
+    "title": "用节点、状态和边表达 LangGraph 工作流",
+    "originalTitle": "Graph API overview - Docs by LangChain",
+    "module": "循环、停止条件与任务规划",
+    "page": "02-loop-and-planning/langgraph-low-level-concepts.html",
+    "archive": "../originals/langgraph-low-level-concepts/source.html"
+  },
+  {
+    "id": "unlocking-the-codex-harness-how-we-built-the-app-server",
+    "title": "把 Codex 的运行时和客户端解耦",
+    "originalTitle": "Unlocking the Codex harness: how we built the App Server",
+    "module": "循环、停止条件与任务规划",
+    "page": "02-loop-and-planning/unlocking-the-codex-harness-how-we-built-the-app-server.html",
+    "archive": "../originals/unlocking-the-codex-harness-how-we-built-the-app-server/source.html"
+  },
+  {
+    "id": "hooks-codex",
+    "title": "通过 Codex Hooks 执行生命周期规则",
+    "originalTitle": "Hooks | ChatGPT Learn",
+    "module": "循环、停止条件与任务规划",
+    "page": "02-loop-and-planning/hooks-codex.html",
+    "archive": "../originals/hooks-codex/source.html"
+  },
+  {
+    "id": "extended-thinking-claude-api-docs",
+    "title": "在 Claude 请求里配置和保留扩展思考",
+    "originalTitle": "Extended thinking",
+    "module": "循环、停止条件与任务规划",
+    "page": "02-loop-and-planning/extended-thinking-claude-api-docs.html",
+    "archive": "../originals/extended-thinking-claude-api-docs/source.html"
+  },
+  {
+    "id": "getting-started-with-loops",
+    "title": "Loop 工程：上手 Claude Code 的循环",
+    "originalTitle": "Loop engineering: Getting started with loops",
+    "module": "循环、停止条件与任务规划",
+    "page": "02-loop-and-planning/getting-started-with-loops.html",
+    "archive": "../originals/getting-started-with-loops/source.html"
+  },
+  {
+    "id": "how-middleware-lets-you-customize-your-agent-harness",
+    "title": "在循环中间件统一插入可复用行为",
+    "originalTitle": "How Middleware Lets You Customize Your Agent Harness",
+    "module": "循环、停止条件与任务规划",
+    "page": "02-loop-and-planning/how-middleware-lets-you-customize-your-agent-harness.html",
+    "archive": "../originals/how-middleware-lets-you-customize-your-agent-harness/source.html"
+  },
+  {
+    "id": "the-art-of-loop-engineering",
+    "title": "把四种循环放在各自的时间尺度上",
+    "originalTitle": "The Art of Loop Engineering",
+    "module": "循环、停止条件与任务规划",
+    "page": "02-loop-and-planning/the-art-of-loop-engineering.html",
+    "archive": "../originals/the-art-of-loop-engineering/source.html"
+  },
+  {
+    "id": "the-coding-harness-behind-github-copilot-in-vs-code",
+    "title": "把 Copilot 的产品行为作为可持续评估的编辑面",
+    "originalTitle": "The Coding Harness Behind GitHub Copilot in VS Code",
+    "module": "循环、停止条件与任务规划",
+    "page": "02-loop-and-planning/the-coding-harness-behind-github-copilot-in-vs-code.html",
+    "archive": "../originals/the-coding-harness-behind-github-copilot-in-vs-code/source.html"
+  },
+  {
+    "id": "plan-and-execute-agents",
+    "title": "把高层规划与逐步执行拆开",
+    "originalTitle": "Plan-and-Execute Agents",
+    "module": "循环、停止条件与任务规划",
+    "page": "02-loop-and-planning/plan-and-execute-agents.html",
+    "archive": "../originals/plan-and-execute-agents/source.html"
+  },
+  {
+    "id": "effective-harnesses-for-long-running-agents",
+    "title": "通过初始化器和进度产物保持跨会话开发",
+    "originalTitle": "Effective harnesses for long-running agents",
+    "module": "循环、停止条件与任务规划",
+    "page": "02-loop-and-planning/effective-harnesses-for-long-running-agents.html",
+    "archive": "../originals/effective-harnesses-for-long-running-agents/source.html"
+  },
+  {
+    "id": "context-engineering-for-reliable-ai-agents-lessons-from-building-azure-sre-agent",
+    "title": "从一百多个工具回到少量通用工具",
+    "originalTitle": "Context Engineering for Reliable AI Agents: Lessons from Building Azure SRE Agent",
+    "module": "上下文、压缩与持久记忆",
+    "page": "03-context-and-memory/context-engineering-for-reliable-ai-agents-lessons-from-building-azure-sre-agent.html",
+    "archive": "../originals/context-engineering-for-reliable-ai-agents-lessons-from-building-azure-sre-agent/source.html"
+  },
+  {
+    "id": "effective-context-engineering-for-ai-agents",
+    "title": "把上下文当作有限的工作记忆",
+    "originalTitle": "Effective context engineering for AI agents",
+    "module": "上下文、压缩与持久记忆",
+    "page": "03-context-and-memory/effective-context-engineering-for-ai-agents.html",
+    "archive": "../originals/effective-context-engineering-for-ai-agents/source.html"
+  },
+  {
+    "id": "compaction-claude-api-docs",
+    "title": "选择 Claude 压缩触发与实施方式",
+    "originalTitle": "Compaction overview",
+    "module": "上下文、压缩与持久记忆",
+    "page": "03-context-and-memory/compaction-claude-api-docs.html",
+    "archive": "../originals/compaction-claude-api-docs/source.html"
+  },
+  {
+    "id": "prompt-caching-claude-api-docs",
+    "title": "用稳定提示前缀节省重复输入成本",
+    "originalTitle": "Prompt caching",
+    "module": "上下文、压缩与持久记忆",
+    "page": "03-context-and-memory/prompt-caching-claude-api-docs.html",
+    "archive": "../originals/prompt-caching-claude-api-docs/source.html"
+  },
+  {
+    "id": "autonomous-context-compression",
+    "title": "让模型在合适的阶段主动压缩上下文",
+    "originalTitle": "Autonomous context compression",
+    "module": "上下文、压缩与持久记忆",
+    "page": "03-context-and-memory/autonomous-context-compression.html",
+    "archive": "../originals/autonomous-context-compression/source.html"
+  },
+  {
+    "id": "making-agent-friendly-pages-with-content-negotiation",
+    "title": "用 HTTP 内容协商给代理交付正文",
+    "originalTitle": "Making agent-friendly pages with content negotiation",
+    "module": "上下文、压缩与持久记忆",
+    "page": "03-context-and-memory/making-agent-friendly-pages-with-content-negotiation.html",
+    "archive": "../originals/making-agent-friendly-pages-with-content-negotiation/source.html"
+  },
+  {
+    "id": "claude-code-compaction-how-context-compression-works",
+    "title": "理解 Claude Code 压缩后还留下什么",
+    "originalTitle": "Claude Code /compact: What It Does, What Survives",
+    "module": "上下文、压缩与持久记忆",
+    "page": "03-context-and-memory/claude-code-compaction-how-context-compression-works.html",
+    "archive": "../originals/claude-code-compaction-how-context-compression-works/source.html"
+  },
+  {
+    "id": "organizing-context-in-a-multi-agent-harness",
+    "title": "按任务选择隔离或分叉的子代理上下文",
+    "originalTitle": "Organizing Context in a Multi-Agent Harness",
+    "module": "上下文、压缩与持久记忆",
+    "page": "03-context-and-memory/organizing-context-in-a-multi-agent-harness.html",
+    "archive": "../originals/organizing-context-in-a-multi-agent-harness/source.html"
+  },
+  {
+    "id": "context-management-in-agent-harnesses-memory-files-and-subagents",
+    "title": "用文件、截断和子代理管理上下文增长",
+    "originalTitle": "Context management in agent harnesses: memory, files, and subagents",
+    "module": "上下文、压缩与持久记忆",
+    "page": "03-context-and-memory/context-management-in-agent-harnesses-memory-files-and-subagents.html",
+    "archive": "../originals/context-management-in-agent-harnesses-memory-files-and-subagents/source.html"
+  },
+  {
+    "id": "context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context",
+    "title": "用实际教学任务比较缓存和压缩",
+    "originalTitle": "Context Engineering in 2026: Why We Stopped Compacting Our Agent's Context",
+    "module": "上下文、压缩与持久记忆",
+    "page": "03-context-and-memory/context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context.html",
+    "archive": "../originals/context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context/source.html"
+  },
+  {
+    "id": "agents-md-vs-claude-md-which-file-each-harness-reads",
+    "title": "验证编码代理实际读取什么规则文件",
+    "originalTitle": "AGENTS.md vs CLAUDE.md (2026): which file each agent reads · RigFit",
+    "module": "上下文、压缩与持久记忆",
+    "page": "03-context-and-memory/agents-md-vs-claude-md-which-file-each-harness-reads.html",
+    "archive": "../originals/agents-md-vs-claude-md-which-file-each-harness-reads/source.html"
+  },
+  {
+    "id": "vis-the-model-folds-its-own-context",
+    "title": "让模型折叠已完成的步骤并保留底层记录",
+    "originalTitle": "vis/resources/vis-docs/context-management.md at main · Blockether/vis",
+    "module": "上下文、压缩与持久记忆",
+    "page": "03-context-and-memory/vis-the-model-folds-its-own-context.html",
+    "archive": "../originals/vis-the-model-folds-its-own-context/source.html"
+  },
+  {
+    "id": "how-we-built-agent-builder-s-memory-system",
+    "title": "用文件呈现和编辑长期记忆",
+    "originalTitle": "How we built Agent Builder’s memory system",
+    "module": "上下文、压缩与持久记忆",
+    "page": "03-context-and-memory/how-we-built-agent-builder-s-memory-system.html",
+    "archive": "../originals/how-we-built-agent-builder-s-memory-system/source.html"
+  },
+  {
+    "id": "building-an-agentic-memory-system-for-github-copilot",
+    "title": "用代码证据验证跨代理记忆",
+    "originalTitle": "Building an agentic memory system for GitHub Copilot",
+    "module": "上下文、压缩与持久记忆",
+    "page": "03-context-and-memory/building-an-agentic-memory-system-for-github-copilot.html",
+    "archive": "../originals/building-an-agentic-memory-system-for-github-copilot/source.html"
+  },
+  {
+    "id": "building-self-correcting-memory-in-openwiki",
+    "title": "给长期记忆增添主张与证据的更新机制",
+    "originalTitle": "Building Self-Correcting Memory in OpenWiki",
+    "module": "上下文、压缩与持久记忆",
+    "page": "03-context-and-memory/building-self-correcting-memory-in-openwiki.html",
+    "archive": "../originals/building-self-correcting-memory-in-openwiki/source.html"
+  },
+  {
+    "id": "one-brain-many-agents",
+    "title": "用人工审核的知识库给多个代理共享记忆",
+    "originalTitle": "One Brain, Many Agents: A Reviewed Memory Shared by Claude Code and Codex",
+    "module": "上下文、压缩与持久记忆",
+    "page": "03-context-and-memory/one-brain-many-agents.html",
+    "archive": "../originals/one-brain-many-agents/source.html"
+  },
+  {
+    "id": "senrelay-agent-host-reference",
+    "title": "核对 MCP 与技能配置在各宿主中的位置",
+    "originalTitle": "Senrelay — Claude Code, Cursor & Codex MCP Config",
+    "module": "上下文、压缩与持久记忆",
+    "page": "03-context-and-memory/senrelay-agent-host-reference.html",
+    "archive": "../originals/senrelay-agent-host-reference/source.html"
+  },
+  {
+    "id": "writing-effective-tools-for-agents",
+    "title": "把工具当作面向代理的交互接口",
+    "originalTitle": "Writing effective tools for AI agents",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/writing-effective-tools-for-agents.html",
+    "archive": "../originals/writing-effective-tools-for-agents/source.html"
+  },
+  {
+    "id": "supercharge-your-ai-agents-the-new-adk-integrations-ecosystem",
+    "title": "把 ADK 连接器按能力选择",
+    "originalTitle": "Supercharge your AI agents: The New ADK Integrations Ecosystem- Google Developers Blog",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/supercharge-your-ai-agents-the-new-adk-integrations-ecosystem.html",
+    "archive": "../originals/supercharge-your-ai-agents-the-new-adk-integrations-ecosystem/source.html"
+  },
+  {
+    "id": "a-failed-network-check-is-a-finding-not-a-tool-crash",
+    "title": "分开记录工具执行失败和检查发现异常",
+    "originalTitle": "A failed network check is a finding, not a tool crash: a tested Kilobat CLI adapter pattern",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/a-failed-network-check-is-a-finding-not-a-tool-crash.html",
+    "archive": "../originals/a-failed-network-check-is-a-finding-not-a-tool-crash/source.html"
+  },
+  {
+    "id": "tool-use-claude-api-docs",
+    "title": "理解 Claude 的客户端与服务器工具语义",
+    "originalTitle": "Tool use with Claude",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/tool-use-claude-api-docs.html",
+    "archive": "../originals/tool-use-claude-api-docs/source.html"
+  },
+  {
+    "id": "function-calling-openai-docs",
+    "title": "走通 OpenAI Function Calling 的五步协议",
+    "originalTitle": "Function calling | OpenAI API",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/function-calling-openai-docs.html",
+    "archive": "../originals/function-calling-openai-docs/source.html"
+  },
+  {
+    "id": "tool-search-tool-claude-api-docs",
+    "title": "让 Claude 按需发现和加载工具定义",
+    "originalTitle": "Tool search tool",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/tool-search-tool-claude-api-docs.html",
+    "archive": "../originals/tool-search-tool-claude-api-docs/source.html"
+  },
+  {
+    "id": "model-context-protocol",
+    "title": "理解 MCP 的宿主、客户端与服务器角色",
+    "originalTitle": "What is the Model Context Protocol (MCP)? - Model Context Protocol",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/model-context-protocol.html",
+    "archive": "../originals/model-context-protocol/source.html"
+  },
+  {
+    "id": "announcing-the-agentic-resource-discovery-specification",
+    "title": "通过 Agentic Resource Discovery 发现外部能力",
+    "originalTitle": "Announcing the Agentic Resource Discovery specification- Google Developers Blog",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/announcing-the-agentic-resource-discovery-specification.html",
+    "archive": "../originals/announcing-the-agentic-resource-discovery-specification/source.html"
+  },
+  {
+    "id": "shell-skills-compaction-tips-for-long-running-agents",
+    "title": "组合技能、Shell 和压缩支持长程执行",
+    "originalTitle": "Shell + Skills + Compaction: Tips for long-running agents that do real work | OpenAI Developers",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/shell-skills-compaction-tips-for-long-running-agents.html",
+    "archive": "../originals/shell-skills-compaction-tips-for-long-running-agents/source.html"
+  },
+  {
+    "id": "mcp-streamable-http-transport",
+    "title": "核对旧版 MCP 的 Streamable HTTP 传输约定",
+    "originalTitle": "Transports - Model Context Protocol",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/mcp-streamable-http-transport.html",
+    "archive": "../originals/mcp-streamable-http-transport/source.html"
+  },
+  {
+    "id": "the-2026-mcp-roadmap",
+    "title": "了解 MCP 2026 路线图的优先事项",
+    "originalTitle": "The 2026 MCP Roadmap",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/the-2026-mcp-roadmap.html",
+    "archive": "../originals/the-2026-mcp-roadmap/source.html"
+  },
+  {
+    "id": "the-2026-07-28-mcp-specification-release-candidate",
+    "title": "追踪 MCP 2026-07-28 候选版的接口变迁",
+    "originalTitle": "The 2026-07-28 MCP Specification Release Candidate",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/the-2026-07-28-mcp-specification-release-candidate.html",
+    "archive": "../originals/the-2026-07-28-mcp-specification-release-candidate/source.html"
+  },
+  {
+    "id": "developer-s-guide-to-ai-agent-protocols",
+    "title": "按交互边界选择 Agent 协议",
+    "originalTitle": "Developer’s Guide to AI Agent Protocols- Google Developers Blog",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/developer-s-guide-to-ai-agent-protocols.html",
+    "archive": "../originals/developer-s-guide-to-ai-agent-protocols/source.html"
+  },
+  {
+    "id": "code-execution-with-mcp-building-more-efficient-agents",
+    "title": "在受限执行环境处理 MCP 的大批量数据",
+    "originalTitle": "Code execution with MCP for efficient agents",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/code-execution-with-mcp-building-more-efficient-agents.html",
+    "archive": "../originals/code-execution-with-mcp-building-more-efficient-agents/source.html"
+  },
+  {
+    "id": "google-developers-closing-the-knowledge-gap-with-agent-skills",
+    "title": "用按需加载的技能更新工具知识",
+    "originalTitle": "Closing the knowledge gap with agent skills- Google Developers Blog",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/google-developers-closing-the-knowledge-gap-with-agent-skills.html",
+    "archive": "../originals/google-developers-closing-the-knowledge-gap-with-agent-skills/source.html"
+  },
+  {
+    "id": "announcing-official-mcp-support-for-google-services",
+    "title": "给 Google 服务接入官方 MCP 接口",
+    "originalTitle": "Announcing official MCP support for Google services | Google Cloud Blog",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/announcing-official-mcp-support-for-google-services.html",
+    "archive": "../originals/announcing-official-mcp-support-for-google-services/source.html"
+  },
+  {
+    "id": "dataverse-skills-your-coding-agent-now-speaks-dataverse",
+    "title": "将 Dataverse 领域操作写成可复用技能",
+    "originalTitle": "Dataverse Skills: Your Coding Agent Now Speaks Dataverse | Power Platform Developer Blog",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/dataverse-skills-your-coding-agent-now-speaks-dataverse.html",
+    "archive": "../originals/dataverse-skills-your-coding-agent-now-speaks-dataverse/source.html"
+  },
+  {
+    "id": "you-can-t-whisper-at-an-ai-agent",
+    "title": "用工具与验证影响代理的 Stripe 集成习惯",
+    "originalTitle": "You can't whisper at an AI agent",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/you-can-t-whisper-at-an-ai-agent.html",
+    "archive": "../originals/you-can-t-whisper-at-an-ai-agent/source.html"
+  },
+  {
+    "id": "mods-overview-claude-code-docs",
+    "title": "使用 Claude Code Mods 扩展用户界面和工具规则",
+    "originalTitle": "Mods overview - Claude Code Docs",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/mods-overview-claude-code-docs.html",
+    "archive": "../originals/mods-overview-claude-code-docs/source.html"
+  },
+  {
+    "id": "mcp-servers-over-stdio-startup-time-call-latency-and-failures",
+    "title": "拆开测量 MCP 初始化和调用延迟",
+    "originalTitle": "MCP servers: startup and call latency",
+    "module": "工具、Skills 与通信协议",
+    "page": "04-tools-skills-protocols/mcp-servers-over-stdio-startup-time-call-latency-and-failures.html",
+    "archive": "../originals/mcp-servers-over-stdio-startup-time-call-latency-and-failures/source.html"
+  },
+  {
+    "id": "beyond-permission-prompts",
+    "title": "用文件与网络隔离减少重复审批",
+    "originalTitle": "Making Claude Code safer with sandboxing",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/beyond-permission-prompts.html",
+    "archive": "../originals/beyond-permission-prompts/source.html"
+  },
+  {
+    "id": "tool-annotations-as-risk-vocabulary",
+    "title": "把 MCP 注解读作风险提示",
+    "originalTitle": "Tool Annotations as Risk Vocabulary: What Hints Can and Can't Do",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/tool-annotations-as-risk-vocabulary.html",
+    "archive": "../originals/tool-annotations-as-risk-vocabulary/source.html"
+  },
+  {
+    "id": "owasp-llm06-2025-excessive-agency",
+    "title": "防止代理获得超出任务需要的行动能力",
+    "originalTitle": "LLM06:2025 Excessive Agency",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/owasp-llm06-2025-excessive-agency.html",
+    "archive": "../originals/owasp-llm06-2025-excessive-agency/source.html"
+  },
+  {
+    "id": "github-enterprise-governing-agents",
+    "title": "把企业级代理部署纳入分层治理",
+    "originalTitle": "Governing agents in GitHub Enterprise",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/github-enterprise-governing-agents.html",
+    "archive": "../originals/github-enterprise-governing-agents/source.html"
+  },
+  {
+    "id": "claude-code-auto-mode-a-safer-way-to-skip-permissions",
+    "title": "用行为审核和隔离降低审批疲劳",
+    "originalTitle": "How we built Claude Code auto mode",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/claude-code-auto-mode-a-safer-way-to-skip-permissions.html",
+    "archive": "../originals/claude-code-auto-mode-a-safer-way-to-skip-permissions/source.html"
+  },
+  {
+    "id": "claude-agent-sdk-configure-permissions",
+    "title": "掌握 Claude Agent SDK 的权限决策顺序",
+    "originalTitle": "Configure permissions - Claude Code Docs",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/claude-agent-sdk-configure-permissions.html",
+    "archive": "../originals/claude-agent-sdk-configure-permissions/source.html"
+  },
+  {
+    "id": "two-different-types-of-agent-authorization",
+    "title": "区分代理自身和代表用户的两种身份",
+    "originalTitle": "Two different types of agent authorization",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/two-different-types-of-agent-authorization.html",
+    "archive": "../originals/two-different-types-of-agent-authorization/source.html"
+  },
+  {
+    "id": "authorization-and-governance-for-ai-agents-runtime-authorization-beyond-identity-at-scale",
+    "title": "在工具调用时重新评估企业访问策略",
+    "originalTitle": "Authorization and Governance for AI Agents: Runtime Authorization Beyond Identity at Scale | Microsoft Community Hub",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/authorization-and-governance-for-ai-agents-runtime-authorization-beyond-identity-at-scale.html",
+    "archive": "../originals/authorization-and-governance-for-ai-agents-runtime-authorization-beyond-identity-at-scale/source.html"
+  },
+  {
+    "id": "connections-managed-credentials-and-per-caller-identity-for-managed-deep-agents",
+    "title": "让连接的所有者与凭据类型独立配置",
+    "originalTitle": "Connections: managed credentials and per-caller identity for Managed Deep Agents",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/connections-managed-credentials-and-per-caller-identity-for-managed-deep-agents.html",
+    "archive": "../originals/connections-managed-credentials-and-per-caller-identity-for-managed-deep-agents/source.html"
+  },
+  {
+    "id": "red-teaming-anthropic-s-internal-agent-monitoring-systems-metr",
+    "title": "定期检查代理监控的覆盖范围",
+    "originalTitle": "Red-Teaming Anthropic's Internal Agent Monitoring Systems",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/red-teaming-anthropic-s-internal-agent-monitoring-systems-metr.html",
+    "archive": "../originals/red-teaming-anthropic-s-internal-agent-monitoring-systems-metr/source.html"
+  },
+  {
+    "id": "dify-human-in-the-loop-node",
+    "title": "把人工确认作为 Dify 流程的可恢复节点",
+    "originalTitle": "1.13.0 - Human-in-the-Loop and Workflow Execution Upgrades · langgenius/dify · Discussion #32245",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/dify-human-in-the-loop-node.html",
+    "archive": "../originals/dify-human-in-the-loop-node/source.html"
+  },
+  {
+    "id": "langgraph-human-in-the-loop-concepts",
+    "title": "用 LangGraph Interrupt 暂停、审阅并继续",
+    "originalTitle": "Interrupts - Docs by LangChain",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/langgraph-human-in-the-loop-concepts.html",
+    "archive": "../originals/langgraph-human-in-the-loop-concepts/source.html"
+  },
+  {
+    "id": "openai-agents-sdk-human-in-the-loop",
+    "title": "在 OpenAI Agents SDK 中暂停并恢复待审批的动作",
+    "originalTitle": "Human-in-the-loop - OpenAI Agents SDK",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/openai-agents-sdk-human-in-the-loop.html",
+    "archive": "../originals/openai-agents-sdk-human-in-the-loop/source.html"
+  },
+  {
+    "id": "autogen-human-in-the-loop",
+    "title": "了解 AutoGen 0.2 的人工输入模式",
+    "originalTitle": "Allowing Human Feedback in Agents | AutoGen 0.2",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/autogen-human-in-the-loop.html",
+    "archive": "../originals/autogen-human-in-the-loop/source.html"
+  },
+  {
+    "id": "claude-agent-sdk-handle-approvals-and-user-input",
+    "title": "将 Claude 的批准请求与澄清问题交给用户",
+    "originalTitle": "Handle approvals and user input - Claude Code Docs",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/claude-agent-sdk-handle-approvals-and-user-input.html",
+    "archive": "../originals/claude-agent-sdk-handle-approvals-and-user-input/source.html"
+  },
+  {
+    "id": "humans-and-agents-in-software-engineering-loops",
+    "title": "在人与代理之间分配决策、执行和监督",
+    "originalTitle": "Humans and Agents in Software Engineering Loops",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/humans-and-agents-in-software-engineering-loops.html",
+    "archive": "../originals/humans-and-agents-in-software-engineering-loops/source.html"
+  },
+  {
+    "id": "measuring-ai-agent-autonomy-in-practice",
+    "title": "用真实使用轨迹测量代理自治",
+    "originalTitle": "Measuring AI agent autonomy in practice",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/measuring-ai-agent-autonomy-in-practice.html",
+    "archive": "../originals/measuring-ai-agent-autonomy-in-practice/source.html"
+  },
+  {
+    "id": "human-in-the-loop-approval-llm-ux-patterns",
+    "title": "让人工确认界面显示将发生的具体影响",
+    "originalTitle": "Human-in-the-loop approval — LLM UX pattern with a live demo",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/human-in-the-loop-approval-llm-ux-patterns.html",
+    "archive": "../originals/human-in-the-loop-approval-llm-ux-patterns/source.html"
+  },
+  {
+    "id": "building-governed-ai-agents",
+    "title": "把治理要求落实到代理的运行与审计",
+    "originalTitle": "Building Governed AI Agents - A Practical Guide to Agentic Scaffolding",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/building-governed-ai-agents.html",
+    "archive": "../originals/building-governed-ai-agents/source.html"
+  },
+  {
+    "id": "how-we-contain-claude-across-products",
+    "title": "根据产品边界组合代理防护层",
+    "originalTitle": "How we contain Claude across products",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/how-we-contain-claude-across-products.html",
+    "archive": "../originals/how-we-contain-claude-across-products/source.html"
+  },
+  {
+    "id": "building-a-safe-effective-sandbox-to-enable-codex-on-windows",
+    "title": "在 Windows 用系统隔离构建 Codex 沙箱",
+    "originalTitle": "Building a safe, effective sandbox to enable Codex on Windows",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/building-a-safe-effective-sandbox-to-enable-codex-on-windows.html",
+    "archive": "../originals/building-a-safe-effective-sandbox-to-enable-codex-on-windows/source.html"
+  },
+  {
+    "id": "the-agent-harness-belongs-outside-the-sandbox",
+    "title": "为可恢复代理划分控制面与执行环境",
+    "originalTitle": "The Agent Harness Belongs Outside the Sandbox",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/the-agent-harness-belongs-outside-the-sandbox.html",
+    "archive": "../originals/the-agent-harness-belongs-outside-the-sandbox/source.html"
+  },
+  {
+    "id": "build-zero-trust-ai-agents-with-google-s-agent-development-kit",
+    "title": "在代理运行之外验证每个敏感写入",
+    "originalTitle": "Build zero-trust AI agents with Google's Agent Development Kit- Google Developers Blog",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/build-zero-trust-ai-agents-with-google-s-agent-development-kit.html",
+    "archive": "../originals/build-zero-trust-ai-agents-with-google-s-agent-development-kit/source.html"
+  },
+  {
+    "id": "model-context-protocol-authorization",
+    "title": "按指定版本实现远程 MCP 授权",
+    "originalTitle": "Authorization - Model Context Protocol",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/model-context-protocol-authorization.html",
+    "archive": "../originals/model-context-protocol-authorization/source.html"
+  },
+  {
+    "id": "owasp-llm01-2025-prompt-injection",
+    "title": "把提示注入当作跨信任边界的数据问题",
+    "originalTitle": "LLM01:2025 Prompt Injection",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/owasp-llm01-2025-prompt-injection.html",
+    "archive": "../originals/owasp-llm01-2025-prompt-injection/source.html"
+  },
+  {
+    "id": "langsmith-sandboxes-secure-code-execution-for-agents",
+    "title": "了解 LangSmith 托管沙箱的运行模型",
+    "originalTitle": "Introducing LangSmith Sandboxes: Secure Code Execution for Agents",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/langsmith-sandboxes-secure-code-execution-for-agents.html",
+    "archive": "../originals/langsmith-sandboxes-secure-code-execution-for-agents/source.html"
+  },
+  {
+    "id": "implementing-a-secure-sandbox-for-local-agents",
+    "title": "为本地代理适配不同操作系统的沙箱",
+    "originalTitle": "Implementing a secure sandbox for local agents · Cursor",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/implementing-a-secure-sandbox-for-local-agents.html",
+    "archive": "../originals/implementing-a-secure-sandbox-for-local-agents/source.html"
+  },
+  {
+    "id": "practical-security-guidance-for-sandboxing-agentic-workflows",
+    "title": "把代理隔离策略落实到操作系统",
+    "originalTitle": "Practical Security Guidance for Sandboxing Agentic Workflows and Managing Execution Risk | NVIDIA Technical Blog",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/practical-security-guidance-for-sandboxing-agentic-workflows.html",
+    "archive": "../originals/practical-security-guidance-for-sandboxing-agentic-workflows/source.html"
+  },
+  {
+    "id": "under-the-hood-security-architecture-of-github-agentic-workflows",
+    "title": "用双阶段输出机制保护 GitHub Actions",
+    "originalTitle": "Under the hood: Security architecture of GitHub Agentic Workflows",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/under-the-hood-security-architecture-of-github-agentic-workflows.html",
+    "archive": "../originals/under-the-hood-security-architecture-of-github-agentic-workflows/source.html"
+  },
+  {
+    "id": "community-powered-security-with-ai-an-open-source-framework-for-security-research",
+    "title": "用受管环境组织开源项目的防御性安全审查",
+    "originalTitle": "Community-powered security with AI: an open source framework for security research",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/community-powered-security-with-ai-an-open-source-framework-for-security-research.html",
+    "archive": "../originals/community-powered-security-with-ai-an-open-source-framework-for-security-research/source.html"
+  },
+  {
+    "id": "sandbox-agents-openai-api-docs",
+    "title": "在 OpenAI Agents SDK 中配置执行环境与产物",
+    "originalTitle": "Sandbox Agents | OpenAI API",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/sandbox-agents-openai-api-docs.html",
+    "archive": "../originals/sandbox-agents-openai-api-docs/source.html"
+  },
+  {
+    "id": "cloudflare-dynamic-workers",
+    "title": "用轻量隔离运行代理生成的短脚本",
+    "originalTitle": "Sandboxing AI agents, 100x faster",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/cloudflare-dynamic-workers.html",
+    "archive": "../originals/cloudflare-dynamic-workers/source.html"
+  },
+  {
+    "id": "why-sandboxing-your-agent-is-not-enough",
+    "title": "区分 Kubernetes 的隔离环境与上层运行时",
+    "originalTitle": "Why sandboxing your agent is not enough",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/why-sandboxing-your-agent-is-not-enough.html",
+    "archive": "../originals/why-sandboxing-your-agent-is-not-enough/source.html"
+  },
+  {
+    "id": "trustworthy-agents-in-practice",
+    "title": "让人能理解、控制和追查代理动作",
+    "originalTitle": "Trustworthy agents in practice",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/trustworthy-agents-in-practice.html",
+    "archive": "../originals/trustworthy-agents-in-practice/source.html"
+  },
+  {
+    "id": "mcp-security-testing-checklist",
+    "title": "建立 MCP 集成的防守验收清单",
+    "originalTitle": "MCP Security Testing Checklist | LOKI Intelligence",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/mcp-security-testing-checklist.html",
+    "archive": "../originals/mcp-security-testing-checklist/source.html"
+  },
+  {
+    "id": "agent-skills-hub-how-we-grade",
+    "title": "用可解释规则做技能安装前筛查",
+    "originalTitle": "How We Grade Skills: Security Grades & Quality Scores",
+    "module": "权限、隔离与人工审批",
+    "page": "05-permissions-and-oversight/agent-skills-hub-how-we-grade.html",
+    "archive": "../originals/agent-skills-hub-how-we-grade/source.html"
+  },
+  {
+    "id": "demystifying-evals-for-ai-agents",
+    "title": "为会调用工具的代理建立评估体系",
+    "originalTitle": "Demystifying evals for AI agents",
+    "module": "验收、评估与回归",
+    "page": "06-verification-and-evals/demystifying-evals-for-ai-agents.html",
+    "archive": "../originals/demystifying-evals-for-ai-agents/source.html"
+  },
+  {
+    "id": "claude-design-skills-tested",
+    "title": "用相同任务评审设计技能的影响",
+    "originalTitle": "Best Claude Skills for UI/UX and Frontend Design: 8 Tested, Hallmark Skill Included | AgentCraft",
+    "module": "验收、评估与回归",
+    "page": "06-verification-and-evals/claude-design-skills-tested.html",
+    "archive": "../originals/claude-design-skills-tested/source.html"
+  },
+  {
+    "id": "testing-agent-skills-systematically-with-evals",
+    "title": "用小型可重复评估测试技能",
+    "originalTitle": "Testing Agent Skills Systematically with Evals | OpenAI Developers",
+    "module": "验收、评估与回归",
+    "page": "06-verification-and-evals/testing-agent-skills-systematically-with-evals.html",
+    "archive": "../originals/testing-agent-skills-systematically-with-evals/source.html"
+  },
+  {
+    "id": "agent-evaluation-readiness-checklist",
+    "title": "在投资评估基础设施前校准成功标准",
+    "originalTitle": "Agent Evaluation Readiness Checklist",
+    "module": "验收、评估与回归",
+    "page": "06-verification-and-evals/agent-evaluation-readiness-checklist.html",
+    "archive": "../originals/agent-evaluation-readiness-checklist/source.html"
+  },
+  {
+    "id": "evaluating-skills",
+    "title": "分别测试技能触发、执行和产物",
+    "originalTitle": "Evaluating Skills",
+    "module": "验收、评估与回归",
+    "page": "06-verification-and-evals/evaluating-skills.html",
+    "archive": "../originals/evaluating-skills/source.html"
+  },
+  {
+    "id": "eval-driven-development-build-and-evaluate-reliable-ai-agents",
+    "title": "把真实对话和已知坏对话放进评估开发循环",
+    "originalTitle": "Eval-driven development: Build and evaluate reliable AI agents | Red Hat Developer",
+    "module": "验收、评估与回归",
+    "page": "06-verification-and-evals/eval-driven-development-build-and-evaluate-reliable-ai-agents.html",
+    "archive": "../originals/eval-driven-development-build-and-evaluate-reliable-ai-agents/source.html"
+  },
+  {
+    "id": "driving-the-agent-quality-flywheel-from-your-coding-agent",
+    "title": "从真实失败到修复、复测和门禁",
+    "originalTitle": "Driving the Agent Quality Flywheel from Your Coding Agent- Google Developers Blog",
+    "module": "验收、评估与回归",
+    "page": "06-verification-and-evals/driving-the-agent-quality-flywheel-from-your-coding-agent.html",
+    "archive": "../originals/driving-the-agent-quality-flywheel-from-your-coding-agent/source.html"
+  },
+  {
+    "id": "quantifying-infrastructure-noise-in-agentic-coding-evals",
+    "title": "从编码评估中找出基础设施噪声",
+    "originalTitle": "Infrastructure noise in agentic coding evals",
+    "module": "验收、评估与回归",
+    "page": "06-verification-and-evals/quantifying-infrastructure-noise-in-agentic-coding-evals.html",
+    "archive": "../originals/quantifying-infrastructure-noise-in-agentic-coding-evals/source.html"
+  },
+  {
+    "id": "eval-awareness-in-claude-opus-4-6-s-browsecomp-performance",
+    "title": "识别浏览型评估里的答案污染与评估意识",
+    "originalTitle": "Eval awareness in Opus 4.6 on BrowseComp",
+    "module": "验收、评估与回归",
+    "page": "06-verification-and-evals/eval-awareness-in-claude-opus-4-6-s-browsecomp-performance.html",
+    "archive": "../originals/eval-awareness-in-claude-opus-4-6-s-browsecomp-performance/source.html"
+  },
+  {
+    "id": "designing-ai-resistant-technical-evaluations",
+    "title": "随着模型变化反复验证技术评估",
+    "originalTitle": "Designing AI resistant technical evaluations",
+    "module": "验收、评估与回归",
+    "page": "06-verification-and-evals/designing-ai-resistant-technical-evaluations.html",
+    "archive": "../originals/designing-ai-resistant-technical-evaluations/source.html"
+  },
+  {
+    "id": "amazon-bedrock-agentcore-evaluations-is-now-generally-available",
+    "title": "了解 Bedrock AgentCore 的在线质量评估能力",
+    "originalTitle": "Amazon Bedrock AgentCore Evaluations is now generally available - AWS",
+    "module": "验收、评估与回归",
+    "page": "06-verification-and-evals/amazon-bedrock-agentcore-evaluations-is-now-generally-available.html",
+    "archive": "../originals/amazon-bedrock-agentcore-evaluations-is-now-generally-available/source.html"
+  },
+  {
+    "id": "investigating-unintended-model-actions-in-our-evaluations-and-internal-use",
+    "title": "把评估里出现的非预期动作转成防护用例",
+    "originalTitle": "Investigating unintended model actions in our evaluations and internal use",
+    "module": "验收、评估与回归",
+    "page": "06-verification-and-evals/investigating-unintended-model-actions-in-our-evaluations-and-internal-use.html",
+    "archive": "../originals/investigating-unintended-model-actions-in-our-evaluations-and-internal-use/source.html"
+  },
+  {
+    "id": "why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone",
+    "title": "用失败样本校准评估集与模型评分器",
+    "originalTitle": "Why I Stopped Trusting Clean Benchmarks and LLM-as-Judge Alone",
+    "module": "验收、评估与回归",
+    "page": "06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.html",
+    "archive": "../originals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone/source.html"
+  },
+  {
+    "id": "an-update-on-recent-claude-code-quality-reports",
+    "title": "Claude Code 质量下降的三条因果链",
+    "originalTitle": "An update on Claude Code quality reports",
+    "module": "追踪、调试与故障归因",
+    "page": "07-tracing-and-debugging/an-update-on-recent-claude-code-quality-reports.html",
+    "archive": "../originals/an-update-on-recent-claude-code-quality-reports/source.html"
+  },
+  {
+    "id": "building-observable-ai-agents-temporal-now-integrates-with-braintrust",
+    "title": "把 Temporal 的执行历史和 Braintrust 的模型追踪关联",
+    "originalTitle": "Building observable AI agents: Temporal now integrates with Braintrust",
+    "module": "追踪、调试与故障归因",
+    "page": "07-tracing-and-debugging/building-observable-ai-agents-temporal-now-integrates-with-braintrust.html",
+    "archive": "../originals/building-observable-ai-agents-temporal-now-integrates-with-braintrust/source.html"
+  },
+  {
+    "id": "introducing-bigquery-agent-analytics",
+    "title": "在 BigQuery 分析代理的交互和执行事件",
+    "originalTitle": "Introducing BigQuery Agent Analytics | Google Cloud Blog",
+    "module": "追踪、调试与故障归因",
+    "page": "07-tracing-and-debugging/introducing-bigquery-agent-analytics.html",
+    "archive": "../originals/introducing-bigquery-agent-analytics/source.html"
+  },
+  {
+    "id": "distributed-tracing-for-agentic-workflows-with-opentelemetry",
+    "title": "在代理、检索与工具之间传递 Trace Context",
+    "originalTitle": "Distributed tracing for agentic workflows with OpenTelemetry | Red Hat Developer",
+    "module": "追踪、调试与故障归因",
+    "page": "07-tracing-and-debugging/distributed-tracing-for-agentic-workflows-with-opentelemetry.html",
+    "archive": "../originals/distributed-tracing-for-agentic-workflows-with-opentelemetry/source.html"
+  },
+  {
+    "id": "claude-code-doctor",
+    "title": "用 Claude Code 的命令参考定位环境问题",
+    "originalTitle": "Commands - Claude Code Docs",
+    "module": "追踪、调试与故障归因",
+    "page": "07-tracing-and-debugging/claude-code-doctor.html",
+    "archive": "../originals/claude-code-doctor/source.html"
+  },
+  {
+    "id": "agentrx-systematic-debugging-for-ai-agents",
+    "title": "从长轨迹定位第一处关键错误",
+    "originalTitle": "AgentRx: systematic debugging for AI agents",
+    "module": "追踪、调试与故障归因",
+    "page": "07-tracing-and-debugging/agentrx-systematic-debugging-for-ai-agents.html",
+    "archive": "../originals/agentrx-systematic-debugging-for-ai-agents/source.html"
+  },
+  {
+    "id": "debugging-deep-agents-with-langsmith",
+    "title": "在 LangSmith 追踪复杂代理的失败",
+    "originalTitle": "Debugging Deep Agents with LangSmith",
+    "module": "追踪、调试与故障归因",
+    "page": "07-tracing-and-debugging/debugging-deep-agents-with-langsmith.html",
+    "archive": "../originals/debugging-deep-agents-with-langsmith/source.html"
+  },
+  {
+    "id": "more-visibility-into-copilot-coding-agent-sessions",
+    "title": "在 Copilot 编码任务结束前后查看执行记录",
+    "originalTitle": "More visibility into Copilot coding agent sessions",
+    "module": "追踪、调试与故障归因",
+    "page": "07-tracing-and-debugging/more-visibility-into-copilot-coding-agent-sessions.html",
+    "archive": "../originals/more-visibility-into-copilot-coding-agent-sessions/source.html"
+  },
+  {
+    "id": "why-ai-coding-agents-actually-fail-it-s-not-the-model",
+    "title": "从约四千条失败中区分提示冲突与难任务",
+    "originalTitle": "Why AI coding agents actually fail (it's not the model)",
+    "module": "追踪、调试与故障归因",
+    "page": "07-tracing-and-debugging/why-ai-coding-agents-actually-fail-it-s-not-the-model.html",
+    "archive": "../originals/why-ai-coding-agents-actually-fail-it-s-not-the-model/source.html"
+  },
+  {
+    "id": "agent-development-kit-making-it-easy-to-build-multi-agent-applications",
+    "title": "用 ADK 组织工具、工作流与多个子代理",
+    "originalTitle": "Agent Development Kit: Making it easy to build multi-agent applications- Google Developers Blog",
+    "module": "编排、并行与耐久执行",
+    "page": "08-orchestration-and-recovery/agent-development-kit-making-it-easy-to-build-multi-agent-applications.html",
+    "archive": "../originals/agent-development-kit-making-it-easy-to-build-multi-agent-applications/source.html"
+  },
+  {
+    "id": "introducing-dynamic-workflows-in-claude-code",
+    "title": "让 Claude Code 生成并执行动态工作流",
+    "originalTitle": "Introducing dynamic workflows",
+    "module": "编排、并行与耐久执行",
+    "page": "08-orchestration-and-recovery/introducing-dynamic-workflows-in-claude-code.html",
+    "archive": "../originals/introducing-dynamic-workflows-in-claude-code/source.html"
+  },
+  {
+    "id": "choosing-the-right-multi-agent-architecture",
+    "title": "从协调方式选择多代理结构",
+    "originalTitle": "Choosing the Right Multi-Agent Architecture",
+    "module": "编排、并行与耐久执行",
+    "page": "08-orchestration-and-recovery/choosing-the-right-multi-agent-architecture.html",
+    "archive": "../originals/choosing-the-right-multi-agent-architecture/source.html"
+  },
+  {
+    "id": "multi-agent-workflows-often-fail-here-s-how-to-engineer-ones-that-don",
+    "title": "把多代理交接变成带类型的契约",
+    "originalTitle": "Multi-agent workflows often fail. Here’s how to engineer ones that don’t.",
+    "module": "编排、并行与耐久执行",
+    "page": "08-orchestration-and-recovery/multi-agent-workflows-often-fail-here-s-how-to-engineer-ones-that-don.html",
+    "archive": "../originals/multi-agent-workflows-often-fail-here-s-how-to-engineer-ones-that-don/source.html"
+  },
+  {
+    "id": "lightdag-lightagent",
+    "title": "用 SQLite 保持动态任务图和可验收产物",
+    "originalTitle": "LightAgent/docs/lightdag.md at v0.11.0 · wanxingai/LightAgent",
+    "module": "编排、并行与耐久执行",
+    "page": "08-orchestration-and-recovery/lightdag-lightagent.html",
+    "archive": "../originals/lightdag-lightagent/source.html"
+  },
+  {
+    "id": "building-a-c-compiler-with-a-team-of-parallel-claudes",
+    "title": "用编译器实验观察并行代理协作",
+    "originalTitle": "Building a C compiler with parallel Claudes",
+    "module": "编排、并行与耐久执行",
+    "page": "08-orchestration-and-recovery/building-a-c-compiler-with-a-team-of-parallel-claudes.html",
+    "archive": "../originals/building-a-c-compiler-with-a-team-of-parallel-claudes/source.html"
+  },
+  {
+    "id": "build-long-running-ai-agents-that-pause-resume-and-never-lose-context-with",
+    "title": "把可暂停的入职流程建成耐久状态机",
+    "originalTitle": "Build Long-running AI agents that pause, resume, and never lose context with ADK- Google Developers Blog",
+    "module": "编排、并行与耐久执行",
+    "page": "08-orchestration-and-recovery/build-long-running-ai-agents-that-pause-resume-and-never-lose-context-with.html",
+    "archive": "../originals/build-long-running-ai-agents-that-pause-resume-and-never-lose-context-with/source.html"
+  },
+  {
+    "id": "build-cross-language-multi-agent-team-with-google-s-agent-development-kit-and",
+    "title": "通过 A2A 协作 Python 与 Go 合规代理",
+    "originalTitle": "Build Cross-Language Multi-Agent Team with Google’s Agent Development Kit and A2A- Google Developers Blog",
+    "module": "编排、并行与耐久执行",
+    "page": "08-orchestration-and-recovery/build-cross-language-multi-agent-team-with-google-s-agent-development-kit-and.html",
+    "archive": "../originals/build-cross-language-multi-agent-team-with-google-s-agent-development-kit-and/source.html"
+  },
+  {
+    "id": "orchestrating-ambient-agents-with-temporal",
+    "title": "用 Temporal 管理定时与外部信号驱动的代理",
+    "originalTitle": "Orchestrating ambient agents with Temporal",
+    "module": "编排、并行与耐久执行",
+    "page": "08-orchestration-and-recovery/orchestrating-ambient-agents-with-temporal.html",
+    "archive": "../originals/orchestrating-ambient-agents-with-temporal/source.html"
+  },
+  {
+    "id": "how-to-orchestrate-agents-using-mission-control",
+    "title": "在任务彼此独立时再使用并行编码代理",
+    "originalTitle": "How to orchestrate agents using mission control",
+    "module": "编排、并行与耐久执行",
+    "page": "08-orchestration-and-recovery/how-to-orchestrate-agents-using-mission-control.html",
+    "archive": "../originals/how-to-orchestrate-agents-using-mission-control/source.html"
+  },
+  {
+    "id": "aws-bedrock-agentcore-with-webrtc-support",
+    "title": "用 WebRTC 支撑语音代理的双向流",
+    "originalTitle": "Amazon Bedrock AgentCore Runtime adds WebRTC support for real-time bidirectional streaming - AWS",
+    "module": "动手搭建与对照实现",
+    "page": "09-reference-implementations/aws-bedrock-agentcore-with-webrtc-support.html",
+    "archive": "../originals/aws-bedrock-agentcore-with-webrtc-support/source.html"
+  },
+  {
+    "id": "hermes-agent-unified-streaming-for-real-time-agent-workflows",
+    "title": "让 Hermes 用户在运行中看见反馈",
+    "originalTitle": "Hermes Agent Unified Streaming Makes Real Time Agent Workflows Possible – Julian Goldie",
+    "module": "动手搭建与对照实现",
+    "page": "09-reference-implementations/hermes-agent-unified-streaming-for-real-time-agent-workflows.html",
+    "archive": "../originals/hermes-agent-unified-streaming-for-real-time-agent-workflows/source.html"
+  },
+  {
+    "id": "what-s-new-with-github-copilot-coding-agent",
+    "title": "了解 Copilot 在后台编码任务里的质量措施",
+    "originalTitle": "What’s new with GitHub Copilot coding agent",
+    "module": "动手搭建与对照实现",
+    "page": "09-reference-implementations/what-s-new-with-github-copilot-coding-agent.html",
+    "archive": "../originals/what-s-new-with-github-copilot-coding-agent/source.html"
+  },
+  {
+    "id": "codex-sdk",
+    "title": "将本地 Codex 会话嵌入应用",
+    "originalTitle": "Codex SDK | ChatGPT Learn",
+    "module": "动手搭建与对照实现",
+    "page": "09-reference-implementations/codex-sdk.html",
+    "archive": "../originals/codex-sdk/source.html"
+  },
+  {
+    "id": "codex-as-a-platform-build-on-the-open-agent-harness",
+    "title": "选择集成 Codex 的运行时接口",
+    "originalTitle": "Codex as a platform: build on the open agent harness | OpenAI Developers",
+    "module": "动手搭建与对照实现",
+    "page": "09-reference-implementations/codex-as-a-platform-build-on-the-open-agent-harness.html",
+    "archive": "../originals/codex-as-a-platform-build-on-the-open-agent-harness/source.html"
+  },
+  {
+    "id": "microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more",
+    "title": "了解 Microsoft Agent Framework 在 Build 2026 的运行时构件",
+    "originalTitle": "Microsoft Agent Framework at BUILD 2026: Agent Harness, Hosted Agents, CodeAct, and more | Microsoft Agent Framework",
+    "module": "动手搭建与对照实现",
+    "page": "09-reference-implementations/microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more.html",
+    "archive": "../originals/microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more/source.html"
+  },
+  {
+    "id": "microsoft-agent-framework-1-0",
+    "title": "了解 Microsoft Agent Framework 1.0 的稳定接口",
+    "originalTitle": "Microsoft Agent Framework Version 1.0 | Microsoft Agent Framework",
+    "module": "动手搭建与对照实现",
+    "page": "09-reference-implementations/microsoft-agent-framework-1-0.html",
+    "archive": "../originals/microsoft-agent-framework-1-0/source.html"
+  },
+  {
+    "id": "the-next-evolution-of-the-agents-sdk",
+    "title": "在新版 OpenAI Agents SDK 中运行受控的长任务",
+    "originalTitle": "The next evolution of the Agents SDK",
+    "module": "动手搭建与对照实现",
+    "page": "09-reference-implementations/the-next-evolution-of-the-agents-sdk.html",
+    "archive": "../originals/the-next-evolution-of-the-agents-sdk/source.html"
+  },
+  {
+    "id": "claude-agent-sdk",
+    "title": "把 Claude Code 的执行能力嵌入自己的应用",
+    "originalTitle": "Agent SDK overview - Claude Code Docs",
+    "module": "动手搭建与对照实现",
+    "page": "09-reference-implementations/claude-agent-sdk.html",
+    "archive": "../originals/claude-agent-sdk/source.html"
+  },
+  {
+    "id": "building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety",
+    "title": "将多模态、语音和安全能力分配给不同组件",
+    "originalTitle": "Building NVIDIA Nemotron 3 Agents for Reasoning, Multimodal RAG, Voice, and Safety | NVIDIA Technical Blog",
+    "module": "动手搭建与对照实现",
+    "page": "09-reference-implementations/building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety.html",
+    "archive": "../originals/building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety/source.html"
+  },
+  {
+    "id": "github-agentic-workflows",
+    "title": "在 GitHub Actions 中用受约束的代理工作流",
+    "originalTitle": "GitHub Agentic Workflows are now in technical preview",
+    "module": "动手搭建与对照实现",
+    "page": "09-reference-implementations/github-agentic-workflows.html",
+    "archive": "../originals/github-agentic-workflows/source.html"
+  },
+  {
+    "id": "openai-agents-api",
+    "title": "按运行控制权选择 OpenAI Agents 入口",
+    "originalTitle": "Agents | OpenAI API",
+    "module": "动手搭建与对照实现",
+    "page": "09-reference-implementations/openai-agents-api.html",
+    "archive": "../originals/openai-agents-api/source.html"
+  },
+  {
+    "id": "ranking-engineer-agent-rea-meta-s-autonomous-ai-system-for-ads-ranking",
+    "title": "让多日 ML 实验可以休眠和恢复",
+    "originalTitle": "Ranking Engineer Agent (REA): The Autonomous AI Agent Accelerating Meta’s Ads Ranking Innovation",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/ranking-engineer-agent-rea-meta-s-autonomous-ai-system-for-ads-ranking.html",
+    "archive": "../originals/ranking-engineer-agent-rea-meta-s-autonomous-ai-system-for-ads-ranking/source.html"
+  },
+  {
+    "id": "2026-agentic-coding-trends-report",
+    "title": "2026 编码代理趋势报告",
+    "originalTitle": "2026 Agentic Coding Trends Report",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/2026-agentic-coding-trends-report.html",
+    "archive": "../originals/2026-agentic-coding-trends-report/source.html"
+  },
+  {
+    "id": "how-we-build-azure-sre-agent-with-agentic-workflows",
+    "title": "用事件处置串起 Azure SRE Agent",
+    "originalTitle": "How we build and use Azure SRE Agent with agentic workflows | Microsoft Community Hub",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/how-we-build-azure-sre-agent-with-agentic-workflows.html",
+    "archive": "../originals/how-we-build-azure-sre-agent-with-agentic-workflows/source.html"
+  },
+  {
+    "id": "the-state-of-ai-harness-engineering-2026",
+    "title": "用实验和维护纪律减少 Harness 漂移",
+    "originalTitle": "The State Of AI Harness Engineering 2026",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/the-state-of-ai-harness-engineering-2026.html",
+    "archive": "../originals/the-state-of-ai-harness-engineering-2026/source.html"
+  },
+  {
+    "id": "scaling-managed-agents-decoupling-the-brain-from-the-hands",
+    "title": "把会话、推理循环与沙箱拆成独立服务",
+    "originalTitle": "Scaling Managed Agents with stable interfaces",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/scaling-managed-agents-decoupling-the-brain-from-the-hands.html",
+    "archive": "../originals/scaling-managed-agents-decoupling-the-brain-from-the-hands/source.html"
+  },
+  {
+    "id": "open-swe-an-open-source-framework-for-internal-coding-agents",
+    "title": "拆解企业内部编码代理 Open SWE",
+    "originalTitle": "Open SWE: An Open-Source Framework for Internal Coding Agents",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/open-swe-an-open-source-framework-for-internal-coding-agents.html",
+    "archive": "../originals/open-swe-an-open-source-framework-for-internal-coding-agents/source.html"
+  },
+  {
+    "id": "claude-managed-agents-self-hosted-sandboxes-and-mcp-tunnels",
+    "title": "把 Claude Managed Agents 的工具执行留在自有环境",
+    "originalTitle": "Self-hosted sandboxes",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/claude-managed-agents-self-hosted-sandboxes-and-mcp-tunnels.html",
+    "archive": "../originals/claude-managed-agents-self-hosted-sandboxes-and-mcp-tunnels/source.html"
+  },
+  {
+    "id": "ai-agent-scaling-gap-pilot-to-production-march-2026",
+    "title": "为生产试点定义业务和运行验收",
+    "originalTitle": "The AI Agent Scaling Gap: Moving From Pilot to Production",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/ai-agent-scaling-gap-pilot-to-production-march-2026.html",
+    "archive": "../originals/ai-agent-scaling-gap-pilot-to-production-march-2026/source.html"
+  },
+  {
+    "id": "ai-agent-cost-optimization-guide-2026-reduce-spend-by-60-80",
+    "title": "从成本拆分识别代理运行中的浪费",
+    "originalTitle": "AI Agent Cost Optimization Guide 2026: Reduce Spend by 60-80%",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/ai-agent-cost-optimization-guide-2026-reduce-spend-by-60-80.html",
+    "archive": "../originals/ai-agent-cost-optimization-guide-2026-reduce-spend-by-60-80/source.html"
+  },
+  {
+    "id": "kernelevolve-how-meta-s-ranking-engineer-agent-optimizes-ai-infrastructure",
+    "title": "用有证据的搜索流程优化 GPU 程序",
+    "originalTitle": "KernelEvolve: How Meta’s Ranking Engineer Agent Optimizes AI Infrastructure",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/kernelevolve-how-meta-s-ranking-engineer-agent-optimizes-ai-infrastructure.html",
+    "archive": "../originals/kernelevolve-how-meta-s-ranking-engineer-agent-optimizes-ai-infrastructure/source.html"
+  },
+  {
+    "id": "state-of-agent-engineering-2026",
+    "title": "辨认年度调查入口的版本变化",
+    "originalTitle": "2027 State of Agent Engineering | LangChain",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/state-of-agent-engineering-2026.html",
+    "archive": "../originals/state-of-agent-engineering-2026/source.html"
+  },
+  {
+    "id": "agentic-development-what-it-means-for-engineering-infrastructure-in-2026",
+    "title": "为不同编码代理模式准备执行基础设施",
+    "originalTitle": "Agentic Development: What It Means for Engineering Infrastructure in 2026 | Bunnyshell",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/agentic-development-what-it-means-for-engineering-infrastructure-in-2026.html",
+    "archive": "../originals/agentic-development-what-it-means-for-engineering-infrastructure-in-2026/source.html"
+  },
+  {
+    "id": "finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics",
+    "title": "把调用预算映射到每次成功交付的成本",
+    "originalTitle": "FinOps for agents: Loop limits, tool-call caps and the new unit economics of agentic SaaS",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics.html",
+    "archive": "../originals/finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics/source.html"
+  },
+  {
+    "id": "backtesting-ai-agents-how-sre-teams-prove-reliability-before-production",
+    "title": "用历史事件回放测试生产可靠性",
+    "originalTitle": "Backtesting AI Agents: How SRE Teams Prove Reliability Before Production",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/backtesting-ai-agents-how-sre-teams-prove-reliability-before-production.html",
+    "archive": "../originals/backtesting-ai-agents-how-sre-teams-prove-reliability-before-production/source.html"
+  },
+  {
+    "id": "how-my-agents-self-heal-in-production",
+    "title": "从部署后的异常触发诊断和修复提议",
+    "originalTitle": "How My Agents Self-Heal in Production",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/how-my-agents-self-heal-in-production.html",
+    "archive": "../originals/how-my-agents-self-heal-in-production/source.html"
+  },
+  {
+    "id": "minions-stripe-s-one-shot-end-to-end-coding-agents-part-2",
+    "title": "用 Stripe Minions 看稳定的大规模后台编码",
+    "originalTitle": "Minions: Stripe’s one-shot, end-to-end coding agents—Part 2",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/minions-stripe-s-one-shot-end-to-end-coding-agents-part-2.html",
+    "archive": "../originals/minions-stripe-s-one-shot-end-to-end-coding-agents-part-2/source.html"
+  },
+  {
+    "id": "aws-agent-registry-for-centralized-agent-discovery-and-governance",
+    "title": "通过私有目录发布和发现可用代理能力",
+    "originalTitle": "AWS Agent Registry for centralized agent discovery and governance is now available in Preview - AWS",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/aws-agent-registry-for-centralized-agent-discovery-and-governance.html",
+    "archive": "../originals/aws-agent-registry-for-centralized-agent-discovery-and-governance/source.html"
+  },
+  {
+    "id": "a-dev-s-guide-to-production-ready-ai-agents",
+    "title": "按生产生命周期组织代理设计",
+    "originalTitle": "A dev’s guide to production-ready AI agents | Google Cloud Blog",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/a-dev-s-guide-to-production-ready-ai-agents.html",
+    "archive": "../originals/a-dev-s-guide-to-production-ready-ai-agents/source.html"
+  },
+  {
+    "id": "enhanced-tool-governance-in-vertex-ai-agent-builder",
+    "title": "把工具身份和访问策略纳入统一平台",
+    "originalTitle": "New Enhanced Tool Governance in Vertex AI Agent Builder | Google Cloud Blog",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/enhanced-tool-governance-in-vertex-ai-agent-builder.html",
+    "archive": "../originals/enhanced-tool-governance-in-vertex-ai-agent-builder/source.html"
+  },
+  {
+    "id": "what-is-an-agent-harness-running-governed-managed-agents-in-production",
+    "title": "从治理视角拆解 Managed Agent 的控制面",
+    "originalTitle": "What Is an Agent Harness? A Guide to Production AI Agents",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/what-is-an-agent-harness-running-governed-managed-agents-in-production.html",
+    "archive": "../originals/what-is-an-agent-harness-running-governed-managed-agents-in-production/source.html"
+  },
+  {
+    "id": "building-governed-agents-a-framework-for-cost-control-and-compliance",
+    "title": "为每次模型、工具和代理调用落实企业治理",
+    "originalTitle": "Building Governed Agents: A Framework for Cost, Control, and Compliance",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/building-governed-agents-a-framework-for-cost-control-and-compliance.html",
+    "archive": "../originals/building-governed-agents-a-framework-for-cost-control-and-compliance/source.html"
+  },
+  {
+    "id": "redesigning-source-control-at-anthropic",
+    "title": "让版本控制能承载高并行的代理工作区",
+    "originalTitle": "Redesigning source control at Anthropic",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/redesigning-source-control-at-anthropic.html",
+    "archive": "../originals/redesigning-source-control-at-anthropic/source.html"
+  },
+  {
+    "id": "building-an-agentic-harness-that-outlasts-the-model",
+    "title": "让代码安全审查的证据跨模型复用",
+    "originalTitle": "Building an agentic harness that outlasts the model (2026) - Shopify",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/building-an-agentic-harness-that-outlasts-the-model.html",
+    "archive": "../originals/building-an-agentic-harness-that-outlasts-the-model/source.html"
+  },
+  {
+    "id": "claude-platform-mcp-tunnels",
+    "title": "用 MCP 隧道连接私网工具服务",
+    "originalTitle": "MCP tunnels",
+    "module": "生产落地、运营与成本",
+    "page": "10-production-and-operations/claude-platform-mcp-tunnels.html",
+    "archive": "../originals/claude-platform-mcp-tunnels/source.html"
+  },
+  {
+    "id": "tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook",
+    "title": "用评估集调校开源模型所用 Harness",
+    "originalTitle": "Tuning the harness, not the model: a Nemotron 3 Ultra playbook",
+    "module": "跟进研究与 Harness 演进",
+    "page": "11-evolution-and-research/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook.html",
+    "archive": "../originals/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook/source.html"
+  },
+  {
+    "id": "harness-engineering-for-self-improvement",
+    "title": "从手工改进走向可复测的自改进 Harness",
+    "originalTitle": "Harness Engineering for Self-Improvement",
+    "module": "跟进研究与 Harness 演进",
+    "page": "11-evolution-and-research/harness-engineering-for-self-improvement.html",
+    "archive": "../originals/harness-engineering-for-self-improvement/source.html"
+  },
+  {
+    "id": "improving-deep-agents-with-harness-engineering",
+    "title": "用轨迹定位 Deep Agents 的可改进环节",
+    "originalTitle": "Improving Deep Agents with harness engineering",
+    "module": "跟进研究与 Harness 演进",
+    "page": "11-evolution-and-research/improving-deep-agents-with-harness-engineering.html",
+    "archive": "../originals/improving-deep-agents-with-harness-engineering/source.html"
+  },
+  {
+    "id": "boris-cherny-building-claude-code-yc-startup-school-july-2026",
+    "title": "模型更新时重新验证 Claude Code 的脚手架",
+    "originalTitle": "Boris Cherny: We Cut 80% of Claude Code’s Prompt : YC Startup Library | Y Combinator",
+    "module": "跟进研究与 Harness 演进",
+    "page": "11-evolution-and-research/boris-cherny-building-claude-code-yc-startup-school-july-2026.html",
+    "archive": "../originals/boris-cherny-building-claude-code-yc-startup-school-july-2026/source.html"
+  },
+  {
+    "id": "continual-learning-for-ai-agents",
+    "title": "分别理解模型、Harness 与上下文的持续学习",
+    "originalTitle": "Continual learning for AI agents",
+    "module": "跟进研究与 Harness 演进",
+    "page": "11-evolution-and-research/continual-learning-for-ai-agents.html",
+    "archive": "../originals/continual-learning-for-ai-agents/source.html"
+  },
+  {
+    "id": "human-judgment-in-the-agent-improvement-loop",
+    "title": "把专家判断反馈到工作流、上下文和评分器",
+    "originalTitle": "Human judgment in the agent improvement loop",
+    "module": "跟进研究与 Harness 演进",
+    "page": "11-evolution-and-research/human-judgment-in-the-agent-improvement-loop.html",
+    "archive": "../originals/human-judgment-in-the-agent-improvement-loop/source.html"
+  },
+  {
+    "id": "hyperagents-self-improving-ai-systems",
+    "title": "通过评估循环理解可修改的代理实现",
+    "originalTitle": "HyperAgents Explained: Self-Improving AI Systems from Meta Research - Pooya Golchian",
+    "module": "跟进研究与 Harness 演进",
+    "page": "11-evolution-and-research/hyperagents-self-improving-ai-systems.html",
+    "archive": "../originals/hyperagents-self-improving-ai-systems/source.html"
+  }
+]

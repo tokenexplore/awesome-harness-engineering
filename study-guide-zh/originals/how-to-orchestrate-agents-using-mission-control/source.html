@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>How to orchestrate agents using mission control · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/08-orchestration-and-recovery/how-to-orchestrate-agents-using-mission-control.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>How to orchestrate agents using mission control</h1><dl class="meta"><div><dt>作者</dt><dd>Matt Nigh</dd></div><div><dt>发布</dt><dd>2025-12-01</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/08-orchestration-and-recovery/how-to-orchestrate-agents-using-mission-control.html" class="btn">返回中文详读</a><a href="https://github.blog/ai-and-ml/github-copilot/how-to-orchestrate-agents-using-mission-control/">打开发布者页面</a><a href="https://blog.github.com/ai-and-ml/github-copilot/how-to-orchestrate-agents-using-mission-control/">当前发布页</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><section><div><div><h1><span>How to orchestrate agents using mission control</span></h1><p>Run multiple Copilot agents from one place. Learn prompt techniques, how to spot drift early, and how to review agent work efficiently.</p></div><div><img alt="" loading="lazy" src="https://blog.github.com/wp-content/uploads/2025/04/wallpaper_github_generic_1.png"/></div></div><div></div></section><div><div><div><p><a href="https://blog.github.com/author/mattnigh/">Matt Nigh</a> (<a href="https://github.com/mattnigh">@mattnigh</a>)</p><p>December 1, 2025<span>|</span><span>7 minutes</span></p></div><ul><li>Share:</li><li><a href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fblog.github.com%2Fai-and-ml%2Fgithub-copilot%2Fhow-to-orchestrate-agents-using-mission-control%2F&amp;text=How%20to%20orchestrate%20agents%20using%20mission%20control"></a></li><li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fblog.github.com%2Fai-and-ml%2Fgithub-copilot%2Fhow-to-orchestrate-agents-using-mission-control%2F"></a></li><li><a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fblog.github.com%2Fai-and-ml%2Fgithub-copilot%2Fhow-to-orchestrate-agents-using-mission-control%2F"></a></li></ul></div><div><div></div></div><div><div><div></div><div><div><span>The mental model shift</span></div></div></div></div><div><div><div><p>We recently shipped <a href="https://github.blog/changelog/2025-10-28-a-mission-control-to-assign-steer-and-track-copilot-coding-agent-tasks/">Agent HQ’s mission control</a>, a unified interface for managing <a href="https://github.com/features/copilot?utm_source=blog-mission-control&amp;utm_medium=blog&amp;utm_campaign=universe25post">GitHub Copilot</a> coding agent tasks.</p>
+<p>Now, you can now assign tasks to Copilot across repos, pick a custom agent, watch real‑time session logs, steer mid-run (pause, refine, or restart), and jump straight into the resulting pull requests—all in one place. Instead of bouncing between pages to see status, rationale, and changes, mission control centralizes assignment, oversight, and review.</p>
+<p>Having the tool is one thing. Knowing how to use it effectively is another. This guide shows you how to orchestrate multiple agents, when to intervene, and how to review their work efficiently. Being great at orchestrating agents means unblocking parallel work in the same timeframe you’d spend on one task, stepping in when logs show drift, tests fail, or scope creeps.</p>
+<h2 id="the-mental-model-shift"><span id="h-the-mental-model-shift"></span><a href="#the-mental-model-shift">The mental model shift<span></span></a></h2>
+<h3 id="from-sequential-to-parallel"><span id="h-from-sequential-to-parallel"></span><a href="#from-sequential-to-parallel">From sequential to parallel<span></span></a></h3>
+<p>If you’re already used to working with an agent one at a time, you know it’s inherently sequential. You submit a prompt, wait for a response, review it, make adjustments, and move to the next task.</p>
+<p>Mission control changes this. You can kick off multiple tasks in minutes—across one repo or many. Previously, you’d navigate to different repos, open issues in each one, and assign Copilot separately. Now you can enter prompts in one place, and Copilot coding agent goes to work across all of them.</p>
+<p>That being said, there is a trade-off to keep in mind: Instead of each task taking30 seconds to a few minutes to complete, your agents might spend a few minutes to an hour on a draft. But you’re no longer just waiting. You’re orchestrating.</p>
+<h3 id="when-to-stay-sequential"><span id="h-when-to-stay-sequential"></span><a href="#when-to-stay-sequential">When to stay sequential<span></span></a></h3>
+<p>Not everything belongs in parallel. Use sequential workflows when:</p>
+<ul>
+<li>Tasks have dependencies</li>
+<li>You’re exploring unfamiliar territory</li>
+<li>Complex problems require validating assumptions between steps</li>
+</ul>
+<p>When assigning multiple tasks from the same repo, consider overlap. Agents working in parallel can create merge conflicts if they touch the same files. Be thoughtful about partitioning work.</p>
+<p>Tasks that typically run well in parallel:</p>
+<ul>
+<li>Research work (finding feature flags, configuration options)</li>
+<li>Analysis (log analysis, performance profiling)</li>
+<li>Documentation generation</li>
+<li>Security reviews</li>
+<li>Work in different modules or components</li>
+</ul>
+<h2 id="tips-for-getting-started"><span id="h-tips-for-getting-started"></span><a href="#tips-for-getting-started">Tips for getting started<span></span></a></h2>
+<p>The shift is simple: you move from waiting on a single run to overseeing multiple progressing in parallel, stepping in for failed tests, scope drift, or correcting unclear intent where guidance will save time.</p>
+<h3 id="write-clear-prompts-with-context"><span id="h-write-clear-prompts-with-context"></span><a href="#write-clear-prompts-with-context">Write clear prompts with context<span></span></a></h3>
+<p>Specificity matters. Describe the task precisely. Good context remains critical for good results.</p>
+<p>Helpful context includes:</p>
+<ul>
+<li>Screenshots showing the problem</li>
+<li>Code snippets illustrating the pattern you want</li>
+<li>Links to relevant documentation or examples</li>
+</ul>
+<p><strong>Weak prompt</strong>: “Fix the authentication bug.”</p>
+<p><strong>Strong prompt</strong>: “Users report ‘Invalid token’ errors after 30 minutes of activity. JWT tokens are configured with 1-hour expiration in auth.config.js. Investigate why tokens expire early and fix the validation logic. Create the pull request in the api-gateway repo.”</p>
+<h3 id="use-custom-agents-for-consistency"><span id="h-use-custom-agents-for-consistency"></span><a href="#use-custom-agents-for-consistency">Use custom agents for consistency<span></span></a></h3>
+<p>Mission control lets you select custom agents that use agents.md files from your selected repo. These files give your agent a persona and pre-written context, removing the burden of constantly providing the same examples or instructions.</p>
+<p>If you manage repos where your team regularly uses agents, consider creating agents.md files tailored to your common workflows. This ensures consistency across tasks and reduces the cognitive load of crafting detailed prompts each time.</p>
+<p>Once you’ve written your prompt and selected your custom agent (if applicable), kick off the task. Your agent gets to work immediately.</p>
+<h2 id="how-to-write-a-great-agentsmd"><span id="h-how-to-write-a-great-agents-md"></span><span id="how-to-write-a-great-agents-md"></span><a href="#how-to-write-a-great-agentsmd">How to write a great agents.md<span></span></a></h2>
+<p>Most <code>agents.md</code> files fail because they are too vague.</p>
+<p>I analyzed 2,500 agent instruction files to learn what the good ones were doing differently. <a href="https://github.blog/ai-and-ml/github-copilot/how-to-write-a-great-agents-md-lessons-from-over-2500-repositories/">Read the guide</a> to see what makes those stand out, and which agents you should consider building today. </p>
+<h2 id="tips-for-active-orchestration"><span id="h-tips-for-active-orchestration"></span><a href="#tips-for-active-orchestration">Tips for active orchestration<span></span></a></h2>
+<p>You’re now a conductor of agents. Each task might take a minute or an hour, depending on complexity. You have two choices: watch your agents work so you can intervene if needed, or step away and come back when they’re done.</p>
+<h3 id="reading-the-signals"><span id="h-reading-the-signals"></span><a href="#reading-the-signals">Reading the signals<span></span></a></h3>
+<p>Below are some common indicators that your agent is not on the right track and needs additional guidance:</p>
+<ul>
+<li><strong>Failing tests, integrations, or fetches</strong>: The agent can’t fetch dependencies, authentication fails, or unit tests break repeatedly.</li>
+<li><strong>Unexpected files being created</strong>: Files outside the scope appear in the diff, or the agent modifies shared configuration.</li>
+<li><strong>Scope creep beyond what you requested</strong>: The agent starts refactoring adjacent code or “improving” things you didn’t ask for.</li>
+<li><strong>Misunderstanding your intent</strong>: The session log reveals the agent interpreted your prompt differently than you meant.</li>
+<li><strong>Circular behavior</strong>: The agent tries the same failing approach multiple times without adjusting.</li>
+</ul>
+<p>When you spot issues, evaluate their severity. Is that failing test critical? Does that integration point matter for this task? The session log typically shows intent before action, giving you a chance to intervene if you’re monitoring.</p>
+<h3 id="the-art-of-steering"><span id="h-the-art-of-steering"></span><a href="#the-art-of-steering">The art of steering<span></span></a></h3>
+<p>When you need to redirect an agent, be specific. Explain why you’re redirecting and how you want it to proceed.</p>
+<p><strong>Bad steering</strong>: “This doesn’t look right.”</p>
+<p><strong>Good steering</strong>: “Don’t modify database.js—that file is shared across services. Instead, add the connection pool configuration in api/config/db-pool.js. This keeps the change isolated to the API layer.”</p>
+<p>Timing matters. Catch a problem five minutes in, and you might save an hour of ineffective work. Don’t wait until the agent finishes to provide feedback.</p>
+<p>You can also stop an agent mid-task and give it refined instructions. Restarting with better direction is simple and often faster than letting a misaligned agent continue.</p>
+<h3 id="why-session-logs-matter"><span id="h-why-session-logs-matter"></span><a href="#why-session-logs-matter">Why session logs matter<span></span></a></h3>
+<p>Session logs show reasoning, not just actions. They reveal misunderstandings before they become pull requests, and they improve your future prompts and orchestration practices. When Copilot says “I’m going to refactor the entire authentication system,” that’s your cue to steer.</p>
+<h2 id="tips-for-the-review-phase"><span id="h-tips-for-the-review-phase"></span><a href="#tips-for-the-review-phase">Tips for the review phase<span></span></a></h2>
+<p>When your agents finish, you’ll have pull requests to review. Here’s how to do it efficiently. Ensure you review:</p>
+<ol>
+<li><strong>Session logs</strong>: Understand what the agent did and why. Look for reasoning errors before they become merged code. Did the agent misinterpret your intent? Did it assume something incorrectly?</li>
+<li><strong>Files changed</strong>: Review the actual code changes. Focus on:
+<ul>
+<li>Files you didn’t expect to see modified</li>
+<li>Changes that touch shared, risky, or critical code paths</li>
+<li>Patterns that don’t match your team’s standards/practices</li>
+<li>Missing edge case handling</li>
+</ul>
+</li>
+<li><strong>Checks</strong>: Verify that tests pass (your unit tests, Playwright, CI/CD, etc.). When checks fail, don’t just restart the agent. Investigate why. A failing test might reveal the agent misunderstood requirements, not just wrote buggy code.</li>
+</ol>
+<p>This pattern gives you the full picture: intent, implementation, and validation.</p>
+<h3 id="ask-copilot-to-review-its-own-work"><span id="h-ask-copilot-to-review-its-own-work"></span><a href="#ask-copilot-to-review-its-own-work">Ask Copilot to review its own work<span></span></a></h3>
+<p>After an agent completes a task, ask it:</p>
+<ul>
+<li>“What edge cases am I missing?”</li>
+<li>“What test coverage is incomplete?”</li>
+<li>“How should I fix this failing test?”</li>
+</ul>
+<p>Copilot can often identify gaps in its own work, saving you time and improving the final result. Treat it like a junior developer who’s willing to explain their reasoning.</p>
+<h3 id="batch-similar-reviews"><span id="h-batch-similar-reviews"></span><a href="#batch-similar-reviews">Batch similar reviews<span></span></a></h3>
+<p>Generating code with agents is straightforward. Reviewing that code—ensuring it meets your standards, does what you want, and that it can be maintained by your team—still requires human judgment.</p>
+<p>Improve your review process by grouping similar work together. Review all API changes in one session. Review all documentation changes in another. Your brain context-switches less, and you’ll spot patterns and inconsistencies more easily.</p>
+<h2 id="whats-changed-for-the-better"><span id="h-what-s-changed-for-the-better"></span><a href="#whats-changed-for-the-better">What’s changed for the better<span></span></a></h2>
+<p>Mission control moves you from babysitting single agent runs to orchestrating a small fleet. You define clear, scoped tasks. You supply just enough context. You launch several agents. The speed gain is not that each task finishes faster; it’s that you unblock more work in the same timeframe.</p>
+<p>What makes this possible is discipline: specific prompts, not vague requests. Custom agents in agents.md that carry your patterns so you don’t repeat yourself. Early steering when session logs show drift. Treating logs as reasoning artifacts you mine to write a sharper next prompt. And batching reviews so your brain stays in one mental model long enough to spot subtle inconsistencies. Lead your own team of agents to create something great!</p>
+<div>
+<p>Ready to start? <a href="https://github.com/copilot/agents?utm_source=blog-mission-control&amp;utm_medium=blog&amp;utm_campaign=universe25post">Visit mission control</a> or <a href="https://github.com/features/copilot?utm_source=blog-mission-control&amp;utm_medium=blog&amp;utm_campaign=universe25post">learn more about GitHub Copilot</a> for your organization.</p>
+</div></div><span></span><div></div></div></div></div></article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

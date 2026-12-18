@@ -1,0 +1,18 @@
+{
+  "id": "github-enterprise-governing-agents",
+  "source_id": "297",
+  "title": "Governing agents in GitHub Enterprise",
+  "indexed_title": "GitHub Enterprise — Governing Agents",
+  "source_url": "https://wellarchitected.github.com/library/governance/recommendations/governing-agents/",
+  "read_url": "https://learn.github.com/well-architected/library/governance/recommendations/governing-agents/",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": "Kitty Chiu、Tiago Pascoal、Ken Muse、Josh Johanning、Ayodeji Ayodele",
+  "published": "2026-04-13",
+  "note": "05-permissions-and-oversight/github-enterprise-governing-agents.md",
+  "download": "download.html.gz",
+  "variant": "浏览器渲染后正文",
+  "figures": [],
+  "status": "archived",
+  "chars": 40204
+}

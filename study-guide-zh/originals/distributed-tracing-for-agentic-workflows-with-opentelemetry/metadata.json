@@ -1,0 +1,24 @@
+{
+  "id": "distributed-tracing-for-agentic-workflows-with-opentelemetry",
+  "source_id": "467",
+  "title": "Distributed tracing for agentic workflows with OpenTelemetry | Red Hat Developer",
+  "indexed_title": "Distributed Tracing for Agentic Workflows with OpenTelemetry",
+  "source_url": "https://developers.redhat.com/articles/2026/04/06/distributed-tracing-agentic-workflows-opentelemetry",
+  "read_url": "https://developers.redhat.com/articles/2026/04/06/distributed-tracing-agentic-workflows-opentelemetry",
+  "module": "07-tracing-and-debugging",
+  "archive_date": "2026-12-18",
+  "author": "Fabio Massimo Ercoli",
+  "published": "2026-04-06",
+  "note": "07-tracing-and-debugging/distributed-tracing-for-agentic-workflows-with-opentelemetry.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://developers.redhat.com/sites/default/files/styles/article_floated/public/tracing-schema.png?itok=tBA4ycQD",
+      "alt": "跨组件调用链的追踪",
+      "file": "2ba98ba58f7364a8cc.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 26402
+}

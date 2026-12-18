@@ -1,0 +1,24 @@
+{
+  "id": "more-visibility-into-copilot-coding-agent-sessions",
+  "source_id": "488",
+  "title": "More visibility into Copilot coding agent sessions",
+  "indexed_title": "More Visibility into Copilot Coding Agent Sessions",
+  "source_url": "https://github.blog/changelog/2026-03-19-more-visibility-into-copilot-coding-agent-sessions/",
+  "read_url": "https://blog.github.com/changelog/2026-03-19-more-visibility-into-copilot-coding-agent-sessions/",
+  "module": "07-tracing-and-debugging",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-03-19",
+  "note": "07-tracing-and-debugging/more-visibility-into-copilot-coding-agent-sessions.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://blog.github.com/media/changelog/more-visibility-into-copilot-coding-agent-sessions/719af188-a616-4bc2-9dde-479d0071ae0a.png",
+      "alt": "后台编码任务的执行记录",
+      "file": "f179b6bff26d57c6d5.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 2480
+}

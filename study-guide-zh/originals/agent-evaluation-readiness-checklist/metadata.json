@@ -1,0 +1,24 @@
+{
+  "id": "agent-evaluation-readiness-checklist",
+  "source_id": "426",
+  "title": "Agent Evaluation Readiness Checklist",
+  "indexed_title": "Agent Evaluation Readiness Checklist",
+  "source_url": "https://blog.langchain.com/agent-evaluation-readiness-checklist/",
+  "read_url": "https://www.langchain.com/blog/agent-evaluation-readiness-checklist",
+  "module": "06-verification-and-evals",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "06-verification-and-evals/agent-evaluation-readiness-checklist.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69d65b77176e0383eebdb7f2_69cb92adf48cfd92b76f3ee7_From-Debugging-Code-to-Debugging-Reasoning-03-1.svg",
+      "alt": "单步、单轮和多轮三种评估粒度",
+      "file": "a6c53e801d36404f42.svg"
+    }
+  ],
+  "status": "archived",
+  "chars": 29219
+}

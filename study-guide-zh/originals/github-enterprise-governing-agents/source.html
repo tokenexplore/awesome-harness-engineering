@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Governing agents in GitHub Enterprise · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/05-permissions-and-oversight/github-enterprise-governing-agents.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">浏览器渲染后正文</p><h1>Governing agents in GitHub Enterprise</h1><dl class="meta"><div><dt>作者</dt><dd>Kitty Chiu、Tiago Pascoal、Ken Muse、Josh Johanning、Ayodeji Ayodele</dd></div><div><dt>发布</dt><dd>2026-04-13</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/05-permissions-and-oversight/github-enterprise-governing-agents.html" class="btn">返回中文详读</a><a href="https://wellarchitected.github.com/library/governance/recommendations/governing-agents/">打开发布者页面</a><a href="https://learn.github.com/well-architected/library/governance/recommendations/governing-agents/">当前发布页</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><div><h1>Governing agents in GitHub Enterprise</h1><p><a href="https://github.com/kittychiu">Kitty Chiu</a><span>、</span><a href="https://github.com/tspascoal">Tiago Pascoal</a><span>、</span><a href="https://github.com/kenmuse">Ken Muse</a><span>、</span><a href="https://github.com/joshjohanning">Josh Johanning</a><span>和</span><a href="https://github.com/ayodejiayodele">Ayodeji Ayodele</a></p><div><span>April 13, 2026</span><span>Updated at November 12, 2026</span></div><div><div>
+<h2 id="scenario-overview">Scenario overview</h2>
+<p>Agents — <a href="https://docs.github.com/copilot/concepts/agents/cloud-agent/about-cloud-agent">Copilot cloud agent</a>, <a href="https://docs.github.com/copilot/concepts/agents/code-review">Copilot code review agent</a>, and third-party agents like <a href="https://docs.github.com/copilot/concepts/agents/anthropic-claude">Anthropic Claude</a> and <a href="https://docs.github.com/copilot/concepts/agents/openai-codex">OpenAI Codex</a> — are becoming significant contributors to enterprise codebases. GitHub lets teams assign tasks to agents from issues, PRs, and Visual Studio Code in a single workflow. In many organizations, agents already rank among the top contributors by pull request volume.</p>
+<p>This introduces new governance challenges. Agents act faster and at broader scale than any individual. They interact with external services through MCP, use skills to extend their capabilities, and execute code in environments that may hold secrets and infrastructure triggers. A single misconfigured enterprise policy or shared agent definition can affect multiple repositories quickly.</p>
+<p>For enterprises managing multiple business units, the question is not <em>whether</em> to adopt agents, but <em>how to govern them</em> without creating bottlenecks. This recommendation covers levers for controlling agent behavior, managing costs, enforcing security boundaries, and maintaining audit visibility — while keeping teams productive. Used well, these controls are what let teams adopt new models, agents, and AI features quickly and safely: a clear baseline turns each new capability into a configuration decision rather than a new risk review.</p>
+<p><strong>What "good" looks like:</strong> agents operate within clearly defined trust boundaries, every action is auditable and traceable, model and tool access is centrally managed, new capabilities reach teams quickly through a predictable review path, and cost exposure is predictable and attributable.</p>
+<h2 id="key-design-strategies-and-checklist">Key design strategies and checklist</h2>
+<ol>
+<li>
+<p><strong>Minimize enterprise-level baseline, empower organizations to adapt</strong></p>
+<p>Set non-negotiable controls at the enterprise level — audit log streaming and model restrictions for compliance — so every organization inherits a governance floor it can build on. Let organizations decide when and how to enable agents, configure MCP, and create their own custom agents within those boundaries. Review the model allowlist regularly — disable outdated models and enable newer ones after any legal review — so teams benefit from model improvements. Pilot new models and settings with a single enterprise team first, then expand.</p>
+<p>The baseline should stay minimal — set guardrails for audit and compliance, then let organizations and repositories create and refine their own agents and configurations. Anti-pattern: organizations enabling agents without audit log streaming or model restrictions.</p>
+<p>See section <a href="#1-configure-enterprise-level-copilot-agent-and-mcp-policies">Configure enterprise-level Copilot, agent, and MCP policies</a> for implementation details.</p>
+</li>
+<li>
+<p><strong>Layer agentic configuration</strong></p>
+<p>Set enterprise-level controls for security and compliance baselines, then let teams tailor custom instructions and MCP access at the repository level for maximum effectiveness. Without layered configuration, enterprises either over-centralize (generic instructions, wasted tokens, friction) or under-govern (inconsistent agents, unreviewed MCP access, ad-hoc setups).</p>
+<p>Human review is even more important in the agentic world — a single instruction or MCP configuration change can alter agent behavior across many sessions and repositories. Require human review for all repository changes, including agent configuration files and MCP server configurations. Standardize the agent environment so agents build and test more reliably across repositories. Anti-pattern: allowing developers to configure arbitrary MCP servers, agent instructions, or custom agents without review, or letting agents discover and install dependencies through trial and error.</p>
+<p>See section <a href="#2-layer-agentic-configurations">Layer agentic configurations</a> for implementation details.</p>
+</li>
+<li>
+<p><strong>Enforce security controls and human review gates on agent output</strong></p>
+<p>The cloud agent's built-in protections provide a baseline, but they are not sufficient on their own. Layer additional protections including CODEOWNERS, branch rulesets requiring independent review, firewall restrictions, and least-privilege token scoping. Choose a <a href="#automatic-vs-on-demand-code-review">code review agent strategy</a> based on your team's risk tolerance.</p>
+<p>Treat agent-authored code with the same rigor as human-authored code — same CI checks, security scans, and review gates. Anti-pattern: exempting agent-created changes from existing checks or rulesets — agent PRs should pass the same gates as any other contribution.</p>
+<p>See section <a href="#3-enforce-security-controls-and-human-review-gates">Enforce security controls and human review gates</a> for implementation details.</p>
+</li>
+<li>
+<p><strong>Make agent activity auditable and traceable</strong></p>
+<p>Stream audit logs to your SIEM so agent-related events (e.g., session creation, commits, PR activity, policy changes) are retained. Agent activities can be correlated using the <code>agent_session_id</code> field.</p>
+<p>Agents act autonomously and at scale, so agent observability requires two complementary activities: stream audit events to your SIEM for anomaly detection and long-term retention, and periodically spot-check session transcripts in the GitHub UI for high-risk repositories. Enterprises with Enterprise Managed Users can also stream agent session data — prompts, responses, and tool calls — to a SIEM (public preview). Anti-pattern: relying solely on the GitHub UI for audit review without streaming to an external system for retention and correlation.</p>
+<p>See section <a href="#4-build-agent-observability-and-audit-pipeline">Build agent observability and audit pipeline</a> for implementation details.</p>
+</li>
+<li>
+<p><strong>Make cost exposure predictable and attributable</strong></p>
+<p>Configure spending limits and alerting thresholds for the cost units that agents consume before scaling adoption. Without these guardrails, agent-driven spending can spike unpredictably and be difficult to attribute to specific cost owners.</p>
+<p>Track consumption alongside adoption metrics so cost governance decisions are data-driven. Anti-pattern: enabling agents enterprise-wide without spending limits and discovering overages after the fact.</p>
+<p>See section <a href="#5-manage-agent-related-costs">Manage agent-related costs</a> for implementation details.</p>
+</li>
+</ol>
+<h3 id="quick-checklist">Quick checklist</h3>
+<h4 id="1-policy--governance">1. Policy &amp; governance</h4>
+<ul>
+<li> Copilot, Agent, and MCP policies are configured at the enterprise level in AI controls; see <a href="#1-configure-enterprise-level-copilot-agent-and-mcp-policies">configure enterprise-level policies</a></li>
+<li> An approved model list is configured and updated as new models ship; new models and settings are piloted with an enterprise team first</li>
+<li> Third-party agents are disabled by default; enabled after a documented review</li>
+<li> Managed permissions block or require approval for sensitive agent shell commands, file edits, and network domains; see <a href="#enterprise-managed-settings">enterprise managed settings</a></li>
+<li> Sensitive content is protected by controls beyond content exclusion, which doesn't cover every surface</li>
+<li> AI manager custom role is assigned to delegates; enterprise ownership is not over-granted</li>
+<li> Enterprise AI governance policies are communicated to org owners and developers</li>
+</ul>
+<h4 id="2-agent-setup--standardization">2. Agent setup &amp; standardization</h4>
+<ul>
+<li> Custom instruction libraries with company-specific criteria are published in a shared repository; see <a href="#repository-custom-instructions">repository custom instructions</a></li>
+<li> Organization custom instructions are configured as a baseline for each org; see <a href="#organization-custom-instructions">organization custom instructions</a></li>
+<li> Enterprise custom agents exist in <code>.github-private</code> and are configured for enterprise-wide availability; org-scoped agents remain in the org's <code>.github-private</code> for narrower distribution; see <a href="#enterprise-custom-agents">enterprise custom agents</a></li>
+<li> Rulesets and CODEOWNERS restrict changes to agentic primitive files; see <a href="#protect-agentic-primitive-files-with-rulesets">protect agentic primitive files</a></li>
+<li> An enterprise MCP allowlist in managed settings matches approved server URLs or commands; MCP definitions in custom agents are reviewed; see <a href="#mcp-server-governance">MCP server governance</a></li>
+<li> Each repository has a <code>copilot-setup-steps.yml</code> that pins dependencies for its application type; use rulesets to restrict changes; see <a href="#agent-environment-standardization">agent environment standardization</a></li>
+<li> Agent workloads run on ephemeral runners (GitHub-hosted or ephemeral self-hosted); see <a href="#use-ephemeral-runners-for-agent-execution">use ephemeral runners</a></li>
+<li> Agent activity is sandboxed when agents run locally or in the cloud; see <a href="#sandbox-agent-activity">sandbox agent activity</a></li>
+</ul>
+<h4 id="3-security-controls--review-gates">3. Security controls &amp; review gates</h4>
+<ul>
+<li> The <code>GITHUB_TOKEN</code> in <code>copilot-setup-steps.yml</code> is scoped to least privilege; note that this only applies to the setup workflow, not the agent's own operations</li>
+<li> The cloud agent firewall is enforced organization-wide, repository custom rules are disabled, and the allowlist permits only required external domains; see <a href="#cloud-agent">cloud agent</a></li>
+<li> A code review agent strategy is chosen; see <a href="#automatic-vs-on-demand-code-review">automatic vs. on-demand code review</a> for trade-offs</li>
+<li> CI checks, security scans, and code review gates apply equally to agent-authored and human-authored code; see <a href="#apply-the-same-gates-to-agent-pull-requests">apply the same gates to agent pull requests</a></li>
+<li> Agent-generated code is always reviewed at PR time for quality, accuracy, and guideline adherence</li>
+<li> Developers can use the security extension for the GitHub Copilot app and <code>/security-review</code> (both public preview) to catch issues before opening a PR; see <a href="#bring-security-review-into-agent-workflows">bring security review into agent workflows</a></li>
+<li> Custom instructions, agents, skills, and MCP server configurations are refined when recurring issues are found</li>
+</ul>
+<h4 id="4-observability--audit">4. Observability &amp; audit</h4>
+<ul>
+<li> Audit log streaming is enabled and agent events appear in your SIEM; see <a href="#audit-log-streaming-for-retention-correlation-and-anomaly-detection">audit log streaming</a></li>
+<li> Agent sessions are periodically spot-checked via the Agents tab; see <a href="#session-monitoring-for-debugging-and-oversight">session monitoring</a></li>
+<li> <code>agent_session_id</code> is correlated across events in your SIEM for end-to-end traceability</li>
+<li> Agent session streaming (public preview, Enterprise Managed Users) is evaluated for SIEM ingestion; see <a href="#audit-log-streaming-for-retention-correlation-and-anomaly-detection">audit log streaming</a></li>
+<li> SIEM alerts are active for high-risk signals (workflow file changes, ruleset bypass attempts, usage anomalies)</li>
+</ul>
+<h4 id="5-cost-management">5. Cost management</h4>
+<ul>
+<li> Spending limits are configured per organization or cost center; "stop usage at limit" is enabled for hard caps; see <a href="#5-manage-agent-related-costs">manage agent-related costs</a></li>
+<li> Set spend alerting to responsible teams</li>
+<li> Model selection education and governance aligns with cost awareness</li>
+<li> Usage consumption of Copilot is tracked</li>
+</ul>
+<h2 id="assumptions-and-preconditions">Assumptions and preconditions</h2>
+<ul>
+<li>Your enterprise uses a <strong>GitHub Enterprise Cloud</strong> environment.</li>
+<li>You have <strong>enterprise owner</strong> access to configure policies that cascade to organizations.</li>
+<li><strong>GitHub Copilot Business or Enterprise</strong> licenses are assigned. See <a href="https://docs.github.com/copilot/get-started/plans#copilot-plans-overview">Copilot plans overview</a> for current feature availability by plan.</li>
+<li><strong>GitHub Actions</strong> is enabled for your enterprise and organizations. The cloud agent runs on Actions runners and consumes Actions minutes.</li>
+<li>You have a <strong>SIEM platform</strong> (e.g., Splunk, Microsoft Sentinel, Datadog) capable of ingesting GitHub audit log streams.</li>
+<li>Your enterprise already has <a href="https://learn.github.com/well-architected/library/governance/application-security/checklist">foundational code security practices</a> in place (CI checks, pull review, secret scanning). Agent governance is an additive layer, not a replacement.</li>
+<li>This recommendation does <strong>not</strong> cover GitHub Enterprise Server (GHES) deployments — agent capabilities are cloud-only at this time.</li>
+<li>The term <strong>custom instructions</strong> as used throughout this article broadly encompasses the full agentic configuration layer — including agent definitions (custom agents) and skill definitions (<code>SKILL.md</code>) — unless otherwise specified.</li>
+</ul>
+<h2 id="recommended-implementation">Recommended implementation</h2>
+<h3 id="1-configure-enterprise-level-copilot-agent-and-mcp-policies">1. Configure enterprise-level Copilot, agent, and MCP policies</h3>
+<p>Navigate to your enterprise settings and click <strong>AI controls</strong>. <a href="https://github.blog/changelog/2026-02-26-enterprise-ai-controls-agent-control-plane-now-generally-available/">Enterprise AI Controls and the agent control plane</a> (generally available) are the single place to govern AI across your enterprise. Before you configure policies, set up how the control plane is run:</p>
+<ul>
+<li><strong>Delegate administration.</strong> Give your AI administration team a custom enterprise role with the AI controls, audit log, and agent session permissions they need, instead of granting enterprise ownership. See <a href="https://docs.github.com/copilot/tutorials/roll-out-at-scale/govern-at-scale/establish-ai-managers">Establish AI managers</a>.</li>
+<li><strong>Audit agent activity.</strong> Audit log entries for agent actions on the GitHub platform include <code>actor_is_agent</code> and the <code>user</code> the agent acted on behalf of, and <code>agent_session.task</code> events record when sessions start, finish, or fail. See <a href="#4-build-agent-observability-and-audit-pipeline">Build agent observability and audit pipeline</a>.</li>
+<li><strong>Protect custom agent files.</strong> Use the built-in push rule to protect custom agent profiles. See <a href="#enterprise-custom-agents">enterprise custom agents</a>.</li>
+</ul>
+<p>This centralized pane has three policy surfaces in the sidebar: <strong>Agents</strong>, <strong>Copilot</strong>, and <strong>MCP</strong>. Configure each:</p>
+<h4 id="agents--copilot-cloud-agenthttpsdocsgithubcomcopilothow-tosadminister-copilotmanage-for-enterprisemanage-agentsenable-copilot-cloud-agent">Agents → <a href="https://docs.github.com/copilot/how-tos/administer-copilot/manage-for-enterprise/manage-agents/enable-copilot-cloud-agent">Copilot cloud agent</a></h4>
+<ul>
+<li>In most enterprises, start with "Let organizations decide" and enable for a pilot group first.</li>
+<li>Keep third-party agents off until they are reviewed, and publish a documented review path with a clear owner so teams can adopt new agents quickly once they meet your baseline.</li>
+<li>Configure an organization for enterprise custom agents. See section <a href="#enterprise-custom-agents">enterprise custom agents</a>.</li>
+</ul>
+<div><div>
+<p>Note</p>
+</div>
+<div><p>Third-party agents have access to the same repositories where the Copilot agent is enabled. See <a href="https://docs.github.com/copilot/how-tos/administer-copilot/manage-for-organization/manage-policies#enabling-or-disabling-third-party-coding-agents-in-your-repositories">Enabling or disabling third-party cloud agents</a>.</p>
+</div>
+</div>
+<h4 id="copilot--policieshttpsdocsgithubcomcopilothow-tosadminister-copilotmanage-for-enterprisemanage-enterprise-policies">Copilot → <a href="https://docs.github.com/copilot/how-tos/administer-copilot/manage-for-enterprise/manage-enterprise-policies">Policies</a></h4>
+<ul>
+<li>Set model access enforcement. Explicitly select which models are allowed. Update this approved list as new models ship — enable newly GA models after any required review, and evaluate models' behaviors and use cases to ensure they meet your organization's needs. Deprecated models may be removed; ensure newer or alternative models are enabled before retirement dates.</li>
+<li>Pilot new models with a subset of users. With <a href="https://github.blog/changelog/2026-07-31-enterprise-teams-model-policy-targeting-in-public-preview/">enterprise teams model policy targeting</a> (public preview), set a model to <strong>Optional</strong> and grant it to an early-adopter enterprise team before enabling it for everyone. When you turn on enterprise teams mode, organization-level model settings no longer apply.</li>
+<li>Configure spending limits before scaling adoption. See <a href="#5-manage-agent-related-costs">manage agent-related costs</a>.</li>
+<li>Enable all Copilot capabilities. Toggle off only if you have a specific requirement to restrict a capability.</li>
+</ul>
+<div><div>
+<p>Warning</p>
+</div>
+<div><p><a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/concepts/security-governance-and-network-settings/content-exclusion">Content exclusion</a> doesn't cover every surface. For example, it isn't supported in Edit and Agent modes of Copilot Chat in IDEs, and third-party MCP servers aren't guaranteed to respect it. Don't rely on it alone to keep sensitive content away from agents; combine it with repository access controls and secret management.</p>
+</div>
+</div>
+<h4 id="mcp">MCP</h4>
+<ul>
+<li>The right MCP selections (e.g., GitHub MCP Server) in combination with skills, improve user and agent effectiveness and reduce token consumption. Restrict which servers can run with an enterprise allowlist in managed settings. See <a href="#mcp-server-governance">MCP server governance</a>.</li>
+</ul>
+<h4 id="enterprise-managed-settings">Enterprise managed settings</h4>
+<p><a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/administer-copilot/manage-for-enterprise/use-managed-settings/get-started">Enterprise managed settings</a> centrally control Copilot client behavior from a <code>copilot/managed-settings.json</code> file in your <code>.github-private</code> repository. Users can't weaken these settings locally. Use them to:</p>
+<ul>
+<li><strong>Set managed permissions.</strong> <a href="https://github.blog/changelog/2026-09-09-enterprise-managed-permissions-for-github-copilot-agent-operations/">Enterprise managed permissions</a> block, require approval for, or allow agent shell commands, file reads and edits, and network domains. They are generally available in the GitHub Copilot app, Copilot CLI, and Visual Studio Code sessions that use Agent Host. Require approval rather than block where teams need flexibility, so agent workflows keep running with a human in the loop.</li>
+<li><strong>Enforce an MCP allowlist and sandboxing.</strong> See <a href="#mcp-server-governance">MCP server governance</a> and <a href="#sandbox-agent-activity">sandbox agent activity</a>.</li>
+<li><strong>Pilot changes with a team.</strong> Mark a key as overridable and <a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/administer-copilot/manage-for-enterprise/use-managed-settings/override-settings-for-teams">override it for an enterprise team</a> to test new models, permissions, or MCP servers before a broad rollout.</li>
+</ul>
+<p>Not every key applies to every client — for example, managed permissions don't apply to Copilot cloud agent running on GitHub Actions. Check <a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/reference/enterprise-administrators/enterprise-managed-settings#client-support-by-key">client support by key</a> before you rely on a setting.</p>
+<p>After configuring enterprise policies, communicate clearly to administrators and users. Policies only work if everyone understands them. If you choose "Let orgs decide" for agents, send guidance to org owners on how to enable agents within your enterprise's boundaries.</p>
+<h3 id="2-layer-agentic-configurations">2. Layer agentic configurations</h3>
+<p>Consistent agent behavior requires layered configuration, and over-centralizing instructions and agents at the enterprise level hurts usability and increases cost. Prompts and custom instructions are most effective when tailored to the repository's language, framework, and domain. Enterprise-level controls should set security and compliance baselines; repository-level configuration is where teams optimize agent effectiveness for their specific codebase. In large enterprises with independent business units, pushing too much governance to the enterprise level leads to generic instructions, wasted tokens, and friction that slows adoption.</p>
+<h4 id="repository-custom-instructions">Repository custom instructions</h4>
+<p>Create a library of shared <a href="https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions">custom instructions</a> starters. Publish these in a shared repository for teams to reference and consume for their own repository. The following types are supported:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Type</th>
+<th>File</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Repository-wide</td>
+<td><code>.github/copilot-instructions.md</code></td>
+<td>All requests in the repository</td>
+</tr>
+<tr>
+<td>Path-specific</td>
+<td><code>.github/instructions/NAME.instructions.md</code></td>
+<td>Files matching the <code>applyTo</code> glob pattern</td>
+</tr>
+<tr>
+<td>Agent-specific</td>
+<td><code>AGENTS.md</code> (or <code>CLAUDE.md</code>, <code>GEMINI.md</code>)</td>
+<td>See <a href="https://docs.github.com/copilot/reference/custom-instructions-support">supported agent-specific file locations</a></td>
+</tr>
+<tr>
+<td>Skill definition</td>
+<td><code>SKILL.md</code></td>
+<td>Provides specialized domain knowledge and workflows for agents</td>
+</tr>
+</tbody>
+</table></div>
+<p>For example, your instructions might include:</p>
+<pre><code><span><span><span># Common guardrails for agents
+</span></span></span><span><span><span></span>
+</span></span><span><span><span>-</span> Follow OWASP secure coding practices. Never hardcode credentials.
+</span></span><span><span><span>-</span> Generate unit tests for all new public functions.
+</span></span><span><span><span>-</span> Do not modify CI/CD workflow files without explicit approval.
+</span></span><span><span><span>-</span> Use the company's approved linting and formatting rules.
+</span></span></code></pre><div><div>
+<p>Note</p>
+</div>
+<div><p>Support for agent-specific instruction files (e.g., <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>GEMINI.md</code>) varies across environments. Not all cloud agents or IDEs honor all of these files, which means the same repository can produce different agent behavior depending on where the agent runs. If you rely on agent-specific files, test in each target environment and document which files are supported where.</p>
+</div>
+</div>
+<h4 id="organization-custom-instructions">Organization custom instructions</h4>
+<p>Use <a href="https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-organization-instructions">organization custom instructions</a> to define a baseline prompt for all users in an organization. Organization owners can configure this in <strong>Organization settings → Copilot → Custom instructions</strong>. Note that organization instructions currently apply to Copilot cloud agent and code review agent on GitHub.com.</p>
+<p>Treat these instructions as an organizational baseline — keep them narrow and focused on specific, non-negotiable standards (e.g., security, compliance). Broad or generic org-level instructions add context to every request, consuming tokens without improving results. Layer repository and path-specific instructions for team-level controls where the real effectiveness gains happen.</p>
+<h4 id="enterprise-custom-agents">Enterprise custom agents</h4>
+<p>Define enterprise-level agents to deliver consistent and repeatable expertise, behavior, and tool access across all organizations. <a href="https://docs.github.com/copilot/how-tos/administer-copilot/manage-for-enterprise/manage-agents/prepare-for-custom-agents">Setup enterprise custom agents</a> by creating a <code>.github-private</code> repository in a designated organization. Then:</p>
+<ol>
+<li>Navigate to enterprise → <strong>AI controls</strong> → <strong>Agents</strong> tab.</li>
+<li>Select the source organization containing your <code>.github-private</code> repository.</li>
+<li>Click <strong>Create ruleset</strong> in the "Protect agent files using rulesets" section.</li>
+</ol>
+<p>This built-in push rule <a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/administer-copilot/manage-for-enterprise/manage-agents/prepare-for-custom-agents#protecting-your-agent-files-using-rulesets">allows only enterprise owners to edit agent profiles</a>; other members can still propose changes through pull requests. It also blocks organization owners from creating or editing organization-level custom agents unless you edit the ruleset to target only the source organization.</p>
+<p>Consider delegating day-to-day agent management to a team of AI managers while maintaining enterprise-owner control over security-sensitive configurations. See <a href="https://docs.github.com/copilot/tutorials/roll-out-at-scale/govern-at-scale/establish-ai-managers">Establish AI managers</a>.</p>
+<p>Note that agents defined in <code>.github-private</code> are org-scoped by default. To make them available enterprise-wide, configure the source organization in enterprise AI controls. Some organizations may intentionally keep certain agents org-scoped rather than promoting them enterprise-wide.</p>
+<div><div>
+<p>Note</p>
+</div>
+<div><p>Before deploying a custom agent enterprise-wide, test it in a sandbox repository or with a limited user group. Validate its behavior, then expand. See <a href="https://docs.github.com/copilot/how-tos/administer-copilot/manage-for-enterprise/manage-agents/prepare-for-custom-agents">Preparing custom agents</a> for rollout guidance.</p>
+</div>
+</div>
+<h4 id="mcp-server-governance">MCP server governance</h4>
+<p>The <a href="https://github.com/mcp">GitHub MCP Registry</a> provides a curated list of community MCP servers. For enterprise use, you can layer your own governance:</p>
+<ol>
+<li>Maintain an internal list of reviewed and approved MCP servers with their endpoints, allowed scopes, and review status.</li>
+<li>Enforce an <a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/administer-copilot/manage-mcp-usage/configure-enterprise-allowlist">enterprise MCP allowlist in managed settings</a> (generally available) with <code>allowedMcpServers</code> and <code>deniedMcpServers</code>. Match approved servers by <code>serverUrl</code> or <code>serverCommand</code> rather than <code>serverName</code> — users can rename servers, so name matching is a convenience, not a security control. <a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/administer-copilot/manage-mcp-usage/configure-enterprise-allowlist#evaluation-rules">Built-in default servers</a>, such as the built-in GitHub MCP server, are always allowed, even when they match a deny rule or the settings are malformed, so control their tool access separately. For all other servers, deny rules always win, and malformed settings fail closed. For teams that need to experiment, <a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/administer-copilot/manage-for-enterprise/use-managed-settings/override-settings-for-teams">override the allowlist for that enterprise team</a> instead of loosening it for everyone.</li>
+<li>Use <a href="https://learn.github.com/well-architected/library/governance/recommendations/governing-agents/managing-repositories-at-scale/rulesets-best-practices">rulesets</a> and CODEOWNERS to protect MCP configuration files (<code>.github/copilot/mcp.json</code> or <code>.mcp.json</code>) in repositories.</li>
+<li>Review MCP server definitions in custom agent profiles before you publish the agents. The managed-settings allowlist doesn't apply to MCP servers defined in repository custom agent profiles.</li>
+<li>Optionally, <a href="https://docs.github.com/copilot/how-tos/administer-copilot/manage-mcp-usage/configure-mcp-registry">configure an MCP registry</a> so developers can discover pre-approved servers.</li>
+</ol>
+<p>Registry-based restriction ("Registry only") is in public preview and is <a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/concepts/enterprise/mcp-management">not the recommended method</a>: it matches on server name or ID only, can be bypassed by editing configuration files, and <a href="https://docs.github.com/copilot/reference/supported-surfaces-for-policies">does not apply to the cloud agent</a>. If you use it today, set it to "Allow all" when you move to a managed-settings allowlist to avoid conflicting policies.</p>
+<div><div>
+<p>Warning</p>
+</div>
+<div><p>The managed-settings MCP allowlist is enforced in <a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/reference/enterprise-administrators/enterprise-managed-settings#client-support-by-key">Copilot CLI, VS Code, the GitHub Copilot app, JetBrains IDEs, and Copilot in the cloud running in a cloud sandbox</a>. It is <strong>not</strong> enforced for Copilot cloud agent running on GitHub Actions or for MCP servers defined in custom agent profiles — rely on rulesets, CODEOWNERS, and agent review there. The cloud agent firewall also <a href="#cloud-agent">does not apply to MCP servers</a>.</p>
+</div>
+</div>
+<h4 id="agent-environment-standardization">Agent environment standardization</h4>
+<p><a href="https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment">Configure the development environment</a> by creating a <code>.github/workflows/copilot-setup-steps.yml</code> in each repository. This workflow runs before the agent starts work, giving you deterministic control over the agent's environment. For runner selection, organization admins can set defaults centrally rather than configuring per-repository.</p>
+<p>For additional runtime customization, <a href="https://docs.github.com/copilot/concepts/agents/hooks">hooks</a> let you inject shell commands at key points during agent execution (e.g., formatting, linting, or logging).</p>
+<p>For consistency across similar repositories, share <code>copilot-setup-steps.yml</code> examples with company-specific tooling by application type that teams can adapt. Note that reusable workflows are not supported for this file, and composite actions may help share common setup steps. Each repository maintains its own copy. Protect this file with rulesets so changes require review. Organization admins can also <a href="https://docs.github.com/copilot/how-tos/administer-copilot/manage-for-organization/configure-runner-for-coding-agent">set a default runner and optionally lock it</a> so the agent runs on a consistent runner across all repositories.</p>
+<h4 id="use-ephemeral-runners-for-agent-execution">Use ephemeral runners for agent execution</h4>
+<p>Use <a href="https://docs.github.com/actions/concepts/runners/github-hosted-runners">GitHub-hosted runners</a> for agent execution. Each job gets a fresh VM that is destroyed after the run, eliminating persistent state and credential leakage between sessions. If you require self-hosted runners, make sure they are ephemeral.</p>
+<h4 id="sandbox-agent-activity">Sandbox agent activity</h4>
+<p><a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/cloud-and-local-sandboxes">Sandbox agent activity</a> wherever agents run. Local sandboxing in the GitHub Copilot app and Copilot CLI restricts filesystem access, network connectivity, and credential use on the developer's machine; use the <code>sandbox</code> key in <a href="#enterprise-managed-settings">enterprise managed settings</a> to enforce minimum restrictions. To make sandboxing mandatory, set <a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/reference/enterprise-administrators/enterprise-managed-settings"><code>enabled: true</code>, <code>failIfUnavailable: true</code>, and <code>allowBypass: false</code></a> together. Without <code>failIfUnavailable</code>, commands can run unsandboxed when no sandbox backend is available, and without <code>allowBypass: false</code>, users can run commands outside the sandbox or disable it for the current session. For cloud sandboxes, decide which members can use them and keep spending under control. Isolation limits the impact of a misbehaving tool call or prompt injection, so teams can try new agents with less risk.</p>
+<h3 id="3-enforce-security-controls-and-human-review-gates">3. Enforce security controls and human review gates</h3>
+<h4 id="cloud-agent">Cloud agent</h4>
+<p>Copilot cloud agent has <a href="https://docs.github.com/copilot/concepts/agents/cloud-agent/risks-and-mitigations">built-in security protections</a>. In the repository's settings, configure additional controls:</p>
+<ul>
+<li><strong>Firewall.</strong> The agent firewall is enabled by default, restricting the agent's internet access to an allowlist. Organization admins can <a href="https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/customize-the-firewall">manage firewall settings across all repositories</a> under <strong>Settings → Copilot → Internet access</strong>: set <strong>Enable firewall</strong> to <strong>Enabled</strong> so individual repositories cannot disable it, set <strong>Allow repository custom rules</strong> to <strong>Disabled</strong> so allowlist changes stay centrally reviewed, control the recommended allowlist, and add org-wide custom allowlist entries.</li>
+<li><strong>Recommended allowlist.</strong> Enabled by default, this permits access to OS package repositories, container registries, language package registries, certificate authorities, and other common development dependencies — not only GitHub services. Review the <a href="https://docs.github.com/copilot/reference/copilot-allowlist-reference#copilot-in-the-cloud-recommended-allowlist">full list</a> and your custom entries regularly. Customize the allowlist to include any internal registries or services your agents need.</li>
+</ul>
+<div><div>
+<p>Warning</p>
+</div>
+<div><p>The cloud agent firewall is limited to <a href="https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/customize-the-firewall#limitations">processes started by the agent via its Bash tool</a>. It does not apply to MCP servers or processes started in agent environment setup. Treat it as one layer of defense, not a comprehensive network boundary.</p>
+</div>
+</div>
+<ul>
+<li><strong>Validation tools.</strong> Configure cloud agent to automatically run <a href="https://docs.github.com/copilot/how-tos/use-copilot-agents/cloud-agent/configuring-agent-settings">built-in code quality and security validation tools</a> on its changes.</li>
+</ul>
+<h4 id="code-review-agent">Code review agent</h4>
+<p>Enable <strong>Automatic reviews</strong> with a ruleset at organization or repository level, and curate review criteria in custom instructions to ensure review consistency. For example, a path-specific <code>.github/instructions/code-review.instructions.md</code> might include:</p>
+<pre><code><span><span>---
+</span></span><span><span>description: 'Code review standards'
+</span></span><span><span>applyTo: '**'
+</span></span><span><span>---
+</span></span><span><span>
+</span></span><span><span><span>## Code review standards
+</span></span></span><span><span><span></span>
+</span></span><span><span><span>-</span> Block merge for security vulnerabilities, exposed secrets, logic errors, and breaking API changes.
+</span></span><span><span><span>-</span> Flag missing tests for critical paths, N+1 queries, and significant deviations from established patterns.
+</span></span><span><span><span>-</span> Suggest improvements for naming, readability, and minor convention deviations — but do not block merge.
+</span></span></code></pre><p>See <a href="https://docs.github.com/copilot/tutorials/customize-code-review">Use custom instructions for Copilot code review</a> and <a href="https://github.com/github/awesome-copilot/tree/main/instructions">github/awesome-copilot</a> examples.</p>
+<h4 id="apply-the-same-gates-to-agent-pull-requests">Apply the same gates to agent pull requests</h4>
+<p>Agent pull requests should pass the same gates as any other contribution:</p>
+<ul>
+<li>Apply the same <a href="https://learn.github.com/well-architected/library/governance/recommendations/governing-agents/managing-repositories-at-scale/rulesets-best-practices">rulesets</a>, required reviews, and security scans to agent-authored pull requests. Don't add agents to bypass lists.</li>
+<li>Scope setup tokens to least privilege. Set <code>GITHUB_TOKEN</code> permissions in <code>copilot-setup-steps.yml</code> explicitly to what setup requires rather than relying on defaults. This scopes only the setup workflow; <a href="https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment">Copilot gets its own token for its operations</a>, so this setting doesn't reduce the agent's permissions.</li>
+<li>Run agents on <a href="#use-ephemeral-runners-for-agent-execution">ephemeral runners</a>.</li>
+</ul>
+<h4 id="bring-security-review-into-agent-workflows">Bring security review into agent workflows</h4>
+<p>Give developers security feedback before code reaches a pull request:</p>
+<ul>
+<li>The <a href="https://github.blog/changelog/2026-10-28-security-extension-for-the-github-copilot-app/">security extension for the GitHub Copilot app</a> (public preview) lists code scanning alerts and asks Copilot to explain or fix them in the local working copy.</li>
+<li>The <code>/security-review</code> command (public preview) in <a href="https://github.blog/changelog/2026-06-10-dedicated-security-review-command-now-available-in-copilot-cli/">Copilot CLI</a> and the <a href="https://github.blog/changelog/2026-07-14-security-reviews-now-available-in-the-github-copilot-app/">GitHub Copilot app</a> scans in-flight changes for high-confidence vulnerabilities.</li>
+</ul>
+<p>These tools complement code scanning, secret scanning, and required reviews — they don't replace them.</p>
+<h4 id="protect-agentic-primitive-files-with-rulesets">Protect agentic primitive files with rulesets</h4>
+<p>Agent configuration files (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>GEMINI.md</code>, <code>.github/copilot-instructions.md</code>, <code>.github/instructions/**/*.instructions.md</code>), skill configuration files (<code>SKILL.md</code>), MCP configuration files (<code>mcp.json</code>), and the <code>.github-private</code> repository for enterprise custom agents define what agents can do and which tools they can access. Unauthorized modifications can change agent behaviors.</p>
+<p>Apply <a href="https://docs.github.com/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets">rulesets</a> to these files so changes require human review before taking effect, and add CODEOWNERS entries so your AI administration or security team approves changes to <code>mcp.json</code>, <code>AGENTS.md</code>, and <code>copilot-instructions.md</code> (see <a href="https://learn.github.com/well-architected/library/governance/recommendations/governing-agents/managing-repositories-at-scale/rulesets-best-practices">rulesets best practices</a> for CODEOWNERS integration). For enterprise custom agent profiles, use the built-in push rule; see <a href="#enterprise-custom-agents">enterprise custom agents</a>.</p>
+<h3 id="4-build-agent-observability-and-audit-pipeline">4. Build agent observability and audit pipeline</h3>
+<p>Enterprise owners have two complementary surfaces for monitoring agent activity: audit log streaming for retention and anomaly detection, and session monitoring in the UI for debugging and oversight.</p>
+<h4 id="audit-log-streaming-for-retention-correlation-and-anomaly-detection">Audit log streaming: for retention, correlation, and anomaly detection</h4>
+<p><a href="https://docs.github.com/enterprise-cloud@latest/admin/monitoring-activity-in-your-enterprise/reviewing-audit-logs-for-your-enterprise/streaming-the-audit-log-for-your-enterprise">Stream audit logs</a> to your SIEM platform for long-term retention and correlation. Audit logs capture specific agent and management activities — session creation, commits, PR activity, and policy changes — not the step-by-step session transcript. <a href="https://docs.github.com/copilot/reference/enterprise-administrators/agentic-audit-log-events">Audit log events for agents</a> such as <code>action</code>, <code>actor_is_agent</code>, <code>agent_session_id</code>, and <code>user</code> are the key fields for correlations and anomaly detection.</p>
+<p><a href="https://github.blog/changelog/2026-07-02-copilot-agent-session-streaming-is-now-in-public-preview/">Copilot agent session streaming</a> (public preview, enterprises with Enterprise Managed Users) adds session data — prompts, responses, and tool calls — from cloud agents, Copilot CLI, and IDEs. Stream it through your audit log streaming endpoint or pull the last 48 hours through the REST API. Enable it under <strong>AI controls → Copilot</strong>, and validate its coverage before you rely on it for detection.</p>
+<p><strong>What to monitor in your SIEM:</strong></p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Signal</th>
+<th>Example event / field</th>
+<th>Why it matters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agent sessions per user per day</td>
+<td><code>agent_session_id</code>, <code>user</code></td>
+<td>Detect anomalous usage or compromised accounts</td>
+</tr>
+<tr>
+<td>MCP policy changes</td>
+<td><code>copilot.mcp_*</code> actions</td>
+<td>Identify unauthorized changes to approved tool integrations</td>
+</tr>
+<tr>
+<td>Agent changes to high-risk files (workflows, MCP config, agent instructions)</td>
+<td><code>git.push</code>, <code>pull_request.*</code> with <code>actor_is_agent</code></td>
+<td>High-risk modifications that could affect CI/CD pipelines or agent behavior. Correlate audit events with <a href="https://docs.github.com/webhooks/webhook-events-and-payloads#push">webhook payloads</a> for file-level detail</td>
+</tr>
+<tr>
+<td>Changes to environment secrets used by agents</td>
+<td><code>environment.*</code> actions</td>
+<td>Could alter what agents can access or authenticate to</td>
+</tr>
+<tr>
+<td>Bypass events on rulesets</td>
+<td><code>repository_ruleset.*</code> with <code>actor_is_agent</code></td>
+<td>Detect attempts to circumvent governance controls</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="session-monitoring-for-debugging-and-oversight">Session monitoring: for debugging and oversight</h4>
+<p>Session transcripts give you what audit logs cannot: the agent's reasoning, the commands it ran, and the test output it saw before deciding what to do next. Use them for three things:</p>
+<ul>
+<li><strong>Triage failures.</strong> When an agent session produces a broken PR or stalls, the transcript shows the exact step where it went wrong — misinterpreted instruction, flaky test, or missing dependency.</li>
+<li><strong>Spot-check agent sessions.</strong> Schedule periodic transcript reviews for repos that hold secrets, infrastructure-as-code, or CI/CD workflows. Look for patterns: agents modifying files outside their scope, retrying failed commands in loops, or ignoring custom instruction guardrails.</li>
+<li><strong>Validate new configurations.</strong> After changing custom instructions, <code>copilot-setup-steps.yml</code>, or MCP server access, review a few transcripts to confirm agents behave as expected.</li>
+</ul>
+<p>Enterprise administrators can review agent sessions from the last 24 hours in <strong>AI controls → Agent sessions</strong>. Each repository also has an <strong>Agents</strong> tab where maintainers can watch past and current sessions in progress. See <a href="https://docs.github.com/copilot/how-tos/administer-copilot/manage-for-enterprise/manage-agents/monitor-agentic-activity">Monitoring agentic activity</a>.</p>
+<div><div>
+<p>Note</p>
+</div>
+<div><p>The GitHub UI is the place to read full session transcripts. To retain session data outside GitHub, evaluate <a href="https://github.blog/changelog/2026-07-02-copilot-agent-session-streaming-is-now-in-public-preview/">agent session streaming</a> (public preview, Enterprise Managed Users).</p>
+</div>
+</div>
+<p>Agent-generated code, custom instructions, and MCP configurations should be reviewed at PR time with the same rigor as human-authored code. The person who triggered the agent is the first-line reviewer and co-author; the PR approver shares responsibility for the merged result. If recurring quality issues surface during reviews, refine your custom instructions.</p>
+<h3 id="5-manage-agent-related-costs">5. Manage agent-related costs</h3>
+<p>Copilot agents consume both <a href="https://docs.github.com/copilot/concepts/agents/cloud-agent/about-cloud-agent#copilot-cloud-agent-usage-costs">GitHub Actions minutes and AI credits</a>. Standard runners consume your monthly Actions allowance at no additional cost; larger runners incur a per-minute charge. Agent sessions can run for up to 59 minutes. Without spending limits, agent-driven spending can accumulate quickly and be difficult to attribute to specific cost owners.</p>
+<p><strong>What makes agent cost governance different:</strong></p>
+<ul>
+<li><strong>Actions minutes add up.</strong> Each agent session consumes GitHub Actions minutes for the duration of the agent's work. Monitor Actions usage to ensure agent workloads do not impact your CI/CD capacity.</li>
+<li><strong>Model selection amplifies cost.</strong> Different models have different <a href="https://docs.github.com/copilot/reference/copilot-billing/models-and-pricing">pricing</a>. Factor model choice into your cost governance.</li>
+</ul>
+<p>For detailed guidance on budget configuration, cost center allocation, user-level budgets, and cost attribution — see <a href="https://learn.github.com/well-architected/library/governance/recommendations/governing-agents/managing-ai-credits">Managing AI credits with FinOps principles</a>.</p>
+<div><div>
+<p>Note</p>
+</div>
+<div><p>Cost governance is part of AI governance. Predictable costs keep adoption sustainable. Revisit budgets quarterly as you scale usage or adopt new features.</p>
+</div>
+</div>
+<h2 id="additional-solution-details-and-trade-offs-to-consider">Additional solution details and trade-offs to consider</h2>
+<h3 id="enterprise-controlled-vs-organization-delegated-policies">Enterprise-controlled vs. organization-delegated policies</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Factor</th>
+<th>Enterprise-controlled</th>
+<th>Organization-delegated</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Consistency</td>
+<td>Uniform across all orgs</td>
+<td>May diverge between teams</td>
+</tr>
+<tr>
+<td>Flexibility</td>
+<td>Lower — orgs cannot expand beyond baseline</td>
+<td>Higher — orgs self-serve</td>
+</tr>
+<tr>
+<td>Admin overhead</td>
+<td>Central team manages all policy</td>
+<td>Distributed across org owners</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Trade-off:</strong> Enterprise control reduces flexibility for individual business units. In practice, many enterprises use a hybrid: enforce non-negotiable security policies at the enterprise level (audit logging, rulesets) while letting organizations opt in to models, agents, and features within those boundaries. This ensures no org can use an unapproved model or disable audit logging, but teams have autonomy on timing and usage.</p>
+<p>If you operate multiple independently governed business units (e.g., subsidiaries, acquired companies, or independent product lines), this hybrid approach is typically the right starting point.</p>
+<h3 id="automatic-vs-on-demand-code-review">Automatic vs. on-demand code review</h3>
+<p>Review quality depends heavily on custom instructions. Without instructions, reviews may be generic or noisy. Invest in curating review criteria (see section <a href="#code-review-agent">code review agent</a>) before scaling automatic reviews broadly.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Pros</th>
+<th>Cons</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Automatic on high-risk repos, on-demand elsewhere</strong></td>
+<td>Consistent coverage where it matters most; lower noise on low-risk repos</td>
+<td>Requires repo classification (e.g., custom properties) and maintenance</td>
+</tr>
+<tr>
+<td><strong>Automatic on all PRs</strong></td>
+<td>Uniform coverage; no repos slip through</td>
+<td>Can produce generic comments at scale if instructions are not present</td>
+</tr>
+<tr>
+<td><strong>On-demand only</strong></td>
+<td>Developers invoke when valuable; saves cost on non-value-adding reviews</td>
+<td>Relies on developers remembering to request reviews; high-risk changes may go unreviewed</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="seeking-further-assistance">Seeking further assistance</h2>
+<h3 id="github-support">GitHub Support</h3>
+<p>Visit the <a href="https://support.github.com/">GitHub Support Portal</a> for a comprehensive collection of articles, tutorials, and guides on using GitHub features and services.</p>
+<p>Can't find what you're looking for? You can contact GitHub Support by <a href="https://support.github.com/contact">opening a ticket</a>.</p>
+<h3 id="github-expert-services">GitHub Expert Services</h3>
+<p>GitHub's <a href="https://github.com/services">Expert Services Team</a> is here to help you architect, implement, and optimize a solution that meets your unique needs. <a href="https://github.com/services#services-contact">Contact us</a> to learn more about how we can help you.</p>
+<h3 id="github-partners">GitHub Partners</h3>
+<p>GitHub partners with the world's leading technology and service providers to help our customers achieve their end-to-end business objectives. Find a GitHub Partner that can help you with your specific needs <a href="https://portal.github.partners/#/page/directory">here</a>.</p>
+<h3 id="github-community">GitHub Community</h3>
+<p>Join the <a href="https://github.com/orgs/community/discussions?discussions_q=label%3A%22GitHub+Well-Architected%22">GitHub Community Forum</a> to ask questions, share knowledge, and connect with other GitHub users. It’s a great place to get advice and solutions from experienced users.</p>
+<h2 id="related-links">Related links</h2>
+<h3 id="github-documentation">GitHub Documentation</h3>
+<p>For more details about GitHub's features and services, check out <a href="https://docs.github.com/">GitHub Documentation</a>.</p>
+<h3 id="related-articles-in-this-framework">Related articles in this framework</h3>
+<ul>
+<li><a href="https://learn.github.com/well-architected/library/governance/recommendations/governing-agents/governance-policies-best-practices">GitHub Enterprise Policies &amp; Best Practices</a> — general platform security hardening checklist (rulesets, CODEOWNERS, commit signing, audit log streaming)</li>
+<li><a href="https://learn.github.com/well-architected/library/governance/recommendations/governing-agents/managing-repositories-at-scale/rulesets-best-practices">Rulesets Best Practices</a> — guidance on push vs. branch rulesets, file-path scoping, and CODEOWNERS integration</li>
+<li><a href="https://learn.github.com/well-architected/library/governance/application-security/checklist">Application Security Checklist</a> — foundational code security practices (CI checks, pull review, secret scanning) that agent governance builds on</li>
+<li><a href="https://learn.github.com/well-architected/library/governance/recommendations/governing-agents/managing-ai-credits">Managing AI credits with FinOps principles</a> — layered budget configuration, user-level budgets, cost attribution, and usage governance</li>
+</ul>
+<h3 id="external-resources">External resources</h3>
+<ul>
+<li><a href="https://docs.github.com/copilot/how-tos/administer-copilot/manage-for-enterprise/manage-enterprise-policies">Managing enterprise Copilot policies</a> — model access enforcement and capability toggles</li>
+<li><a href="https://docs.github.com/copilot/tutorials/roll-out-at-scale/govern-at-scale/establish-ai-managers">Establish AI managers</a> — delegating day-to-day agent management with custom roles</li>
+<li><a href="https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-repository-instructions">Adding repository custom instructions</a> — <code>.github/copilot-instructions.md</code> and path-specific instruction files</li>
+<li><a href="https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/add-custom-instructions/add-organization-instructions">Adding organization custom instructions</a> — baseline prompts for all users in an organization</li>
+<li><a href="https://docs.github.com/copilot/reference/custom-instructions-support">Support for different types of custom instructions</a> — which agent-specific instruction are supported in which environments</li>
+<li><a href="https://docs.github.com/copilot/how-tos/administer-copilot/manage-for-enterprise/manage-agents/enable-copilot-cloud-agent">Enabling Copilot cloud agent in your enterprise</a> — enable or disable the cloud agent and configure third-party agent defaults</li>
+<li><a href="https://docs.github.com/copilot/how-tos/administer-copilot/manage-for-enterprise/manage-agents/prepare-for-custom-agents">Preparing custom agents for your enterprise</a> — setting up <code>.github-private</code> and rolling out enterprise custom agents</li>
+<li><a href="https://github.com/github/awesome-copilot">github/awesome-copilot</a> — curated collection of custom instructions, agents, and Copilot configuration examples</li>
+<li><a href="https://docs.github.com/copilot/concepts/context/mcp">About MCP and Copilot</a> — conceptual overview of Model Context Protocol integration in GitHub Copilot</li>
+<li><a href="https://docs.github.com/copilot/how-tos/administer-copilot/manage-mcp-usage/configure-mcp-registry">Configure an MCP registry</a> — curating a discoverable set of pre-approved MCP servers</li>
+<li><a href="https://docs.github.com/copilot/how-tos/administer-copilot/manage-mcp-usage/restrict-based-on-registry">Restrict MCP server access to a custom registry</a> — registry-based restriction (public preview; managed settings is the recommended method)</li>
+<li><a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/concepts/enterprise/mcp-management">MCP server usage in your company</a> — comparison of managed-settings allowlists and registry-based restriction</li>
+<li><a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/administer-copilot/manage-mcp-usage/configure-enterprise-allowlist">Configuring an MCP server allowlist for your enterprise</a> — matching approved MCP server URLs or commands in managed settings</li>
+<li><a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/administer-copilot/manage-for-enterprise/use-managed-settings/get-started">Getting started with enterprise-managed settings</a> — centrally controlling Copilot client behavior, including managed permissions</li>
+<li><a href="https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/cloud-and-local-sandboxes">Cloud and local sandboxes for GitHub Copilot</a> — sandboxing agent activity locally or in the cloud</li>
+<li><a href="https://modelcontextprotocol.io/">Model Context Protocol specification</a> — protocol documentation for understanding MCP capabilities and security considerations</li>
+<li><a href="https://github.com/github/github-mcp-server/blob/main/docs/policies-and-governance.md">GitHub MCP Server Policies and Governance</a> — control mechanisms for the GitHub MCP server in third-party host applications</li>
+<li><a href="https://docs.github.com/copilot/concepts/agents/cloud-agent/about-cloud-agent">About Copilot cloud agent</a> — capabilities, built-in security protections, and operational model of the cloud agent</li>
+<li><a href="https://docs.github.com/copilot/concepts/agents/code-review">Copilot code review agent</a> — automatic and on-demand code review powered by Copilot</li>
+<li><a href="https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/customize-the-agent-environment">Configure the development environment</a> — configuring <code>copilot-setup-steps.yml</code> to standardize agent runtime environments</li>
+<li><a href="https://docs.github.com/copilot/concepts/agents/hooks">About hooks</a> — injecting shell commands at key points during agent execution</li>
+<li><a href="https://docs.github.com/copilot/how-tos/copilot-on-github/customize-copilot/customize-the-firewall">Customizing the agent firewall</a> — managing the agent network allowlist at org and repo level</li>
+<li><a href="https://docs.github.com/copilot/how-tos/use-copilot-agents/cloud-agent/configuring-agent-settings">Configuring agent settings</a> — enabling built-in code quality and security validation tools on agent changes</li>
+<li><a href="https://docs.github.com/copilot/how-tos/administer-copilot/manage-for-enterprise/manage-agents/monitor-agentic-activity">Monitoring agentic activity</a> — enterprise session monitoring UI for real-time agent oversight</li>
+<li><a href="https://docs.github.com/copilot/reference/enterprise-administrators/agentic-audit-log-events">Audit log events for agents</a> — reference for agent-specific audit log fields used for SIEM correlation and anomaly detection</li>
+<li><a href="https://docs.github.com/enterprise-cloud@latest/admin/monitoring-activity-in-your-enterprise/reviewing-audit-logs-for-your-enterprise/streaming-the-audit-log-for-your-enterprise">Streaming the audit log for your enterprise</a> — configuring audit log streaming to external SIEM platforms</li>
+<li><a href="https://docs.github.com/copilot/how-tos/manage-and-track-spending">Manage and monitor spending for GitHub Copilot</a> — tracking Copilot usage, AI credit consumption, and company spending</li>
+</ul>
+</div>
+<div>
+<h1 id="toc-header">On this page</h1>
+<ul id="toc-body">
+<li>
+<a href="#scenario-overview">Scenario overview</a></li>
+<li>
+<a href="#key-design-strategies-and-checklist">Key design strategies and checklist</a><ul>
+<li>
+<a href="#quick-checklist">Quick checklist</a><ul>
+<li>
+<a href="#1-policy--governance">1. Policy &amp; governance</a></li>
+<li>
+<a href="#2-agent-setup--standardization">2. Agent setup &amp; standardization</a></li>
+<li>
+<a href="#3-security-controls--review-gates">3. Security controls &amp; review gates</a></li>
+<li>
+<a href="#4-observability--audit">4. Observability &amp; audit</a></li>
+<li>
+<a href="#5-cost-management">5. Cost management</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<a href="#assumptions-and-preconditions">Assumptions and preconditions</a></li>
+<li>
+<a href="#recommended-implementation">Recommended implementation</a><ul>
+<li>
+<a href="#1-configure-enterprise-level-copilot-agent-and-mcp-policies">1. Configure enterprise-level Copilot, agent, and MCP policies</a><ul>
+<li>
+<a href="#agents--copilot-cloud-agenthttpsdocsgithubcomcopilothow-tosadminister-copilotmanage-for-enterprisemanage-agentsenable-copilot-cloud-agent">Agents → Copilot cloud agent</a></li>
+<li>
+<a href="#copilot--policieshttpsdocsgithubcomcopilothow-tosadminister-copilotmanage-for-enterprisemanage-enterprise-policies">Copilot → Policies</a></li>
+<li>
+<a href="#mcp">MCP</a></li>
+<li>
+<a href="#enterprise-managed-settings">Enterprise managed settings</a></li>
+</ul>
+</li>
+<li>
+<a href="#2-layer-agentic-configurations">2. Layer agentic configurations</a><ul>
+<li>
+<a href="#repository-custom-instructions">Repository custom instructions</a></li>
+<li>
+<a href="#organization-custom-instructions">Organization custom instructions</a></li>
+<li>
+<a href="#enterprise-custom-agents">Enterprise custom agents</a></li>
+<li>
+<a href="#mcp-server-governance">MCP server governance</a></li>
+<li>
+<a href="#agent-environment-standardization">Agent environment standardization</a></li>
+<li>
+<a href="#use-ephemeral-runners-for-agent-execution">Use ephemeral runners for agent execution</a></li>
+<li>
+<a href="#sandbox-agent-activity">Sandbox agent activity</a></li>
+</ul>
+</li>
+<li>
+<a href="#3-enforce-security-controls-and-human-review-gates">3. Enforce security controls and human review gates</a><ul>
+<li>
+<a href="#cloud-agent">Cloud agent</a></li>
+<li>
+<a href="#code-review-agent">Code review agent</a></li>
+<li>
+<a href="#apply-the-same-gates-to-agent-pull-requests">Apply the same gates to agent pull requests</a></li>
+<li>
+<a href="#bring-security-review-into-agent-workflows">Bring security review into agent workflows</a></li>
+<li>
+<a href="#protect-agentic-primitive-files-with-rulesets">Protect agentic primitive files with rulesets</a></li>
+</ul>
+</li>
+<li>
+<a href="#4-build-agent-observability-and-audit-pipeline">4. Build agent observability and audit pipeline</a><ul>
+<li>
+<a href="#audit-log-streaming-for-retention-correlation-and-anomaly-detection">Audit log streaming: for retention, correlation, and anomaly detection</a></li>
+<li>
+<a href="#session-monitoring-for-debugging-and-oversight">Session monitoring: for debugging and oversight</a></li>
+</ul>
+</li>
+<li>
+<a href="#5-manage-agent-related-costs">5. Manage agent-related costs</a></li>
+</ul>
+</li>
+<li>
+<a href="#additional-solution-details-and-trade-offs-to-consider">Additional solution details and trade-offs to consider</a><ul>
+<li>
+<a href="#enterprise-controlled-vs-organization-delegated-policies">Enterprise-controlled vs. organization-delegated policies</a></li>
+<li>
+<a href="#automatic-vs-on-demand-code-review">Automatic vs. on-demand code review</a></li>
+</ul>
+</li>
+<li>
+<a href="#seeking-further-assistance">Seeking further assistance</a><ul>
+<li>
+<a href="#github-support">GitHub Support</a></li>
+<li>
+<a href="#github-expert-services">GitHub Expert Services</a></li>
+<li>
+<a href="#github-partners">GitHub Partners</a></li>
+<li>
+<a href="#github-community">GitHub Community</a></li>
+</ul>
+</li>
+<li>
+<a href="#related-links">Related links</a><ul>
+<li>
+<a href="#github-documentation">GitHub Documentation</a></li>
+<li>
+<a href="#related-articles-in-this-framework">Related articles in this framework</a></li>
+<li>
+<a href="#external-resources">External resources</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div></div></article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

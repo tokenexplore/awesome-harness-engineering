@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>核对旧版 MCP 的 Streamable HTTP 传输约定 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>核对旧版 MCP 的 Streamable HTTP 传输约定</h1><p lang="en" class="original-title">Transports - Model Context Protocol</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/mcp-streamable-http-transport/source.html" class="btn">阅读本地原文</a><a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/transports">打开发布者原文</a></div></header><p class="status">版本说明　2025-11-25 版 MCP 传输规范</p><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">按旧版 Streamable HTTP 读连接行为</a></li><li><a href="#section-3">将网络来源和会话版本纳入兼容测试</a></li><li><a href="#section-4">迁移前固定双方版本</a></li><li><a href="#section-5">请求、通知和断线的结果对照</a></li><li><a href="#section-6">把协议的小要求做成可测表格</a></li><li><a href="#section-7">结论与取舍</a></li><li><a href="#section-8">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>2025-11-25 版定义 stdin/stdout 的 stdio 传输和 HTTP POST、可选 GET 流。规范还讨论会话 ID、重连和协议版本。</p></div>
+<section class="section"><h2 id="section-2">按旧版 Streamable HTTP 读连接行为</h2><p>2025-11-25 版定义 stdio 使用输入输出 JSON-RPC，HTTP 使用 POST 提交消息，GET 可打开服务器事件流。根据响应类型客户端处理普通 JSON 或 SSE，并可按旧版会话标识保持上下文。服务器可从重连请求在适用情况下恢复事件。</p>
+</section>
+<section class="section"><h2 id="section-3">将网络来源和会话版本纳入兼容测试</h2><p>服务器验证 Origin，配置适当鉴权和连接生命周期。客户端遵循版本头及连接终止规则。初始化、可选会话、丢失连接及授权过期都需覆盖，把协议错误与业务调用错误分别报告。旧客户端兼容含历史 HTTP+SSE 设计。</p>
+</section>
+<section class="section"><h2 id="section-4">迁移前固定双方版本</h2><p>这个入口为版本化历史规范。现有服务先检查使用的 SDK、网关和反向代理，测试授权、SSE 重连以及处理非预期状态码。新版协议有不同会话语义，比较变更后逐步切换；不要把此页作为发布后所有版本统一说明。</p>
+</section>
+<section class="section"><h2 id="section-5">请求、通知和断线的结果对照</h2><p>对带 ID 的 JSON-RPC 请求，客户端支持 application/json 和 text/event-stream 两种响应。对服务端接受的通知或响应，HTTP 202 不带响应体。可选的 GET 用来开启服务器事件流，服务端若不提供则返回 405。断线本身不等于取消任务，需要显式发送协议取消通知。服务若支持重送，可按事件 ID 从已知位置恢复，应用仍要核对原事务的实际结果。</p>
+</section>
+<section class="section"><h2 id="section-6">把协议的小要求做成可测表格</h2><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>观察点</th>
+<th>2025-11-25 版含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>stdout</td>
+<td>stdio 服务器只写有效 MCP 消息；日志写 stderr。</td>
+</tr>
+<tr>
+<td>Accept</td>
+<td>POST 声明支持 JSON 及 SSE，因为请求可能获得任一响应形态。</td>
+</tr>
+<tr>
+<td>Origin</td>
+<td>若传入非法 Origin，服务端返回 403。</td>
+</tr>
+<tr>
+<td>会话</td>
+<td>适用时保留服务器会话 ID 与协议版本头；收到会话失效信号按版本重新建立。</td>
+</tr>
+<tr>
+<td>恢复</td>
+<td>始终区分重新监听、重新发业务请求和取消任务。</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="section"><h2 id="section-7">结论与取舍</h2><p>HTTP 服务器需要校验 Origin 并配置认证。协议版本会改变会话与请求头语义。</p></section>
+<section class="exercise"><h2 id="section-8">动手练习</h2><p>现有系统仍用该版本时按文档维护。新项目从当前版本规范核对兼容性，避免把旧会话语义带入新版。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Best Claude Skills for UI/UX and Frontend Design: 8 Tested, Hallmark Skill Included | AgentCraft · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/06-verification-and-evals/claude-design-skills-tested.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Best Claude Skills for UI/UX and Frontend Design: 8 Tested, Hallmark Skill Included | AgentCraft</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/06-verification-and-evals/claude-design-skills-tested.html" class="btn">返回中文详读</a><a href="https://agentcraft.dev/en/blog/claude-design-skills-tested/">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"> <article> <p><a href="https://agentcraft.dev/en/blog/">Blog</a> · 2026-10-30</p> <h1>Best Claude Skills for UI/UX and Frontend Design: 8 Tested, Hallmark Skill and frontend-design Plugin Included</h1> <p>The best Claude skills for UI/UX, website and frontend design, tested: 8 skills including the hallmark skill, the frontend-design plugin for Claude Code and taste-skill built the same two pages. Two changed them most.</p> <div> <h2 id="summary">Summary</h2>
+<p>Installing skills in Claude Code is getting popular. Design skills are especially popular: the top few on the leaderboard have hundreds of thousands of installs each.</p>
+<p>I was curious. Once you install one, how different does the page actually get?</p>
+<p>So I ran a test. I took the 8 most installed design skills, asked Claude to build the same web page with each one, and added a run with no skill at all as the control.</p>
+<p>Want to guess the result?</p>
+<p>Three of the skills produced pages that look almost the same as the control. One of them has 424,000 installs.</p>
+<p>My advice: if you install only one, make it Anthropic’s own <strong>frontend-design</strong>, or <strong>taste-skill</strong>. The reason is simple. On both briefs, they were the only two whose pages clearly moved away from the no-skill version every time.</p>
+<p>Round two puts Impeccable, Emil Kowalski’s skill and Vercel’s Web Design Guidelines on one landing page and measures accessibility and motion: <a href="https://agentcraft.dev/en/blog/impeccable-emil-web-design-guidelines-2026-11/">Impeccable, Emil Kowalski and Web Design Guidelines compared</a>.</p>
+<p>The eight skills, with the repo stars on November 15, 2026 and the command that installs each into Claude Code:</p>
+<div class="table-wrap"><table><thead><tr><th>Skill</th><th>GitHub</th><th>Stars</th><th>Install</th></tr></thead><tbody><tr><td>frontend-design</td><td><a href="https://github.com/anthropics/skills">anthropics/skills</a></td><td>194,788</td><td><code>npx skills add anthropics/skills --skill frontend-design</code></td></tr><tr><td>taste-skill</td><td><a href="https://github.com/Leonxlnx/taste-skill">Leonxlnx/taste-skill</a></td><td>115,784</td><td><code>npx skills add Leonxlnx/taste-skill --skill design-taste-frontend</code></td></tr><tr><td>ui-ux-pro-max</td><td><a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill">nextlevelbuilder/ui-ux-pro-max-skill</a></td><td>149,640</td><td><code>npx skills add nextlevelbuilder/ui-ux-pro-max-skill --skill ui-ux-pro-max</code></td></tr><tr><td>emil-design-eng</td><td><a href="https://github.com/emilkowalski/skills">emilkowalski/skills</a></td><td>57,013</td><td><code>npx skills add emilkowalski/skills --skill emil-design-eng</code></td></tr><tr><td>impeccable</td><td><a href="https://github.com/pbakaus/impeccable">pbakaus/impeccable</a></td><td>110,374</td><td><code>npx skills add pbakaus/impeccable --skill impeccable</code></td></tr><tr><td>hallmark</td><td><a href="https://github.com/Nutlope/hallmark">Nutlope/hallmark</a></td><td>55,163</td><td><code>npx skills add Nutlope/hallmark --skill hallmark</code></td></tr><tr><td>make-interfaces-feel-better</td><td><a href="https://github.com/jakubkrehel/make-interfaces-feel-better">jakubkrehel/make-interfaces-feel-better</a></td><td>4,015</td><td><code>npx skills add jakubkrehel/make-interfaces-feel-better --skill make-interfaces-feel-better</code></td></tr><tr><td>frontend-ui-engineering</td><td><a href="https://github.com/addyosmani/agent-skills">addyosmani/agent-skills</a></td><td>117,681</td><td><code>npx skills add addyosmani/agent-skills --skill frontend-ui-engineering</code></td></tr></tbody></table></div>
+<p>Each skill is a folder with a SKILL.md file; the command copies it to <code>.claude/skills/</code>, where Claude Code loads it when a task matches.</p>
+<h2 id="how-we-tested">How we tested</h2>
+<p>All 8 skills come from the skills.sh all-time install leaderboard, and each one designs a whole page. I left out animation helpers and component libraries, because they do a different job.</p>
+<p>There were two briefs.</p>
+<ol>
+<li><strong>A landing page</strong> for Tidewater, a surf forecast app: hero, three features, three steps, pricing, FAQ and footer.</li>
+<li><strong>A portfolio</strong> for Mira Okafor, a ceramic artist in Lisbon: introduction, a grid of eight works with a detail view, a process statement, exhibitions, and a commission form.</li>
+</ol>
+<p>Every run followed the same rules.</p>
+<ul>
+<li>The model was Claude Haiku, run with <code>claude -p</code>. The whole test cost about $0.90.</li>
+<li>Each run had its own empty folder, with only the skill under test in <code>.claude/skills/</code>.</li>
+<li>Claude could read and write files, and nothing else: no shell, no web. These are instructions written by strangers, and I did not want them running commands on my machine.</li>
+<li>The output was one <code>index.html</code>, with no external images or fonts.</li>
+<li>The control run had no skill and the same brief.</li>
+</ul>
+<p>There is a question people often skip here: how do you know the skill was actually used?</p>
+<p>I kept a full log of every run and checked which files Claude read. Every skill run read its own <code>SKILL.md</code>, and most also read the reference files it points to. The control read nothing. All nine runs also built the portfolio’s detail view and form. So the differences below are about design, with the features held equal.</p>
+<h2 id="results">Results</h2>
+<p>The landing page first: what Claude Code built with each frontend design skill. Desktop, first screen, one run each.</p>
+<p><img alt="Nine landing pages Claude Code built from one surf app brief: eight Claude design skills, including frontend-design, taste-skill and impeccable, plus a control run with Claude Code alone" loading="lazy" src="https://agentcraft.dev/images/tests/claude-design-skills/landing-hero.webp"/></p>
+<p>Then the portfolio, from the second brief.</p>
+<p><img alt="Nine ceramic artist portfolios Claude Code built from one brief, one per Claude design skill plus a control run with Claude Code alone" loading="lazy" src="../media/c421f57ff0f88ee4aa.webp"/></p>
+<p>And the landing page at phone width.</p>
+<p><img alt="The nine Claude Code landing pages at phone width, 390 pixels" loading="lazy" src="https://agentcraft.dev/images/tests/claude-design-skills/landing-mobile.webp"/></p>
+<p>Here is what each skill did. Installs are from skills.sh on October 30, 2026; cost is the Haiku bill for one run of each brief.</p>
+<div class="table-wrap"><table><thead><tr><th>Skill</th><th>Installs</th><th>Cost in USD (landing / portfolio)</th><th>What changed</th></tr></thead><tbody><tr><td>No skill (control)</td><td></td><td>0.02 / 0.02</td><td>A competent default: phone mockup hero, soft gradients, cream and serif for the portfolio</td></tr><tr><td>frontend-design (Anthropic)</td><td>1.05M</td><td>0.03 / 0.04</td><td>A tide chart instead of a phone in the hero, serif type, a dark kiln section in the portfolio. Distinct both times</td></tr><tr><td>taste-skill</td><td>702k</td><td>0.04 / 0.09</td><td>The boldest layouts: huge type, editorial grids, works shown at different sizes. Read four reference files</td></tr><tr><td>ui-ux-pro-max</td><td>424k</td><td>0.03 / 0.03</td><td>Close to the control both times, down to a phone mockup with a conditions score in the hero</td></tr><tr><td>emil-design-eng</td><td>400k</td><td>0.02 / 0.03</td><td>Warmer palette and an italic accent; layout much like the control</td></tr><tr><td>impeccable</td><td>372k</td><td>0.07 / 0.04</td><td>Dark navy and yellow on the landing page, a calm sculptural vessel on the portfolio</td></tr><tr><td>hallmark</td><td>79k</td><td>0.25 / 0.07</td><td>Water texture and a tide timetable; a cool gray palette on the portfolio. Read 15 files on the first brief</td></tr><tr><td>make-interfaces-feel-better</td><td>74k</td><td>0.03 / 0.04</td><td>Polished details on a layout close to the control</td></tr><tr><td>frontend-ui-engineering</td><td>71k</td><td>0.02 / 0.04</td><td>The landing hero chart rendered as black blobs; the portfolio was fine and close to the control</td></tr></tbody></table></div>
+<p>What do you make of this table?</p>
+<p>I noticed one pattern. The skills that ship reference files, such as taste-skill, impeccable and hallmark, read those files and moved further from the default. The skills that are a single page of principles mostly polished what Haiku would have made anyway.</p>
+<h2 id="our-picks">Our picks</h2>
+<p>The short version: frontend-design for a steady change, taste-skill for a bolder look.</p>
+<h2 id="best-claude-skills-for-uiux-design">Best Claude skills for UI/UX design</h2>
+<p>Here is what I would pick for each UI/UX job, based on the two briefs above.</p>
+<div class="table-wrap"><table><thead><tr><th>UI/UX job</th><th>Pick</th><th>Why, from this test</th></tr></thead><tbody><tr><td>A new website or landing page</td><td>frontend-design</td><td>The steadiest change on both briefs; short and cheap to load</td></tr><tr><td>A strong visual point of view</td><td>taste-skill or impeccable</td><td>The biggest type and most editorial layouts; review them before you ship</td></tr><tr><td>A look nobody else has</td><td>hallmark</td><td>The most original textures; the first brief cost $0.25, several times the others</td></tr><tr><td>Polishing an existing interface</td><td>make-interfaces-feel-better or emil-design-eng</td><td>Finer details on a layout close to the default</td></tr><tr><td>UX rules: accessibility, touch targets, forms</td><td>ui-ux-pro-max, with Python allowed</td><td>See below</td></tr></tbody></table></div>
+<h3 id="ui-ux-pro-max-when-it-helps">ui-ux-pro-max: when it helps</h3>
+<p>ui-ux-pro-max is the skill most people find when they search for a UI/UX skill. Its repo had 156,000 stars on November 30, 2026, and the skill ships a searchable library stored as CSV files: 80 styles, 194 product palettes, 74 font pairings and 141 UX guidelines.</p>
+<p>In this test it changed the page the least. One likely reason is how it works. For a new page, its main step runs <code>python scripts/search.py "&lt;product&gt; &lt;keywords&gt;" --design-system</code> to pick a style, palette and fonts from that library. Our runs gave Claude file access only, with the shell turned off, so that step was blocked and Claude worked from the rules in SKILL.md alone.</p>
+<p>My take:</p>
+<ul>
+<li><strong>If Claude may run Python</strong>, ui-ux-pro-max is worth a try, especially for UX checks: contrast, focus states, 44 px touch targets, form labels and mobile layout. Its own priority table puts accessibility first.</li>
+<li><strong>If you want a page that moves away from the default look</strong>, start with frontend-design or taste-skill.</li>
+<li><strong>Treat its search results as suggestions</strong> and check the page yourself. This test measured visual change; the UX checks it promises sat outside what we compared.</li>
+</ul>
+<pre><code><span><span>npx</span><span> skills</span><span> add</span><span> nextlevelbuilder/ui-ux-pro-max-skill</span><span> --skill</span><span> ui-ux-pro-max</span></span></code></pre>
+<p>Accessibility and motion, measured on one landing page, are in <a href="https://agentcraft.dev/en/blog/impeccable-emil-web-design-guidelines-2026-11/">round two</a>.</p>
+<p>Installing takes one command, for example:</p>
+<pre><code><span><span>npx</span><span> skills</span><span> add</span><span> anthropics/skills</span><span> --skill</span><span> frontend-design</span></span></code></pre>
+<p>More design skills, with install commands, are in our <a href="https://agentcraft.dev/en/skills/content/">Claude Code skills directory</a>.</p>
+<h2 id="the-hallmark-skill-what-it-does-and-how-it-did-here">The hallmark skill: what it does and how it did here</h2>
+<p>Hallmark is a design skill made by Together AI and published as <a href="https://github.com/Nutlope/hallmark">Nutlope/hallmark</a>, with 67,680 stars and an MIT license on December 6, 2026. Its site is <a href="https://www.usehallmark.com">usehallmark.com</a>. It works in Claude Code, Codex, Cursor and OpenCode. Version 2 landed on October 22, 2026, and the theme catalog grew from 48 to fifty on October 27, which is why some listings still say 48 themes.</p>
+<p>A hallmark build runs in four steps, according to its README:</p>
+<ol>
+<li>It reads your project’s fonts, palette and framework, then asks once for real material such as photos, screenshots and numbers.</li>
+<li>A script deals three themes that fit the prompt. Each theme is one file of at most 8 KB that describes a material: paper, type, color, surfaces and texture.</li>
+<li>It builds the hero alone and reviews it before the rest of the page exists.</li>
+<li><code>sloplint.mjs --render</code> checks the page at eight widths for machine-made tells, such as a small label above every heading or one colored word in a headline. A subagent with fresh context then reviews it.</li>
+</ol>
+<p>Install it for every project:</p>
+<pre><code><span><span>npx skills add nutlope/hallmark -g</span></span></code></pre>
+<p>Then type <code>/hallmark</code> and your prompt in Claude Code. <code>/hallmark redesign &lt;path&gt;</code> rebuilds an existing page and keeps its content and wiring; <code>/hallmark audit &lt;path&gt;</code> only reports. The browser checks also need <code>npm i -g puppeteer-core</code> and Chrome. It also installs as a plugin with <code>/plugin marketplace add nutlope/hallmark</code> and <code>/plugin install hallmark@hallmark</code>.</p>
+<p>In our test, hallmark made the most original pages: a water texture and a tide timetable for the surf app, a cool gray palette for the portfolio. It was also the most expensive. It read 15 files on the first brief, and that page cost $0.25 with Haiku, against $0.02 for the control. Our runs allowed file reads and writes only, so its sloplint script and browser review stayed off. A run with a shell would add those checks, and their cost.</p>
+<h2 id="the-frontend-design-plugin-for-claude-code">The frontend-design plugin for Claude Code</h2>
+<p>The frontend-design plugin is Anthropic’s official Claude Code plugin for frontend design, version 1.1.1 in the <a href="https://github.com/anthropics/claude-plugins-official/tree/main/plugins/frontend-design">claude-plugins-official</a> marketplace. It holds one skill, and that SKILL.md is byte for byte the frontend-design skill in <a href="https://github.com/anthropics/skills/tree/main/skills/frontend-design">anthropics/skills</a> that we tested above, checked on December 1, 2026. About 1,500 words of guidance on picking a clear aesthetic direction, type, color and motion, which Claude loads for frontend work.</p>
+<p>Install it from inside Claude Code:</p>
+<pre><code><span><span>/plugin install frontend-design@claude-plugins-official</span></span></code></pre>
+<p>On a setup that lacks the official marketplace, add it first with <code>/plugin marketplace add anthropics/claude-plugins-official</code>. The skills CLI route, <code>npx skills add anthropics/skills --skill frontend-design</code>, installs the same file. The plugin route updates through <code>/plugin</code>, the skills route works in other agents too.</p>
+<p>Then ask for a page as usual, such as a dashboard for a music app or a landing page for a security startup, the examples its README gives. In our test it moved both pages away from the default look every time, at $0.03 to $0.04 per page with Haiku.</p>
+<h2 id="what-to-ignore">What to ignore</h2>
+<p>The lesson I took from this test: when you choose a design skill, take three things lightly.</p>
+<ol>
+<li><strong>Install counts.</strong> ui-ux-pro-max has 424,000 installs and changed the least in this test, with the shell turned off. Installs tell you how many people tried a skill, and say nothing about what it does to your page.</li>
+<li><strong>Length.</strong> frontend-design gave the steadiest results here, and it is one of the shortest.</li>
+<li><strong>A single screenshot.</strong> Each skill ran once per brief, so luck plays a part. Before you settle on one, run your own brief.</li>
+</ol>
+<h2 id="limitations">Limitations</h2>
+<p>To keep the cost down, the test used Haiku. A larger model may follow these skills more closely. Each skill ran once per brief, and design quality is a judgment call, so I describe what changed instead of scoring it. The skills were fetched from GitHub on October 30, 2026 and may have changed since.</p>
+<h2 id="reproduce-it">Reproduce it</h2>
+<p>It is simple. Copy a skill folder into <code>.claude/skills/</code> of an empty project, give Claude the same brief with and without it, and put the two pages side by side.</p>
+<p>Which skill changes your own work the most?</p>
+<h2 id="faq">FAQ</h2>
+<h3 id="what-are-the-best-claude-skills-for-uiux-design">What are the best Claude skills for UI/UX design?</h3>
+<p>frontend-design for a steady change on any website or landing page, and taste-skill for a bolder look. In this test they were the only two that moved both pages away from the no-skill run every time; three of the eight stayed close to it.</p>
+<h3 id="is-ui-ux-pro-max-worth-installing">Is ui-ux-pro-max worth installing?</h3>
+<p>It is worth a try when Claude may run Python, because its design system step is a script. With the shell turned off it stayed closest to the control of all eight. For visual change alone, frontend-design did more.</p>
+<h3 id="what-is-the-best-claude-code-skill-for-website-design">What is the best Claude Code skill for website design?</h3>
+<p>frontend-design. It moved both the landing page and the portfolio away from the default, for example a tide chart in place of the usual phone mockup, and cost $0.03 to $0.04 per page with Haiku.</p>
+<h3 id="how-do-i-install-a-claude-skill-for-uiux-design">How do I install a Claude skill for UI/UX design?</h3>
+<p>Run <code>npx skills add &lt;repo&gt; --skill &lt;name&gt;</code> in your project. The skill is copied to <code>.claude/skills/</code>, and Claude Code loads it when a task matches. To confirm it was used, check that the session read its SKILL.md.</p>
+<h3 id="how-do-i-install-the-frontend-design-plugin-in-claude-code">How do I install the frontend-design plugin in Claude Code?</h3>
+<p>Run <code>/plugin install frontend-design@claude-plugins-official</code> inside Claude Code. If the official marketplace is missing, add it first with <code>/plugin marketplace add anthropics/claude-plugins-official</code>.</p>
+<h3 id="is-the-frontend-design-plugin-the-same-as-the-frontend-design-skill">Is the frontend-design plugin the same as the frontend-design skill?</h3>
+<p>Yes. The plugin wraps one skill, and its SKILL.md matches the frontend-design skill in anthropics/skills byte for byte. Pick the plugin to update through <code>/plugin</code>, or the skills CLI to use it in other agents as well.</p>
+<h3 id="what-does-the-frontend-design-plugin-do">What does the frontend-design plugin do?</h3>
+<p>It gives Claude design guidance for frontend work: commit to one clear aesthetic direction, then choose type, color, layout and motion to fit it. In our test it replaced the usual phone mockup in a surf app hero with a tide chart and gave a pottery portfolio serif type and a dark kiln section.</p>
+<h3 id="what-is-the-hallmark-skill">What is the hallmark skill?</h3>
+<p>Hallmark is an MIT-licensed design skill by Together AI for Claude Code, Codex, Cursor and OpenCode, published as Nutlope/hallmark. It picks one of fifty material themes for your page, builds the hero first, then lints the page for machine-made tells and has a fresh subagent review it. In our test it made the most original pages of the eight skills.</p>
+<h3 id="is-hallmark-free">Is hallmark free?</h3>
+<p>Yes. The skill is MIT licensed and installs with <code>npx skills add nutlope/hallmark -g</code>. What you pay for is model use: it reads many reference files, and its first page cost $0.25 with Haiku in our test, the most of the eight skills.</p>
+<h3 id="hallmark-vs-impeccable-which-should-i-use">Hallmark vs impeccable: which should I use?</h3>
+<p>Pick impeccable for a strong look at a lower cost: dark navy and yellow on our landing page, $0.07 and $0.04 per page. Pick hallmark for a look of its own: water texture and a tide timetable, at $0.25 and $0.07. Both read their reference files and moved further from the default than single page skills.</p>
+<h3 id="how-do-i-install-hallmark-in-claude-code">How do I install hallmark in Claude Code?</h3>
+<p>Run <code>npx skills add nutlope/hallmark -g</code> for every project, or drop <code>-g</code> for the current one. Node 18 or later is needed, plus <code>npm i -g puppeteer-core</code> and Chrome for its browser checks. Then type <code>/hallmark</code> with your prompt, or describe a new page and let Claude pick it up.</p> <h2>Sources</h2> <ol> <li> <a href="https://github.com/anthropics/skills/tree/main/skills/frontend-design">anthropics/skills: frontend-design</a> <span> · official</span> </li><li> <a href="https://www.skills.sh/">skills.sh all-time install leaderboard</a> <span> · official</span> </li><li> <a href="https://github.com/Leonxlnx/taste-skill">Leonxlnx/taste-skill</a> <span> · blog</span> </li><li> <a href="https://github.com/pbakaus/impeccable">pbakaus/impeccable</a> <span> · blog</span> </li><li> <a href="https://github.com/nutlope/hallmark">nutlope/hallmark</a> <span> · blog</span> </li> </ol> </div> </article> </article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

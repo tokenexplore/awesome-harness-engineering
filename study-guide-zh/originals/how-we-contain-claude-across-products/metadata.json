@@ -1,0 +1,24 @@
+{
+  "id": "how-we-contain-claude-across-products",
+  "source_id": "655",
+  "title": "How we contain Claude across products",
+  "indexed_title": "How we contain Claude across products",
+  "source_url": "https://www.anthropic.com/engineering/how-we-contain-claude",
+  "read_url": "https://www.anthropic.com/research/how-we-contain-claude",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-05-25",
+  "note": "05-permissions-and-oversight/how-we-contain-claude-across-products.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://assets.claude.com/5fae1ecca4cd8aaefb9ac949348e96967f9a5100.png?w=2560&q=70&fm=webp&fit=max",
+      "alt": "模型、执行环境与能力三层",
+      "file": "8e4e4e81f1b0ba7ed4.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 27700
+}

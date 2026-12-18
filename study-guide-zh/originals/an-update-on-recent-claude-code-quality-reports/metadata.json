@@ -1,0 +1,24 @@
+{
+  "id": "an-update-on-recent-claude-code-quality-reports",
+  "source_id": "92",
+  "title": "An update on Claude Code quality reports",
+  "indexed_title": "An Update on Recent Claude Code Quality Reports",
+  "source_url": "https://www.anthropic.com/engineering/april-23-postmortem",
+  "read_url": "https://www.anthropic.com/research/april-23-postmortem",
+  "module": "07-tracing-and-debugging",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-04-23",
+  "note": "07-tracing-and-debugging/an-update-on-recent-claude-code-quality-reports.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://assets.claude.com/979ebec0e54a82a8f600a55225e60e4866be506f.png?w=2560&q=70&fm=webp&fit=max",
+      "alt": "质量问题复盘原图",
+      "file": "6ab179c9c1240ef1d3.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 10381
+}

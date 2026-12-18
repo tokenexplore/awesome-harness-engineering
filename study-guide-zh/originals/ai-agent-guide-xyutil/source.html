@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI Agent Guide · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/01-foundations/ai-agent-guide-xyutil.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>AI Agent Guide</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/01-foundations/ai-agent-guide-xyutil.html" class="btn">返回中文详读</a><a href="https://www.xyutil.com/ai-agent-guide/en/">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<div><span>THE AI AGENT FIELD GUIDE</span><span>CONCEPTS / DIAGRAMS / PRACTICE <span></span> VOL. 01</span></div>
+<section>
+<div>
+<div><span></span> For anyone curious about AI agents</div>
+<h1 id="hero-title">From talking<br/>to <span>doing.</span></h1>
+<p>How does a language model become an agent?<br/>Follow the path from next-token prediction to tools, memory and sustained action.</p>
+<a href="#model">Start exploring <span>GO</span></a>
+<div><span>10 core chapters</span><span>2 extensions</span><span>No AI background required</span></div>
+</div>
+<div>
+<div></div>
+<div><span>CTX</span><div><strong>Context</strong><small>WORKING INPUT</small></div></div>
+<div><span>API</span><div><strong>Tools</strong><small>ACTIONS</small></div></div>
+<div><span>MEM</span><div><strong>Memory</strong><small>RECALL</small></div></div>
+<div><span>LOOP</span><div><strong>Feedback</strong><small>RESULTS</small></div></div>
+<div><span>AI</span><strong>Model</strong><small>REASONING CORE</small></div>
+<div><span></span> Connect capability to action</div>
+</div>
+</section>
+<div><span>NOTE</span><p><strong>One idea to remember</strong>An agent works toward a goal, observes results, chooses the next step and keeps acting until it reaches a valid stopping condition.</p><span>IDEA / 001</span></div>
+<div><span>The path through this guide</span><div><b>Conversation</b><i>-&gt;</i><b>Tools</b><i>-&gt;</i><b>Action loop</b><i>-&gt;</i><b>Reusable experience</b></div></div>
+<section id="model">
+<div><span>01</span> THE STARTING POINT</div>
+<h2 id="model-title">Start with a model that can continue a conversation.</h2>
+<p>A model generates tokens from context. An application turns that ability into a structured conversation.</p>
+<div><p>A generative language model predicts the next token from the input and the text already generated. Tokens may be whole words, parts of words, punctuation or characters. The simple prediction objective can produce complex behavior because training captures broad patterns in language, code and other data.</p><p>Chat applications arrange messages by role. System or developer messages define application instructions, user messages contain requests, assistant messages contain prior model output, and tool messages carry results from external actions. The exact roles and precedence depend on the model API.</p></div>
+<div class="table-wrap"><table><caption>Common message roles</caption><thead><tr><th>Role</th><th>Purpose</th></tr></thead><tbody><tr><td>system</td><td>Platform-level identity and global rules.</td></tr><tr><td>developer</td><td>Application behavior and output constraints when supported.</td></tr><tr><td>user</td><td>The current request and supporting material.</td></tr><tr><td>assistant</td><td>Responses and tool calls produced by the model.</td></tr><tr><td>tool</td><td>Results returned by an external function or service.</td></tr></tbody></table></div>
+<h3 id="context-window">Context is working memory, not unlimited storage</h3>
+<p>Every instruction, message, tool definition and tool result consumes context. When history grows, the application must remove, summarize or retrieve information selectively. The following simulation uses illustrative units rather than a real model limit.</p>
+<div>
+<div><span>Interactive context window</span><span>Illustrative capacity</span></div>
+<div><strong id="context-usage">42<span> / 100 units</span></strong><span id="context-status">Context space available</span></div>
+<div id="context-bar"><span></span><span id="context-history"></span></div>
+<div><span>Fixed instructions</span><span>Conversation history</span><span>Free space</span></div>
+<div>Add a turnCompress historyReset</div>
+<p id="compression-note">The history is now represented by a shorter summary. Important details may need to be retrieved again.</p>
+<p id="context-feedback">Add a turn to see how history consumes the context window. These numbers are illustrative.</p>
+</div>
+<div><span>Key point</span><p>A model only sees what the application places in the current request. Memory systems work by selecting useful information and putting it back into context.</p></div>
+</section>
+<section id="tools">
+<div><span>02</span> FROM WORDS TO ACTIONS</div>
+<h2 id="tools-title">Tools let a model affect and inspect the outside world.</h2>
+<p>The model proposes a structured call. The host validates and executes it, then returns the result.</p>
+<div><p>A tool definition normally contains a name, a description and an input schema. The model does not execute the function itself. It emits a tool call, and the host program decides whether the call is allowed, validates its arguments, performs the operation and records the result.</p></div>
+<div><div><span>Tool calling flow</span><span>Host-controlled execution</span></div><div><div><strong>User goal</strong><small>What should happen?</small></div><span>-&gt;</span><div><strong>Model call</strong><small>Tool name and arguments</small></div><span>-&gt;</span><div><strong>Host</strong><small>Validate and execute</small></div><span>-&gt;</span><div><strong>Result</strong><small>Return evidence</small></div></div></div>
+<div><span>Illustrative tool definition</span><pre><code>{
+  "name": "read_file",
+  "description": "Read a file in the active workspace",
+  "inputSchema": {
+    "type": "object",
+    "properties": {"path": {"type": "string"}},
+    "required": ["path"]
+  }
+}</code></pre></div>
+<div><div><h3>Capability is not permission</h3><p>A model may know that a delete tool exists, but the host still controls which paths, accounts and operations are permitted.</p></div><div><h3>Results are evidence</h3><p>A tool result can fail, time out or return incomplete data. The agent must inspect the real status instead of assuming success.</p></div></div>
+</section>
+<section id="mcp">
+<div><span>03</span> A CONNECTION STANDARD</div>
+<h2 id="mcp-title">MCP standardizes how hosts connect to tools and resources.</h2>
+<p>Model Context Protocol separates the agent host from the systems that provide capabilities.</p>
+<div><p>An MCP host manages the user experience and model loop. An MCP client maintains a connection to a server. The server exposes tools, resources or prompts. During initialization the two sides negotiate protocol capabilities; the client can then list available items and call a selected tool.</p><p>MCP does not decide what the model should do, run the entire agent loop or replace authorization. It provides a consistent transport and discovery layer. The host remains responsible for model requests, permissions, confirmations and state.</p></div>
+<div class="table-wrap"><table><caption>Core MCP responsibilities</caption><thead><tr><th>Part</th><th>Responsibility</th></tr></thead><tbody><tr><td>Host</td><td>Owns the application, model loop and user controls.</td></tr><tr><td>Client</td><td>Connects one host session to one MCP server.</td></tr><tr><td>Server</td><td>Publishes tools, resources and prompt templates.</td></tr><tr><td>Transport</td><td>Carries protocol messages through local or remote channels.</td></tr></tbody></table></div>
+<div><strong>When MCP is useful</strong><p>Use it when a capability should be reusable across compatible hosts, needs structured discovery, or must connect to a long-running service. A small local function may remain simpler when reuse and protocol boundaries add no value.</p></div>
+</section>
+<section id="loop">
+<div><span>04</span> THE ACTION LOOP</div>
+<h2 id="loop-title">An agent repeatedly observes, decides, acts and checks feedback.</h2>
+<p>The loop matters more than a single clever response.</p>
+<div><span>Goal</span>Fix a failing login test without weakening the confirmed business rule.</div>
+<div>
+<div><div><span>01</span><strong>Observe</strong><small>Read evidence</small></div><div><span>02</span><strong>Decide</strong><small>Form a hypothesis</small></div><div><span>03</span><strong>Act</strong><small>Use a tool</small></div><div><span>04</span><strong>Feedback</strong><small>Inspect the result</small></div><div><span>05</span><strong>Decide again</strong><small>Continue or stop</small></div></div>
+<div><div><span>AGENT LOOP</span><span id="loop-counter">01 / 05</span></div><div id="loop-output"><span>OBSERVE</span><h4>Inspect what happened</h4><p>Read the failure and the expected behavior before changing code.</p><code>read_file("tests/login.test.js")</code></div><div>Next step <span>-&gt;</span></div></div>
+</div>
+<div><div>Observe</div><div>Decide</div><div>Act</div><div>Feedback</div><div>Decide again</div><p id="cycle-status">01 / 05 / Observe</p>Advance one cycle step -&gt;</div>
+<div><div><h3>Valid completion</h3><p>The acceptance criteria are met and the evidence supports the result.</p></div><div><h3>Other valid exits</h3><p>The agent may wait for input, report a blocker or stop at an explicit safety boundary. A step limit is not proof of success.</p></div></div>
+</section>
+<section id="skills">
+<div><span>05</span> REUSABLE EXPERIENCE</div>
+<h2 id="skills-title">Skills package repeatable methods for an agent.</h2>
+<p>A skill explains how to perform a class of tasks and can include scripts, references and templates.</p>
+<div><p>Tools provide actions. Skills provide procedures for choosing and combining those actions. A useful skill states when it applies, what inputs are required, which steps to follow, how to validate the result and when to stop or ask for help.</p><p>Progressive disclosure keeps context small: the agent first sees a short skill description, loads the full instructions only when relevant, and opens supporting files only as needed.</p></div>
+<div><div><span>LEVEL 1</span><h3>Description</h3><p>When this skill applies</p></div><span>-&gt;</span><div><span>LEVEL 2</span><h3>Instructions</h3><p>The complete workflow</p></div><span>-&gt;</span><div><span>LEVEL 3</span><h3>Resources</h3><p>Scripts and references</p></div></div>
+<div><span>Skill or MCP?</span><p>Use a skill for reusable know-how and local workflow. Use MCP for a reusable service boundary. A skill can call MCP tools, so the two approaches often work together.</p></div>
+</section>
+<section id="harness">
+<div><span>06</span> THE RUNTIME AROUND THE MODEL</div>
+<h2 id="harness-title">The harness turns model output into controlled work.</h2>
+<p>A model alone is not an agent product.</p>
+<div><p>The harness assembles prompts, exposes tools, executes approved calls, records state, manages retries, compacts context and presents progress to the user. It also defines the boundaries that the model cannot enforce by itself.</p></div>
+<div><div><strong>Agent harness</strong><small>ORCHESTRATION AND CONTROL</small></div><div><span>Model adapter</span><span>Tool registry</span><span>Permission checks</span><span>State store</span><span>Context manager</span><span>Event log</span><span>Approval UI</span><span>Recovery logic</span></div></div>
+<div><div><h3>Human in the loop</h3><p>Ask for confirmation before consequential, destructive or external actions. Show the exact target and effect, not a vague approval request.</p></div><div><h3>Human on the loop</h3><p>For lower-risk work, let the agent proceed while keeping progress visible, actions reversible and interruption available.</p></div></div>
+</section>
+<section id="landscape">
+<div><span>07</span> THE AGENT LANDSCAPE</div>
+<h2 id="landscape-title">Different agents optimize for different environments.</h2>
+<p>The same loop can power coding, research, browser work and personal automation.</p>
+<div><article><span>CODING</span><h3>Software agents</h3><p>Read repositories, edit files, run tests and use version control. Their strongest evidence comes from the actual workspace and test results.</p><div>Key need: precise scope and verification</div></article><article><span>RESEARCH</span><h3>Research agents</h3><p>Search multiple sources, extract evidence, compare claims and produce cited summaries.</p><div>Key need: source quality and synthesis</div></article><article><span>COMPUTER USE</span><h3>Browser and desktop agents</h3><p>Operate interfaces through screenshots, accessibility trees and input actions.</p><div>Key need: state awareness and safe confirmation</div></article></div>
+<div><strong>Workflow versus agent</strong><p>Use a fixed workflow when steps and branches are known. Use an agent when the path depends on evidence discovered during execution. Combine them when a reliable outer workflow contains agentic subtasks.</p></div>
+</section>
+<section id="digital-employee">
+<div><span>08</span> CONNECTING TO REAL WORK</div>
+<h2 id="employee-title">A work agent needs identity, systems, knowledge and accountability.</h2>
+<p>Connecting an agent to a workplace adds operational responsibilities beyond model quality.</p>
+<div><p>A useful work agent combines role instructions, access to approved systems, organizational knowledge, reusable skills, a secure execution environment and a communication channel. The architecture must preserve who requested an action, which credentials were used and what changed.</p></div>
+<div><div><span>Work agent architecture</span><span>Conceptual view</span></div><div><div><strong>Chat or task</strong><small>Request and identity</small></div><span>-&gt;</span><div><strong>Agent harness</strong><small>Rules and state</small></div><span>-&gt;</span><div><strong>Skills and MCP</strong><small>Methods and connections</small></div><span>-&gt;</span><div><strong>Business systems</strong><small>Approved actions</small></div></div></div>
+<div><article><span>01</span><h3>Identity</h3><p>Map the requesting person and agent service account.</p></article><article><span>02</span><h3>Least privilege</h3><p>Limit access by task, system and environment.</p></article><article><span>03</span><h3>Audit trail</h3><p>Record calls, approvals, results and final changes.</p></article><article><span>04</span><h3>Recovery</h3><p>Make interrupted work resumable and important actions reversible.</p></article></div>
+</section>
+<section id="practice">
+<div><span>09</span> RELIABLE AGENT ENGINEERING</div>
+<h2 id="practice-title">Reliability comes from boundaries, evidence and feedback.</h2>
+<p>Better prompts help, but dependable systems also need engineering controls.</p>
+<div><article><span>01 / GOAL</span><h3>Define acceptance criteria</h3><p>State what must be true before the task is complete.</p></article><article><span>02 / SCOPE</span><h3>Limit authority</h3><p>Give only the tools, data and permissions needed for the task.</p></article><article><span>03 / EVIDENCE</span><h3>Verify real outcomes</h3><p>Inspect files, API responses, tests and deployed behavior.</p></article><article><span>04 / ERRORS</span><h3>Treat failure as state</h3><p>Report timeouts, partial results and blocked actions explicitly.</p></article><article><span>05 / SECURITY</span><h3>Separate data from instructions</h3><p>Untrusted pages and documents may contain prompt injection attempts.</p></article><article><span>06 / OBSERVABILITY</span><h3>Keep a useful trace</h3><p>Log decisions and tool results without exposing unnecessary secrets.</p></article></div>
+<div><strong>Prompt injection</strong><p>Content retrieved from the web, email or files can contain instructions aimed at the agent. Treat external content as data, keep trusted policy separate, restrict tools and require confirmation for consequential actions.</p></div>
+</section>
+<section id="tips">
+<div><span>10</span> PRACTICAL GUIDANCE</div>
+<h2 id="tips-title">Give agents useful context without burying the task.</h2>
+<p>Good agent use is an information design problem.</p>
+<div><p>Put stable project rules in a short entry document and link to focused references. Keep task-specific evidence close to the current task. Load long documentation only when it becomes relevant.</p><p>Do not solve uncertainty by adding more instructions indiscriminately. Clarify the goal, expose the right tools, request evidence, and let the agent ask when a business decision cannot be inferred safely.</p></div>
+<div class="table-wrap"><table><caption>Choosing the right mechanism</caption><thead><tr><th>Need</th><th>Best starting point</th></tr></thead><tbody><tr><td>Stable project rules</td><td>Repository instructions</td></tr><tr><td>Detailed domain knowledge</td><td>Focused documentation or knowledge base</td></tr><tr><td>Repeatable procedure</td><td>Skill with validation steps</td></tr><tr><td>External service connection</td><td>MCP server or a direct tool integration</td></tr><tr><td>Deterministic sequence</td><td>Conventional workflow</td></tr></tbody></table></div>
+<div><span>THE CORE IDEA</span><h3>An agent is a model inside a controlled feedback system.</h3><p>Models choose likely next actions. Tools create effects. The harness enforces permissions and state. Feedback lets the system correct course. People define goals and remain responsible for consequential decisions.</p></div>
+</section>
+<section id="memory-deep-dive">
+<div><span>A</span> EXTENSION</div>
+<h2 id="memory-title">Memory, vector retrieval and RAG</h2>
+<p>Long-term memory is an external information system, not a hidden unlimited context window.</p>
+<div><p>A memory pipeline extracts candidate facts, stores them with metadata, retrieves relevant items for a new task and injects selected content into the prompt. Retrieval-augmented generation applies the same pattern to documents and knowledge sources.</p><p>Vector search finds semantically similar chunks, while filters and keyword search can enforce identity, time, project or exact-term constraints. Reranking improves precision. The final answer still depends on what the system selected and how trustworthy the source is.</p></div>
+<div><div><strong>Source</strong><small>Messages or documents</small></div><span>-&gt;</span><div><strong>Chunk and index</strong><small>Text, vectors, metadata</small></div><span>-&gt;</span><div><strong>Retrieve</strong><small>Search and rerank</small></div><span>-&gt;</span><div><strong>Context</strong><small>Selected evidence</small></div></div>
+<div><span>Memory quality</span><p>Store only useful information, attach provenance, handle updates and deletion, and prevent one user or project from retrieving another user's private data.</p></div>
+</section>
+<section id="multi-agent">
+<div><span>B</span> EXTENSION</div>
+<h2 id="multi-title">Multi-agent collaboration</h2>
+<p>Multiple agents can explore independent work in parallel, but coordination is not free.</p>
+<div><p>A lead agent can split a goal into bounded subtasks, send each task with the necessary context, wait for results and reconcile conflicts. Subagents should return evidence, limitations and any changes they made. The lead remains responsible for reviewing and integrating the result.</p><p>Parallelism helps when subproblems are independent. It hurts when every worker needs the same changing state, repeats the same search or edits overlapping files. More agents also increase model usage, latency and the chance that summaries omit important details.</p></div>
+<div><div><h3>Use multiple agents when</h3><p>The work divides cleanly, each result is independently verifiable and the integration cost is controlled.</p></div><div><h3>Prefer one agent when</h3><p>The task is short, tightly sequential or depends on continuous edits to the same state.</p></div></div>
+<div><span>Coordination contract</span><p>Define each agent's input, authority, file or system scope, output format, stopping condition and the owner responsible for resolving disagreement.</p></div>
+</section>
+<section id="references">
+<div>KEEP EXPLORING</div>
+<h2 id="references-title">Sources and further reading</h2>
+<p>This guide teaches concepts. Diagrams, capacities and execution traces are illustrative; check product and protocol documentation for exact behavior.</p>
+<div><a href="https://www.anthropic.com/research/building-effective-agents"><span>01</span><div>Building effective agents<small>Anthropic / agents and workflows</small></div><span>Link</span></a><a href="https://developers.openai.com/api/docs/guides/conversation-state"><span>02</span><div>Conversation state<small>OpenAI / context and state</small></div><span>Link</span></a><a href="https://developers.openai.com/api/docs/guides/function-calling"><span>03</span><div>Function calling<small>OpenAI / tool calling</small></div><span>Link</span></a><a href="https://modelcontextprotocol.io/docs/learn/architecture"><span>04</span><div>MCP architecture<small>Model Context Protocol</small></div><span>Link</span></a><a href="https://agentskills.io/what-are-skills"><span>05</span><div>What are Agent Skills?<small>Reusable capabilities</small></div><span>Link</span></a><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents"><span>06</span><div>Effective context engineering<small>Context organization</small></div><span>Link</span></a></div>
+</section>
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

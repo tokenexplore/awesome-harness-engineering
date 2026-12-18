@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Codex as a platform: build on the open agent harness | OpenAI Developers · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/09-reference-implementations/codex-as-a-platform-build-on-the-open-agent-harness.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Codex as a platform: build on the open agent harness | OpenAI Developers</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/09-reference-implementations/codex-as-a-platform-build-on-the-open-agent-harness.html" class="btn">返回中文详读</a><a href="https://developers.openai.com/blog/codex-as-a-platform">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"> <div> <div> <div> <!--astro:end--> <div> <span> </span> <span> </span> <span>Copy Page</span> </div> </div> <div> <div> <div> <div> <span> </span> <span> </span> <span>Copy Page</span> </div> </div> </div> <div> <div> <div> <div> <div> <span>Aug 19, 2026</span> <span>Codex</span> </div> </div> </div> </div> <div> <div> <h1> Codex as a platform: build on the open agent harness </h1> </div> </div> <p>Build Codex into the products and workflows your users already know.</p> <div> <div> <p> <span>Authors:</span>  Nicolas Bonamy, Derrick Choi </p> </div> </div> <div> <img alt="Codex as a platform: build on the open agent harness" loading="lazy" src="https://developers.openai.com/images/blog/codex-as-a-platform-cover.webp"/> </div> </div> <article id="mainContent"> <p>Most people know Codex through the <a href="https://developers.openai.com/codex/app">App</a>, <a href="https://developers.openai.com/codex/cli">Command-Line Interface</a>, or <a href="https://developers.openai.com/codex/ide">IDE Extension</a>. Those experiences are important, but they are only a few of the ways the same underlying system can be used.</p>
+<p>The <a href="https://github.com/openai/codex">open-source Codex harness</a> is what powers all these experiences. It helps models gather context, reason through tasks, use tools, operate within configured boundaries, request approval, and carry work forward.</p>
+<p>That changes what developers can build. Instead of asking every team to move its work into a general-purpose coding assistant, you can bring the agent into software designed around the actual job: an engineering workflow, an operations dashboard, a security investigation, a customer-support console, or an internal application built for one specialized team.</p>
+<h2 id="the-reusable-part-is-the-agent-loop">The reusable part is the agent loop</h2>
+<p>A capable agent is more than a prompt and a model response. It needs a way to understand a task, maintain context over time, inspect relevant information, call tools, expose progress, handle failures, request human approval when necessary, and return a useful result.</p>
+<p>That surrounding execution system is the harness.</p>
+<p>Harness design can materially change results: on <a href="https://openai.com/index/how-two-settings-tripled-our-arc-agi-3-scores/">ARC-AGI-3</a>, retained reasoning and context compaction raised GPT-5.6 Sol’s score from 13.3% to 38.3% while reducing output tokens sixfold.</p>
+<p>We built the Codex harness to manage conversation state, stream execution, use tools, enforce configured sandbox and approval policies, and carry work across turns. With <a href="https://developers.openai.com/codex/app-server">Codex app-server</a>, we expose those capabilities through a documented client protocol: applications can create threads, start turns, receive events, and handle approval requests.</p>
+<p>If you are building software that needs an agent, you can start with Codex instead of inventing a new runtime, then decide what the surrounding application should own.</p>
+<h2 id="an-open-harness-developers-can-inspect-and-adapt">An open harness developers can inspect and adapt</h2>
+<p>Because the harness is open source, you can inspect the layer between your application and the model, understand how it behaves, and adapt the integration to fit your product.</p>
+<p>That gives developers control over the parts that make the agent fit their product:</p>
+<ul>
+<li>
+<p>The interface. A team can keep its existing dashboards, editors, queues, maps, records, and approval flows instead of forcing every interaction into a generic chat window.</p>
+</li>
+<li>
+<p>Context and tools. An application can expose the systems, documents, data, and actions that matter for a particular workflow, including application-owned <a href="https://developers.openai.com/codex/extend/mcp">MCP services</a>.</p>
+</li>
+<li>
+<p>Operational boundaries. The host application can decide where an agent runs, which files or tools it can access, which actions require approval, how work is observed, and how results return to the system of record.</p>
+</li>
+</ul>
+<p>We publish the <a href="https://developers.openai.com/codex/cli">Codex CLI</a>, <a href="https://developers.openai.com/codex/app-server">app-server</a>, and <a href="https://developers.openai.com/codex/codex-sdk">official Codex SDK</a> as open-source components. Our <a href="https://developers.openai.com/codex/open-source">open-source components guide</a> lists what is available and where each component lives.</p>
+<p>The open-source layer is the harness and integration surface; model access and managed services remain separate.</p>
+<h2 id="choose-the-right-integration-layer">Choose the right integration layer</h2>
+<p>Building on Codex does not require the same integration for every use case.</p>
+<ul>
+<li>
+<p>For a script, CI job, or one-off background task, <a href="https://developers.openai.com/codex/non-interactive-mode">codex exec</a> can run a bounded agent workflow and return structured output.</p>
+</li>
+<li>
+<p>For application code that needs to start, resume, or stream Codex tasks, the <a href="https://developers.openai.com/codex/codex-sdk">official Codex SDK</a> provides a direct programmatic interface.</p>
+</li>
+</ul>
+<p>For a runnable example, see the <a href="https://learn.chatgpt.com/docs/codex-sdk">Codex SDK documentation</a>.</p>
+<p>Use Codex app-server when the agent is part of the product itself. It lets your application connect to a local Codex process, keep conversations open, stream events, interrupt work, expose tools, and respond to approval requests. The SDK simplifies common programmatic workflows; app-server gives product teams direct control over the lifecycle and user experience.</p>
+<h2 id="build-software-around-the-workflow">Build software around the workflow</h2>
+<p>The most interesting opportunity is not to reproduce the Codex app with a different logo, but to build software that reflects how a specific person or team already works:</p>
+<p>A security analyst might need an investigation queue, recent alerts, affected services, and an approval step before opening a remediation ticket. A support engineer might need account history, product logs, internal documentation, and a draft response. A product team might want a task board where moving an issue into a ready state begins a scoped implementation workflow.</p>
+<p>In each example, the interface is an important part of the experience. It tells the agent what the user is looking at, gives it the right tools, and gives the user a place to review what happens next.</p>
+<figure><img alt="Architecture diagram showing an application-owned interface, business context, and consent; Codex app-server agent loop and sandboxed execution; and application-owned MCP data and actions." loading="lazy" src="../media/0c58627ec9b924d88c.webp"/><figcaption><p>Figure 1. Your application owns product context, business rules, and tools;
+Codex app-server provides the agent loop and sandboxed execution.</p></figcaption></figure>
+<h2 id="example-relay">Example: Relay</h2>
+<p>We built Relay as a sample operations application on Codex app-server. It places an agent beside a fictional shipment dashboard, connects it to application-owned MCP tools, and requires human approval before a shipment is rebooked.</p>
+<p>The user does not start by writing a prompt from scratch. They select a shipment and click an action such as <strong>Compare recovery</strong>. The application supplies the relevant context, Codex retrieves the latest sample operational data, the agent explains the available options, and any consequential write requires approval.</p>
+<p>Codex can then use the application’s MCP tools to fetch current data before recommending—or, after approval, taking—an action. When a tool changes the underlying record, the application refreshes its business view. The harness handles the agent loop, conversation state, streamed activity, and tool interaction; the product continues to own its dashboard, records, and controls.</p>
+<p>Relay uses fictional seeded data, but the integration pattern is general. The same pattern could power incident response, account operations, research workflows, or other applications where an agent should work inside an existing product experience.</p>
+<figure><img alt="Relay shipment operations dashboard showing an exception queue, shipment details, and a Codex agent investigating a delayed shipment." loading="lazy" src="https://developers.openai.com/images/blog/codex-platform-relay-operations.webp"/><figcaption><p>Figure 2. Relay embeds Codex in a shipment operations dashboard, with
+application-owned MCP tools and human approval for consequential actions.</p></figcaption></figure>
+<h2 id="what-developers-are-building">What developers are building</h2>
+<p>This pattern is already showing up in public implementations:</p>
+<ul>
+<li>
+<p> <a href="https://github.blog/changelog/2026-07-07-codex-as-agent-provider-and-agentic-enhancements-in-jetbrains-ides/">GitHub and JetBrains</a> bring Codex into existing IDE workflows.</p>
+</li>
+<li>
+<p> <a href="https://blogs.cisco.com/ai/from-an-idea-to-a-live-app-on-cisco-in-minutes">Cisco</a> uses the Codex SDK in App Builder inside Cisco Cloud Control.</p>
+</li>
+<li>
+<p> <a href="https://openai.com/index/building-self-improving-tax-agents-with-codex/">Thrive Holdings and Crete</a> use Codex in a tax-preparation workflow that incorporates practitioner feedback. Their pilot processed 7,000 returns and reduced preparation time by about a third.</p>
+</li>
+</ul>
+<p>These examples are not limited to engineering: the same pattern applies to support teams investigating customer issues, operations teams coordinating workflows, security teams triaging incidents, sales teams researching accounts, and marketing teams developing campaigns. In each case, the application provides the context, tools, and approvals, while Codex powers the underlying agent loop.</p>
+<h2 id="build-beyond-the-obvious">Build beyond the obvious</h2>
+<p>For many kinds of work, the essential context is grounded in a dashboard, a timeline, a map, a document, or a system record. Those views are not there to be pretty: it is how people actually understand what is happening, make decisions, and stay in control.</p>
+<p>The opportunity is not to replace those interfaces with a universal chat box, but to make them more capable by giving them an agent that can understand the work, investigate the right context, propose a next step, and take an approved action.</p>
+<p>The Codex app, CLI, and IDE extension show what the harness can do. By making the harness open source, we give developers a way to inspect those capabilities, integrate them, and adapt them to their own products and workflows.</p>
+<p>If you want to build with the Codex harness, start with the <a href="https://github.com/openai/codex">open-source Codex repository</a>, then choose the integration that fits your product: <a href="https://developers.openai.com/codex/non-interactive-mode">codex exec</a> for noninteractive jobs, the <a href="https://developers.openai.com/codex/codex-sdk">Codex SDK</a> for programmatic agent workflows, or <a href="https://developers.openai.com/codex/app-server">Codex app-server</a> for applications that need persistent conversations, streamed events, and approval handling.</p> </article> </div> </div> </div> <div> </div> </article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

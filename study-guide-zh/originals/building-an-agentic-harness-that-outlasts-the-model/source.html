@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Building an agentic harness that outlasts the model (2026) - Shopify · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/10-production-and-operations/building-an-agentic-harness-that-outlasts-the-model.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Building an agentic harness that outlasts the model (2026) - Shopify</h1><dl class="meta"><div><dt>发布</dt><dd>2026-07-29</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/10-production-and-operations/building-an-agentic-harness-that-outlasts-the-model.html" class="btn">返回中文详读</a><a href="https://shopify.engineering/building-an-agentic-harness-that-outlasts-the-model">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><div></div><section><article><div><div><div><div><a href="https://shopify.engineering/">blog</a><span>|</span><a href="https://shopify.engineering/topics/ai-machine-learning">AI &amp; Machine Learning</a></div><h1>Building an agentic harness that outlasts the model</h1><p>We built an agentic code review and test oracle harness that discovers vulnerabilities, proves them with real tests, and provides Shopify-tuned fixes.</p><div><div>by <span><a href="https://shopify.engineering/authors/zack-deveau"><span>Zack Deveau</span></a></span></div><div>Published on<!-- --> Jul 29, 2026</div></div></div></div><div><img alt="Building an agentic harness that outlasts the model" loading="lazy" src="https://cdn.shopify.com/b/shopify-brochure2-assets/32a160e592940baab50ec4c737d26daa.png?originalWidth=1848&amp;originalHeight=782"/></div></div><div><div></div><div><div id="article-content"><div></div><div><h3>Building an agentic harness that outlasts the model</h3>
+<p>Our role in Application Security at Shopify is to keep our merchant and buyer data safe. Models have been providing us with increasingly advanced ways to do that. We’ve built an agentic code review and test oracle harness that discovers vulnerabilities in our software, proves them with real tests, and provides Shopify-tuned fixes before presenting them to our developers.</p>
+<p>Over the past five months, we’ve been evaluating new security-tuned frontier models inside that harness. The best models we tested were genuinely better than our baseline frontier models at discovering findings. But they also produced more potential issues that needed to be confirmed. In one audit, a model uncovered more than 30 candidate vulnerabilities. After validation, every one was downgraded to low or medium, found to be a false positive, or reclassified as defense in depth.</p>
+<p>The models are getting better, but the most important piece of the system remains the harness. </p>
+<p>Our scanning workflows run across our most important public-facing surfaces. They produce real findings in our web applications and help us close the loop quickly by opening relevant, Shopify-specific pull requests. </p>
+<p>In this post we share our hard-earned lessons from pointing our harness at one of the largest Rails monoliths in the world. We walk through how our multi-agent orchestration works and share some outcomes so you have the best chance of repeating our results.</p>
+<h2>Our latest workflow</h2>
+<p>Our internal harness orchestrator named Dispatch is a thin Ruby client that abstracts the complexity of agentic scanning at scale away from scan authors. It enables authors to easily create category-specific bug hunting agents, which then run safely, provide a test oracle, and open PRs for findings.</p>
+<p><img alt="" loading="lazy" src="https://cdn.shopify.com/s/files/1/0779/4361/files/1.png?v=1785256078"/></p>
+<p>On the first run against a target application, our pipeline builds code partitions based on size and scope considerations (detailed further in this post). It then proceeds with a full scan, deploying Hunting agents in parallel for each partition. Initial runs also produce reusable artifacts that document available APIs and data models which help us reduce re-work and provide condensed application-specific context to downstream agents. This enables them to make more informed decisions while keeping the bulk of their context window open and focused on the primary task.</p>
+<p>All scan data and artifacts are stored in a custom Rails backend and kept up to date by subsequent diff-based scans. <br/></p>
+<p><img alt="" loading="lazy" src="https://cdn.shopify.com/s/files/1/0779/4361/files/phases.png?v=1785778569"/></p>
+<p>On follow-up runs, the pipeline compares the latest commit with the previous commit, then scans only the latest changes. This drastically reduces token spend while maintaining coverage across the large codebase. It updates any persisted artifacts, like partitions and documentation, with any new information found in the diff.</p>
+<p>We leverage both "generalist" and vulnerability-specific bug hunting agents, each with multiple layers of software security and Shopify-context encoded to guide their search.</p>
+<p>Dispatch runs each scan as an ordered set of stages:</p>
+<div class="table-wrap"><table>
+<tbody>
+<tr>
+<td>
+<p><strong>Stage</strong></p>
+</td>
+<td>
+<p><strong>What it does</strong></p>
+</td>
+<td>
+<p><strong>Why it matters</strong></p>
+</td>
+</tr>
+<tr>
+<td>
+<p><strong>Test bootstrap</strong></p>
+</td>
+<td>
+<p>Finds the right application test commands and verifies the suite can run.</p>
+</td>
+<td>
+<p>Verifiers and fix authors should not spend turns having to discover how to run tests.</p>
+</td>
+</tr>
+<tr>
+<td>
+<p><strong>Architecture documentation</strong></p>
+</td>
+<td>
+<p>Produces a shared description of data models, APIs, authorization patterns, and boundaries.</p>
+</td>
+<td>
+<p>Shared context artifacts are provided to downstream agents and reused in subsequent scans.</p>
+</td>
+</tr>
+<tr>
+<td>
+<p><strong>File cataloging</strong></p>
+</td>
+<td>
+<p>Catalogs all relevant files in a flat list within the target repository. </p>
+</td>
+<td>
+<p>Helps the workflow focus on files that matter.</p>
+</td>
+</tr>
+<tr>
+<td>
+<p><strong>Partitioning</strong></p>
+</td>
+<td>
+<p>Groups catalogued files into coherent partitions; outputs a JSON artifact.</p>
+</td>
+<td>
+<p>Related code stays together. Hunters get a bounded set of tokens to study.</p>
+</td>
+</tr>
+<tr>
+<td>
+<p><strong>Hunting</strong></p>
+</td>
+<td>
+<p>Runs one Hunter per partition in parallel. Leverages skills that enable cross-repository code search to produce candidate findings.</p>
+</td>
+<td>
+<p>Running these in parallel dramatically speeds up the scanning process. Giving them tools to access out-of-repo context helps guide correct decision making.</p>
+</td>
+</tr>
+<tr>
+<td>
+<p><strong>Verification</strong></p>
+</td>
+<td>
+<p>Runs Verifiers sequentially to author and execute tests against candidate findings. Uses a different model than the Hunting agent. Adversarial review reduces noise and prevents blind spots.</p>
+</td>
+<td>
+<p>Tests are the oracle; sequential execution avoids port, database, and fixture collisions.</p>
+</td>
+</tr>
+<tr>
+<td>
+<p><strong>Post-processing</strong></p>
+</td>
+<td>
+<p>The Ruby runner executes deduplication, severity scoring, and other shared operations on all findings prior to reporting.</p>
+</td>
+<td>
+<p>Ensures we’re producing actionable and consistent findings.</p>
+</td>
+</tr>
+<tr>
+<td>
+<p><strong>Reporting</strong></p>
+</td>
+<td>
+<p>Joins findings and test results into human readable output.</p>
+</td>
+<td>
+<p>Provides insight into the findings and rationale for exploitability.</p>
+</td>
+</tr>
+<tr>
+<td>
+<p><strong>Remediation</strong></p>
+</td>
+<td>
+<p>Runs fix author agents per-finding. Creates a branch and authors a PR body.</p>
+</td>
+<td>
+<p>Developers receive draft PRs with context, tests, and proposed fixes.</p>
+</td>
+</tr>
+</tbody>
+</table></div>
+<h2><br/></h2>
+<h2>The results</h2>
+<p>With this workflow, we’ve been able to perform complete scans of over 80 unique applications so far, including our massive Rails monolith known as Shopify Core. We continuously onboard new cohorts based on our assessed criticality of that service. </p>
+<p>Over roughly six weeks, we’ve run thousands of scans, produced over 300 findings ranging from defense-in-depth improvements to resolved security incidents.</p>
+<p>We conservatively value these findings at over $400,000 in equivalent bug bounty payouts. Of those, two findings would have been rated as Critical according to our severity calculator.</p>
+<p>A full application scan with publicly available frontier models costs between $50 and $300. The cost is highly dependent on the model choice and size of the app. Incremental diff scans are much cheaper, roughly $5 to $50. That coverage spans across all our Shopify surfaces, running while we sleep, at a fraction of the cost of the bugs it prevents.</p>
+<h2>The lessons</h2>
+<h3>Building test oracles for web vulnerabilities</h3>
+<p>Exploitability is a challenging thing to confirm in web application testing. Web vulnerability candidates often don’t have direct test oracles, like the ones memory safety vulnerability candidates have via compiler flags. </p>
+<p>Shopify has a strong local development culture stewarded by our Environments team which builds and maintains our developer tooling. This enables us to leverage mature integration, unit, and functional testing pipelines across all our target applications. Our Verifier agent is tasked with authoring and embedding its validations into the existing tests and primitives available in that app.</p>
+<p>We encoded strict guidelines in our agents about what does and doesn’t constitute a “proven finding.” For our IDOR-based Verifier, for example, some of the elements we encode are:</p>
+<ul>
+<li>Work backwards from public call sites and leverage internal tooling to search across all our web clients.</li>
+<li>Ensure that we create fixtures belonging to two different tenants.</li>
+<li>Tests must exercise as much of the public stack as possible. We cannot rely on unit tests at the Model layer alone to determine exploitability.</li>
+<li>Tests must extract impactful cross-tenant data. Booleans, raw IDs, and other similar values are downgraded in severity to “Low.”</li>
+<li>Ensure that we’re evaluating above and below the current layer for upstream or downstream controls that reduce the severity of our findings. Do not stub important up/downstream controls.</li>
+</ul>
+<p>Findings that cannot be proven within these constraints are either rejected or downgraded to a “Low” or “Medium” rating depending on potential criticality. This rating intends to include findings that are very unlikely to be exploitable or require some typically un-obtainable prerequisite like a secret token.</p>
+<h3>Producing consistent and reliable results </h3>
+<p>We initially experimented with “security generalist” multi-agent workflows and ran them manually against repositories.</p>
+<p>We observed promising results with some true positive findings, but at the cost of a high volume of "potential" or "theoretical" issues which were not relevant in practice. Any proposed fixes were often incorrect or presented in theoretical terms. Results were also very non-deterministic.</p>
+<p>Working from first principles, we found this to be the least effective way to extract consistent and accurate findings from our models. Without a clear vulnerability type, models would often fill up their context windows chasing an unordered list of “potential” findings and either give up on the task or be forced into compaction before finding the actual vulnerability.</p>
+<p>That being said, with a rigorous set of guiding principles encoded, a “generalist” agent can help fill potential gaps left by category-specific agents. Results need to be handled with additional scrutiny as they have higher potential to produce claims with lower accuracy and recall due to the limitations discussed above.</p>
+<h3>Keeping costs low</h3>
+<p>The most expensive way to perform agentic risk discovery is to point a full agentic pipeline at every single file in your repositories and ask them to find category-specific vulnerabilities. The least expensive is to run a single agent across your entire repository and task it with finding <em>any</em> vulnerability.</p>
+<p>The tradeoffs are cost and speed over accuracy, recall, and quality of findings.</p>
+<p>In our quest to extract maximum findings for minimum costs, we experimented with packaging our target repositories into focused partitions which represent a subset of all total files. An agent is tasked with grouping them based on specific criteria:</p>
+<ul>
+<li>Aim for token counts of roughly 20-30% of the context window of the model in use to leave lots of room for code exploration and tool use.</li>
+<li>Group files by related domain, purpose, or feature.</li>
+<li>In each partition, include a set of files covering global dependencies or important shared context.</li>
+</ul>
+<p>To experiment with this idea, we created benchmarks where we reintroduced previously confirmed vulnerabilities into our applications locally and performed comparison testing between partitioned and non-partitioned approaches. </p>
+<p>When using partitions, we observed improved accuracy and recall while keeping costs reasonably low. If you tune the size and scope of partitions to the vulnerability category, you can land on a generally correct scope.<br/></p>
+<p><img alt="" loading="lazy" src="https://cdn.shopify.com/s/files/1/0779/4361/files/3.png?v=1785256174"/></p>
+<h3>Reach for determinism when it makes sense </h3>
+<p>Where possible, hand agents deterministic scripts inline, or author dedicated skills that call scripts to accomplish a task when you need structured inputs or outputs.</p>
+<p>For example, create a simple skill that enforces JSON document structure programmatically and task agents with populating the documents instead of owning the whole process.</p>
+<div></div>
+<p>vs</p>
+<div></div>
+<p>Deterministic scripts mean fewer malformed outputs and parseable results that you can verify.</p>
+<h3>The harness outlasts the model</h3>
+<p>New frontier models arrive often, and each finds more candidate vulnerabilities than the last. That’s important progress. But a better hunter also produces more confident-sounding noise, and noise sent to a developer is worse than no finding at all. It wastes time and undermines trust with the AppSec Team. </p>
+<p>The most durable advantage you can develop is a harness tuned to the particularities of your software development ecosystem:</p>
+<ul>
+<li>A test oracle that proves exploitability with a real integration test</li>
+<li>Partitioning that keeps cost and recall in balance</li>
+<li>Cross-model verification that catches one model's mistakes with another</li>
+<li>Deterministic code that owns credentials, Git, and storage so the agents don’t have to</li>
+</ul>
+<p>Building a harness that allows you to quickly migrate to the latest model is important. Even more important is to build a harness that you can continue to iterate on. You’ll keep this part as new models come and go; this is where the innovation is.</p></div></div><div><div><div><div>ZD</div></div><div><div>by <span><a href="https://shopify.engineering/authors/zack-deveau"><span>Zack Deveau</span></a></span></div><div>Published on<!-- --> Jul 29, 2026</div></div></div><div><div>Share article</div><ul id=":Rlqkln5:"><li><a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fshopify.engineering%2Fbuilding-an-agentic-harness-that-outlasts-the-model"><span id="blog-social-icon-facebook-:Rlqkln5:">Facebook</span></a></li><li><a href="https://twitter.com/intent/tweet?text=Building+an+agentic+harness+that+outlasts+the+model&amp;url=https%3A%2F%2Fshopify.engineering%2Fbuilding-an-agentic-harness-that-outlasts-the-model&amp;via=Shopify"><span id="blog-social-icon-twitter-:Rlqkln5:">Twitter</span></a></li><li><a href="https://www.linkedin.com/shareArticle?mini=true&amp;source=Shopify&amp;title=Building+an+agentic+harness+that+outlasts+the+model&amp;url=https%3A%2F%2Fshopify.engineering%2Fbuilding-an-agentic-harness-that-outlasts-the-model"><span id="blog-social-icon-linkedin-:Rlqkln5:">LinkedIn</span></a></li></ul></div></div></div><div><div><div id="blog-side-banners-col"><div>by <span><a href="https://shopify.engineering/authors/zack-deveau"><span>Zack Deveau</span></a></span></div><div>Published on<!-- --> Jul 29, 2026</div><span> • <!-- -->7 minute read</span><div id="blog-side-banners"><div><p></p><span><span><a href="https://shopify.engineering/topics/development">Development</a></span><a href="https://shopify.engineering/introducing-ruvy"><span>Introducing Ruvy</span></a></span><span><span><a href="https://shopify.engineering/topics/developer-tooling">Developer Tooling</a></span><a href="https://shopify.engineering/building-a-shopifyql-code-editor"><span>Building a ShopifyQL Code Editor</span></a></span></div><div><p></p><span><span><a href="https://shopify.engineering/topics/apps">Apps</a></span><a href="https://shopify.engineering/shopifys-platform-is-the-web-platform"><span>Shopify’s platform is the Web platform</span></a></span><span><span><a href="https://shopify.engineering/topics/development">Development</a></span><a href="https://shopify.engineering/building-flex-comp"><span>The Engineering Story Behind Flex Comp</span></a></span></div></div></div></div></div></div><div><div></div></div></article><div><div><div><h5></h5></div></div><div><div><div><article><div><div><a href="https://shopify.engineering/topics/development">Development</a></div><div><a href="https://shopify.engineering/introducing-ruvy">Introducing Ruvy</a></div><p>2023-10-18</p></div></article></div><div><article><div><div><a href="https://shopify.engineering/topics/developer-tooling">Developer Tooling</a></div><div><a href="https://shopify.engineering/building-a-shopifyql-code-editor">Building a ShopifyQL Code Editor</a></div><p>2023-09-11</p></div></article></div><div><article><div><div><a href="https://shopify.engineering/topics/apps">Apps</a></div><div><a href="https://shopify.engineering/shopifys-platform-is-the-web-platform">Shopify’s platform is the Web platform</a></div><p>2023-07-26</p></div></article></div><div><article><div><div><a href="https://shopify.engineering/topics/development">Development</a></div><div><a href="https://shopify.engineering/building-flex-comp">The Engineering Story Behind Flex Comp</a></div><p>2022-10-05</p></div></article></div></div><div><div></div><div></div><div></div><div></div></div></div></div></section><div><div><span>Work from anywhere <br/> with Shopify</span><p>See our open roles and learn more about our digital by design culture.</p><div><div><a href="https://www.shopify.com/careers/jobs?discipline=engineering">See open roles</a></div></div></div></div></article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

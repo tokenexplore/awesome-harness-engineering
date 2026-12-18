@@ -1,0 +1,24 @@
+{
+  "id": "harness-engineering-how-to-build-reliable-ai-agents-by-engineering-the-system-not",
+  "source_id": "95",
+  "title": "Harness Engineering: How to Build Reliable AI Agents by Engineering the System, Not the Model | deepset Blog",
+  "indexed_title": "Harness Engineering: How to Build Reliable AI Agents by Engineering the System, Not the Model",
+  "source_url": "https://www.deepset.ai/blog/harness-engineering",
+  "read_url": "https://www.deepset.ai/blog/harness-engineering",
+  "module": "01-foundations",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "01-foundations/harness-engineering-how-to-build-reliable-ai-agents-by-engineering-the-system-not.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cdn.prod.website-files.com/6752ed91ddf74c98d49aa0e4/69ea2fe90f6296afa1045eba_diagram-failure-classification.avif",
+      "alt": "按原因区分代理故障",
+      "file": "3ce157d02ed1a5a499.avif"
+    }
+  ],
+  "status": "archived",
+  "chars": 26598
+}

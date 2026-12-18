@@ -1,0 +1,24 @@
+{
+  "id": "how-middleware-lets-you-customize-your-agent-harness",
+  "source_id": "127",
+  "title": "How Middleware Lets You Customize Your Agent Harness",
+  "indexed_title": "How Middleware Lets You Customize Your Agent Harness",
+  "source_url": "https://blog.langchain.com/how-middleware-lets-you-customize-your-agent-harness/",
+  "read_url": "https://www.langchain.com/blog/how-middleware-lets-you-customize-your-agent-harness",
+  "module": "02-loop-and-planning",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "02-loop-and-planning/how-middleware-lets-you-customize-your-agent-harness.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cb92b5ec0262e781f84946_middleware.png",
+      "alt": "中间件插入运行循环的方式",
+      "file": "d71d1347ebaaad6668.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 8481
+}

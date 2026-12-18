@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Why I Stopped Trusting Clean Benchmarks and LLM-as-Judge Alone · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Why I Stopped Trusting Clean Benchmarks and LLM-as-Judge Alone</h1><dl class="meta"><div><dt>作者</dt><dd>Calder (Lin Luo)</dd></div><div><dt>发布</dt><dd>2026-12-06</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.html" class="btn">返回中文详读</a><a href="https://calderbuild.github.io/blog/2026/12/06/why-clean-benchmarks-and-llm-judges-fail/">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<article>
+<div>
+<p>
+December 6, 2026
+<span> · </span>
+<span>5 min read</span>
+</p>
+<span>
+</span>
+<span>
+</span>
+<span>Copy link</span>
+</div>
+<h1>Why I Stopped Trusting Clean Benchmarks and LLM-as-Judge Alone</h1>
+<p>Three concrete evaluation failures from an IEEE IRAI 2026 paper and production multi-agent work, and the four checks I run now.</p>
+<ul>
+<li><a href="https://calderbuild.github.io/tags/#empirical-evaluation">Empirical Evaluation</a></li>
+<li><a href="https://calderbuild.github.io/tags/#guardrails">Guardrails</a></li>
+<li><a href="https://calderbuild.github.io/tags/#qualityagent">QualityAgent</a></li>
+</ul>
+<div>
+<p>Clean benchmarks and automated LLM judges make brittle agent systems look ready for production. Over the past year, both my academic research (<a href="https://calderbuild.github.io/about/#research">QualityAgent</a>, IEEE IRAI 2026) and my production evaluation work exposed the same gap: an agent can score near the top of a clean rubric while failing deterministic lookups, collapsing on messy real inputs, or disagreeing with human reviewers at the item level.</p>
+<p>Here are the three concrete failures that forced me to change how I evaluate agents, followed by the four rules I now build into every harness.</p>
+<h2 id="1-fixed-standards-tables-beat-llm-generation-66-error-to-100-accuracy">1. Fixed standards tables beat LLM generation (66% error to 100% accuracy)</h2>
+<p>In <strong>QualityAgent</strong> (with A. Matharaarachchi at La Trobe University, presented at IEEE IRAI 2026 in Melbourne), I built a three-agent LangGraph pipeline (<code>Vision</code>, <code>Root Cause</code>, <code>Documentation</code>) grounded in a 219-entry standards knowledge base to turn industrial defect images into ISO 9001 CAPA and AIAG-VDA PFMEA reports.</p>
+<p>Two numbers from our experiments mattered more than any demo screenshot:</p>
+<ol>
+<li>On a paired ablation over MVTec AD (15 classes, N=29 paired samples), running the exact same 29 defect images with and without retrieval showed that RAG was the sole statistically significant driver of root-cause accuracy (Cliff’s delta = 0.31, p = 0.005). Adding extra agent turns without standards grounding did not carry the gain.</li>
+<li>In AIAG-VDA PFMEA, Action Priority (<code>High</code>, <code>Medium</code>, <code>Low</code>) is a fixed function of Severity, Occurrence, and Detection. Spot checks caught the LLM getting 66% of those lookups wrong while sounding completely confident. Moving that mapping into deterministic code (<code>fix_deterministic_fields</code>) brought accuracy to 100%.</li>
+</ol>
+<p>Whenever an output field follows a closed table, formula, or schema rule, asking a language model to guess it is unforced error.</p>
+<h2 id="2-system-level-ranking-agreement-can-hide-item-level-judge-collapse">2. System-level ranking agreement can hide item-level judge collapse</h2>
+<p>During QualityAgent evaluation, we paired automated metrics and LLM-as-judge scoring with an N=20 blind human review.</p>
+<p>At the system ranking level, human reviewers backed the core conclusion: the full RAG pipeline beat the no-RAG baseline on root-cause accuracy (mean 4.9/5 vs. 3.7/5). Looking only at those averages, LLM-as-judge appeared aligned.</p>
+<p>Looking inside the item-level scores told a different story. Because most outputs clustered in the 4-to-5 range (scale compression) and human reviewers applied stricter standards on completeness and actionability than the judge prompt did, our internal cross-dimension exact agreement fell to <strong>Cohen’s kappa = -0.004</strong> (while <code>root cause</code> alone was 0.419 and <code>consistency</code> was 0.375, <code>completeness</code> dropped to -0.017 and <code>actionability</code> to -0.154).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check layer</th>
+<th>What it showed</th>
+<th>How we used it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paired ablation (N=29)</td>
+<td>RAG sole significant driver (Cliff’s delta = 0.31, p = 0.005)</td>
+<td>Kept retrieval grounding; dropped extra agent complexity</td>
+</tr>
+<tr>
+<td>Deterministic field audit</td>
+<td>LLM missed 66% of fixed AIAG-VDA Action Priority lookups</td>
+<td>Replaced LLM lookup with deterministic code (100%)</td>
+</tr>
+<tr>
+<td>Blind human review (N=20)</td>
+<td>Full 4.9/5 &gt; w/o RAG 3.7/5 on root cause, 4-5 scale compression</td>
+<td>Directional corroboration of system ranking</td>
+</tr>
+<tr>
+<td>Internal cross-dimension audit</td>
+<td>Exact agreement Cohen’s kappa = -0.004 across dimensions</td>
+<td>Downgraded LLM-as-judge to a screening layer only</td>
+</tr>
+</tbody>
+</table></div>
+<p>The lesson is simple: never treat an LLM judge as an independent oracle, especially when scores compress near the ceiling of a 5-point scale.</p>
+<h2 id="3-clean-benchmarks-flatter-production-reliability">3. Clean benchmarks flatter production reliability</h2>
+<p>In production B2B agent work (results anonymized), I ran into the same measurement problem from the engineering side. Auditing internal evaluation reports led me to halt three inflated metrics before they drove product decisions:</p>
+<ol>
+<li>An AI-generated test set being reported as a human “golden set”.</li>
+<li>The same model family generating outputs and grading its own work (self-grading bias).</li>
+<li>Upstream transcription errors (22%) sitting unmeasured inside an end-to-end accuracy score.</li>
+</ol>
+<p>The sharpest contrast came from OCR. A local OCR stack scored <strong>82.5%</strong> on a clean generic benchmark, then dropped to <strong>43.8%</strong> across 660 fields from messy real business invoices. Anyone making deployment decisions off the generic number would have shipped a broken pipeline.</p>
+<h2 id="four-rules-i-build-into-every-harness-now">Four rules I build into every harness now</h2>
+<p>After those failures, I stopped treating evaluation as a notebook you run the night before a release. Four habits now sit in every system I build:</p>
+<ol>
+<li>Enforce <code>Model xor Harness</code> single-variable isolation. Never swap a model and edit prompts or tools in the same run. In the badcase evaluation console I built at work (184 passing regression tests), each run locks either the model or the harness so score changes have a clear cause.</li>
+<li>Count timeouts in the denominator. Skipping timed-out API calls inflates pass rates on the hardest inputs. Non-zero timeout accounting forces every failure to stay visible.</li>
+<li>Put deterministic gates in front of generation. On a customer-support workflow, a four-layer safety guard (BM25 coverage check, intent redlines, honesty-reading injection, and deterministic numeric provenance against upstream source fields) lifted accuracy on 55 golden cases from 65% to 100% with 100% safety-escalation recall. On 12 enterprise procurement workflows (1,750+ formal drafts, 99.0% post-write read-back), a three-stage abstention gate cut daily LLM calls to 3 to 18 by keeping routine decisions in deterministic code.</li>
+<li>Test system contracts offline at zero API cost. In <a href="https://github.com/calderbuild/agentcut">AgentCut</a>, my six-agent video pipeline, an offline contract test suite runs real <code>FFmpeg</code> and <code>ffprobe</code> checks on timelines, streams, and encoding without spending a cent on model APIs. That separates media-engineering bugs from model stochasticity before a live run starts.</li>
+</ol>
+<p>Good evaluations rarely make a system look smarter on day one. Usually they lower your headline numbers first, and that is how you know they are starting to measure reality.</p>
+</div>
+</article>
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

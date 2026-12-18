@@ -1,0 +1,24 @@
+{
+  "id": "redesigning-source-control-at-anthropic",
+  "source_id": "796",
+  "title": "Redesigning source control at Anthropic",
+  "indexed_title": "Redesigning source control at Anthropic",
+  "source_url": "https://www.anthropic.com/engineering/redesigning-source-control",
+  "read_url": "https://www.anthropic.com/research/redesigning-source-control",
+  "module": "10-production-and-operations",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-10-13",
+  "note": "10-production-and-operations/redesigning-source-control-at-anthropic.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://assets.claude.com/cba1eaaa67385fd00f210badaacd147de480120b.png?w=2560&q=70&fm=webp&fit=max",
+      "alt": "Scion checkout 架构",
+      "file": "13ae685fb6329cb045.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 23131
+}

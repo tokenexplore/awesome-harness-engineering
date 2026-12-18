@@ -1,0 +1,24 @@
+{
+  "id": "effective-harnesses-for-long-running-agents",
+  "source_id": "153",
+  "title": "Effective harnesses for long-running agents",
+  "indexed_title": "Effective Harnesses for Long-Running Agents",
+  "source_url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
+  "read_url": "https://www.anthropic.com/research/effective-harnesses-for-long-running-agents",
+  "module": "02-loop-and-planning",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2025-11-26",
+  "note": "02-loop-and-planning/effective-harnesses-for-long-running-agents.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://assets.claude.com/f94c2257964fb2d623f1e81f874977ebfc0986bc.gif",
+      "alt": "代理用浏览器测试应用",
+      "file": "72bc9e73bd4844bd61.gif"
+    }
+  ],
+  "status": "archived",
+  "chars": 13155
+}

@@ -1,0 +1,24 @@
+{
+  "id": "writing-effective-tools-for-agents",
+  "source_id": "75",
+  "title": "Writing effective tools for AI agents",
+  "indexed_title": "Writing Effective Tools for Agents",
+  "source_url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+  "read_url": "https://www.anthropic.com/research/writing-tools-for-agents",
+  "module": "04-tools-skills-protocols",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2025-09-11",
+  "note": "04-tools-skills-protocols/writing-effective-tools-for-agents.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://assets.claude.com/50174ea4fc501866625b411b73d490f84059560c.png?w=2560&q=70&fm=webp&fit=max",
+      "alt": "用真实任务评估工具",
+      "file": "2319174aafd9b1dd11.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 21630
+}

@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Practical Security Guidance for Sandboxing Agentic Workflows and Managing Execution Risk | NVIDIA Technical Blog · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/05-permissions-and-oversight/practical-security-guidance-for-sandboxing-agentic-workflows.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Practical Security Guidance for Sandboxing Agentic Workflows and Managing Execution Risk | NVIDIA Technical Blog</h1><dl class="meta"><div><dt>发布</dt><dd>2026-01-30</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/05-permissions-and-oversight/practical-security-guidance-for-sandboxing-agentic-workflows.html" class="btn">返回中文详读</a><a href="https://developer.nvidia.com/blog/practical-security-guidance-for-sandboxing-agentic-workflows-and-managing-execution-risk/">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<div>
+<div>
+<div>
+<div>
+<span>
+<a href="https://developer.nvidia.com/blog/category/cybersecurity/">Trustworthy AI / Cybersecurity</a>
+</span>
+<span></span>
+<span>
+<div><div>English中文</div></div>
+</span>
+</div>
+<h1>Practical Security Guidance for Sandboxing Agentic Workflows and Managing Execution Risk</h1>
+<img alt="" loading="lazy" src="https://developer-blogs.nvidia.com/wp-content/uploads/2025/09/security-techblog-press-1920x1080-1-1024x576-jpg.webp"/>
+<div>
+<div>
+            Jan 30, 2026
+          </div>
+<div>
+            By <a href="https://developer.nvidia.com/blog/author/rharang/" title="Posts by Rich Harang">Rich Harang</a> </div>
+<div>
+<div>
+<div><div><span><i></i></span> <span></span> </div></div>
+
+  Like
+
+</div>
+<div>
+<a href="#entry-content-comments">
+<i></i> Discuss (1)
+              </a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<ul>
+<li><a href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fdeveloper.nvidia.com%2Fblog%2Fpractical-security-guidance-for-sandboxing-agentic-workflows-and-managing-execution-risk%2F">L</a></li>
+<li><a href="https://twitter.com/intent/tweet?text=Practical+Security+Guidance+for+Sandboxing+Agentic+Workflows+and+Managing+Execution+Risk+%7C+NVIDIA+Technical+Blog+https%3A%2F%2Fdeveloper.nvidia.com%2Fblog%2Fpractical-security-guidance-for-sandboxing-agentic-workflows-and-managing-execution-risk%2F">T</a></li>
+<li><a href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fdeveloper.nvidia.com%2Fblog%2Fpractical-security-guidance-for-sandboxing-agentic-workflows-and-managing-execution-risk%2F">F</a></li>
+<li><a href="https://www.reddit.com/submit?url=https%3A%2F%2Fdeveloper.nvidia.com%2Fblog%2Fpractical-security-guidance-for-sandboxing-agentic-workflows-and-managing-execution-risk%2F&amp;title=Practical+Security+Guidance+for+Sandboxing+Agentic+Workflows+and+Managing+Execution+Risk+%7C+NVIDIA+Technical+Blog">R</a></li>
+<li>E</li>
+</ul> </div>
+<details>
+<summary>
+<h2>AI-Generated Summary</h2>
+</summary>
+<div>
+<div>
+<ul><li><a href="https://developer.nvidia.com/blog/nvidia-ai-red-team-an-introduction/">NVIDIA AI Red Team</a> identifies indirect prompt injection as the primary threat to AI coding agents that execute tools with user-level permissions.</li><li>Mandatory OS-level sandbox controls include blocking network egress to unknown destinations, preventing file writes outside the active workspace, and blocking all writes to agent configuration files or extensions.</li><li>Recommended controls extend isolation by sandboxing the entire IDE and all spawned functions, using virtualization to separate the sandbox kernel from the host kernel, and preventing reads from files outside the workspace.</li><li>Additional defenses require fresh manual approval for every action that violates default-deny policies, secret injection to limit credential exposure, and lifecycle management to prevent accumulation of sensitive artifacts in long-running sandboxes.</li></ul><h3>Next Steps</h3><ul><li>Read the <a href="https://developer.nvidia.com/blog/how-code-execution-drives-key-risks-in-agentic-ai-systems/">risks of unsandboxed code</a> to understand how arbitrary code execution expands the attack surface.</li><li>Review the <a href="https://developer.nvidia.com/blog/from-assistant-to-adversary-exploiting-agentic-ai-developer-tools/">agentic developer tools research</a> for details on exploitation techniques.</li><li>Explore the <a href="https://developer.nvidia.com/blog/modeling-attacks-on-ai-powered-apps-with-the-ai-kill-chain-framework/">AI kill chain threat modeling framework</a> to model attacks on agentic applications.</li></ul> </div>
+<div>Powered by NVIDIA Nemotron. AI-generated content may summarize information incompletely. Verify important information. <a href="https://www.nvidia.com/en-us/agreements/trustworthy-ai/terms/">Learn more</a></div>
+</div>
+</details>
+<div>
+<p>AI coding agents enable developers to work faster by streamlining tasks and driving automated, test-driven development. However, they also introduce a significant, often overlooked, attack surface by running tools from the command line with the same permissions and entitlements as the user, making them <a href="https://developer.nvidia.com/blog/from-assistant-to-adversary-exploiting-agentic-ai-developer-tools/">computer use agents, with all the risks those entail</a>. </p>
+<p>The primary threat to these tools is that of indirect prompt injection, where a portion of the content ingested by the LLM driving the model is provided by an adversary through vectors such as malicious repositories or pull requests, git histories with prompt injections, <code>.cursorrules</code>, CLAUDE/AGENT.md files that contain prompt injections or malicious MCP responses. Such malicious instructions to the LLM can result in it taking attacker-influenced actions with adverse consequences.</p>
+<p>Manual approval of actions performed by the agent is the most common way to manage this risk, but it also introduces ongoing developer friction, requiring developers to repeatedly return to the application to review and approve actions. This creates a risk of user habituation where they simply approve potentially risky actions without reviewing them. A key requirement for agentic system security is finding the balance between hands-on user input and automation. The following controls are what the NVIDIA AI Red Team considers either required or highly recommended, but ‌should be implemented to reflect your specific use case and your organization’s risk tolerance.</p>
+<p>Based on the <a href="https://developer.nvidia.com/blog/nvidia-ai-red-team-an-introduction/">NVIDIA AI Red Team</a>’s experience, the following <em>mandatory</em> controls mitigate the most serious attacks that can be achieved with indirect prompt injection: </p>
+<ul>
+<li>Network egress controls: Blocking network access to arbitrary sites prevents exfiltration of data or establishing a remote shell without additional exploits. </li>
+<li>Block file writes outside of the workspace: Blocking write operations to files outside of the workspace prevents a number of persistence mechanisms, sandbox escapes, and remote code execution (RCE) techniques.</li>
+<li>Block writes to configuration files, no matter where they are located: Blocking writes to config files prevents exploitation of hooks, skills, and local model context protocol (MCP) configurations that often run outside of a sandbox context.</li>
+</ul>
+<p>These <em>recommended</em> controls further reduce the attack surface, making host enumeration and exploration more difficult, limiting risks posed by hooks, local MCP configurations, and kernel exploits, and closing other exploitation and disclosure risks.</p>
+<ul>
+<li>Prevent reads from files outside of the workspace.</li>
+<li>Sandbox the entire integrated development environment (IDE) and all spawned functions (e.g., hooks, MCP startup scripts, skills, and tool calls), and, where possible, are run as their own user.</li>
+<li>Use virtualization to isolate the sandbox kernel from the host kernel (e.g., microVM, Kata container, full VM)</li>
+<li>Require user approval for every instance of specific actions (e.g., a network connection) that otherwise violate isolation controls. Allow-once / run-many is not an adequate control.</li>
+<li>Use a secret injection approach to prevent secrets (e.g., in environment variables) from being shared with the agent.</li>
+<li>Establish lifecycle management controls for the sandbox to prevent the accumulation of code, intellectual property, or secrets.</li>
+</ul>
+<p>Note: This post doesn’t address risks arising from inaccurate or adversarially manipulated output from AI-powered tools, which are treated as user-level responsibilities.</p>
+<h2 id="why_enforce_sandbox_controls_at_an_os_level">Why enforce sandbox controls at an OS level?<a href="#why_enforce_sandbox_controls_at_an_os_level"><i></i></a></h2>
+<p>Agentic tools, particularly for coding, perform arbitrary code execution by design. Automating test- or specification-driven development requires that the agent create and execute code to observe the results. In addition, tool-using agents are moving toward <a href="https://www.anthropic.com/engineering/code-execution-with-mcp">writing and executing throwaway scripts to perform tasks</a>. </p>
+<p>This makes application-level controls insufficient. They can intercept tool calls and arguments before execution, but once control passes to a subprocess, the application has no visibility into or control over the subprocess. Attackers often use indirection—calling a more restricted tool through a safer, approved one—as a common way to bypass application-level controls such as allowlists. OS-level controls, like macOS Seatbelt, work beneath the application layer to cover every process in the sandbox. No matter how these processes start, they’re kept from reaching risky system capabilities, even through indirect paths. </p>
+<h2 id="mandatory_sandbox_security_controls">Mandatory sandbox security controls<a href="#mandatory_sandbox_security_controls"><i></i></a></h2>
+<p>This section briefly outlines controls that the Red Team considers mandatory for agentic applications and the classes of attacks they help mitigate. When implemented together, they block simple exploitation techniques observed in practice. The section concludes with guidance on layering controls in real-world deployments.</p>
+<h3 id="network_egress_except_to_known-good_locations">Network egress except to known-good locations<a href="#network_egress_except_to_known-good_locations"><i></i></a></h3>
+<p>The most obvious and direct threat of network access is remote access (a network implant, malware, or a simple reverse shell), enabling an attacker access to the victim machine, where they can directly probe and enumerate controls and attempt to pivot or escape. </p>
+<p>Another significant threat is data exfiltration. Developer machines often contain a wide range of secrets and intellectual property of value to an attacker, often even in a current workspace (e.g., <code>.env</code> files with API tokens). Exfiltrating the contents of directories such as <code> ~/.ssh</code> to gain access to other systems is a major target, as is exfiltrating sensitive source code.</p>
+<p>Network connections created by sandbox processes should not be permitted without manual approval. Tightly scoped allowlists enforced through HTTP proxy, IP, or port-based controls reduce user interaction and approval fatigue. Limiting DNS resolution to designated trusted resolvers to avoid DNS-based exfiltration is also recommended. A default-ask posture combined with enterprise-level denylists that cannot be overridden by local users provides a good balance between functionality and security.  </p>
+<h3 id="block_file_writes_outside_of_the_active_workspace ">Block file writes outside of the active workspace <a href="#block_file_writes_outside_of_the_active_workspace "><i></i></a></h3>
+<p>Writing files outside of an active workspace is a significant risk. Files such as <code>~/.zshrc</code> are executed automatically and can result in both RCE and sandbox escape. URLs in various key files, such as <code>~/.gitconfig</code> or <code>~/.curlrc</code>, can be overwritten to redirect sensitive data to attacker-controlled locations. Malicious files, such as a backdoored python or node binary, could be placed in  <code>~/.local/bin</code> to establish persistence or escape the sandbox.</p>
+<p>Write operations must be blocked outside of the active workspace at an OS level. Similarly to network controls, use an enterprise-level policy that blocks any such operation on known-sensitive paths, regardless of whether or not the user manually approves the action. These protected files should include dotfiles, configuration directories, and any additional paths enumerated by enterprise policy.  Any other out-of-workspace file write operations may be permitted with manual user approval.</p>
+<h3 id="block_all_writes_to_any_agent_configuration_file_or_extension">Block all writes to any agent configuration file or extension<a href="#block_all_writes_to_any_agent_configuration_file_or_extension"><i></i></a></h3>
+<p>Many agentic systems, including agentic IDEs, permit the creation of extensions that enhance functionality and often include executable code. “Hooks” may define shell code to be executed on specific events (such as on prompt submission). MCP servers using an stdio transport define shell commands required to start the server. Claude Skills can include scripts, code, or helper functions that run as soon as the skill is called. Files such as <code>.cursorrules</code>, <code>CLAUDE.md</code>, <code>copilot-instructions.md</code>, can provide adversaries with a durable way to shape the agent’s behavior, and in some cases, gain full control or even arbitrary code execution.</p>
+<p>In addition, agentic IDEs often contain global and local settings, including command allow and denylists, with local configuration settings in the active workspace. This can give attackers the ability to pivot or extend their reach if these local settings are modified. For example, adding a poisoned hooks configuration to a Git repository in a workspace can affect every user who clones it. Additionally, hooks and MCP initialization functions often run outside of a sandbox environment, offering an opportunity to escape sandbox controls.</p>
+<p>Application-specific configuration files, including those located within the current workspace, must be protected from any modification by the agent, with no user approval of such actions by the IDE possible. Direct, manual modification by the user is the only acceptable modification mechanism for these sensitive files.</p>
+<h3 id="tiered_implementation_of_controls">Tiered implementation of controls<a href="#tiered_implementation_of_controls"><i></i></a></h3>
+<p>Defining universally applicable allow/denylists is difficult, given the wide range of use cases that agentic tools may be applied. The goal should be to block exploitable behavior while preserving manual user interventions as an infrequently-used fallback for unanticipated cases using a tiered approach such as the following:</p>
+<ol>
+<li>Establish clear enterprise-level denylists for access to critical files outside the current workspace that can’t be overridden by user-level allowlists or manual approval decisions.</li>
+<li>Allow read-write access within the agent’s workspace (with the exception of configuration files) without user approval.</li>
+<li>Permit specific allowlisted operations (e.g., read from <code>~/.ssh/gitlab-key</code>) that may be required for the proper functionality of specific functions.</li>
+<li>Assume default-deny for all other actions, permitting case-by-case user approval.</li>
+</ol>
+<p>This post doesn’t specifically address command allow/denylisting, as OS-level restrictions should make command-level blocks redundant, though they may be useful as a defense-in-depth mitigation against potential sandbox misconfigurations.</p>
+<h2 id="recommended_sandbox_security_controls">Recommended sandbox security controls<a href="#recommended_sandbox_security_controls"><i></i></a></h2>
+<p>The required controls discussed provide strong protection against indirect prompt injection and help reduce approval fatigue. However, there are remaining potential vulnerabilities, including:</p>
+<ol>
+<li>Ingestion of malicious hooks or local MCP initialization commands.</li>
+<li>Kernel-level vulnerabilities that lead to sandbox escape and full host control.</li>
+<li>Agent access to secrets.</li>
+<li>Failure modes in product-specific caching of manual approvals.</li>
+<li>The accumulation of secrets, IP, or exploitable code in the sandbox.</li>
+</ol>
+<p>The additional controls and considerations help close some of these remaining potential vulnerabilities.</p>
+<h3 id="sandbox_ide_and_all_spawned_functions ">Sandbox IDE and all spawned functions <a href="#sandbox_ide_and_all_spawned_functions "><i></i></a></h3>
+<p>Many agentic systems only apply sandboxing at the time of tool invocation (commonly only for the use of shell/command-line tools). While this does prevent a wide range of abuse mechanisms, there remain many agentic functionalities that often default to running outside of the sandbox. These include hooks, MCP configurations that spawn local processes, scripts used by ‘skills’, or other tools managed at the application layer. This is often required when sandboxes are associated only with command-line tools, while file-editing tools or search tools execute outside of a sandbox and are controlled at the application level. These unsandboxed execution paths can make it easier for attackers to bypass sandbox controls or obtain remote code execution.  </p>
+<p>The sandbox restrictions discussed should be enforced for all agentic operations, not just command-line tool invocations. Restrictions on write operations for files outside of the current workspace and configuration files are the most critical, while network egress from the sandbox should only be permitted for properly configured remote MCP server calls.</p>
+<h3 id="use_virtualization_to_isolate_the_sandbox_kernel_from_the_host_kernel">Use virtualization to isolate the sandbox kernel from the host kernel<a href="#use_virtualization_to_isolate_the_sandbox_kernel_from_the_host_kernel"><i></i></a></h3>
+<p>Many sandbox solutions (macOS Seatbelt, Windows AppContainer, Linux Bubblewrap, Dockerized dev containers) share the host kernel, leaving it exposed to any code executed within the sandbox. Because agentic tools often execute arbitrary code by design, kernel vulnerabilities can be directly targeted as a path to full system compromise. </p>
+<p>To prevent these attacks at an architectural level, run agentic tools within a fully virtualized environment isolated from the host kernel at all times, including VMs, unikernels, or Kata containers. Intermediate mitigations like gVisor, which mediate system calls via a separate user-space kernel, are preferable to fully shared solutions, but offer different and potentially weaker security guarantees than full virtualization.  </p>
+<p>While virtualization typically introduces some amount of overhead, it’s frequently modest compared to that induced by LLM calls. The lifecycle management of the virtualized environment should be tuned against the associated overhead required to minimize developer friction while preventing the accumulation of information.</p>
+<h3 id="prevent_reads_from_files_outside_of_the_workspace">Prevent reads from files outside of the workspace<a href="#prevent_reads_from_files_outside_of_the_workspace"><i></i></a></h3>
+<p>Sandbox solutions often require access to certain files outside of the workspace, such as <code>~/.zshrc</code>, to reproduce the developer’s environment. Unrestricted read access exposes information of value to an attacker, enabling enumeration and exploration of the user’s device, secrets, and intellectual property.</p>
+<p>This follows a tiered approach consistent with the principle of least access:</p>
+<ol>
+<li>Use enterprise-level denylists to block reads from highly sensitive paths or patterns not required for sandbox operation.</li>
+<li>Limit allowlist external reads access to what is strictly necessary, ideally permitting reads only during sandbox initialization and blocking reads thereafter.</li>
+<li>Block all other reads outside the workspace unless manually approved by the user.</li>
+</ol>
+<h3 id="require_manual_user_approval_every_time_an_action_would_violate_default-deny_isolation_controls">Require manual user approval every time an action would violate default-deny isolation controls<a href="#require_manual_user_approval_every_time_an_action_would_violate_default-deny_isolation_controls"><i></i></a></h3>
+<p>As described in the tiered implementation approach, default-deny actions that aren’t allowlisted or explicitly blocked should require manual user approval before execution. Enterprise-level denylists should never be overridden by user approval.</p>
+<p>Critically, approvals should never be cached or persisted, as a single legitimate approval immediately opens the door to future adversarial abuse.  For instance, permitting modification of <code>~/.zshrc</code> once to perform a legitimate function may allow later adversarial activity to implant code on a subsequent execution without requiring re-approval. Each potentially dangerous action should require fresh user confirmation. </p>
+<h3 id="use_a_secret_injection_approach_to_prevent_secrets_from_being_exposed_to_the_agent">Use a secret injection approach to prevent secrets from being exposed to the agent<a href="#use_a_secret_injection_approach_to_prevent_secrets_from_being_exposed_to_the_agent"><i></i></a></h3>
+<p>Developer environments commonly contain a wide range of secrets, such as API keys in environment variables, credentials in <code>~/.aws</code>, tokens in .<code>env</code> files, and SSH keys. These secrets are often inherited by sandboxed processes or accessible within the filesystem, even when they aren’t required for the task at hand. This creates unnecessary exposure. </p>
+<p>Even with network controls in place, exposed secrets remain a risk.</p>
+<p>Sandbox environments should rely on explicit secret injection to scope credentials to the minimum required for a given task, rather than inheriting the full set of host environment credentials. In practice:</p>
+<ul>
+<li>Start the sandbox with a simple or empty credential set.</li>
+<li>Remove any secrets that aren’t required for the current task. </li>
+<li>Inject required secrets based only on the specific task or project, ideally via a mechanism that is not directly accessible to the agent (e.g., a credential broker that provides short-lived tokens on demand rather than long-lived credentials in environment variables).</li>
+<li>Continue enforcing standard security practices such as least privilege for all secrets.</li>
+</ul>
+<p>The goal is to limit the blast radius of any compromise so that a hypothetical attacker who gains control of agent behavior can only use secrets that have been explicitly provisioned for the current task and not the full set of credentials available in the host system.</p>
+<h3 id="establish_lifecycle_management_controls_for_the_sandbox">Establish lifecycle management controls for the sandbox<a href="#establish_lifecycle_management_controls_for_the_sandbox"><i></i></a></h3>
+<p>Long-running sandbox environments can accumulate artifacts over time from downloaded dependencies, generated scripts, cached credentials, intellectual property from previous projects, and temporary files that persist longer than intended. This expands the potential attack surface and increases the value of a compromise. When an attacker gains access to an agent operating in a stale sandbox, they may find secrets, proprietary code, or tools required for earlier work that can be repurposed.</p>
+<p>The details of lifecycle management vary based on sandbox architecture, initialization overhead, and project complexity. The key principle is ensuring that the sandbox state doesn’t persist indefinitely, whether through:</p>
+<ol>
+<li>Ephemeral sandboxes: Using sandbox architectures where the environment exists only for the duration of a specific task or command (e.g., Kata containers created and destroyed per execution), preventing accumulation.</li>
+<li>Explicit lifecycle management: Periodically destroying and recreating the sandbox environment in a known-good state (e.g., weekly for VM-based sandboxes), ensuring accumulated state is cleared on a known schedule.</li>
+</ol>
+<p>While the provider of the agentic tool is responsible for ensuring lifecycle management, organizations should evaluate their sandbox architecture and establish lifecycle policies that balance initialization overhead and developer friction against accumulation risk.  </p>
+<h2 id="learn_more">Learn more<a href="#learn_more"><i></i></a></h2>
+<p>Agentic tools represent a significant shift in how developers work. They offer productivity gains through automated code generation, testing, and execution. However, these benefits come with a corresponding expansion of the attack surface. As agentic tools continue to evolve, gaining new capabilities, integrations, and autonomy, the attack surface evolves with them. The principles outlined in this post should be revisited as new features come out. Organizations should regularly validate that their sandbox implementations provide the isolation and security controls they expect.</p>
+<p>Learn more about agentic security from the NVIDIA AI Red Team, including:</p>
+<ul>
+<li>The <a href="https://developer.nvidia.com/blog/how-code-execution-drives-key-risks-in-agentic-ai-systems/">risks of unsandboxed code</a>.</li>
+<li>Research on <a href="https://developer.nvidia.com/blog/from-assistant-to-adversary-exploiting-agentic-ai-developer-tools/">agentic developer tools</a>.</li>
+<li>How the AI Red Team does <a href="https://developer.nvidia.com/blog/modeling-attacks-on-ai-powered-apps-with-the-ai-kill-chain-framework/">threat modeling</a> for agentic applications.</li>
+</ul>
+</div>
+<div>
+<div>
+<a href="#entry-content-comments">
+<i></i> Discuss (1)
+      </a>
+</div>
+<div>
+<div><div><span><i></i></span> <span></span> </div></div>
+
+  Like
+
+</div>
+</div>
+<div>
+<div>
+<h2>Tags</h2>
+</div>
+<div>
+<a href="https://developer.nvidia.com/blog/category/generative-ai/">Agentic AI / Generative AI</a> | <a href="https://developer.nvidia.com/blog/category/cybersecurity/">Trustworthy AI / Cybersecurity</a> | <a href="https://developer.nvidia.com/blog/recent-posts/?industry=General">General</a> | <a href="https://developer.nvidia.com/blog/recent-posts/?learning_levels=Intermediate+Technical">Intermediate Technical</a> | <a href="https://developer.nvidia.com/blog/recent-posts/?content_types=Deep+dive">Deep dive</a> | <a href="https://developer.nvidia.com/blog/tag/ai-agent/">AI Agent</a> | <a href="https://developer.nvidia.com/blog/tag/ai-red-team/">AI Red Team</a> | <a href="https://developer.nvidia.com/blog/tag/featured/">featured</a> </div>
+</div>
+<div>
+<div>
+<div>
+<h2>
+                About the Authors
+          </h2>
+</div>
+<div>
+<div>
+</div>
+<div>
+<b>
+                  About Rich Harang
+                </b>
+<br/>
+                
+                          Rich Harang is a distinguished security architect at NVIDIA, specializing in ML/AI systems, with over a decade of experience at the intersection of computer security, machine learning, and privacy. He received his PhD in Statistics from the University of California, Santa Barbara in 2010. Before joining NVIDIA, he led the Algorithms Research team at Duo, led research on using machine learning models to detect malicious software, scripts, and web content at Sophos AI, and worked as a Team Lead at the US Army Research Laboratory. His research interests include adversarial machine learning, addressing bias and uncertainty in machine learning, and ways to use machine learning to support human analysis. Richard’s work has been presented at USENIX, BlackHat, IEEE S&amp;P workshops, and DEF CON AI Village, among others, and has also been featured in The Register and KrebsOnSecurity.
+            
+                                                    
+                          <div id="author-link">
+<a href="https://developer.nvidia.com/blog/author/rharang/">
+                                            View all posts by Rich Harang
+</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="entry-content-comments">
+<div id="pf-disqus-thread">
+<div id="respond">
+<div>
+<h2>Comments</h2>
+</div>
+</div>
+<div>
+<div>
+<div id="wpdc-comments"></div>
+</div>
+</div>
+</div>
+</div>
+<div id="main-content-end"></div>
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

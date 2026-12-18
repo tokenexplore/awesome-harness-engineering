@@ -1,0 +1,24 @@
+{
+  "id": "agentrx-systematic-debugging-for-ai-agents",
+  "source_id": "483",
+  "title": "AgentRx: systematic debugging for AI agents",
+  "indexed_title": "AgentRx: Systematic Debugging for AI Agents",
+  "source_url": "https://www.microsoft.com/en-us/research/blog/systematic-debugging-for-ai-agents-introducing-the-agentrx-framework/",
+  "read_url": "https://www.microsoft.com/en-us/research/blog/systematic-debugging-for-ai-agents-introducing-the-agentrx-framework/",
+  "module": "07-tracing-and-debugging",
+  "archive_date": "2026-12-18",
+  "author": "alyssa",
+  "published": "2026-03-12",
+  "note": "07-tracing-and-debugging/agentrx-systematic-debugging-for-ai-agents.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2026/03/agentrx.png",
+      "alt": "AgentRx 从失败轨迹定位关键步骤",
+      "file": null
+    }
+  ],
+  "status": "archived",
+  "chars": 6930
+}

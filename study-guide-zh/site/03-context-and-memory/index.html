@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>上下文、压缩与持久记忆 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../cards.html">速记卡片</a><a href="../sources.html">来源状态</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">模块 03</p><h1>上下文、压缩与持久记忆</h1><p class="intro">知道信息何时进入当前窗口、何时留在外部，以及怎样识别缓存命中、压缩丢失和记忆陈旧。</p></header><div class="reading-grid"><details class="toc" open><summary>模块目录</summary><nav aria-label="模块目录"><ul><li><a href="#section-1">按顺序读</a></li><li><a href="#section-2">练习与验收</a></li><li><a href="#section-3">资源索引</a></li><li><a href="#section-4">信息选择、按需交付与检索</a></li><li><a href="#section-5">有损压缩、清理和保留质量</a></li><li><a href="#section-6">缓存与输入成本</a></li><li><a href="#section-7">子代理上下文、代码索引和文件访问</a></li><li><a href="#section-8">会话之外的记忆与证据</a></li><li><a href="#section-9">记忆建模、提取与多模态</a></li><li><a href="#section-10">记忆修订、有效期和团队共享</a></li></ul></nav></details><article class="prose catalog"><p><a href="../index.html">学习索引</a> · <a href="../../cards.html">速记卡片</a></p>
+<p>知道信息何时进入当前窗口、何时留在外部，以及怎样识别缓存命中、压缩丢失和记忆陈旧。</p>
+<h2 id="section-1">按顺序读</h2>
+<ol>
+<li><a href="effective-context-engineering-for-ai-agents.html">把上下文当作有限的工作记忆</a></li>
+<li><a href="context-management-in-agent-harnesses-memory-files-and-subagents.html">用文件、截断和子代理管理上下文增长</a></li>
+<li><a href="building-an-agentic-memory-system-for-github-copilot.html">用代码证据验证跨代理记忆</a></li>
+<li><a href="context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context.html">用实际教学任务比较缓存和压缩</a></li>
+</ol>
+<h2 id="section-2">练习与验收</h2>
+<p>模拟一段很长的工具输出，将完整结果存文件，只回传摘要和路径。添加一条有来源的项目记忆后修改源文件。</p>
+<p><strong>验收</strong>　压缩后仍保留关键约束，并能验证记忆是否过期。</p>
+<h2 id="section-3">资源索引</h2>
+<ul>
+<li><a href="#context-delivery">信息选择、按需交付与检索</a></li>
+<li><a href="#compaction">有损压缩、清理和保留质量</a></li>
+<li><a href="#caching">缓存与输入成本</a></li>
+<li><a href="#isolation">子代理上下文、代码索引和文件访问</a></li>
+<li><a href="#persistent-memory">会话之外的记忆与证据</a></li>
+<li><a href="#memory-retrieval">记忆建模、提取与多模态</a></li>
+<li><a href="#memory-revision">记忆修订、有效期和团队共享</a></li>
+</ul>
+<p><a id="context-delivery"></a></p>
+<h3 id="section-4">信息选择、按需交付与检索</h3>
+<ul>
+<li><a href="effective-context-engineering-for-ai-agents.html">把上下文当作有限的工作记忆</a> · 中文笔记</li>
+<li><a href="context-engineering-for-reliable-ai-agents-lessons-from-building-azure-sre-agent.html">从一百多个工具回到少量通用工具</a> · 中文笔记</li>
+<li><a href="making-agent-friendly-pages-with-content-negotiation.html">用 HTTP 内容协商给代理交付正文</a> · 中文笔记</li>
+<li><a href="https://arxiv.org/abs/2602.03442">A-RAG: Scaling Agentic Retrieval-Augmented Generation via Hierarchical Retrieval Interfaces</a> · 论文摘要。给搜索代理提供分层检索接口，使其能选按词、按语义或读取细节。</li>
+<li><a href="https://github.com/mindfold-ai/Trellis">Trellis</a> · 仓库。The best agent harness</li>
+<li><a href="https://github.com/google-labs-code/design.md">DESIGN.md</a> · 仓库。A format specification for describing a visual identity to coding agents. DESIGN.md gives agents a persistent, structured understanding of a design system.</li>
+<li><a href="https://github.com/MinishLab/semble">MinishLab/semble</a> · 仓库。Fast and Accurate Code Search for Agents. Uses 99% fewer tokens than grep+read</li>
+<li><a href="https://github.com/upstash/context7">Context7</a> · 仓库。Context7 Platform -- Up-to-date docs for AI agents</li>
+<li><a href="https://github.com/Kaelio/ktx">ktx</a> · 仓库。ktx is an executable context layer for data and analytics agents 🐙 Allow Claude Code, Codex, or other AI agents to query analytical databases accurately and with full context of your company</li>
+<li><a href="agents-md-vs-claude-md-which-file-each-harness-reads.html">验证编码代理实际读取什么规则文件</a> · 中文笔记</li>
+<li><a href="https://arxiv.org/abs/2608.21690">Context as an Environment: Programmatic Context Management for Long-Horizon Agents</a> · 论文摘要。将会话当作可编程的外部环境，让代理按需操作其上下文。</li>
+<li><a href="https://github.com/Marker-Inc-Korea/AutoRAG">AutoRAG</a> · 仓库。Open-source (Apache-2.0) local-first, no-Docker Personal Librarian agent, CLI &amp; MCP server for local semantic file search across PDFs, Office docs, email, chats, and coding sessions. Powers…</li>
+</ul>
+<p><a id="compaction"></a></p>
+<h3 id="section-5">有损压缩、清理和保留质量</h3>
+<ul>
+<li><a href="compaction-claude-api-docs.html">选择 Claude 压缩触发与实施方式</a> · 中文笔记</li>
+<li><a href="autonomous-context-compression.html">让模型在合适的阶段主动压缩上下文</a> · 中文笔记</li>
+<li><a href="claude-code-compaction-how-context-compression-works.html">理解 Claude Code 压缩后还留下什么</a> · 中文笔记</li>
+<li><a href="vis-the-model-folds-its-own-context.html">让模型折叠已完成的步骤并保留底层记录</a> · 中文笔记</li>
+<li><a href="https://github.com/microsoft/LLMLingua">LLMLingua</a> · 仓库。[EMNLP'23, ACL'24] To speed up LLMs' inference and enhance LLM's perceive of key information, compress the prompt and KV-Cache, which achieves up to 20x compression with minimal performance…</li>
+<li><a href="https://arxiv.org/abs/2601.07190">Active Context Compression: Autonomous Memory Management in LLM Agents</a> · 论文摘要。在长程编码中主动管理已有上下文，研究缓解历史信息膨胀的方法。</li>
+<li><a href="https://arxiv.org/abs/2605.15315">Context Pruning for Coding Agents via Multi-Rubric Latent Reasoning</a> · 论文摘要。用多项相关性判据裁剪编码上下文，并比较保留质量与 token。</li>
+<li><a href="https://github.com/NVlabs/SoL-Pi">SoL-Pi</a> · 仓库。SoL-Pi: Scaling Auto-Research Loops for Efficient Agent Harnesses</li>
+<li><a href="https://arxiv.org/abs/2610.02163">AutoCompact: Learning When to Compact Context in Long-Horizon Coding Agents</a> · 论文摘要。将选择压缩时机写入编码代理策略，用收集的轨迹训练该决定。</li>
+<li><a href="https://arxiv.org/abs/2608.01326">Context Compaction Theory</a> · 论文摘要。在集合成员查询上检验有损压缩，探查哪些信息仍可访问。</li>
+<li><a href="https://arxiv.org/abs/2608.22752">The Compaction Cliff in Long-Running AI Agent Memory</a> · 论文摘要。研究安全约束与经历共用 token 预算时达到压缩临界点的表现。</li>
+<li><a href="https://arxiv.org/abs/2606.29718">Diagnosing and Mitigating Context Rot in Long-horizon Search</a> · 论文摘要。从行为轨迹诊断长程搜索的上下文退化，研究有针对性的过滤。</li>
+<li><a href="https://arxiv.org/abs/2605.08580">Slipstream: Trajectory-Grounded Compaction Validation for Long-Horizon Agents</a> · 论文摘要。用原始轨迹与摘要后的任务连续性检验压缩质量。</li>
+<li><a href="https://arxiv.org/abs/2611.06876">SpecCompact: Accelerating LLM Agent Context Compaction with Slot-Parallel Semantic Speculative Verification</a> · 论文摘要。通过槽位并行与语义验证研究压缩提速及保真。</li>
+</ul>
+<p><a id="caching"></a></p>
+<h3 id="section-6">缓存与输入成本</h3>
+<ul>
+<li><a href="prompt-caching-claude-api-docs.html">用稳定提示前缀节省重复输入成本</a> · 中文笔记</li>
+<li><a href="context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context.html">用实际教学任务比较缓存和压缩</a> · 中文笔记</li>
+<li><a href="https://github.com/mksglu/context-mode">context-mode</a> · 仓库。Free, local plugin that keeps tool output out of your coding agent's context window. Sandbox and SQLite FTS5 search, 99% fewer bytes in context. Works with Claude Code, Codex, Pi, OMP,…</li>
+<li><a href="https://github.com/Mibayy/token-savior">Token Savior</a> · 仓库。MCP server that gets Claude to 97.9% (188/192) on a real coding benchmark at -80% active tokens and -83% wall time, vs 78.3% plain. Structural code navigation + persistent memory engine.…</li>
+<li><a href="https://github.com/hoangnb24/harness-experimental">harness-experimental</a> · 仓库。Turn any repo into an agent-ready workspace for Claude Code, Codex, Cursor, and other coding agents.</li>
+<li><a href="https://github.com/chopratejas/headroom">headroom</a> · 仓库。Compress tool outputs, logs, files, and RAG chunks before they reach the LLM. 20% fewer tokens for coding agents, 60-95% fewer tokens for JSON, same answers. Library, proxy, MCP server.</li>
+</ul>
+<p><a id="isolation"></a></p>
+<h3 id="section-7">子代理上下文、代码索引和文件访问</h3>
+<ul>
+<li><a href="organizing-context-in-a-multi-agent-harness.html">按任务选择隔离或分叉的子代理上下文</a> · 中文笔记</li>
+<li><a href="context-management-in-agent-harnesses-memory-files-and-subagents.html">用文件、截断和子代理管理上下文增长</a> · 中文笔记</li>
+<li><a href="https://github.com/volcengine/OpenViking">OpenViking</a> · 仓库。Self-evolving Context Database for AI Agents. Unify Agent Memory, Knowledge RAG and Skills.</li>
+<li><a href="https://github.com/DeusData/codebase-memory-mcp">codebase-memory-mcp</a> · 仓库。Local code intelligence for developers and AI agents. Connect code, docs and infrastructure in a persistent graph, with CBM Lens, MCP tools, agent integrations and change-aware test selection.</li>
+<li><a href="https://github.com/strukto-ai/mirage">Mirage</a> · 仓库。A virtual terminal and virtual filesystem for AI agents. Mount S3, Google Drive, Slack, Gmail, GitHub and databases as files and run bash over them, in Python or TypeScript.</li>
+<li><a href="https://github.com/dirac-run/dirac">dirac</a> · 仓库。Coding Agent singularly focused efficiency and context curation. Reduces API costs by 50-80% vs other agent AND improves the code quality at the same time. Uses Hash Anchored edits,…</li>
+<li><a href="https://github.com/NanoNets/Graft">Graft</a> · 仓库。One shared memory for every coding agent on your team. Claude Code, Cursor and Codex get a map of your code and your team's past decisions, so they pick up where you left off.</li>
+<li><a href="https://arxiv.org/abs/2602.20478">Codified Context: Infrastructure for AI Agents in a Complex Codebase</a> · 论文摘要。从一个大型 C# 系统的开发过程拆解仓库内显式上下文。</li>
+<li><a href="https://github.com/Meirtz/Awesome-Context-Engineering">Awesome Context Engineering</a> · 仓库。🔥 Comprehensive survey on Context Engineering: from prompt engineering to production-grade AI systems. hundreds of papers, frameworks, and implementation guides for LLMs and AI agents.</li>
+</ul>
+<p><a id="persistent-memory"></a></p>
+<h3 id="section-8">会话之外的记忆与证据</h3>
+<ul>
+<li><a href="how-we-built-agent-builder-s-memory-system.html">用文件呈现和编辑长期记忆</a> · 中文笔记</li>
+<li><a href="building-an-agentic-memory-system-for-github-copilot.html">用代码证据验证跨代理记忆</a> · 中文笔记</li>
+<li><a href="https://github.com/letta-ai/letta">Letta (MemGPT)</a> · 仓库。Platform for stateful agents: AI with advanced memory that can learn and self-improve over time.
+<ul>
+<li><a href="https://www.letta.com/blog/letta-v1-agent">Letta V1 agent loop</a> · <strong>三次未取到资料</strong>（HTTP 403 × 3）。</li>
+</ul>
+</li>
+<li><a href="https://github.com/mem0ai/mem0">mem0</a> · 仓库。The Memory Layer for AI Agents - Drop-in memory infrastructure for AI agents and apps. Context that persists. Built for production.</li>
+<li><a href="https://github.com/alash3al/stash">Stash</a> · 仓库。Stash — persistent memory layer for AI agents. Episodes, facts, and working context stored in Postgres. MCP server included. Self-hosted, single binary, no cloud required.</li>
+<li><a href="https://github.com/Tencent/TencentDB-Agent-Memory">TencentDB-Agent-Memory</a> · 仓库。TencentDB Agent Memory is a team-level memory hub for AI Agents — turning conversations, docs, and code into four reusable memory assets (Chat Memory, Skill, LLM-Wiki, Code-Graph) that are…</li>
+<li><a href="https://github.com/getzep/zep">Zep</a> · 仓库。Zep | Examples, Integrations, &amp; More</li>
+<li><a href="https://github.com/Gentleman-Programming/engram">engram</a> · 仓库。Persistent memory system for AI coding agents. Agent-agnostic Go binary with SQLite + FTS5, MCP server, HTTP API, CLI, and TUI.</li>
+<li><a href="https://github.com/MemPalace/mempalace">MemPalace</a> · 仓库。The best-benchmarked open-source AI memory system. And it's free.</li>
+<li><a href="https://github.com/rohitg00/agentmemory">agentmemory</a> · 仓库。#1 Persistent memory for AI coding agents based on real-world benchmarks</li>
+<li><a href="https://github.com/coleam00/claude-memory-compiler">claude-memory-compiler</a> · 仓库。Give Claude Code a memory that evolves with your codebase. Hooks automatically capture sessions, the Claude Agent SDK extracts key decisions and lessons, and an LLM compiler organizes…</li>
+<li><a href="https://github.com/mex-memory/mex">mex</a> · 仓库。Team memory for engineers and their AI agents. Lives in your repo. Shared through Git.</li>
+<li><a href="https://arxiv.org/abs/2604.01599">ByteRover: Agent-Native Memory Through LLM-Curated Hierarchical Context</a> · 论文摘要。由处理任务的模型自行整理层级记忆，使记忆写入贴近任务推理。</li>
+<li><a href="https://github.com/vshulcz/deja-vu">deja-vu</a> · 仓库。Zero-cloud local memory for Claude Code, Codex, Cursor, OpenCode, Gemini CLI (+50 more). Indexes session logs on disk, local MCP server, sub-ms search.</li>
+<li><a href="https://github.com/SparkofSpike/Brain4Agent">Brain4Agent</a> · 仓库。Committed to building the world’s most cutting-edge, CJK-first memory module for all mainstream agents. Any issues and PRs are welcome.</li>
+<li><a href="https://github.com/letta-ai/trajectory">trajectory</a> · 仓库。Convert sessions across harnesses to a unified trajectory format - designed to be consumed by agents (e.g. for memory formation, dreaming, search)</li>
+</ul>
+<p><a id="memory-retrieval"></a></p>
+<h3 id="section-9">记忆建模、提取与多模态</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2601.03236">MAGMA: Multi-Graph Agentic Memory Architecture</a> · 论文摘要。将记忆表示为语义、时间、因果等多种关系图。</li>
+<li><a href="https://arxiv.org/abs/2603.27910">GAAMA: Graph Augmented Associative Memory for Agents</a> · 论文摘要。以主题与联想关系组织对话记忆，同时保留原始事件。</li>
+<li><a href="https://arxiv.org/abs/2603.17244">Graph-Native Cognitive Memory for AI Agents: Formal Belief Revision Semantics for Versioned Memory Architectures</a> · 论文摘要。将信念修订语义写入图结构和版本关系，维护冲突事实。</li>
+<li><a href="https://github.com/topoteretes/cognee">cognee</a> · 仓库。Cognee is the open-source agent memory SDK. Give your AI agents persistent long-term for free</li>
+<li><a href="https://github.com/vectorize-io/hindsight">Hindsight</a> · 仓库。Hindsight: Agent Memory That Learns</li>
+<li><a href="https://arxiv.org/abs/2604.10352">ClawVM: Harness-Managed Virtual Memory for Stateful Tool-Using LLM Agents</a> · 论文摘要。以带类型的虚拟页管理代理状态，并定义不同状态的最低保真要求。</li>
+<li><a href="https://arxiv.org/abs/2606.06090">MAGE: Memory as Agent-Guided Exploration</a> · 论文摘要。用分层状态管理代理的探索和执行轨迹，按需返回相关经历。</li>
+<li><a href="https://arxiv.org/abs/2608.15008">Harness the Memory: A Holistic Evaluation of Memory Substrates in Memory Agents</a> · 论文摘要。把记忆的写、读和维护开销纳入对多个记忆系统的统一评估。</li>
+<li><a href="https://arxiv.org/abs/2611.10439">Who Remembers What? Multi-Granularity Memory Extraction for Multi-User, Multi-Agent Interaction</a> · 论文摘要。从多个用户及代理的运行中提取不同粒度的经验，并确定共享边界。</li>
+<li><a href="https://github.com/mnemoverse/mcp-memory-server">Mnemoverse</a> · 仓库。Hosted persistent memory for AI agents over MCP. Tell it a recalled memory helped or misled, and it re-ranks what comes back next. Shared rooms for multi-agent work. One key or OAuth across…</li>
+<li><a href="https://github.com/QuoteMem/QuoteMem">QuoteMem</a> · 仓库。QuoteMem: open-source long-term memory for AI agents, as a local MCP server. Every memory keeps the exact quote it came from, updates keep the old version, and a forget stays forgotten.…</li>
+<li><a href="https://github.com/ccygod/evolving-profile">Evolving Profile</a> · 仓库。Local-First AI Memory OS built for hard battles — 7 combos: Master Router, 5D Conditional Preferences, 3-Layer Scenario Summaries, Entity Graph, Tiered Recall/Research, Agent Process Memory…</li>
+<li><a href="https://github.com/Shadow-Weave/PMM">Programmatic Multimodal Memory (PMM)</a> · 仓库。Programmatic Multimodal Memory: Learning to Read Long Videos with Code
+<ul>
+<li><a href="https://arxiv.org/abs/2611.41408">Programmatic Multimodal Memory — companion paper</a> · 论文摘要。面向超长视频管理多模态记忆，使代理按需检索并验证片段。</li>
+</ul>
+</li>
+</ul>
+<p><a id="memory-revision"></a></p>
+<h3 id="section-10">记忆修订、有效期和团队共享</h3>
+<ul>
+<li><a href="building-self-correcting-memory-in-openwiki.html">给长期记忆增添主张与证据的更新机制</a> · 中文笔记</li>
+<li><a href="one-brain-many-agents.html">用人工审核的知识库给多个代理共享记忆</a> · 中文笔记</li>
+<li><a href="https://github.com/langchain-ai/openwiki">OpenWiki</a> · 仓库。OpenWiki is a CLI that writes and maintains agent documentation for your codebase.</li>
+<li><a href="https://arxiv.org/abs/2603.18330">MemArchitect: A Policy-Driven Memory Governance Layer</a> · 论文摘要。在模型权重之外对记忆的写入、读取、更新和淘汰实施治理。</li>
+<li><a href="https://arxiv.org/abs/2603.17781">Facts as First Class Objects: Knowledge Objects for Persistent LLM Memory</a> · 论文摘要。把事实存为可引用知识对象，并研究如何按证据密度切换检索方式。</li>
+<li><a href="https://github.com/qingsongcui/ContextCore">Senrelay (ContextCore)</a> · 仓库。Senrelay · 续境 — Local-first macOS multi-Agent conversation relay, source-linked persistent memory, and unified host configuration workbench.
+<ul>
+<li><a href="senrelay-agent-host-reference.html">核对 MCP 与技能配置在各宿主中的位置</a> · 中文笔记</li>
+</ul>
+</li>
+<li><a href="https://github.com/madebyzan/knovum">Knovum</a> · 仓库。A local-first AI knowledge workspace that turns scattered notes, PDFs and recordings into connected knowledge, cited answers and finished work.</li>
+<li><a href="https://github.com/ValorBrain/premise-guard">premise-guard</a> · 仓库。Claude Code hook: memory notes reach a subagent as labelled premises, not as facts (anthropics/claude-code#114523)
+<ul>
+<li><a href="https://github.com/anthropics/claude-code/issues/114523">Claude Code issue #114523</a> · 缺陷记录。用户报告代理在向子代理交接时把未验证的会话记忆当成通用事实。适合补充记忆来源与再验证的讨论。</li>
+</ul>
+</li>
+<li><a href="https://github.com/ClickHouse/loom">ClickHouse Loom</a> · 仓库。The context plane for coding agents: memory, code and docs linked on one self-hosted server. Lessons follow your code and get flagged when it changes.</li>
+<li><a href="https://sites.google.com/view/memagent-iclr26/">ICLR 2026 MemAgents Workshop</a> · 活动归档。ICLR 2026 的代理记忆工作坊，活动页提供议程和讲者信息。</li>
+</ul>
+<p><a href="../index.html">返回学习索引</a></p>
+</article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

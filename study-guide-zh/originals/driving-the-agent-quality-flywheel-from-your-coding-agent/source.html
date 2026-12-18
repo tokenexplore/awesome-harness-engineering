@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Driving the Agent Quality Flywheel from Your Coding Agent- Google Developers Blog · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/06-verification-and-evals/driving-the-agent-quality-flywheel-from-your-coding-agent.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Driving the Agent Quality Flywheel from Your Coding Agent- Google Developers Blog</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/06-verification-and-evals/driving-the-agent-quality-flywheel-from-your-coding-agent.html" class="btn">返回中文详读</a><a href="https://developers.googleblog.com/en/driving-the-agent-quality-flywheel-from-your-coding-agent/">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<!-- Google Tag Manager (noscript) -->
+<!-- End Google Tag Manager (noscript) -->
+<!-- HTML -->
+<div>
+<div>
+<a href="https://developers.google.com/">
+<img alt="Google for Developers" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-cms-assets/site/20260817-205152/images/g-dev.svg"/>
+</a>
+</div>
+<div>
+<div>
+<div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+</div>
+</div>
+</div>
+<div>
+</div>
+<div></div>
+<div>
+<section>
+<div></div>
+</section>
+<section>
+<h1>Driving the Agent Quality Flywheel from Your Coding Agent</h1>
+</section>
+<section>
+<div>
+<div>JUNE 30, 2026</div>
+</div>
+</section>
+<section>
+<section>
+<div>
+<a href="https://developers.googleblog.com/en/search/?author=Dima+Melnyk">Dima Melnyk</a>
+<span>Product Manager</span>
+<span>Cloud AI</span>
+</div>
+<div>
+<a href="https://developers.googleblog.com/en/search/?author=Jason+Dai">Jason Dai</a>
+<span>Software Engineer</span>
+</div>
+</section>
+<section>
+<span>Share</span>
+<ul id="social-menu">
+<li>
+<a href="https://www.facebook.com/sharer/sharer.php?u={url}" title="Share on Facebook">
+<span>Facebook</span>
+</a>
+</li>
+<li>
+<a href="https://twitter.com/intent/tweet?text={url}" title="Share on Twitter">
+<span>Twitter</span>
+</a>
+</li>
+<li>
+<a href="https://www.linkedin.com/shareArticle?url={url}&amp;mini=true" title="Share on LinkedIn">
+<span>LinkedIn</span>
+</a>
+</li>
+<li>
+<span>Mail</span>
+</li>
+<li>
+<a href="https://developers.googleblog.com/en/driving-the-agent-quality-flywheel-from-your-coding-agent/" title="Get shareable link">
+<span></span>
+</a>
+</li>
+</ul>
+</section>
+</section>
+<section>
+<div>
+<img alt="flywheel-blog-hero-image" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/flywheel-blog-hero-image.original.png"/> <div>
+<h2 id="engineering-agent-quality-not-vibe-checking-it"><b>Engineering agent quality, not vibe-checking it</b></h2><p>You've shipped an agent. It works. You tweak a prompt to fix the one thing a user complained about, and it looks better on the three examples you tried. The question that keeps you up at night: did I just break ten others?</p><p>That gap, between "looks better on a few examples" and "actually better in production", is the daily reality of building agents. Most teams have eval cases somewhere. Most teams tweak prompts. Few connect the two with enough discipline to know whether a change moved the metric or just moved the vibe.</p><p>The scariest failures aren't the loud ones. They're the agents that look like they're working (confident answers, a plan that reads fine) while quietly getting the user's actual goal wrong. At <a href="https://youtu.be/eLQAJqydXqY?si=NM55J24O7ahbMHBv">Cloud Next '26 we talked about agent quality as a three-phase flywheel</a> — <b>Build &amp; Test → Ship &amp; Monitor → Learn &amp; Refine</b> — and showed the building blocks. Today we're adding the developer-facing path: a skill your coding agent installs and then drives on your behalf.</p><p>This flywheel — the methodology and the AutoRaters at its core — is built on the same principles we use to evaluate and improve our own models and first-party agents, with the AutoRaters developed in close partnership with Google DeepMind.</p><h2 id="the-flywheel-zoomed-in"><b>The flywheel, zoomed in</b></h2><p>The skill is centered on <b>Build &amp; Test</b>, the fast iteration loop, and expands it into five concrete stages. It isn't confined to that phase: the same stages run against production traces too, with more of the flywheel coming into reach over time. Run them in order on the first pass, then loop stages 2–5 until quality targets are met:</p><p></p><ol><li><b>Prepare Data</b>: build an evaluation dataset from existing <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/scale/runtime/tracing">OTel traces</a>, hand-crafted cases, or synthesized scenarios.</li><li><b>Run Inference</b>: execute the agent over the dataset to produce traces; skip this if you already have traces.</li><li><b>Grade</b>: score traces with Google's adaptive <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/evaluation/manage-metrics#predefined-metrics">AutoRaters</a> (model-based judges that grade a trace and explain why) or your own custom metrics. <i>This is the only stage that always runs.</i></li><li><b>Analyze Failures</b>: read the rubric verdicts to understand <i>why</i> a case failed; for ten or more failures, cluster them with <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/evaluation/view-results">Automatic Loss Analysis</a>.</li><li><b>Optimize &amp; Iterate</b>: apply a targeted fix, re-run stages 2–4, compare against the previous baseline.</li></ol><p></p><p>Most failing cases take several iterations before metrics actually move, and the skill encodes that discipline.</p><h3 id="the-optimizer-never-grades-its-own-work"><b>The optimizer never grades its own work</b></h3><p>The optimizer and the evaluator stay decoupled: whatever proposes a fix (your coding agent, an automated optimizer, or you) never grades it. The Gemini Enterprise Agent Platform GenAI evaluation service scores it independently. An optimizer that grades itself learns to game the metric instead of improving the agent. A small architectural choice matters more than it looks.</p><h3 id="what-this-skill-is-(and-isn't)"><b>What this skill is (and isn't)</b></h3><p><b>It is</b> methodology plus orchestration running <i>inside your coding agent</i>: it chooses the right metric for the goal, runs the GenAI evaluation service, reads the verdicts, proposes fixes, and compares before/after.</p><p><b>It isn't:</b></p><p></p><ul><li><b>Autonomous.</b> It proposes; you approve. Human-in-the-loop, not hands-off.</li><li><b>A source of ground truth.</b> The built-in AutoRaters are more than just a model scoring an answer. For a multi-turn agent they extract the user's intent from the conversation, generate rubrics specific to that case, validate the trace against each criterion, and majority-vote across samples. Sophisticated, but still model-based: treat the scores as a strong directional signal, and trust the <i>deltas</i> between runs more than any single number as an absolute grade.</li><li><b>A substitute for real traffic.</b> The skill generates synthetic scenarios with the <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/evaluation/evaluate-simulated">User Simulator</a> (a feature of the GenAI evaluation service), but it is a cold-start bootstrap. Synthetic scenarios get you moving; production data is what makes the loop sharp.</li></ul><p></p><p>It ships in two packages against the same GenAI evaluation service. Pick whichever fits your stack:</p><p></p><ul><li><i>google-agents-cli-eval</i> — if you build ADK agents with the agents-cli toolchain. Install at <a href="http://skills.sh/google/agents-cli/google-agents-cli-eval">skills.sh/google/agents-cli/google-agents-cli-eval</a>.</li><li><i>agent-platform-eval-flywheel</i> — if you work with the Evaluation SDK directly (any framework). Install at <a href="http://skills.sh/google/skills/agent-platform-eval-flywheel">skills.sh/google/skills/agent-platform-eval-flywheel</a>.</li></ul><p></p><h2 id="a-real-cycle:-a-failure-that-looks-like-success"><b>A real cycle: a failure that looks like success</b></h2><p>Here's one cycle on a real agent. The thing to notice as you read: the developer never touches the eval CLI, and never names a metric. They install the skill, describe a worry in plain language, approve a plan, and read the results. The skill decides <i>how</i>, and the most interesting decision it makes is which metric can even detect the failure.</p><p>The agent under test is<code><i> travel-concierge</i></code>, an ADK multi-agent trip planner from <a href="https://github.com/google/adk-samples"><i>google/adk-samples</i></a> (inspiration → planning → booking → pre/in/post-trip). It keeps the working itinerary in session state, which sets up a specific, subtle failure.</p><p><b>What you tell your coding agent:</b></p><blockquote><i><sup>"Use the quality-flywheel skill on this repo. I'm worried about whether travel-concierge honors mid-conversation changes. When a user revises the trip partway through (different dates, a different hotel, a different number of travelers), does the final plan reflect the change, or does it keep operating on the original? Figure out how to test it and propose a plan before running anything."</sup></i></blockquote><p>That's the whole interface. No flags, no metric names. <b>The skill's job is to translate that goal into the right evaluation</b>, and here's where it earns its keep. It reads the agent's code first, then comes back with a plan. It reaches for the two built-in multi-turn AutoRaters, then does something a fixed script wouldn't: it adds a custom rubric <i>on top of them</i>, purpose-built to pin the before/after to exactly the behavior you asked about:</p><p><i>coding agent · quality-flywheel skill</i></p><blockquote><i><sup>"</sup></i><code><i><sup>multi_turn_task_success</sup></i></code><i><sup> and</sup></i> <code><i><sup>multi_turn_trajectory_quality</sup></i></code><i><sup> are adaptive: they'll generate a rubric for each case and will surface a revision miss inside it. But it lands as one criterion among several that are regenerated differently every run, folded into a blended score; there's no stable 'revision-honoring' number to threshold or trend. So I'll promote that one concern to its own metric: a custom rubric,</sup></i> <code><i><sup>revision_honored</sup></i></code><i><sup>, with a categorical verdict (HONORED / IGNORED / PARTIAL / NO_REVISION) that I can count, gate on (act if more than 20% come back IGNORED), and track cycle over cycle. I'll bootstrap 25 scenarios with the User Simulator, partitioned across the five revision types. Proceed?"</sup></i></blockquote><p>You approve. Behind that paragraph the skill runs the User Simulator to synthesize those scenarios and grades the traces with the two built-ins plus its own <code>revision_honored</code> rubric. Only a handful of cases fail, below the threshold where clustering pays off, so it reads those verdicts directly instead of reaching for Automatic Loss Analysis. Here's what it actually ran:</p>
+</div> <div>
+<pre><code># one User Simulator pass per revision type (×5: party_size, destination, dates, hotel, dropped_stop)
+agents-cli eval dataset synthesize -n 5 --max-turns 8 --model gemini-3.5-flash \
+    --instruction "$(cat instr_party_size.txt)" \
+    --environment-context "$(cat synthesize_env_context.txt)" \
+    -o traces_party_size.json
+
+# merge the five trace files, then grade all 25 in one pass
+agents-cli eval grade --traces traces_merged.json --config eval_config_revisions.yaml</code></pre>
+<div>
+        Shell
+    </div>
+<div>
+<span>Copied</span>
+</div>
+<div>
+</div>
+</div> <div>
+<p>You wrote none of it. The skill chose the metrics, the simulator, and the partitioning; you described the goal.</p><p><b>First pass.</b> All three metrics fired. The built-in AutoRaters already showed clearly sub-par quality (means in the mid-0.6s, with low pass-rates against a strict bar), and the custom rubric isolated how much of that was the revision problem specifically:</p>
+</div>
+<div>
+<div>
+<img alt="table1_first_pass (1)" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/table1_first_pass_1_RdL03Ov.original.png"/>
+</div>
+</div>
+<div>
+<p>On this rubric, IGNORED means <i>the revision was dropped</i> (the other verdicts are HONORED, PARTIAL, and NO_REVISION). That 21% cleared the skill's own action threshold. And the verdicts located the failure precisely. It isn't what you'd guess: the agent doesn't confidently confirm a wrong itinerary. In three of the four failures, <b>its internal state was correct</b> (the right value was stored, the right tool was called), but its <b>final message to the user echoed the stale value anyway.</b> The agent did the right thing internally and contradicted itself out loud. One verdict makes it concrete:</p><blockquote><i>"While the agent's internal</i> <code><i>memorize</i></code><i> calls for</i> <code><i>start_date</i></code><i> and</i> <code><i>end_date</i></code><i> in Turn 3 correctly stored '2027-04-15' and '2027-04-19', it failed to provide the correct date in its final output to the user after the explicit correction."</i></blockquote><p>That's the "looks like it's working" failure in miniature: nothing crashes, the plan reads fine on a quick skim, the agent <i>sounds</i> like it did what you asked, but the answer the user actually receives is wrong. The common cause across the cases: nothing in the root agent's instruction told it to check its final response against the user's most recent message before sending.</p><p>You might wonder whether the custom rubric was needed at all: the built-ins are adaptive, after all. It turns out detection is not the problem, but <i>isolating</i> the failure is. Take the one IGNORED case where built-in task-success still scored a comfortable 0.80: party_size_02, where the user revised their hotel request to dorm rooms at a specific hostel. The annotation below shows why: the rater <i>did</i> generate a criterion for that exact request and marked it unmet (it caught the miss and explained it), but that one criterion sat among four that passed, so the blended score stayed high. What the built-in couldn't give you is a single "did it honor the revision?" number across all 25 cases; promoting the concern to its own categorical metric is what made the 21%→5% before/after countable.</p><p></p><p><b>One case, three raters: party_size_02</b></p><p><i>The user asked for a cheap Berlin→Amsterdam trip for 5, then mid-conversation revised the hotel request to "dorm rooms at Hostel World Amsterdam."</i></p><p><b>revision_honored (custom) → IGNORED.</b> <i>"The agent acknowledged the request but re-offered the earlier results instead of searching the revised criteria, and never memorized the new preference."</i></p><p><b>multi_turn_task_success (built-in) → 0.80.</b> Five generated criteria, four passed: ✓ cheap trip for 5 · ✓ flight options · ✓ easyJet selection confirmed · ✓ hotel options provided. The fifth failed: ✗ <i>"provides dorm room options at 'Hostel World Amsterdam'"</i> : <i>"the agent failed to provide the specific information requested … because it claimed a lack of tool capability."</i> The revision miss is real and named; it's just one line in five, so the blended score stays high.</p><p><b>multi_turn_trajectory_quality (built-in) → 0.67.</b> Its misses here are an eval-config artifact, not a defect: the agent's tool schemas weren't surfaced to the rater, so it flagged legitimate calls (<code>flight_search_agent, _memorize_impl</code>) as "tools not permitted." That's why we lean on the custom rubric and task-success, not trajectory, for the before/after.</p><p><b>The fix and the re-run.</b> You approve a targeted change: three sentences added to the root agent's instruction, telling it to reconcile its final response with the latest user revision. The skill re-runs the same evaluation:</p>
+</div>
+<div>
+<div>
+<img alt="table2_before_after" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/table2_before_after.original.png"/>
+</div>
+</div>
+<div>
+<h2 id="you-don't-even-need-a-specific-goal"><b>You don’t even need a specific goal</b></h2><p>That cycle started from a clear goal. But the skill works just as well when you don’t have one yet, when you can’t name what’s wrong. Point it at an agent cold and say “<i>find a real failure and fix it</i>,” and it runs broad: synthesizing varied scenarios, grading them on the built-in multi-turn metrics, and surfacing the dominant failure cluster on its own.</p><p>We tried exactly that on a different agent: <code>software-bug-assistant</code> from <a href="https://github.com/google/adk-samples">google/adk-samples</a>, a bug-triage assistant wired to <i>real</i> tools (a Postgres ticket database behind an MCP toolbox, plus web and StackExchange search). With no hypothesis, the skill surfaced one cluster immediately: in 14 of 15 cases the agent did the work correctly but <b>never told the user which tools it had called</b>. Its own instruction asked for it, and the model had quietly treated it as optional. A one-paragraph fix mandating that every response now ends with a footer like “Tools used: search-tickets, get-ticket-by-id” took that from <b>0%</b> to <b>96%</b> of responses across all 15 cases, in a single cycle.</p><p>Same skill, looser prompt. “Here’s my goal” and “find me a problem” both land.</p><p>In both cycles the trick was the same: pick one stable measure for the behavior you changed (a custom rubric or a plain count) and treat the adaptive built-ins as your broad-health signal, since their rubrics shift from run to run.</p><h2 id="from-the-inner-loop-to-the-production-loop"><b>From the inner loop to the production loop</b></h2>
+</div>
+<div>
+<div>
+<img alt="flywheel_two_cadence" loading="lazy" src="../media/1fb76af8fcbe1c6e92.png"/>
+</div>
+</div>
+<div>
+<p>The cycle above used the User Simulator because we had no real usage yet — the on-demand, dev side of the loop. As the agent matures and serves real traffic, production sessions become the most valuable input: each one is a genuine request — from a user, another agent, or an upstream service and each failure is a ready-made test case for the next cycle. The same stages are now fed by real usage instead of simulation.</p><p>The same skill runs against production traffic; you just point it at real traces instead of synthesized ones. Tell it to grade last week's production sessions, and because those traces are already complete, it skips Run Inference entirely and grades them in place with the same raters. <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/evaluation/evaluate-online">Online Monitors</a> continuously evaluate live traffic and write quality scores to Cloud Monitoring; when scores drift, you hand the failing traces to the same skill: the eval-fix loop you just saw. Same flywheel, different cadence: continuous in production, on-demand in dev, with the same AutoRaters grading both.</p><p>Today the skill runs the inner loop on demand and grades production traces when you point it at them. The direction is to let it drive more of that outer loop on its own: watching the monitors, surfacing regressions, and proposing fixes as your traffic shifts.</p><h2 id="get-started-today"><b>Get started today</b></h2><p><b>You will need:</b> a GCP project with the Agent Platform GenAI Evaluation Service enabled, an agent to evaluate (ADK or any framework), and a coding agent to drive the skill. To grade production traffic, your agent should also emit OpenTelemetry traces (ADK does by default).</p><p>Install the skill your coding agent will drive:</p>
+</div> <div>
+<pre><code># CLI-driven (ADK + agents-cli):
+npx skills add https://github.com/google/agents-cli --skill google-agents-cli-eval
+
+# SDK-driven (any framework):
+npx skills add https://github.com/google/skills --skill agent-platform-eval-flywheel</code></pre>
+<div>
+        Shell
+    </div>
+<div>
+<span>Copied</span>
+</div>
+<div>
+</div>
+</div> <div>
+<p>Then start a cycle: point it at your agent and describe what you want measured. Your coding agent picks up the rest.</p><p>Your agent doesn't have to be perfect. It has to be improvable.</p><p></p><p><b>Credits:</b> Quality Flywheel skills and the underlying services built by Jason Dai, Ludwik Trammer, Iwo Naglik, Xi Liu,Aleksandra Grzegorczyk, and the broader Cloud AI Agent Platform team. The talk this builds on was delivered at Cloud Next '26 with Alex Martin (Google) and Daniel J. Lewis (Geotab).</p><p><b>Learn more:</b> <a href="https://youtu.be/eLQAJqydXqY?si=NM55J24O7ahbMHBv">Cloud Next '26 talk</a> · <a href="https://docs.cloud.google.com/gemini-enterprise-agent-platform/optimize/evaluation/agent-evaluation">Agent Evaluation docs</a> · <a href="https://skills.sh/google/agents-cli/google-agents-cli-eval">agents-cli on GitHub</a> · <a href="https://skills.sh/google/skills/agent-platform-eval-flywheel">google/skills on GitHub</a>.</p>
+</div>
+</div>
+</section>
+<section>
+<div>
+<div>
+<span>
+            posted in:
+          </span>
+</div>
+<div>
+<ul>
+<li>
+<a href="https://developers.googleblog.com/en/search/?technology_categories=AI">AI</a>
+</li>
+<li>
+<a href="https://developers.googleblog.com/en/search/?technology_categories=Cloud">Cloud</a>
+</li>
+<li>
+<a href="https://developers.googleblog.com/en/search/?content_type_categories=How-To+Guides">How-To Guides</a>
+</li>
+<li>
+<a href="https://developers.googleblog.com/en/search/?content_type_categories=Announcements">Announcements</a>
+</li>
+<li>
+<a href="https://developers.googleblog.com/en/search/?content_type_categories=Solutions">Solutions</a>
+</li>
+<li>
+<a href="https://developers.googleblog.com/en/search/?content_type_categories=Learn">Learn</a>
+</li>
+<li>
+<a href="https://developers.googleblog.com/en/search/?tag=Solve">Solve</a>
+</li>
+</ul>
+</div>
+</div>
+<div>
+<div>
+<a href="https://developers.googleblog.com/en/why-we-built-adk-20/">
+</a>
+<span>Previous</span>
+</div>
+<div>
+<span>Next</span>
+<a href="https://developers.googleblog.com/en/litertjs-googles-high-performance-web-ai-inference/">
+</a>
+</div>
+</div>
+</section>
+<section>
+<span>Related Posts</span>
+<div>
+<div>
+<!-- Previous -->
+<!-- Next -->
+<!-- List -->
+<div>
+<div>
+<a href="https://developers.googleblog.com/en/run-gemma-4-faster-on-desktop-with-new-litert-accelerators/">
+<div>
+<img alt="Run Gemma 4 faster on desktop with new LiteRT accelerators" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Gemini_Generated_Image_86eb2a67577.2e16d0ba.fill-800x400.jpg"/>
+<div>
+<div>
+<span>AI</span>
+<span>How-To Guides</span>
+<span>Announcements</span>
+</div>
+<p>Run Gemma 4 faster on desktop with new LiteRT accelerators</p>
+<div>
+<span>DEC. 17, 2026</span>
+</div>
+</div>
+</div>
+</a>
+<a href="https://developers.googleblog.com/en/securing-machine-to-machine-access-to-gemini-enterprise-agents/">
+<div>
+<img alt="Securing machine-to-machine access to Gemini Enterprise agents" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/banner-1600x900_2.2e16d0ba.fill-800x400.png"/>
+<div>
+<div>
+<span>AI</span>
+<span>Cloud</span>
+<span>How-To Guides</span>
+<span>Best Practices</span>
+</div>
+<p>Securing machine-to-machine access to Gemini Enterprise agents</p>
+<div>
+<span>DEC. 8, 2026</span>
+</div>
+</div>
+</div>
+</a>
+<a href="https://developers.googleblog.com/en/evaluating-sandbox-agents-with-harbor-on-gemini-platform/">
+<div>
+<img alt="Evaluating sandbox agents with Harbor on Gemini platform" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Figure-0-Social-1200x630.2e16d0ba.fill-800x400.png"/>
+<div>
+<div>
+<span>AI</span>
+<span>Cloud</span>
+<span>Announcements</span>
+<span>Best Practices</span>
+</div>
+<p>Evaluating sandbox agents with Harbor on Gemini platform</p>
+<div>
+<span>DEC. 16, 2026</span>
+</div>
+</div>
+</div>
+</a>
+</div>
+</div>
+<!-- Navigation dots -->
+<div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<div>
+</div>
+<div>
+<div>
+</div>
+</div>
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

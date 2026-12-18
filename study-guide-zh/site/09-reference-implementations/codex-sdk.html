@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>将本地 Codex 会话嵌入应用 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">动手搭建与对照实现</p><h1>将本地 Codex 会话嵌入应用</h1><p lang="en" class="original-title">Codex SDK | ChatGPT Learn</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/codex-sdk/source.html" class="btn">阅读本地原文</a><a href="https://developers.openai.com/codex/sdk">打开发布者原文</a><a href="https://learn.chatgpt.com/docs/codex-sdk">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">程序怎样控制本地 Codex 线程</a></li><li><a href="#section-3">分清应用的控制范围</a></li><li><a href="#section-4">从无副作用的集成开始</a></li><li><a href="#section-5">两种接入语言的线程生命周期</a></li><li><a href="#section-6">不要让一次线程恢复跨任务权限边界</a></li><li><a href="#section-7">原文细读</a></li><li><a href="#section-8">代码 SDK</a></li><li><a href="#section-9">Python 库</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>SDK 文档说明 TypeScript 与 Python 通过线程启动、继续或恢复本地 Codex，如何传入外部内容及覆盖部分配置。</p></div>
+<section class="section"><h2 id="section-2">程序怎样控制本地 Codex 线程</h2><p>SDK 在 TypeScript 和 Python 中把 Codex 会话包装成可调用的线程。应用可启动一个任务、传入业务数据、继续已有 thread，或按当前文档指定恢复方式。线程在本地执行时需指定工作目录及配置，可按用例调整沙箱模式和模型参数。</p>
+</section>
+<section class="section"><h2 id="section-3">分清应用的控制范围</h2><p>程序拿到输出和运行状态后可据业务决定重试、关闭或继续。恢复线程能重复使用已有上下文，也可能触发新的执行，因此应固定线程 ID 与源任务以及主体权限。输出是任务材料，平台需要自己保存真实产物和执行证据。</p>
+</section>
+<section class="section"><h2 id="section-4">从无副作用的集成开始</h2><p>在只读工作区要求返回一个可核查路径。随后记录 thread ID 继续，观察恢复历史和不加载历史的适用区别。测试失败、超时和工作目录不可访问。若需要丰富实时 UI 或审批请求，比较更低层的 App Server 入口。</p>
+</section>
+<section class="section"><h2 id="section-5">两种接入语言的线程生命周期</h2><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>TypeScript 的示例形态</th>
+<th>Python 的示例形态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>起新任务</td>
+<td>startThread 配合 thread.run</td>
+<td>thread_start 配合 thread.run</td>
+</tr>
+<tr>
+<td>继续处理</td>
+<td>在同一 thread 上再次 run</td>
+<td>在同一 thread 上再次 run</td>
+</tr>
+<tr>
+<td>停机后恢复</td>
+<td>用保存的线程 ID 调 resumeThread</td>
+<td>以文档的 Python 恢复接口载入保存 ID</td>
+</tr>
+<tr>
+<td>运行环境</td>
+<td>配置工作目录及 sandboxMode</td>
+<td>配置 cwd、Sandbox 与客户端对象</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="section"><h2 id="section-6">不要让一次线程恢复跨任务权限边界</h2><p>如果从另一个系统传入上下文，要记录任务和来源。恢复线程前先按当前用户和工作区核对它仍属此次任务，不以模型记忆代替权限核查。宿主可改变本轮配置，实际传回的结果和文件要记录在应用自己的业务状态。对于现有会话单独测试不加载历史的模式，确认原任务仍有足够证据可继续。</p>
+</section>
+<section class="evidence"><h2 id="section-7">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
+<section class="section"><h3 id="section-8">代码 SDK</h3><p>使用 Codex SDK 实现编码任务的自动化，包括 CI 中的工作。 使用 Codex app 服务器来构建自定义客户端，处理认证，对话历史，批准，以及流化代理事件。</p><p>已删除了 codex mcp- server 命令和独立的 Codex-mcp-server 二进制。 使用 Codex app 服务器进行已有的集成。</p><details class="quotation"><summary>核对原文 · Codex SDK</summary><blockquote lang="en"><p>Use the Codex SDK to automate coding tasks, including jobs in CI. Use the Codex app server to build custom clients that handle authentication, conversation history, approvals, and streamed agent events.</p><p>The codex mcp-server command and standalone codex-mcp-server binary have been removed. Use the Codex app server for existing integrations.</p></blockquote></details></section>
+<section class="section"><h3 id="section-9">Python 库</h3><p>Python SDK控制了本地的Codex应用服务器对JSON-RPC进行控制，它需要Python 3.10或以后，发布的SDK架构包括一个被绑定的Codox CLI运行时依赖性。</p><p>已发布 SDK 构建自动使用其被绑定的运行时间。 Pass Codex Config( codex_ bin=...) 仅在您有意想要运行针对特定本地的 Codex 可执行文件时才会使用。</p><details class="quotation"><summary>核对原文 · Python library</summary><blockquote lang="en"><p>The Python SDK controls the local Codex app-server over JSON-RPC. It requires Python 3.10 or later. Published SDK builds include a pinned Codex CLI runtime dependency.</p><p>Published SDK builds automatically use their pinned runtime. Pass CodexConfig(codex_bin=...) only when you intentionally want to run against a specific local Codex executable.</p></blockquote></details></section>
+</section>
+<section class="section"><h2 id="section-10">结论与取舍</h2><p>编辑工作区、历史加载和每轮配置有不同控制点。SDK 与 CLI、App Server 适合不同的集成规模。</p></section>
+<section class="exercise"><h2 id="section-11">动手练习</h2><p>先用只读线程完成来源可查的小任务，再测试恢复 thread ID 时会装入哪些历史和授权。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>One Brain, Many Agents: A Reviewed Memory Shared by Claude Code and Codex · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/03-context-and-memory/one-brain-many-agents.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>One Brain, Many Agents: A Reviewed Memory Shared by Claude Code and Codex</h1><dl class="meta"><div><dt>发布</dt><dd>2026-12-01</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/03-context-and-memory/one-brain-many-agents.html" class="btn">返回中文详读</a><a href="https://mm7382.github.io/pec-ai-agent-training/journal-one-brain-many-agents-deep-dive.html">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><a href="https://mm7382.github.io/pec-ai-agent-training/journal.html">← Back to Journal</a>
+<div><span>Deep dive / Tool Experiment</span>2026.12.01</div><h1>One Brain, Many Agents<span>A reviewed memory shared by Claude Code, Codex and my other agents</span></h1><p>I use several AI agents every day. For months each of them started every session knowing nothing about me. This is how I fixed that with one small, user-owned knowledge base — and the numbers after four months of real use.</p>
+<figure><img alt="Three panels: scattered notes, one shared knowledge base, several agents querying it" loading="lazy" src="../media/b89f4c5ad1c382d0a8.webp"/><figcaption><span>01 Each agent starts without context</span><span>02 A reviewed shared brain</span><span>03 Authorized access across agents</span></figcaption></figure>
+<article>
+<p><a href="#reviewed-memory-template">Jump to the shared-memory template and acceptance checks</a> · <a href="https://mm7382.github.io/pec-ai-agent-training/journal-one-brain-many-agents.html?lang=zh-Hant#shared-memory-template-zh" lang="zh-Hant">繁中範本</a></p>
+<h2>The problem is not model intelligence</h2>
+<p>My daily setup is Claude Code for implementation, Codex for review and acceptance checks, an orchestrator agent that runs scheduled jobs, and a chat bot on my phone. Each one is capable. None of them remembered that I had already decided which search engine to use, why a refactor was rejected last month, or that I want options presented as exactly five one-line choices.</p>
+<p>Built-in "memory" features did not solve it. They are per-tool, they store whatever the chat happened to contain, and I could not audit or correct them. What I wanted was closer to a team wiki: one place, owned by me, that every agent reads from — and that no agent can quietly pollute.</p>
+<h2>The architecture is deliberately boring</h2>
+<p>The whole brain is a folder of Markdown files plus about 1,100 lines of Node.js. Its only runtime dependencies are the MCP SDK and <code>zod</code>.</p>
+<ul>
+<li><strong>Storage:</strong> plain Markdown notes with a few metadata lines — ID, kind, status, source date, confidence, who reviewed it, and what it supersedes. It opens fine in Obsidian, diffs fine in git, and survives any tool change.</li>
+<li><strong>One MCP server, every agent:</strong> Claude Code and Codex both launch the same stdio MCP server; Claude Code falls back to a CLI if MCP is unavailable. Because every client goes through one <code>searchBrain()</code>, a ranking fix lands for all agents at once. Machines on my private network reach it over an HTTP variant that binds only to the private interface and requires a bearer token.</li>
+<li><strong>Eleven small tools:</strong> <code>brain_search</code>, <code>brain_get</code> (one full note), <code>brain_context</code> (a bounded bundle of notes), <code>brain_links</code> (neighbours in the graph), <code>brain_remember</code> (propose knowledge), <code>brain_rehearse</code> (pre-decision scenarios) and a few status tools.</li>
+</ul>
+<h2>Hybrid search, with recency set to zero</h2>
+<p>Search is a weighted mix: keyword overlap ×2, lexical similarity ×6, vector similarity ×12, knowledge-graph proximity ×3 and source trust ×2, plus small title and path boosts. Vectors come from <code>bge-m3</code> running locally in Ollama, so nothing leaves the machine. If Ollama is down, a circuit breaker drops the vector term after three failures for 60 seconds and search keeps working on the other signals.</p>
+<p>The weight I am proudest of is the one set to zero: <strong>recency</strong>. A file's modified time is not the date a decision became valid. Instead, notes carry explicit <code>validFrom</code> / <code>validUntil</code> dates and <code>supersedes</code> / <code>contradictedBy</code> links, and agents can ask for <code>temporal=current</code> or a historical <code>asOf</code> date. "Newest file wins" caused real wrong answers before this.</p>
+<h2>Agents can propose, never publish</h2>
+<p>This is the part that made the brain trustworthy. <code>brain_remember</code> never edits the wiki. It drops a candidate into an inbox. A separate review step then decides:</p>
+<ul>
+<li>High-confidence items that pass the safety filter may be approved automatically.</li>
+<li>Anything flagged as needing human review waits for me.</li>
+<li>An import filter hard-blocks credentials, private keys, bearer tokens, JWTs, known token formats, company-confidential material, and raw chat transcripts.</li>
+</ul>
+<p>Across more than 1,100 recorded review decisions: 345 auto-approved, 408 approved by a person, 169 rejected, 100 merged into existing notes, 83 turned into updates, and 5 deleted. Roughly one candidate in seven was rejected — exactly the noise that would otherwise have become "memory."</p>
+<p>I am honest about the limit: the rules about what may be stored are routing policy for the agents, not file-level permission isolation. The filter enforces the dangerous categories in code; the rest relies on the agents following instructions and on review.</p>
+<h2>Answers must admit when they don't know</h2>
+<p>Every search returns an evidence label. <code>insufficient</code> means the agent must say there is no record instead of guessing. <code>conflicting</code> means it must show both sources and let me choose. <code>retrieved</code> means "candidate only" — the agent has to open the full note with <code>brain_get</code> before relying on a specific claim.</p>
+<p>Deciding "was anything actually found?" turned out to be subtle. A hybrid total score always produces a winner, because ranking is relative. So the gate uses the absolute vector score: a hit counts if the top similarity is at least 0.55, or at least 0.50 with a clear lead over the runner-up. In my logs, real hits sit around 0.60–0.73 and misses around 0.45–0.47.</p>
+<h2>The numbers after four months</h2>
+<ul>
+<li>790 reviewed notes: 282 know-how, 106 reference knowledge, 87 decisions, 61 skills, 12 SOPs and the rest in profile and project areas.</li>
+<li>A knowledge graph of 962 nodes and 5,972 edges.</li>
+<li>7,609 logged queries since August. Of the 6,251 that were not self-tests, 547 (8.8%) found nothing useful — and each miss is logged as a candidate gap to fill.</li>
+<li>The local vector index is about 28 MB; embedding runs in batches of 20 (ten documents in 1.9 s on a 16 GB machine) with a 3-second query timeout.</li>
+</ul>
+<h2>Mistakes that taught me the most</h2>
+<p><strong>My "semantic" search had no vectors.</strong> A function named <code>semanticScore()</code> was doing string overlap. The embedding model was configured but never called. Measuring fixed it: on a test query, content vectors scored 0.568 for the right note versus 0.469 for a distractor, while title-only vectors could barely separate them (0.433 vs 0.370). Embed the content, not just the titles.</p>
+<p><strong>I blamed the wrong thing for token cost.</strong> I assumed having many MCP servers connected was expensive. Measuring one 82k-token session showed messages were about 73% of it, while fixed overhead (tools, skills, memory, system prompt) was about 22k and paid once. Deferred tool definitions did not count at all. The real cost was oversized search replies that got re-read every turn. Trimming one search response from over 9,000 bytes to about 1,560 (and the default result count from 8 to 4) did more than disconnecting anything. Separate "paid every turn" from "paid once."</p>
+<p><strong>The review queue silently filled up.</strong> The code that explained an approval and the code that granted it used different confidence thresholds, so qualifying items were held forever with a plausible-looking reason.</p>
+<p><strong>The safety filter rejected good notes.</strong> It matched words like "session" in the file name rather than the content, so legitimate know-how about session handling was stuck. Filters need tests on false positives, not just false negatives.</p>
+<p><strong>The pipeline captured heartbeats, not knowledge.</strong> Early on, agents logged that they had run, not what they had learned. The rule now: after solving and verifying a real problem, submit the root cause, the verified fix, the failed attempts and the source — never the whole conversation.</p>
+<h2>If you want to build one</h2>
+<ol>
+<li>Start with Markdown and one MCP server. Every agent you add later gets the brain for free.</li>
+<li>Make writes go through review. An agent that can write straight into memory will eventually write something wrong with full confidence.</li>
+<li>Track validity explicitly; never let file dates decide which decision is current.</li>
+<li>Return an evidence label with every answer, and make "no record" an acceptable answer.</li>
+<li>Log misses. The 8.8% of empty searches is my best list of what to write next.</li>
+</ol>
+<p>None of this needs a vector database, a cloud account or a framework. It needs a boundary: the person owns the memory, agents borrow it.</p>
+<h2 id="reviewed-memory-template">Shared-memory template for Claude Code and Codex</h2>
+<p>Try the pattern with one non-sensitive project decision. Keep the source in a Markdown note, allow both assistants to read approved notes, and have each assistant submit proposed changes to a separate inbox. The example below is a starter format you can adapt to your own files and permissions.</p>
+<pre><code>---
+id: choose-report-format
+status: proposed
+source: docs/decisions/reporting.md
+validFrom: 2026-12-05
+supersedes:
+reviewedBy:
+---
+# Decision
+Use Markdown for weekly reports so reviewers can compare changes in Git.
+
+# Evidence
+The project team recorded this choice in docs/decisions/reporting.md.
+
+# When to reconsider
+Review if the team requires comments inside a shared document.</code></pre>
+<p>Ask the reviewer to confirm the source and validity date, then mark the note <code>approved</code> and record who reviewed it. Give both assistants the same three acceptance checks:</p>
+<ol>
+<li><strong>Current decision:</strong> Ask for the report format. Both assistants should cite the same approved note.</li>
+<li><strong>Unreviewed proposal:</strong> Add a draft that recommends another format. Both assistants should keep citing the approved decision until the draft is reviewed.</li>
+<li><strong>Missing evidence:</strong> Ask about a decision absent from the notes. Both assistants should say they have no approved record.</li>
+</ol>
+<p>Share the template <span></span></p>
+<p>To hand these checks to a coding agent, open the <a href="https://mm7382.github.io/pec-ai-agent-training/ai-task-brief-en.html">free AI task brief builder</a>. Put the approved note in Sources, ask the agent to keep changes in the review inbox, and use the three checks above as acceptance criteria. See a <a href="https://mm7382.github.io/pec-ai-agent-training/journal-ai-task-brief-example-en.html">worked example of a task brief with testable acceptance criteria</a>.</p>
+<p>For a first trial, a shared Markdown folder and a separate review inbox are enough. Add MCP search once those checks pass.</p>
+<div><div><span>Shared Memory</span><span>MCP</span><span>Claude Code</span><span>Codex</span><span>Knowledge Management</span></div></div><p>How this is made: these notes come from my own projects and experiments. I use AI assistants (Claude and Codex) heavily for drafting, translation and editing; I choose the topics and decide what gets published. — Michael Chuang</p>
+</article>
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

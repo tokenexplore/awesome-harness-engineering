@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tool use with Claude · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/04-tools-skills-protocols/tool-use-claude-api-docs.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Tool use with Claude</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/04-tools-skills-protocols/tool-use-claude-api-docs.html" class="btn">返回中文详读</a><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><div></div><div><!--&--><!--&--><div><article id="content-container"><div><div><div><div><div></div><div><h1>Tool use with Claude</h1><div><p>Connect Claude to external tools and APIs. See where tools run, when Claude calls them, and which tool fits your task.</p></div><div><div><div></div></div></div></div></div></div></div></div><div><div><span></span><p>Tool use (also called function calling) lets Claude call functions that you define or that Anthropic provides. Claude determines when to call a tool based on the user’s request and the tool’s description. It then returns a structured call that your application runs (client tools) or that Anthropic runs (server tools).</p>
+<p>Here’s a minimal example using a server tool, the <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool">Web search tool</a>, which Anthropic runs for you:</p>
+<div><div><div><div><div><div><span>cURL</span><span>CLI</span><span>Python</span><span>TypeScript</span><span>C#</span><span>Go</span><span>Java</span><span>PHP</span><span>Ruby</span><span>Rust</span></div></div></div></div><span>Python</span><span><span><span></span></span><span><span></span></span><span></span></span></div><div id="base-ui-_R_10m6b4lubtqbsdivd5urdalb_"><div><div><div><pre><code><span>curl</span><span> https://api.anthropic.com/v1/messages</span><span> \</span>
+<span>  -H</span><span> "</span><span>x-api-key</span><span>: </span><span>$ANTHROPIC_API_KEY</span><span>"</span><span> \</span>
+<span>  -H</span><span> "</span><span>anthropic-version</span><span>: </span><span>2026-10-21</span><span>"</span><span> \</span>
+<span>  -H</span><span> "</span><span>content-type</span><span>: </span><span>application/json"</span><span> \</span>
+<span>  -d</span><span> '</span><span>{</span>
+<span>    "model"</span><span>: </span><span>"claude-opus-5-5"</span><span>,</span>
+<span>    "max_tokens"</span><span>: </span><span>4096</span><span>,</span>
+<span>    "tools"</span><span>: [{</span><span>"type"</span><span>: </span><span>"web_search_20260209"</span><span>, </span><span>"name"</span><span>: </span><span>"web_search"</span><span>}],</span>
+<span>    "messages"</span><span>: [{</span><span>"role"</span><span>: </span><span>"user"</span><span>, </span><span>"content"</span><span>: </span><span>"What is the latest on the Mars rover?"</span><span>}]</span>
+<span>  }</span><span>'</span></code></pre></div></div></div><div><div><div><pre><code><span>ant</span><span> messages</span><span> create</span><span> \</span>
+<span>  --model</span><span> claude-opus-5-5</span><span> \</span>
+<span>  --max-tokens</span><span> 4096</span><span> \</span>
+<span>  --tool</span><span> '</span><span>{</span><span>type</span><span>: </span><span>web_search_20260209</span><span>, </span><span>name</span><span>: </span><span>web_search</span><span>}</span><span>'</span><span> \</span>
+<span>  --message</span><span> '</span><span>{</span><span>role</span><span>: </span><span>user</span><span>, </span><span>content</span><span>: </span><span>"What is the latest on the Mars rover?"</span><span>}</span><span>'</span></code></pre></div></div></div><div><div><!--$--><!--/$--><div><pre><code>client <span>=</span> anthropic.Anthropic()
+response <span>=</span> client.messages.create(
+<span>    model</span><span>=</span><span>"claude-opus-5-5"</span>,
+<span>    max_tokens</span><span>=</span><span>4096</span>,
+<span>    tools</span><span>=</span>[{<span>"type"</span>: <span>"web_search_20260209"</span>, <span>"name"</span>: <span>"web_search"</span>}],
+<span>    messages</span><span>=</span>[{<span>"role"</span>: <span>"user"</span>, <span>"content"</span>: <span>"What is the latest on the Mars rover?"</span>}],
+)
+<span>print</span>(response.content)</code></pre></div></div></div><div><div><div><pre><code><span>const</span><span> client</span><span> =</span><span> new</span><span> Anthropic</span>();
+<span>const</span><span> response</span><span> =</span><span> await</span><span> client</span>.<span>messages</span>.<span>create</span>({
+<span>  model:</span><span> "claude-opus-5-5"</span>,
+<span>  max_tokens:</span><span> 4096</span>,
+<span>  tools:</span> [{ <span>type:</span><span> "web_search_20260209"</span>, <span>name:</span><span> "web_search"</span> }],
+<span>  messages:</span> [{ <span>role:</span><span> "user"</span>, <span>content:</span><span> "What is the latest on the Mars rover?"</span> }]
+});
+<span>console</span>.<span>log</span>(<span>response</span>.<span>content</span>);</code></pre></div></div></div><div><div><div><pre><code><span>AnthropicClient</span><span> client</span><span> =</span><span> new</span>();
+
+<span>var</span><span> parameters</span><span> =</span><span> new</span><span> MessageCreateParams</span>
+{
+<span>    Model</span><span> =</span><span> Model</span>.<span>ClaudeOpus5_5</span>,
+<span>    MaxTokens</span><span> =</span><span> 4096</span>,
+<span>    Tools</span><span> =</span> [<span>new</span><span> ToolUnion</span>(<span>new</span><span> WebSearchTool20260209</span>())],
+<span>    Messages</span><span> =</span> [<span>new</span><span> UserMessageParam</span> { <span>Content</span><span> =</span><span> "What is the latest on the Mars rover?"</span> }]
+};
+
+<span>var</span><span> message</span><span> =</span><span> await</span><span> client</span>.<span>Messages</span>.<span>Create</span>(<span>parameters</span>);
+<span>Console</span>.<span>WriteLine</span>(<span>message</span>.<span>Content</span>);</code></pre></div></div></div><div><div><div><pre><code><span>client</span><span> :=</span><span> anthropic</span>.<span>NewClient</span>()
+
+<span>response</span>, <span>err</span><span> :=</span><span> client</span>.<span>Messages</span>.<span>New</span>(<span>context</span>.<span>TODO</span>(), <span>anthropic</span>.<span>MessageNewParams</span>{
+<span>	Model</span>:     <span>anthropic</span>.<span>ModelClaudeOpus5_5</span>,
+<span>	MaxTokens</span>: <span>4096</span>,
+<span>	Tools</span>: []<span>anthropic</span>.<span>ToolUnionParam</span>{
+		{<span>OfWebSearchTool20260209</span>: <span>&amp;</span><span>anthropic</span>.<span>WebSearchTool20260209Param</span>{}},
+	},
+<span>	Messages</span>: []<span>anthropic</span>.<span>MessageParam</span>{
+<span>		anthropic</span>.<span>NewUserMessage</span>(<span>anthropic</span>.<span>NewTextBlock</span>(<span>"What is the latest on the Mars rover?"</span>)),
+	},
+})
+<span>if</span><span> err</span><span> !=</span><span> nil</span> {
+<span>	log</span>.<span>Fatal</span>(<span>err</span>)
+}
+<span>fmt</span>.<span>Println</span>(<span>response</span>.<span>Content</span>)</code></pre></div></div></div><div><div><div><pre><code><span>import</span> com.anthropic.models.messages.WebSearchTool20260209;
+
+<span>void</span><span> main</span>() {
+<span>    AnthropicClient</span><span> client</span><span> =</span><span> AnthropicOkHttpClient</span>.<span>fromEnv</span>();
+
+<span>    MessageCreateParams</span><span> params</span><span> =</span><span> MessageCreateParams</span>.<span>builder</span>()
+        .<span>model</span>(<span>Model</span>.<span>CLAUDE_OPUS_5_5</span>)
+        .<span>maxTokens</span>(<span>4096L</span>)
+        .<span>addTool</span>(<span>WebSearchTool20260209</span>.<span>builder</span>().<span>build</span>())
+        .<span>addUserMessage</span>(<span>"What is the latest on the Mars rover?"</span>)
+        .<span>build</span>();
+
+<span>    Message</span><span> response</span><span> =</span><span> client</span>.<span>messages</span>().<span>create</span>(params);
+<span>    IO</span>.<span>println</span>(<span>response</span>.<span>content</span>());
+}</code></pre></div></div></div><div><div><div><pre><code><span>$client</span><span> =</span><span> new</span><span> Client</span>();
+
+<span>$message</span><span> =</span><span> $client</span><span>-&gt;</span><span>messages</span><span>-&gt;</span><span>create</span>(
+<span>    model</span>: <span>'claude-opus-5-5'</span>,
+<span>    maxTokens</span>: <span>4096</span>,
+<span>    tools</span>: [
+        [<span>'type'</span><span> =&gt;</span><span> 'web_search_20260209'</span>, <span>'name'</span><span> =&gt;</span><span> 'web_search'</span>],
+    ],
+<span>    messages</span>: [
+        [<span>'role'</span><span> =&gt;</span><span> 'user'</span>, <span>'content'</span><span> =&gt;</span><span> 'What is the latest on the Mars rover?'</span>],
+    ],
+);
+
+<span>echo</span><span> $message</span>;</code></pre></div></div></div><div><div><div><pre><code><span>client</span><span> =</span><span> Anthropic</span><span>::</span><span>Client</span>.<span>new</span>
+
+<span>message</span><span> =</span> client.<span>messages</span>.<span>create</span>(
+<span>  model:</span><span> Anthropic</span><span>::</span><span>Model</span><span>::</span><span>CLAUDE_OPUS_5_5</span>,
+<span>  max_tokens:</span><span> 4096</span>,
+<span>  tools:</span> [{ <span>type:</span><span> "web_search_20260209"</span>, <span>name:</span><span> "web_search"</span> }],
+<span>  messages:</span> [{ <span>role:</span><span> "user"</span>, <span>content:</span><span> "What is the latest on the Mars rover?"</span> }]
+)
+<span>puts</span> message.<span>content</span></code></pre></div></div></div><div><div><div><pre><code><span>let</span><span> client</span><span> =</span><span> Client</span><span>::</span><span>from_env</span>()<span>?</span>;
+
+<span>let</span><span> question</span><span> =</span><span> MessageParam</span><span>::</span><span>user</span>(<span>"What is the latest on the Mars rover?"</span>);
+<span>let</span><span> params</span><span> =</span><span> MessageCreateParams</span><span>::</span><span>builder</span>()
+<span>    .</span><span>model</span>(<span>Model</span><span>::</span><span>ClaudeOpus5_5</span>)
+<span>    .</span><span>max_tokens</span>(<span>4096</span>)
+<span>    .</span><span>messages</span>([<span>question</span>])
+<span>    .</span><span>add_tool</span>(<span>WebSearchTool20260209</span><span>::</span><span>new</span>())
+<span>    .</span><span>build</span>();
+<span>let</span><span> response</span><span> =</span><span> client</span><span>.</span><span>messages</span>()<span>.</span><span>create</span>(<span>params</span>)<span>.</span><span>await</span><span>?</span>;
+<span>println!</span>(<span>"{:#?}"</span>, <span>response</span><span>.</span>content);</code></pre></div></div></div></div></div>
+<p>Claude runs the search on Anthropic’s infrastructure and returns the cited results in the same response. To have Claude call a function that you define, pass a tool with an <code>input_schema</code>, then run the call when Claude returns a <code>tool_use</code> block. The <a href="#how-tool-use-works">client tool example</a> shows that round trip end to end. Learn more about <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">defining tools</a> and <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">handling tool calls</a>.</p>
+<h2 id="how-tool-use-works">How tool use works</h2>
+<p>Tools differ primarily by where the code runs. <strong>Client tools</strong> (including user-defined tools and tools with Anthropic-defined schemas, such as <code>bash</code> and <code>text_editor</code>) run in your application. Claude responds with <code>stop_reason: "tool_use"</code> and one or more <code>tool_use</code> blocks. Your code runs the operation and sends back a <code>tool_result</code>. <strong>Server tools</strong> (such as <code>web_search</code>, <code>web_fetch</code>, <code>code_execution</code>, and <code>tool_search</code>) run on Anthropic’s infrastructure: you see the results directly without handling execution, unless Claude calls the tool in the same group of parallel tool calls as one of your client tools (see <a href="https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons#tool-use">Stop reasons and fallback</a>).</p>
+<p>Here’s that round trip in full for a client tool. The first request defines a <code>get_weather</code> tool, and Claude answers the question by calling it: the response carries a <code>tool_use</code> block, your code runs the lookup, and a second request sends the result back in a <code>tool_result</code> block so Claude can reply with the answer.</p>
+<!-- -->
+<div><div><div><div><div><div><span>cURL</span><span>CLI</span><span>Python</span><span>TypeScript</span><span>C#</span><span>Go</span><span>Java</span><span>PHP</span><span>Ruby</span><span>Rust</span></div></div></div></div><span>Python</span><span><span><span></span></span><span><span></span></span><span></span></span></div><div id="base-ui-_R_1226b4lubtqbsdivd5urdalb_"><div><div><div><p>This workflow needs more logic than a single shell command. Use the <a href="https://platform.claude.com/docs/en/cli-sdks-libraries/overview">Anthropic SDK</a> to run it.</p></div></div></div><div><div><div><p>This workflow needs more logic than a single shell command. Use the <a href="https://platform.claude.com/docs/en/cli-sdks-libraries/overview">Anthropic SDK</a> to run it.</p></div></div></div><div><div><!--$--><!--/$--><div><pre><code>client <span>=</span> anthropic.Anthropic()
+
+tools <span>=</span> [
+    {
+<span>        "name"</span>: <span>"get_weather"</span>,
+<span>        "description"</span>: <span>"Get the current weather for a given location."</span>,
+<span>        "input_schema"</span>: {
+<span>            "type"</span>: <span>"object"</span>,
+<span>            "properties"</span>: {
+<span>                "location"</span>: {
+<span>                    "type"</span>: <span>"string"</span>,
+<span>                    "description"</span>: <span>"City and state, e.g. San Francisco, CA"</span>,
+                }
+            },
+<span>            "required"</span>: [<span>"location"</span>],
+        },
+    }
+]
+messages <span>=</span> [{<span>"role"</span>: <span>"user"</span>, <span>"content"</span>: <span>"What's the weather in San Francisco?"</span>}]
+
+<span># Claude replies with a tool_use block naming the tool and its arguments.</span>
+response <span>=</span> client.messages.create(
+<span>    model</span><span>=</span><span>"claude-opus-5-5"</span>,
+<span>    max_tokens</span><span>=</span><span>1024</span>,
+<span>    tools</span><span>=</span>tools,
+<span>    # Ask for at most one tool call in each turn.</span>
+<span>    tool_choice</span><span>=</span>{<span>"type"</span>: <span>"auto"</span>, <span>"disable_parallel_tool_use"</span>: <span>True</span>},
+<span>    messages</span><span>=</span>messages,
+)
+tool_use <span>=</span><span> next</span>(block <span>for</span> block <span>in</span> response.content <span>if</span> block.type <span>==</span><span> "tool_use"</span>)
+<span>print</span>(<span>f</span><span>"Claude called </span><span>{</span>tool_use.name<span>}</span><span> with </span><span>{</span>json.dumps(tool_use.input)<span>}</span><span>"</span>)
+
+<span># Run the tool, then send the result back in a tool_result block.</span>
+weather <span>=</span><span> "15 degrees Celsius, partly cloudy"</span><span>  # your weather lookup goes here</span>
+messages <span>+=</span> [
+    {<span>"role"</span>: <span>"assistant"</span>, <span>"content"</span>: response.content},
+    {
+<span>        "role"</span>: <span>"user"</span>,
+<span>        "content"</span>: [
+            {<span>"type"</span>: <span>"tool_result"</span>, <span>"tool_use_id"</span>: tool_use.id, <span>"content"</span>: weather}
+        ],
+    },
+]
+followup <span>=</span> client.messages.create(
+<span>    model</span><span>=</span><span>"claude-opus-5-5"</span>,
+<span>    max_tokens</span><span>=</span><span>1024</span>,
+<span>    tools</span><span>=</span>tools,
+<span>    tool_choice</span><span>=</span>{<span>"type"</span>: <span>"auto"</span>, <span>"disable_parallel_tool_use"</span>: <span>True</span>},
+<span>    messages</span><span>=</span>messages,
+)
+
+<span># Claude uses the result to answer the original question.</span>
+final_text <span>=</span><span> next</span>(block <span>for</span> block <span>in</span> followup.content <span>if</span> block.type <span>==</span><span> "text"</span>)
+<span>print</span>(final_text.text)</code></pre></div></div></div><div><div><div><pre><code><span>const</span><span> client</span><span> =</span><span> new</span><span> Anthropic</span>();
+
+<span>const</span><span> tools</span><span>:</span><span> Anthropic</span>.<span>Tool</span>[] <span>=</span> [
+  {
+<span>    name:</span><span> "get_weather"</span>,
+<span>    description:</span><span> "Get the current weather for a given location."</span>,
+<span>    input_schema:</span> {
+<span>      type:</span><span> "object"</span>,
+<span>      properties:</span> {
+<span>        location:</span> { <span>type:</span><span> "string"</span>, <span>description:</span><span> "City and state, e.g. San Francisco, CA"</span> }
+      },
+<span>      required:</span> [<span>"location"</span>]
+    }
+  }
+];
+<span>const</span><span> messages</span><span>:</span><span> Anthropic</span>.<span>MessageParam</span>[] <span>=</span> [
+  { <span>role:</span><span> "user"</span>, <span>content:</span><span> "What's the weather in San Francisco?"</span> }
+];
+
+<span>// Claude replies with a tool_use block naming the tool and its arguments.</span>
+<span>const</span><span> response</span><span> =</span><span> await</span><span> client</span>.<span>messages</span>.<span>create</span>({
+<span>  model:</span><span> "claude-opus-5-5"</span>,
+<span>  max_tokens:</span><span> 1024</span>,
+<span>  tools</span>,
+<span>  // Ask for at most one tool call in each turn.</span>
+<span>  tool_choice:</span> { <span>type:</span><span> "auto"</span>, <span>disable_parallel_tool_use:</span><span> true</span> },
+<span>  messages</span>
+});
+<span>const</span><span> toolUse</span><span> =</span><span> response</span>.<span>content</span>.<span>find</span>((<span>block</span>) <span>=&gt;</span><span> block</span>.<span>type</span><span> ===</span><span> "tool_use"</span>)<span>!</span>;
+<span>console</span>.<span>log</span>(<span>`Claude called </span><span>${</span><span>toolUse</span><span>.</span><span>name</span><span>}</span><span> with </span><span>${</span><span>JSON</span><span>.</span><span>stringify</span><span>(</span><span>toolUse</span><span>.</span><span>input</span><span>)</span><span>}</span><span>`</span>);
+
+<span>// Run the tool, then send the result back in a tool_result block.</span>
+<span>const</span><span> weather</span><span> =</span><span> "15 degrees Celsius, partly cloudy"</span>; <span>// your weather lookup goes here</span>
+<span>messages</span>.<span>push</span>(
+  { <span>role:</span><span> "assistant"</span>, <span>content:</span><span> response</span>.<span>content</span> },
+  {
+<span>    role:</span><span> "user"</span>,
+<span>    content:</span> [{ <span>type:</span><span> "tool_result"</span>, <span>tool_use_id:</span><span> toolUse</span>.<span>id</span>, <span>content:</span><span> weather</span> }]
+  }
+);
+<span>const</span><span> followup</span><span> =</span><span> await</span><span> client</span>.<span>messages</span>.<span>create</span>({
+<span>  model:</span><span> "claude-opus-5-5"</span>,
+<span>  max_tokens:</span><span> 1024</span>,
+<span>  tools</span>,
+<span>  tool_choice:</span> { <span>type:</span><span> "auto"</span>, <span>disable_parallel_tool_use:</span><span> true</span> },
+<span>  messages</span>
+});
+
+<span>// Claude uses the result to answer the original question.</span>
+<span>const</span><span> finalText</span><span> =</span><span> followup</span>.<span>content</span>.<span>find</span>((<span>block</span>) <span>=&gt;</span><span> block</span>.<span>type</span><span> ===</span><span> "text"</span>)<span>!</span>;
+<span>console</span>.<span>log</span>(<span>finalText</span>.<span>text</span>);</code></pre></div></div></div><div><div><div><pre><code><span>AnthropicClient</span><span> client</span><span> =</span><span> new</span>();
+
+<span>List</span>&lt;<span>ToolUnion</span>&gt; <span>tools</span><span> =</span>
+[
+<span>    new</span><span> ToolUnion</span>(<span>new</span><span> Tool</span>()
+    {
+<span>        Name</span><span> =</span><span> "get_weather"</span>,
+<span>        Description</span><span> =</span><span> "Get the current weather for a given location."</span>,
+<span>        InputSchema</span><span> =</span><span> new</span><span> InputSchema</span>()
+        {
+<span>            Properties</span><span> =</span><span> new</span><span> Dictionary</span>&lt;<span>string</span>, <span>JsonElement</span>&gt;
+            {
+                [<span>"location"</span>] <span>=</span><span> JsonSerializer</span>.<span>SerializeToElement</span>(<span>new</span>
+                {
+<span>                    type</span><span> =</span><span> "string"</span>,
+<span>                    description</span><span> =</span><span> "City and state, e.g. San Francisco, CA"</span>,
+                }),
+            },
+<span>            Required</span><span> =</span> [<span>"location"</span>],
+        },
+    }),
+];
+
+<span>// Ask for at most one tool call in each turn.</span>
+<span>var</span><span> toolChoice</span><span> =</span><span> new</span><span> ToolChoice</span>(<span>new</span><span> ToolChoiceAuto</span> { <span>DisableParallelToolUse</span><span> =</span><span> true</span> });
+
+<span>const</span><span> string</span><span> userPrompt</span><span> =</span><span> "What's the weather in San Francisco?"</span>;
+
+<span>// Claude replies with a tool_use block naming the tool and its arguments.</span>
+<span>var</span><span> response</span><span> =</span><span> await</span><span> client</span>.<span>Messages</span>.<span>Create</span>(<span>new</span><span> MessageCreateParams</span>
+{
+<span>    Model</span><span> =</span><span> Model</span>.<span>ClaudeOpus5_5</span>,
+<span>    MaxTokens</span><span> =</span><span> 1024</span>,
+<span>    Tools</span><span> =</span><span> tools</span>,
+<span>    ToolChoice</span><span> =</span><span> toolChoice</span>,
+<span>    Messages</span><span> =</span> [<span>new</span><span> UserMessageParam</span> { <span>Content</span><span> =</span><span> userPrompt</span> }],
+});
+<span>ToolUseBlock</span>? <span>toolUse</span><span> =</span><span> null</span>;
+<span>foreach</span> (<span>var</span><span> block</span><span> in</span><span> response</span>.<span>Content</span>)
+{
+<span>    if</span> (<span>block</span>.<span>TryPickToolUse</span>(<span>out</span><span> var</span><span> picked</span>))
+    {
+<span>        toolUse</span><span> =</span><span> picked</span>;
+<span>        break</span>;
+    }
+}
+<span>Console</span>.<span>WriteLine</span>(<span>$"Claude called </span><span>{</span><span>toolUse</span><span>!</span><span>.</span><span>Name</span><span>}</span><span> with </span><span>{</span><span>JsonSerializer</span><span>.</span><span>Serialize</span><span>(</span><span>toolUse</span><span>.</span><span>Input</span><span>)}</span><span>"</span>);
+
+<span>// Run the tool, then send the result back in a tool_result block.</span>
+<span>var</span><span> weather</span><span> =</span><span> "15 degrees Celsius, partly cloudy"</span>;
+<span>List</span>&lt;<span>ContentBlockParam</span>&gt; <span>toolResults</span><span> =</span>
+[
+<span>    new</span><span> ContentBlockParam</span>(<span>new</span><span> ToolResultBlockParam</span>()
+    {
+<span>        ToolUseID</span><span> =</span><span> toolUse</span>.<span>ID</span>,
+<span>        Content</span><span> =</span><span> weather</span>,
+    }),
+];
+<span>var</span><span> followup</span><span> =</span><span> await</span><span> client</span>.<span>Messages</span>.<span>Create</span>(<span>new</span><span> MessageCreateParams</span>
+{
+<span>    Model</span><span> =</span><span> Model</span>.<span>ClaudeOpus5_5</span>,
+<span>    MaxTokens</span><span> =</span><span> 1024</span>,
+<span>    Tools</span><span> =</span><span> tools</span>,
+<span>    ToolChoice</span><span> =</span><span> toolChoice</span>,
+<span>    Messages</span><span> =</span>
+    [
+<span>        new</span><span> UserMessageParam</span> { <span>Content</span><span> =</span><span> userPrompt</span> },
+<span>        new</span><span> AssistantMessageParam</span> { <span>Content</span><span> =</span><span> response</span>.<span>Content</span>.<span>Select</span>(<span>block</span><span> =&gt;</span><span> new</span><span> ContentBlockParam</span>(<span>block</span>.<span>Json</span>)).<span>ToList</span>() },
+<span>        new</span><span> UserMessageParam</span> { <span>Content</span><span> =</span><span> toolResults</span> },
+    ],
+});
+
+<span>// Claude uses the result to answer the original question.</span>
+<span>foreach</span> (<span>var</span><span> block</span><span> in</span><span> followup</span>.<span>Content</span>)
+{
+<span>    if</span> (<span>block</span>.<span>TryPickText</span>(<span>out</span><span> var</span><span> text</span>))
+    {
+<span>        Console</span>.<span>WriteLine</span>(<span>text</span>.<span>Text</span>);
+    }
+}</code></pre></div></div></div><div><div><div><pre><code><span>client</span><span> :=</span><span> anthropic</span>.<span>NewClient</span>()
+<span>ctx</span><span> :=</span><span> context</span>.<span>Background</span>()
+
+<span>tools</span><span> :=</span> []<span>anthropic</span>.<span>ToolUnionParam</span>{
+	{<span>OfTool</span>: <span>&amp;</span><span>anthropic</span>.<span>ToolParam</span>{
+<span>		Name</span>:        <span>"get_weather"</span>,
+<span>		Description</span>: <span>anthropic</span>.<span>String</span>(<span>"Get the current weather for a given location."</span>),
+<span>		InputSchema</span>: <span>anthropic</span>.<span>ToolInputSchemaParam</span>{
+<span>			Properties</span>: <span>map</span>[<span>string</span>]<span>any</span>{
+<span>				"location"</span>: <span>map</span>[<span>string</span>]<span>any</span>{
+<span>					"type"</span>:        <span>"string"</span>,
+<span>					"description"</span>: <span>"City and state, e.g. San Francisco, CA"</span>,
+				},
+			},
+<span>			Required</span>: []<span>string</span>{<span>"location"</span>},
+		},
+	}},
+}
+<span>// Ask for at most one tool call in each turn.</span>
+<span>toolChoice</span><span> :=</span><span> anthropic</span>.<span>ToolChoiceUnionParam</span>{
+<span>	OfAuto</span>: <span>&amp;</span><span>anthropic</span>.<span>ToolChoiceAutoParam</span>{<span>DisableParallelToolUse</span>: <span>anthropic</span>.<span>Bool</span>(<span>true</span>)},
+}
+<span>messages</span><span> :=</span> []<span>anthropic</span>.<span>MessageParam</span>{
+<span>	anthropic</span>.<span>NewUserMessage</span>(<span>anthropic</span>.<span>NewTextBlock</span>(<span>"What's the weather in San Francisco?"</span>)),
+}
+
+<span>// Claude replies with a tool_use block naming the tool and its arguments.</span>
+<span>response</span>, <span>err</span><span> :=</span><span> client</span>.<span>Messages</span>.<span>New</span>(<span>ctx</span>, <span>anthropic</span>.<span>MessageNewParams</span>{
+<span>	Model</span>:      <span>anthropic</span>.<span>ModelClaudeOpus5_5</span>,
+<span>	MaxTokens</span>:  <span>1024</span>,
+<span>	Tools</span>:      <span>tools</span>,
+<span>	ToolChoice</span>: <span>toolChoice</span>,
+<span>	Messages</span>:   <span>messages</span>,
+})
+<span>if</span><span> err</span><span> !=</span><span> nil</span> {
+<span>	log</span>.<span>Fatal</span>(<span>err</span>)
+}
+<span>var</span><span> toolUse</span><span> anthropic</span>.<span>ContentBlockUnion</span>
+<span>for</span><span> _</span>, <span>block</span><span> :=</span><span> range</span><span> response</span>.<span>Content</span> {
+<span>	if</span><span> block</span>.<span>Type</span><span> ==</span><span> "tool_use"</span> {
+<span>		toolUse</span><span> =</span><span> block</span>
+<span>		break</span>
+	}
+}
+<span>fmt</span>.<span>Printf</span>(<span>"Claude called </span><span>%s</span><span> with </span><span>%s</span><span>\n</span><span>"</span>, <span>toolUse</span>.<span>Name</span>, <span>string</span>(<span>toolUse</span>.<span>Input</span>))
+
+<span>// Run the tool, then send the result back in a tool_result block.</span>
+<span>weather</span><span> :=</span><span> "15 degrees Celsius, partly cloudy"</span>
+<span>var</span><span> assistantContent</span> []<span>anthropic</span>.<span>ContentBlockParamUnion</span>
+<span>for</span><span> _</span>, <span>block</span><span> :=</span><span> range</span><span> response</span>.<span>Content</span> {
+<span>	assistantContent</span><span> =</span><span> append</span>(<span>assistantContent</span>, <span>block</span>.<span>ToParam</span>())
+}
+<span>messages</span><span> =</span><span> append</span>(<span>messages</span>,
+<span>	anthropic</span>.<span>NewAssistantMessage</span>(<span>assistantContent</span><span>...</span>),
+<span>	anthropic</span>.<span>NewUserMessage</span>(<span>anthropic</span>.<span>NewToolResultBlock</span>(<span>toolUse</span>.<span>ID</span>, <span>weather</span>, <span>false</span>)),
+)
+<span>followup</span>, <span>err</span><span> :=</span><span> client</span>.<span>Messages</span>.<span>New</span>(<span>ctx</span>, <span>anthropic</span>.<span>MessageNewParams</span>{
+<span>	Model</span>:      <span>anthropic</span>.<span>ModelClaudeOpus5_5</span>,
+<span>	MaxTokens</span>:  <span>1024</span>,
+<span>	Tools</span>:      <span>tools</span>,
+<span>	ToolChoice</span>: <span>toolChoice</span>,
+<span>	Messages</span>:   <span>messages</span>,
+})
+<span>if</span><span> err</span><span> !=</span><span> nil</span> {
+<span>	log</span>.<span>Fatal</span>(<span>err</span>)
+}
+
+<span>// Claude uses the result to answer the original question.</span>
+<span>for</span><span> _</span>, <span>block</span><span> :=</span><span> range</span><span> followup</span>.<span>Content</span> {
+<span>	if</span><span> block</span>.<span>Type</span><span> ==</span><span> "text"</span> {
+<span>		fmt</span>.<span>Println</span>(<span>block</span>.<span>Text</span>)
+	}
+}</code></pre></div></div></div><div><div><div><pre><code><span><span>import</span> com.anthropic.core.JsonValue;</span>
+<span><span>import</span> com.anthropic.models.messages.ContentBlockParam;</span>
+<span><span>// ...</span></span>
+<span><span>import</span> com.anthropic.models.messages.Tool;</span>
+<span><span>import</span> com.anthropic.models.messages.Tool.InputSchema;</span>
+<span><span>import</span> com.anthropic.models.messages.ToolChoiceAuto;</span>
+<span><span>import</span> com.anthropic.models.messages.ToolResultBlockParam;</span>
+<span><span>import</span> com.anthropic.models.messages.ToolUseBlock;</span>
+<span><span>// ...</span></span>
+<span></span>
+<span><span>void</span><span> main</span>() {</span>
+<span><span>    AnthropicClient</span><span> client</span><span> =</span><span> AnthropicOkHttpClient</span>.<span>fromEnv</span>();</span>
+<span></span>
+<span><span>    Tool</span><span> weatherTool</span><span> =</span><span> Tool</span>.<span>builder</span>()</span>
+<span>        .<span>name</span>(<span>"get_weather"</span>)</span>
+<span>        .<span>description</span>(<span>"Get the current weather for a given location."</span>)</span>
+<span>        .<span>inputSchema</span>(<span>InputSchema</span>.<span>builder</span>()</span>
+<span>            .<span>properties</span>(<span>JsonValue</span>.<span>from</span>(<span>Map</span>.<span>of</span>(</span>
+<span><span>                "location"</span>, <span>Map</span>.<span>of</span>(</span>
+<span><span>                    "type"</span>, <span>"string"</span>,</span>
+<span><span>                    "description"</span>, <span>"City and state, e.g. San Francisco, CA"</span></span>
+<span>                )</span>
+<span>            )))</span>
+<span>            .<span>required</span>(<span>List</span>.<span>of</span>(<span>"location"</span>))</span>
+<span>            .<span>build</span>())</span>
+<span>        .<span>build</span>();</span>
+<span></span>
+<span><span>    // Ask for at most one tool call in each turn.</span></span>
+<span><span>    ToolChoiceAuto</span><span> toolChoice</span><span> =</span><span> ToolChoiceAuto</span>.<span>builder</span>()</span>
+<span>        .<span>disableParallelToolUse</span>(<span>true</span>)</span>
+<span>        .<span>build</span>();</span>
+<span></span>
+<span><span>    String</span><span> userPrompt</span><span> =</span><span> "What's the weather in San Francisco?"</span>;</span>
+<span></span>
+<span><span>    // Claude replies with a tool_use block naming the tool and its arguments.</span></span>
+<span><span>    Message</span><span> response</span><span> =</span><span> client</span>.<span>messages</span>().<span>create</span>(<span>MessageCreateParams</span>.<span>builder</span>()</span>
+<span>        .<span>model</span>(<span>Model</span>.<span>CLAUDE_OPUS_5_5</span>)</span>
+<span>        .<span>maxTokens</span>(<span>1024L</span>)</span>
+<span>        .<span>addTool</span>(weatherTool)</span>
+<span>        .<span>toolChoice</span>(toolChoice)</span>
+<span>        .<span>addUserMessage</span>(userPrompt)</span>
+<span>        .<span>build</span>());</span>
+<span><span>    ToolUseBlock</span><span> toolUse</span><span> =</span><span> response</span>.<span>content</span>().<span>stream</span>()</span>
+<span>        .<span>flatMap</span>(block <span>-&gt;</span><span> block</span>.<span>toolUse</span>().<span>stream</span>())</span>
+<span>        .<span>findFirst</span>()</span>
+<span>        .<span>orElseThrow</span>();</span>
+<span><span>    IO</span>.<span>println</span>(<span>"Claude called "</span><span> +</span><span> toolUse</span>.<span>name</span>() <span>+</span><span> " with "</span><span> +</span><span> toolUse</span>.<span>_input</span>());</span>
+<span></span>
+<span><span>    // Run the tool, then send the result back in a tool_result block.</span></span>
+<span><span>    String</span><span> weather</span><span> =</span><span> "15 degrees Celsius, partly cloudy"</span>;</span>
+<span><span>    Message</span><span> followup</span><span> =</span><span> client</span>.<span>messages</span>().<span>create</span>(<span>MessageCreateParams</span>.<span>builder</span>()</span>
+<span>        .<span>model</span>(<span>Model</span>.<span>CLAUDE_OPUS_5_5</span>)</span>
+<span>        .<span>maxTokens</span>(<span>1024L</span>)</span>
+<span>        .<span>addTool</span>(weatherTool)</span>
+<span>        .<span>toolChoice</span>(toolChoice)</span>
+<span>        .<span>addUserMessage</span>(userPrompt)</span>
+<span>        .<span>addMessage</span>(response)</span>
+<span>        .<span>addUserMessageOfContentBlockParams</span>(<span>List</span>.<span>of</span>(<span>ContentBlockParam</span>.<span>ofToolResult</span>(</span>
+<span><span>            ToolResultBlockParam</span>.<span>builder</span>()</span>
+<span>                .<span>toolUseId</span>(<span>toolUse</span>.<span>id</span>())</span>
+<span>                .<span>content</span>(weather)</span>
+<span>                .<span>build</span>())))</span>
+<span>        .<span>build</span>());</span>
+<span></span>
+<span><span>    // Claude uses the result to answer the original question.</span></span>
+<span><span>    followup</span>.<span>content</span>().<span>stream</span>()</span>
+<span>        .<span>flatMap</span>(block <span>-&gt;</span><span> block</span>.<span>text</span>().<span>stream</span>())</span>
+<span>        .<span>forEach</span>(textBlock <span>-&gt;</span><span> IO</span>.<span>println</span>(<span>textBlock</span>.<span>text</span>()));</span>
+<span>}</span></code></pre></div></div></div><div><div><div><pre><code><span>use</span><span> Anthropic\Messages\</span><span>ToolChoiceAuto</span>;
+
+<span>$client</span><span> =</span><span> new</span><span> Client</span>();
+
+<span>$tools</span><span> =</span> [
+    [
+<span>        'name'</span><span> =&gt;</span><span> 'get_weather'</span>,
+<span>        'description'</span><span> =&gt;</span><span> 'Get the current weather for a given location.'</span>,
+<span>        'input_schema'</span><span> =&gt;</span> [
+<span>            'type'</span><span> =&gt;</span><span> 'object'</span>,
+<span>            'properties'</span><span> =&gt;</span> [
+<span>                'location'</span><span> =&gt;</span> [
+<span>                    'type'</span><span> =&gt;</span><span> 'string'</span>,
+<span>                    'description'</span><span> =&gt;</span><span> 'City and state, e.g. San Francisco, CA'</span>,
+                ],
+            ],
+<span>            'required'</span><span> =&gt;</span> [<span>'location'</span>],
+        ],
+    ],
+];
+<span>$userMessage</span><span> =</span> [<span>'role'</span><span> =&gt;</span><span> 'user'</span>, <span>'content'</span><span> =&gt;</span><span> "What's the weather in San Francisco?"</span>];
+
+<span>// Ask for at most one tool call in each turn.</span>
+<span>$toolChoice</span><span> =</span><span> ToolChoiceAuto</span><span>::</span><span>with</span>(<span>disableParallelToolUse</span>: <span>true</span>);
+
+<span>// Claude replies with a tool_use block naming the tool and its arguments.</span>
+<span>$response</span><span> =</span><span> $client</span><span>-&gt;</span><span>messages</span><span>-&gt;</span><span>create</span>(
+<span>    model</span>: <span>'claude-opus-5-5'</span>,
+<span>    maxTokens</span>: <span>1024</span>,
+<span>    tools</span>: <span>$tools</span>,
+<span>    toolChoice</span>: <span>$toolChoice</span>,
+<span>    messages</span>: [<span>$userMessage</span>],
+);
+<span>$toolUse</span><span> =</span><span> null</span>;
+<span>foreach</span> (<span>$response</span><span>-&gt;</span><span>content</span><span> as</span><span> $block</span>) {
+<span>    if</span> (<span>$block</span><span>-&gt;</span><span>type</span><span> ===</span><span> 'tool_use'</span>) {
+<span>        $toolUse</span><span> =</span><span> $block</span>;
+<span>        break</span>;
+    }
+}
+<span>printf</span>(<span>"Claude called %s with %s</span><span>\n</span><span>"</span>, <span>$toolUse</span><span>-&gt;</span><span>name</span>, <span>json_encode</span>(<span>$toolUse</span><span>-&gt;</span><span>input</span>));
+
+<span>// Run the tool, then send the result back in a tool_result block.</span>
+<span>$weather</span><span> =</span><span> '15 degrees Celsius, partly cloudy'</span>;
+<span>$followup</span><span> =</span><span> $client</span><span>-&gt;</span><span>messages</span><span>-&gt;</span><span>create</span>(
+<span>    model</span>: <span>'claude-opus-5-5'</span>,
+<span>    maxTokens</span>: <span>1024</span>,
+<span>    tools</span>: <span>$tools</span>,
+<span>    toolChoice</span>: <span>$toolChoice</span>,
+<span>    messages</span>: [
+<span>        $userMessage</span>,
+        [<span>'role'</span><span> =&gt;</span><span> 'assistant'</span>, <span>'content'</span><span> =&gt;</span><span> $response</span><span>-&gt;</span><span>content</span>],
+        [
+<span>            'role'</span><span> =&gt;</span><span> 'user'</span>,
+<span>            'content'</span><span> =&gt;</span> [
+                [
+<span>                    'type'</span><span> =&gt;</span><span> 'tool_result'</span>,
+<span>                    'tool_use_id'</span><span> =&gt;</span><span> $toolUse</span><span>-&gt;</span><span>id</span>,
+<span>                    'content'</span><span> =&gt;</span><span> $weather</span>,
+                ],
+            ],
+        ],
+    ],
+);
+
+<span>// Claude uses the result to answer the original question.</span>
+<span>foreach</span> (<span>$followup</span><span>-&gt;</span><span>content</span><span> as</span><span> $block</span>) {
+<span>    if</span> (<span>$block</span><span>-&gt;</span><span>type</span><span> ===</span><span> 'text'</span>) {
+<span>        echo</span><span> $block</span><span>-&gt;</span><span>text</span>, <span>"</span><span>\n</span><span>"</span>;
+    }
+}</code></pre></div></div></div><div><div><div><pre><code><span>client</span><span> =</span><span> Anthropic</span><span>::</span><span>Client</span>.<span>new</span>
+
+<span>tools</span><span> =</span> [
+  {
+<span>    name:</span><span> "get_weather"</span>,
+<span>    description:</span><span> "Get the current weather for a given location."</span>,
+<span>    input_schema:</span> {
+<span>      type:</span><span> "object"</span>,
+<span>      properties:</span> {
+<span>        location:</span> {<span>type:</span><span> "string"</span>, <span>description:</span><span> "City and state, e.g. San Francisco, CA"</span>}
+      },
+<span>      required:</span> [<span>"location"</span>]
+    }
+  }
+]
+<span>messages</span><span> =</span> [{<span>role:</span><span> "user"</span>, <span>content:</span><span> "What's the weather in San Francisco?"</span>}]
+
+<span># Claude replies with a tool_use block naming the tool and its arguments.</span>
+<span>response</span><span> =</span> client.<span>messages</span>.<span>create</span>(
+<span>  model:</span><span> Anthropic</span><span>::</span><span>Model</span><span>::</span><span>CLAUDE_OPUS_5_5</span>,
+<span>  max_tokens:</span><span> 1024</span>,
+<span>  tools:</span> tools,
+<span>  # Ask for at most one tool call in each turn.</span>
+<span>  tool_choice:</span> {<span>type:</span><span> "auto"</span>, <span>disable_parallel_tool_use:</span><span> true</span>},
+<span>  messages:</span> messages
+)
+<span>tool_use</span><span> =</span> response.<span>content</span>.<span>find</span> { |<span>block</span>| block.<span>type</span><span> ==</span><span> :tool_use</span> }
+<span>puts</span><span> "Claude called </span><span>#{</span><span>tool_use.</span><span>name</span><span>}</span><span> with </span><span>#{</span><span>JSON</span><span>.</span><span>generate</span><span>(tool_use.</span><span>input</span><span>)</span><span>}</span><span>"</span>
+
+<span># Run the tool, then send the result back in a tool_result block.</span>
+<span>weather</span><span> =</span><span> "15 degrees Celsius, partly cloudy"</span>
+<span>messages</span><span> +=</span> [
+  {<span>role:</span><span> "assistant"</span>, <span>content:</span> response.<span>content</span>},
+  {
+<span>    role:</span><span> "user"</span>,
+<span>    content:</span> [
+      {<span>type:</span><span> "tool_result"</span>, <span>tool_use_id:</span> tool_use.<span>id</span>, <span>content:</span> weather}
+    ]
+  }
+]
+<span>followup</span><span> =</span> client.<span>messages</span>.<span>create</span>(
+<span>  model:</span><span> Anthropic</span><span>::</span><span>Model</span><span>::</span><span>CLAUDE_OPUS_5_5</span>,
+<span>  max_tokens:</span><span> 1024</span>,
+<span>  tools:</span> tools,
+<span>  tool_choice:</span> {<span>type:</span><span> "auto"</span>, <span>disable_parallel_tool_use:</span><span> true</span>},
+<span>  messages:</span> messages
+)
+
+<span># Claude uses the result to answer the original question.</span>
+<span>final_text</span><span> =</span> followup.<span>content</span>.<span>find</span> { |<span>block</span>| block.<span>type</span><span> ==</span><span> :text</span> }
+<span>puts</span> final_text.<span>text</span></code></pre></div></div></div><div><div><div><pre><code><span>// cargo add anthropic schemars --features anthropic/schemars</span>
+#[derive(<span>JsonSchema</span>)]
+<span>struct</span><span> GetWeather</span> {
+<span>    /// City and state, e.g. San Francisco, CA</span>
+<span>    location</span><span>:</span><span> String</span>,
+}
+
+#[tokio<span>::</span>main]
+<span>async</span><span> fn</span><span> main</span>() <span>-&gt;</span><span> anthropic</span><span>::</span><span>Result</span>&lt;()&gt; {
+<span>    let</span><span> client</span><span> =</span><span> Client</span><span>::</span><span>from_env</span>()<span>?</span>;
+
+<span>    let</span><span> tool</span><span> =</span><span> Tool</span><span>::</span><span>for_type</span><span>::</span>&lt;<span>GetWeather</span>&gt;(<span>"get_weather"</span>)
+<span>        .</span><span>description</span>(<span>"Get the current weather for a given location."</span>);
+<span>    let</span><span> question</span><span> =</span><span> MessageParam</span><span>::</span><span>user</span>(<span>"What's the weather in San Francisco?"</span>);
+<span>    let</span><span> params</span><span> =</span><span> MessageCreateParams</span><span>::</span><span>builder</span>()
+<span>        .</span><span>model</span>(<span>Model</span><span>::</span><span>ClaudeOpus5_5</span>)
+<span>        .</span><span>max_tokens</span>(<span>1024</span>)
+<span>        .</span><span>messages</span>([<span>question</span>])
+<span>        .</span><span>add_tool</span>(<span>tool</span>)
+<span>        // Ask for at most one tool call in each turn.</span>
+<span>        .</span><span>tool_choice</span>(<span>ToolChoiceAuto</span><span>::</span><span>new</span>()<span>.</span><span>disable_parallel_tool_use</span>(<span>true</span>))
+<span>        .</span><span>build</span>();
+
+<span>    // Claude replies with a tool_use block naming the tool and its arguments.</span>
+<span>    let</span><span> response</span><span> =</span><span> client</span><span>.</span><span>messages</span>()<span>.</span><span>create</span>(<span>&amp;</span><span>params</span>)<span>.</span><span>await</span><span>?</span>;
+<span>    let</span><span> mut</span><span> results</span><span> =</span><span> Vec</span><span>::</span><span>new</span>();
+<span>    for</span><span> tool_use</span><span> in</span><span> response</span><span>.</span><span>tool_uses</span>() {
+<span>        println!</span>(<span>"Claude called {} with {}"</span>, <span>tool_use</span><span>.</span>name, <span>tool_use</span><span>.</span>input);
+
+<span>        // Run the tool, then send the result back in a tool_result block.</span>
+<span>        let</span><span> weather</span><span> =</span><span> "15 degrees Celsius, partly cloudy"</span>; <span>// your weather lookup goes here</span>
+<span>        results</span><span>.</span><span>push</span>(<span>tool_use</span><span>.</span><span>result</span>(<span>weather</span>));
+    }
+<span>    let</span><span> params</span><span> =</span><span> params</span>
+<span>        .</span><span>add_message</span>(<span>response</span>)
+<span>        .</span><span>add_message</span>(<span>MessageParam</span><span>::</span><span>user</span>(<span>results</span>));
+<span>    let</span><span> followup</span><span> =</span><span> client</span><span>.</span><span>messages</span>()<span>.</span><span>create</span>(<span>params</span>)<span>.</span><span>await</span><span>?</span>;
+
+<span>    // Claude uses the result to answer the original question.</span>
+<span>    println!</span>(<span>"{}"</span>, <span>followup</span><span>.</span><span>text</span>());
+<span>    Ok</span>(())
+}</code></pre></div></div></div></div></div>
+<div><div><div>Output</div><div><span><span><span></span></span><span><span></span></span><span></span></span></div></div><div><pre><code>Claude called get_weather with {"location": "San Francisco, CA"}
+The current weather in San Francisco is 15 degrees Celsius with partly cloudy skies.</code></pre></div></div>
+<p><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">Handle tool calls</a> covers each step in detail, including result formatting and error signaling; <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use">Parallel tool use</a> covers responses that call several tools at once. To skip writing this round trip yourself, use the <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner">tool runner</a>: the SDK runs your tools and sends the results back automatically.</p>
+<p>For the full conceptual model including the agentic loop and when to choose each approach, see <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">How tool use works</a>.</p>
+<p>To connect to Model Context Protocol (MCP) servers, see the <a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector">MCP connector</a>. To build your own MCP client, see the Model Context Protocol guide to <a href="https://modelcontextprotocol.io/docs/develop/build-client">building an MCP client</a>.</p>
+<h2 id="when-claude-uses-tools">When Claude uses tools</h2>
+<p>With the default <code>tool_choice</code> of <code>{"type": "auto"}</code>, Claude determines on each turn whether to call a tool or respond directly. It calls a tool when the request maps to that tool’s described capability and the answer isn’t already in context. It responds directly for stable knowledge, creative tasks, and conversational turns.</p>
+<p>This boundary is steerable through your system prompt. If Claude isn’t calling tools when you expect, a light instruction such as <code>"Use the tools to investigate before responding."</code> increases tool use. A stronger form such as <code>"Always call a tool first before responding."</code> pushes further. Conversely, <code>"Use your judgment about whether to call a tool or respond directly."</code> keeps triggering behavior conservative.</p>
+<p>To require a tool call rather than rely on prompting, set <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use"><code>tool_choice</code></a>.</p>
+<p>Each server tool’s page describes its own trigger boundary in more detail.</p>
+<div><div><h3><span>When required parameters are missing</span><span><span></span></span></h3><div id="base-ui-_R_4q6b4lubtqbsdivd5urdalbH1_"><div><div><p>If the user’s prompt doesn’t include enough information to fill all the required parameters for a tool, Claude Opus is much more likely to recognize that a parameter is missing and ask for it. Claude Sonnet might ask, especially when prompted to think before outputting a tool request. But it might also infer a reasonable value.</p><p>For example, given a <code>get_weather</code> tool that requires a <code>location</code> parameter, if you ask Claude “What’s the weather?” without specifying a location, Claude (particularly Claude Sonnet) might guess values you didn’t supply:</p><div><div><div>JSON</div><div><span><span><span></span></span><span><span></span></span><span></span></span></div></div><div><div><pre><code>{
+<span>  "type"</span>: <span>"tool_use"</span>,
+<span>  "id"</span>: <span>"toolu_01A09q90qw90lq917835lq9"</span>,
+<span>  "name"</span>: <span>"get_weather"</span>,
+<span>  "input"</span>: { <span>"location"</span>: <span>"New York, NY"</span>, <span>"unit"</span>: <span>"fahrenheit"</span> }
+}</code></pre></div></div></div><p>This behavior is not guaranteed, especially for more ambiguous prompts and for less capable models.</p></div></div></div></div></div>
+<h2 id="choose-a-tool">Choose a tool</h2>
+<p>For <code>type</code> strings, versions, and beta headers, see <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference">Tool reference</a>.</p>
+<h3 id="your-own-tools">Your own tools</h3>
+<p>For tools you define, you write the schema and your application runs each call.</p>
+<div><div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">Define tools</a></div><div><p>Specify tool schemas, write descriptions, and control when Claude calls your tools.</p></div></div></div></div></div><div><span></span><div><div><div></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">Handle tool calls</a></div><div><p>Parse <code>tool_use</code> blocks, format <code>tool_result</code> responses, and handle errors.</p></div></div></div></div></div></div></div>
+<h3 id="anthropic-schema-client-tools">Anthropic-schema client tools</h3>
+<p>Anthropic publishes the schema and trains Claude on it. Your application still runs each call and returns the <code>tool_result</code>.</p>
+<div><div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool">Memory tool</a></div><div><p>Store and retrieve information across conversations in files you control.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/bash-tool">Bash tool</a></div><div><p>Run shell commands in a persistent session that maintains state.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/text-editor-tool">Text editor tool</a></div><div><p>View and modify text files to debug, fix, and improve code.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool">Computer use tool</a></div><div><p>Take screenshots and control the mouse and keyboard in a desktop environment.</p></div></div></div></div></div><div><span></span><div><div><div></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/browser-use-tool">Browser use tool</a></div><div><p>Navigate, read, and interact with webpages in your own browser environment.</p></div></div></div></div></div></div></div>
+<h3 id="server-tools">Server tools</h3>
+<p>Server tools run on Anthropic’s infrastructure, with no handler code in your application. See <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/server-tools">Server tools</a> for the mechanics they share.</p>
+<div><div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool">Web search tool</a></div><div><p>Search the web for information beyond the knowledge cutoff, with cited sources.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool">Web fetch tool</a></div><div><p>Retrieve the full content of specified webpages and PDF documents.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool">Code execution tool</a></div><div><p>Run Python and Bash code in a sandboxed container to analyze data and generate files.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/advisor-tool">Advisor tool</a></div><div><p>Let a faster executor model consult a higher-intelligence advisor model mid-generation.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool">Tool search tool</a></div><div><p>Work with thousands of tools by discovering and loading them on demand.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector">MCP connector</a></div><div><p>Connect to remote MCP servers from the Messages API without a separate MCP client.</p></div></div></div></div></div></div></div>
+<h2 id="pricing">Pricing</h2>
+<p>Tool use requests are priced based on:</p>
+<ol>
+<li>The total number of input tokens sent to the model (including in the <code>tools</code> parameter).</li>
+<li>The number of output tokens generated.</li>
+<li>For server-side tools, additional usage-based pricing (for example, web search charges per search performed).</li>
+</ol>
+<p>Client-side tools are priced the same as any other Claude API request, although server-side tools can incur additional charges based on their specific usage.</p>
+<p>The additional tokens from tool use come from:</p>
+<ul>
+<li>The <code>tools</code> parameter in API requests (tool names, descriptions, and schemas)</li>
+<li><code>tool_use</code> content blocks in API requests and responses</li>
+<li><code>tool_result</code> content blocks in API requests</li>
+</ul>
+<p>When you use <code>tools</code>, the API also automatically includes a special system prompt for the model that enables tool use. The following table lists the number of tool use tokens that each model requires (excluding the additional tokens listed earlier). The table assumes that you provide at least one tool. If you provide no <code>tools</code>, a tool choice of <code>none</code> uses 0 additional system prompt tokens.</p>
+<div><!--$--><!--/$--><div><div><div class="table-wrap"><table><colgroup></colgroup><colgroup></colgroup><thead><tr><th scope="colgroup">Model</th><th colspan="2" scope="colgroup">Tool use system prompt tokens</th></tr><tr><th scope="col">Name</th><th scope="col">Tool choice</th><th scope="col">Token count</th></tr></thead><tbody><tr><td rowspan="1"><div><div><div><img alt="" loading="lazy" src="https://platform.claude.com/images/dashboard-discovery/cursor.svg?dpl=9d6d3b963dfbd07f7667fbd98b2eca39c0ddd174-966b3922"/></div><div><a href="https://platform.claude.com/docs/en/models/opus-5-5/overview">Claude Opus 5.5</a><span>For long-running agentic coding and knowledge work</span></div></div></div></td><td><div><span><code>auto</code></span><span>, <code>none</code></span></div></td><td><div>286<!-- --> <small>tokens</small></div></td></tr><tr><td rowspan="1"><div><div><div><img alt="" loading="lazy" src="https://platform.claude.com/images/dashboard-discovery/bubble.svg?dpl=9d6d3b963dfbd07f7667fbd98b2eca39c0ddd174-966b3922"/></div><div><a href="https://platform.claude.com/docs/en/models/sonnet-5-5/overview">Claude Sonnet 5.5</a><span>The best combination of speed and intelligence</span></div></div></div></td><td><div><span><code>auto</code></span><span>, <code>none</code></span></div></td><td><div>286<!-- --> <small>tokens</small></div></td></tr><tr><td rowspan="2"><div><div><div><img alt="" loading="lazy" src="https://platform.claude.com/images/dashboard-discovery/bird.svg?dpl=9d6d3b963dfbd07f7667fbd98b2eca39c0ddd174-966b3922"/></div><div><a href="https://platform.claude.com/docs/en/models/haiku-5-5/overview">Claude Haiku 5.5</a><span>For high-volume, latency-sensitive tasks such as classification, extraction, and routing</span></div></div></div></td><td><div><span><code>auto</code></span><span>, <code>none</code></span></div></td><td><div>286<!-- --> <small>tokens</small></div></td></tr><tr><td><div><span><code>any</code></span><span>, <code>tool</code></span></div></td><td><div>406<!-- --> <small>tokens</small></div></td></tr></tbody><tbody><tr><th colspan="3" scope="rowgroup"><div><span></span>Additional models</div></th></tr></tbody><tbody id="_R_b9q6b4lubtqbsdivd5urdalb_"><tr><td rowspan="2"><div><a href="https://platform.claude.com/docs/en/models/opus-5/overview">Claude Opus 5</a></div></td><td><div><span><code>auto</code></span><span>, <code>none</code></span></div></td><td><div>286<!-- --> <small>tokens</small></div></td></tr><tr><td><div><span><code>any</code></span><span>, <code>tool</code></span></div></td><td><div>406<!-- --> <small>tokens</small></div></td></tr><tr><td rowspan="2"><div><a href="https://platform.claude.com/docs/en/models/opus-4-8/overview">Claude Opus 4.8</a></div></td><td><div><span><code>auto</code></span><span>, <code>none</code></span></div></td><td><div>290<!-- --> <small>tokens</small></div></td></tr><tr><td><div><span><code>any</code></span><span>, <code>tool</code></span></div></td><td><div>410<!-- --> <small>tokens</small></div></td></tr><tr><td rowspan="2"><div><a href="https://platform.claude.com/docs/en/models/opus-4-7/overview">Claude Opus 4.7</a></div></td><td><div><span><code>auto</code></span><span>, <code>none</code></span></div></td><td><div>675<!-- --> <small>tokens</small></div></td></tr><tr><td><div><span><code>any</code></span><span>, <code>tool</code></span></div></td><td><div>804<!-- --> <small>tokens</small></div></td></tr><tr><td rowspan="2"><div><a href="https://platform.claude.com/docs/en/models/opus-4-6/overview">Claude Opus 4.6</a></div></td><td><div><span><code>auto</code></span><span>, <code>none</code></span></div></td><td><div>497<!-- --> <small>tokens</small></div></td></tr><tr><td><div><span><code>any</code></span><span>, <code>tool</code></span></div></td><td><div>589<!-- --> <small>tokens</small></div></td></tr><tr><td rowspan="2"><div><a href="https://platform.claude.com/docs/en/models/opus-4-5/overview">Claude Opus 4.5</a></div></td><td><div><span><code>auto</code></span><span>, <code>none</code></span></div></td><td><div>496<!-- --> <small>tokens</small></div></td></tr><tr><td><div><span><code>any</code></span><span>, <code>tool</code></span></div></td><td><div>588<!-- --> <small>tokens</small></div></td></tr><tr><td rowspan="2"><div><span>Claude Opus 4.1<span></span></span></div></td><td><div><span><code>auto</code></span><span>, <code>none</code></span></div></td><td><div>313<!-- --> <small>tokens</small></div></td></tr><tr><td><div><span><code>any</code></span><span>, <code>tool</code></span></div></td><td><div>315<!-- --> <small>tokens</small></div></td></tr><tr><td rowspan="2"><div><span>Claude Opus 4<span></span></span></div></td><td><div><span><code>auto</code></span><span>, <code>none</code></span></div></td><td><div>313<!-- --> <small>tokens</small></div></td></tr><tr><td><div><span><code>any</code></span><span>, <code>tool</code></span></div></td><td><div>315<!-- --> <small>tokens</small></div></td></tr><tr><td rowspan="2"><div><a href="https://platform.claude.com/docs/en/models/sonnet-5/overview">Claude Sonnet 5</a></div></td><td><div><span><code>auto</code></span><span>, <code>none</code></span></div></td><td><div>354<!-- --> <small>tokens</small></div></td></tr><tr><td><div><span><code>any</code></span><span>, <code>tool</code></span></div></td><td><div>474<!-- --> <small>tokens</small></div></td></tr><tr><td rowspan="2"><div><a href="https://platform.claude.com/docs/en/models/sonnet-4-6/overview">Claude Sonnet 4.6</a></div></td><td><div><span><code>auto</code></span><span>, <code>none</code></span></div></td><td><div>497<!-- --> <small>tokens</small></div></td></tr><tr><td><div><span><code>any</code></span><span>, <code>tool</code></span></div></td><td><div>589<!-- --> <small>tokens</small></div></td></tr><tr><td rowspan="2"><div><span>Claude Sonnet 4.5<span></span></span></div></td><td><div><span><code>auto</code></span><span>, <code>none</code></span></div></td><td><div>496<!-- --> <small>tokens</small></div></td></tr><tr><td><div><span><code>any</code></span><span>, <code>tool</code></span></div></td><td><div>588<!-- --> <small>tokens</small></div></td></tr><tr><td rowspan="2"><div><span>Claude Sonnet 4<span></span></span></div></td><td><div><span><code>auto</code></span><span>, <code>none</code></span></div></td><td><div>313<!-- --> <small>tokens</small></div></td></tr><tr><td><div><span><code>any</code></span><span>, <code>tool</code></span></div></td><td><div>315<!-- --> <small>tokens</small></div></td></tr><tr><td rowspan="2"><div><a href="https://platform.claude.com/docs/en/models/haiku-4-5/overview">Claude Haiku 4.5</a></div></td><td><div><span><code>auto</code></span><span>, <code>none</code></span></div></td><td><div>496<!-- --> <small>tokens</small></div></td></tr><tr><td><div><span><code>any</code></span><span>, <code>tool</code></span></div></td><td><div>588<!-- --> <small>tokens</small></div></td></tr></tbody></table></div></div></div></div>
+<p>These token counts are added to your normal input and output tokens to calculate the total cost of a request.</p>
+<p>See the <a href="https://platform.claude.com/docs/en/models/overview#all-models">All models</a> table for current per-model prices.</p>
+<p>When you send a tool use prompt, like any other API request, the response includes both input and output token counts in the reported <code>usage</code> metrics.</p>
+<p>Some server tools add usage-based charges on top of tokens: see <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool#usage-and-pricing">Web search tool usage and pricing</a> and <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool#usage-and-pricing">Code execution tool usage and pricing</a> for their rates.</p>
+<h2 id="next-steps">Next steps</h2>
+<div><div><div><span></span><div><div><div></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works">How tool use works</a></div><div><p>Understand the tool use loop, where tools run, and when to use tools instead of prose.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/build-a-tool-using-agent">Tutorial: Build a tool-using agent</a></div><div><p>A guided walkthrough from a single tool call to a production-ready agentic loop.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference">Tool reference</a></div><div><p>Directory of Anthropic-provided tools and reference for optional tool definition properties.</p></div></div></div></div></div></div></div></div><div><div><div><p>Was this page helpful?</p><div><span><span></span></span><span><span></span></span><span><span></span></span><span><span></span></span></div></div><div><a href="https://claude.ai/new?q=Read%20https%3A%2F%2Fplatform.claude.com%2Fdocs%2Fen%2Fagents-and-tools%2Ftool-use%2Foverview%20so%20that%20I%20can%20ask%20you%20questions%20about%20it&amp;surface=chat&amp;utm_source=platform_docs&amp;utm_medium=web&amp;utm_campaign=prompt_box&amp;utm_content=page_end"><span><span></span></span><span><span></span>Discuss with Claude</span></a><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview.md"><span><span></span></span><span><span></span>Open as Markdown</span></a><span><span></span></span><span><span></span><span><span>Share page</span><span>Link copied</span></span></span><span></span></div></div></div></div></article><div></div></div><!--$!--><!--/$--><!--$--><!--/$--><!--/&--><!--/&--></div></article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

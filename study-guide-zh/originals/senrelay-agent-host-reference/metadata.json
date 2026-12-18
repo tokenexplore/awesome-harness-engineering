@@ -1,0 +1,18 @@
+{
+  "id": "senrelay-agent-host-reference",
+  "source_id": "1007",
+  "title": "Senrelay — Claude Code, Cursor & Codex MCP Config",
+  "indexed_title": "Senrelay Agent Host Reference",
+  "source_url": "https://senrelay.com/en/hosts.html",
+  "read_url": "https://senrelay.com/hosts.html",
+  "module": "03-context-and-memory",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "03-context-and-memory/senrelay-agent-host-reference.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [],
+  "status": "archived",
+  "chars": 7455
+}

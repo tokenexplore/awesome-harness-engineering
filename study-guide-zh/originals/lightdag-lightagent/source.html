@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LightAgent/docs/lightdag.md at v0.11.0 · wanxingai/LightAgent · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/08-orchestration-and-recovery/lightdag-lightagent.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>LightAgent/docs/lightdag.md at v0.11.0 · wanxingai/LightAgent</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/08-orchestration-and-recovery/lightdag-lightagent.html" class="btn">返回中文详读</a><a href="https://github.com/wanxingai/LightAgent/blob/v0.11.0/docs/lightdag.md">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<div><div><div><span></span></div><div></div></div><h2>Repository navigation</h2><div></div></div>
+<div id="repo-content-pjax-container">
+<div> <!-- --> <a href="https://github.com/wanxingai/LightAgent" id="code-view-repo-link"></a> <div></div><div><div><div><div><div></div></div><div><div><div id="copilot-side-panel-content"></div></div></div></div><div><div><div id="repos-file-tree-sidebar"><div><div></div><div></div><div><div></div></div></div></div><div><div><div id="repos-split-pane-content"> <!-- --> <div><div id="StickyHeader"><div><div><div><div><h2><span><span></span><span>Files</span></span><span id="_R_4lla9lik5_">Expand file tree</span><div></div></h2></div><div><span><span></span><span><div><div><span>v0.11.0</span></div></div></span><span></span></span><div></div></div><div><div><div><span>/</span><h1 id="file-name-id">lightdag.md</h1></div><span id="_R_7lla9lik5_">Copy path</span></div></div></div><div><div><div><div><div><span><span id="_R_1cpla9lik5_"></span><span id="_R_1cpla9lik5H1_"></span></span></div><div></div></div><span><span>Blame</span></span><div></div><span id="_R_7p9la9lik5_">More file actions</span></div></div></div><div><div><div><span><span>Blame</span></span><div></div><span id="_R_7pdla9lik5_">More file actions</span></div></div></div></div></div></div></div><!--$--><div><div><div></div></div> <div></div><div><div><h2>Latest commit</h2><div> </div><div><div></div><div><h2>History</h2><a href="https://github.com/wanxingai/LightAgent/commits/v0.11.0/docs/lightdag.md"><span><span></span><span><span>History</span></span></span></a><div></div><div><a href="https://github.com/wanxingai/LightAgent/commits/v0.11.0/docs/lightdag.md"><span><span></span></span></a><span id="_R_4mlala9lik5_">History</span></div></div></div></div></div><div><div><div><div><div><div title="5.01 KB"><span>134 lines (107 loc) · 5.01 KB</span></div></div></div></div><div id="repos-sticky-header"><div><div><div><div><div><div><span><span></span><span><div><div><span>v0.11.0</span></div></div></span><span></span></span><div></div></div><div><div><div><span>/</span><h1 id="sticky-file-name-id">lightdag.md</h1></div><span id="_R_7lcpala9lik5_">Copy path</span></div></div></div><span><span></span><span>Top</span></span></div></div></div><div><h2>File metadata and controls</h2><div><ul><li><span><div>Preview</div></span></li><li><span><div>Code</div></span></li><li><span><div>Blame</div></span></li></ul><div></div><div><div><div title="5.01 KB"><span>134 lines (107 loc) · 5.01 KB</span></div></div></div></div><div><div></div><div><div></div><div><div><a href="https://github.com/wanxingai/LightAgent/raw/refs/tags/v0.11.0/docs/lightdag.md"><span><span>Raw</span></span></a></div><div><span id="_R_qaucpala9lik5_">Copy raw file</span></div><div><span id="_R_eaucpala9lik5_">Download raw file</span></div></div></div><span id="_R_3ucpala9lik5_">Outline</span><div><span id="_R_fkecpala9lik5_">Edit and raw actions</span></div></div></div></div><div></div></div><div><section><div><article><div><h1>LightDAG: Persistent Dynamic Multi-Agent Workflows</h1><a href="https://github.com/wanxingai/LightAgent/blob/v0.11.0/docs/lightdag.md#lightdag-persistent-dynamic-multi-agent-workflows" id="user-content-lightdag-persistent-dynamic-multi-agent-workflows"></a></div>
+<p>LightDAG is the opt-in v0.11 runtime for workflows whose task graph is not
+known in advance. A Worker can submit a typed decomposition or candidate
+artifact, but only an application-owned Verifier can accept the decomposition
+or publish the artifact. <code>LightFlow</code> remains the simpler choice for fixed DAGs.</p>
+<div><h2>Minimal Offline Example</h2><a href="https://github.com/wanxingai/LightAgent/blob/v0.11.0/docs/lightdag.md#minimal-offline-example" id="user-content-minimal-offline-example"></a></div>
+<div><pre><span>from</span> <span>LightAgent</span> <span>import</span> (
+    <span>CallableVerifier</span>,
+    <span>LightDAG</span>,
+    <span>PermissionSet</span>,
+    <span>SecurityContext</span>,
+    <span>TaskOutcome</span>,
+    <span>TaskSpec</span>,
+)
+
+<span>context</span> <span>=</span> <span>SecurityContext</span>(
+    <span>user_id</span><span>=</span><span>"alice"</span>,
+    <span>tenant_id</span><span>=</span><span>"acme"</span>,
+    <span>project_id</span><span>=</span><span>"reporting"</span>,
+    <span>permissions</span><span>=</span><span>PermissionSet</span>(<span>allowed</span><span>=</span><span>frozenset</span>({<span>"dag.task.execute"</span>})),
+)
+<span>dag</span> <span>=</span> <span>LightDAG</span>(<span>verifiers</span><span>=</span>{<span>"exact"</span>: <span>CallableVerifier</span>(
+    <span>"exact"</span>,
+    <span>lambda</span> <span>request</span>: <span>request</span>.<span>candidate_content</span> <span>==</span> <span>request</span>.<span>task</span>.<span>spec</span>.<span>task_id</span>.<span>encode</span>(),
+)})
+<span>dag</span>.<span>register_worker</span>(
+    <span>"local"</span>,
+    <span>lambda</span> <span>task_context</span>: <span>TaskOutcome</span>.<span>candidate</span>(<span>task_context</span>.<span>task</span>.<span>spec</span>.<span>task_id</span>),
+)
+<span>dag</span>.<span>create_run</span>([
+    <span>TaskSpec</span>(
+        <span>task_id</span><span>=</span><span>"report"</span>,
+        <span>goal</span><span>=</span><span>"Produce the report"</span>,
+        <span>acceptance_contract</span><span>=</span>{<span>"equals"</span>: <span>"report"</span>},
+        <span>worker_key</span><span>=</span><span>"local"</span>,
+        <span>verifier_key</span><span>=</span><span>"exact"</span>,
+    )
+], <span>run_id</span><span>=</span><span>"report-run"</span>, <span>context</span><span>=</span><span>context</span>)
+
+<span>result</span> <span>=</span> <span>dag</span>.<span>run</span>(<span>"report-run"</span>)
+<span>assert</span> <span>result</span>.<span>success</span></pre></div>
+<p>The default store is local SQLite and the default artifact store is
+<code>.lightagent/artifacts</code>. Production applications should pass explicit
+<code>SqliteTaskGraphStore</code> and <code>LocalArtifactStore</code> paths.</p>
+<p>Run the complete credential-free repository example with:</p>
+<div><pre>PYTHONPATH=. python example/14.dynamic_dag.py</pre></div>
+<div><h2>Worker Contract</h2><a href="https://github.com/wanxingai/LightAgent/blob/v0.11.0/docs/lightdag.md#worker-contract" id="user-content-worker-contract"></a></div>
+<p>A registered Worker must return one of these explicit outcomes:</p>
+<ul>
+<li><code>TaskOutcome.candidate(content)</code>: stage a candidate for completion checks.</li>
+<li><code>TaskOutcome.decompose(proposal)</code>: propose new or reused dependencies.</li>
+<li><code>TaskOutcome.blocked(reason)</code>: stop the task until an operator resolves it.</li>
+</ul>
+<p>Plain strings are rejected. A successful model response is not task
+completion. <code>LightAgentWorkerAdapter</code> accepts only JSON matching the same
+outcome contract.</p>
+<p><code>DecompositionProposal</code> carries an <code>expected_graph_revision</code>. Acceptance is a
+single SQLite transaction that validates task and edge limits, unknown
+dependencies, cycles, the active attempt lease, and the current graph version.
+The parent runs again with phase <code>integrate</code> only after all dependencies have
+published verified artifacts.</p>
+<div><h2>Verification And Artifacts</h2><a href="https://github.com/wanxingai/LightAgent/blob/v0.11.0/docs/lightdag.md#verification-and-artifacts" id="user-content-verification-and-artifacts"></a></div>
+<p><code>CallableVerifier</code> adapts deterministic sync or async checks. Every report is
+bound to the attempt input snapshot, verifier version/configuration, artifact
+hashes, assurance level, diagnostics, and evidence references. Only a <code>pass</code>
+report can move a staged artifact to <code>published</code> and mark a task <code>verified</code>.</p>
+<p><code>LocalArtifactStore</code> writes immutable, content-addressed blobs. Reads enforce
+tenant/project scope, published state, byte length, SHA-256 integrity, and path
+containment. Failed verification keeps the candidate staged and unavailable as
+a trusted downstream result.</p>
+<div><h2>Persistence And Recovery</h2><a href="https://github.com/wanxingai/LightAgent/blob/v0.11.0/docs/lightdag.md#persistence-and-recovery" id="user-content-persistence-and-recovery"></a></div>
+<p>Each run stores its graph, tasks, attempts, events, reports, artifacts,
+idempotency records, and scheduler lease in SQLite. On resume, expired attempts
+are fenced and requeued. An old attempt cannot publish after its lease expires
+or after its task is superseded. Reopening a run with a different <code>DAGConfig</code>
+fails closed with <code>LA-DAG-RECOVERY-CONFIG-MISMATCH</code>.</p>
+<div><pre><span>result</span> <span>=</span> <span>dag</span>.<span>run</span>(<span>run_id</span>)              <span># terminal/paused/blocked runs are unchanged</span>
+<span>dag</span>.<span>resolve_blocker</span>(<span>run_id</span>, <span>task_id</span>)  <span># explicit operator action</span>
+<span>result</span> <span>=</span> <span>dag</span>.<span>run</span>(<span>run_id</span>)
+
+<span>dag</span>.<span>pause</span>(<span>run_id</span>)
+<span>result</span> <span>=</span> <span>await</span> <span>dag</span>.<span>resume</span>(<span>run_id</span>)
+<span>dag</span>.<span>cancel</span>(<span>run_id</span>)</pre></div>
+<p>Use <code>supersede_task()</code> to replace an unfinished task. Verified tasks and
+verified downstream consumers are immutable; changing those contracts requires
+a new run.</p>
+<div><h2>Security Boundary</h2><a href="https://github.com/wanxingai/LightAgent/blob/v0.11.0/docs/lightdag.md#security-boundary" id="user-content-security-boundary"></a></div>
+<p>Every run requires a <code>SecurityContext</code> with tenant and project identity.
+Worker attempts receive a narrowing-only child context containing the run,
+task, attempt, agent, resources, permissions, network policy, sandbox
+requirement, deadline, and policy version. <code>CapabilityGate</code> checks the
+<code>dag.task.execute</code> capability before Worker creation, including tasks that do
+not declare a resource.</p>
+<p><code>ApprovalToken</code> is operation-, argument-, identity-, resource-, and
+policy-version-bound, expires, and is single-use by default. It can be used for
+sensitive <code>CapabilityRegistry</code> calls. It is not a bearer token for arbitrary
+operations and must never contain credentials.</p>
+<div><h2>Scope And Limits</h2><a href="https://github.com/wanxingai/LightAgent/blob/v0.11.0/docs/lightdag.md#scope-and-limits" id="user-content-scope-and-limits"></a></div>
+<p>v0.11 is single-host with one active scheduler per run and multiple async
+Workers. SQLite must be on a local filesystem. Execution is at-least-once;
+fencing protects LightDAG state but cannot undo an external side effect. Use an
+idempotent external operation or a dedicated Sandbox/Provider for such work.</p>
+<p>Distributed queues, a Web UI, automatic Git merging/deployment, built-in code
+sandboxing, and generic formal proof tooling are outside this release. The full
+design and acceptance boundaries are documented in the
+<a href="https://github.com/wanxingai/LightAgent/blob/v0.11.0/docs/lightdag_v011_development_plan.zh-CN.md">v0.11 development plan</a>.</p>
+</article></div><div></div></section></div></div></div> </div><!--/$--> <!-- --> </div></div></div></div></div></div><div id="find-result-marks-container"></div><div></div><div></div></div> <!-- --> <!-- --> </div>
+</div>
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

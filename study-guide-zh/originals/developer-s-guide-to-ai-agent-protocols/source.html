@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Developer’s Guide to AI Agent Protocols- Google Developers Blog · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/04-tools-skills-protocols/developer-s-guide-to-ai-agent-protocols.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Developer’s Guide to AI Agent Protocols- Google Developers Blog</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/04-tools-skills-protocols/developer-s-guide-to-ai-agent-protocols.html" class="btn">返回中文详读</a><a href="https://developers.googleblog.com/en/developers-guide-to-ai-agent-protocols/">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<!-- Google Tag Manager (noscript) -->
+<!-- End Google Tag Manager (noscript) -->
+<!-- HTML -->
+<div>
+<div>
+<a href="https://developers.google.com/">
+<img alt="Google for Developers" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-cms-assets/site/20260817-205152/images/g-dev.svg"/>
+</a>
+</div>
+<div>
+<div>
+<div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+</div>
+</div>
+</div>
+<div>
+</div>
+<div></div>
+<div>
+<section>
+<div></div>
+</section>
+<section>
+<h1>Developer’s Guide to AI Agent Protocols</h1>
+</section>
+<section>
+<div>
+<div>MARCH 18, 2026</div>
+</div>
+</section>
+<section>
+<section>
+<div>
+<a href="https://developers.googleblog.com/en/search/?author=Shubham+Saboo">Shubham Saboo</a>
+<span>Senior AI Product Manager</span>
+</div>
+<div>
+<a href="https://developers.googleblog.com/en/search/?author=Kristopher+Overholt">Kristopher Overholt</a>
+<span>Developer Relations Engineer</span>
+</div>
+</section>
+<section>
+<span>Share</span>
+<ul id="social-menu">
+<li>
+<a href="https://www.facebook.com/sharer/sharer.php?u={url}" title="Share on Facebook">
+<span>Facebook</span>
+</a>
+</li>
+<li>
+<a href="https://twitter.com/intent/tweet?text={url}" title="Share on Twitter">
+<span>Twitter</span>
+</a>
+</li>
+<li>
+<a href="https://www.linkedin.com/shareArticle?url={url}&amp;mini=true" title="Share on LinkedIn">
+<span>LinkedIn</span>
+</a>
+</li>
+<li>
+<span>Mail</span>
+</li>
+<li>
+<a href="https://developers.googleblog.com/en/developers-guide-to-ai-agent-protocols/" title="Get shareable link">
+<span></span>
+</a>
+</li>
+</ul>
+</section>
+</section>
+<section>
+<div>
+<img alt="agent_protocol_banner" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/agent_protocol_banner.original.png"/> <div>
+<p>The growing landscape of AI agent development is overloaded with acronyms: MCP, A2A, UCP, AP2, A2UI, and AG-UI, just to name a few. If you’ve ever looked at this list of protocols and felt like you were staring at a wall of competing standards, you are not alone. To help you understand their value, we are going to demonstrate what each one does to save you from writing and maintaining custom integration code for every single tool, API, and frontend component your agent touches.</p><p>We will put these protocols into practice by using Agent Development Kit (ADK) to build a multi-step supply chain agent for a restaurant. This scenario works well as a test case because ordering wholesale ingredients requires checking inventory databases, communicating with remote supplier agents, executing secure transactions, and rendering interactive dashboards.</p><p>We'll start with a bare LLM that hallucinates everything, then add protocols one by one until it can check real inventory, get specialist quotes, place orders, authorize payments, and render interactive, streaming dashboards.</p><h3 id="1.-model-context-protocol-(mcp)"><b>1. Model Context Protocol (MCP)</b></h3><p>Let’s look at the first hurdle you hit when building an agent: connecting it to your systems and your data. If your kitchen manager agent needs to check inventory or email a supplier, you would normally have to write custom integration code for that specific API. If a service has a dozen endpoints, you're writing and maintaining a dozen custom tools just for that service.</p><p>The <a href="https://modelcontextprotocol.io/"><b>Model Context Protocol (MCP)</b></a> eliminates this busywork by giving you a single standard connection pattern for hundreds of servers. Servers advertise their tools, and your agent discovers them automatically. And because the MCP servers are maintained by the teams who built those systems, your agent always gets the latest tool definitions without you writing or updating any integration code.</p>
+</div>
+<div>
+<div>
+<img alt="diagram-1-mcp" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/diagram-1-mcp.original.png"/>
+</div>
+</div>
+<div>
+<p>ADK provides first-class support for this via <a href="https://google.github.io/adk-docs/mcp/">McpToolset</a>. Instead of writing a bunch of API requests from scratch, our kitchen manager can now read from a real PostgreSQL database using the <a href="https://google.github.io/adk-docs/integrations/mcp-toolbox-for-databases/">MCP Toolbox for Databases</a>, look up recipes via the <a href="https://google.github.io/adk-docs/integrations/notion/">Notion MCP</a>, and take action by emailing suppliers using the <a href="https://google.github.io/adk-docs/integrations/mailgun/">Mailgun MCP</a>.</p>
+</div> <div>
+<pre><code>from google.adk.agents import Agent
+from google.adk.tools.mcp_tool import McpToolset
+from google.adk.tools.mcp_tool.mcp_session_manager import StdioConnectionParams
+from google.adk.tools.toolbox_toolset import ToolboxToolset
+from mcp import StdioServerParameters
+
+# 1. Inventory database - MCP Toolbox for Databases (PostgreSQL, SQLite, BigQuery, etc.)
+inventory_tools = ToolboxToolset(server_url=TOOLBOX_URL)
+
+# 2. Kitchen SOPs and recipes - Notion MCP (read menus, ingredient lists, supplier contacts)
+notion_tools = McpToolset(connection_params=StdioConnectionParams(
+    server_params=StdioServerParameters(
+        command="npx", args=["-y", "@notionhq/notion-mcp-server"],
+        env={"NOTION_TOKEN": NOTION_TOKEN}),
+    timeout=30))
+
+# 3. Email suppliers about orders - Mailgun MCP (send confirmations, track delivery)
+mailgun_tools = McpToolset(connection_params=StdioConnectionParams(
+    server_params=StdioServerParameters(
+        command="npx", args=["-y", "@mailgun/mcp-server"],
+        env={"MAILGUN_API_KEY": MAILGUN_API_KEY}),
+    timeout=30))
+
+kitchen_agent = Agent(
+    model="gemini-3-flash-preview",
+    name="kitchen_manager",
+    instruction="You manage a restaurant kitchen. Check inventory, look up recipes, email suppliers.",
+    tools=[inventory_tools, notion_tools, mailgun_tools],
+)</code></pre>
+<div>
+        Python
+    </div>
+<div>
+<span>Copied</span>
+</div>
+<div>
+</div>
+</div> <div>
+<p>You can browse the full ecosystem of <a href="https://google.github.io/adk-docs/integrations/?topic=mcp">MCP integrations in ADK</a> to see what's available.</p><h3 id="2.-agent2agent-protocol-(a2a)"><b>2. Agent2Agent Protocol (A2A)</b></h3><p>With MCP handling data access, the next challenge is expertise. Your kitchen manager can check inventory, but it doesn't know today's wholesale prices, supplier quality grades, or delivery windows. That knowledge lives with different remote agents, potentially built by different teams, on different frameworks, running on different servers. In some cases, the raw data might never be exposed by API but could be exposed via an agentic interface. Without a standard protocol, you'd have to write and maintain custom integration code for each one, and redeploy every time a remote agent changes.</p><p>The <a href="https://a2a-protocol.org/">Agent2Agent (A2A) protocol</a> standardizes how agents discover and communicate with each other. Each A2A agent publishes an Agent Card at a well-known URL (<code>/.well-known/agent-card.json</code>) that describes its name, capabilities, and endpoint. See the <a href="https://a2a-protocol.org/latest/specification/">A2A protocol docs</a> for the full specification.</p>
+</div>
+<div>
+<div>
+<img alt="diagram-2-a2a" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/diagram-2-a2a.original.png"/>
+</div>
+</div>
+<div>
+<p>Our kitchen manager agent fetches these cards to learn what each remote agent does, then routes queries to the right one at runtime. Adding a new remote agent is as simple as adding a new URL, eliminating the need for manual code change or re-deployments.</p><p>ADK’s <code>RemoteA2aAgent</code> routes to one remote agent per turn. When a query spans multiple remote agents, such as checking price, quality, and delivery at once, you can use the <code>a2a-sdk</code> directly, which is the approach we use here.</p>
+</div> <div>
+<pre><code># An A2A agent serves an Agent Card at /.well-known/agent-card.json:
+# {
+#   "name": "pricing_agent",
+#   "description": "Checks today's wholesale market prices for food items.",
+#   "skills": [{"id": "pricing", "name": "Price Check",
+#               "description": "Check current wholesale market prices"}],
+#   "url": "http://pricing-agent:8001/",
+#   "version": "1.0.0"
+# }
+
+# EXPOSE: Turn any ADK agent into an A2A service
+from google.adk.a2a.utils.agent_to_a2a import to_a2a
+app = to_a2a(pricing_agent, port=8001)
+
+# DISCOVER: Resolve the Agent Card and create a client - just a URL
+from a2a.client.client_factory import ClientFactory
+client = await ClientFactory.connect("http://pricing-agent:8001")
+card = await client.get_card()
+print(f"{card.name} - {card.description}")
+# -&gt; "pricing_agent - Checks today's wholesale market prices for food items."
+
+# CALL: Send a message via the A2A protocol
+from a2a.client.helpers import create_text_message_object
+msg = create_text_message_object(content="What's today's wholesale price for salmon?")
+async for response in client.send_message(msg):
+    ...  # response is a Task (with artifacts) or a direct Message</code></pre>
+<div>
+        Python
+    </div>
+<div>
+<span>Copied</span>
+</div>
+<div>
+</div>
+</div> <div>
+<p>Try the <a href="https://github.com/a2aproject/a2a-samples">A2A samples</a> to see discovery and communication patterns in action.</p><h3 id="3.-universal-commerce-protocol-(ucp)"><b>3. Universal Commerce Protocol (UCP)</b></h3><p>Your agent can now discover suppliers and get quotes. But when it's time to actually place an order, every supplier has a different API. If your agent needs to source ingredients from five wholesale distributors, you're integrating five different checkout flows.</p><p>The <a href="https://ucp.dev/">Universal Commerce Protocol (UCP)</a> standardizes the shopping lifecycle into modular capabilities through strongly typed request and response schemas that remain consistent across any underlying transport. Instead of building custom integrations for every supplier, your agent interacts with them through a unified pattern. This remains true whether the connection is established via REST, Model Context Protocol (MCP), Agent2Agent (A2A), or Embedded Protocols (EP) for browser-based flows.</p>
+</div>
+<div>
+<div>
+<img alt="diagram-3-ucp" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/diagram-3-ucp.original.png"/>
+</div>
+</div>
+<div>
+<p>Our kitchen manager agent can discover a supplier's catalog using the same well-known URL pattern we saw in A2A (<code>/.well-known/ucp</code>), then construct a typed checkout request and complete the order. Because UCP also supports standard REST API, it works with whatever HTTP client your project already uses. No proprietary SDK required.</p>
+</div> <div>
+<pre><code>import httpx, uuid
+from ucp_sdk.models.discovery.profile_schema import UcpDiscoveryProfile
+from ucp_sdk.models.schemas.shopping.checkout_create_req import CheckoutCreateRequest
+from ucp_sdk.models.schemas.shopping.types.line_item_create_req import LineItemCreateRequest
+from ucp_sdk.models.schemas.shopping.types.item_create_req import ItemCreateRequest
+from ucp_sdk.models.schemas.shopping.payment_create_req import PaymentCreateRequest
+
+# DISCOVER: Parse the supplier's UCP profile
+async with httpx.AsyncClient() as c:
+    profile = UcpDiscoveryProfile.model_validate(
+        (await c.get("http://example-wholesale:8182/.well-known/ucp")).json())
+
+# ORDER: Build a typed checkout request
+checkout_req = CheckoutCreateRequest(
+    currency="USD",
+    line_items=[
+        LineItemCreateRequest(quantity=10, item=ItemCreateRequest(id="salmon")),
+        LineItemCreateRequest(quantity=3,  item=ItemCreateRequest(id="olive_oil")),
+    ],
+    payment=PaymentCreateRequest(),
+)
+
+# SEND: Create checkout + complete (with required UCP headers)
+# UCP-Agent header should point to your agent's capability profile
+headers = {"UCP-Agent": 'profile="https://kitchen.example/agent"',
+           "Idempotency-Key": str(uuid.uuid4()), "Request-Id": str(uuid.uuid4())}
+async with httpx.AsyncClient() as c:
+    checkout = (await c.post("http://example-wholesale:8182/checkout-sessions",
+        json=checkout_req.model_dump(mode="json", by_alias=True, exclude_none=True),
+        headers=headers)).json()
+    headers["Idempotency-Key"] = str(uuid.uuid4())  # New Idempotency-Key per operation
+    order = (await c.post(
+        f"http://example-wholesale:8182/checkout-sessions/{checkout['id']}/complete",
+        headers=headers)).json()</code></pre>
+<div>
+        Python
+    </div>
+<div>
+<span>Copied</span>
+</div>
+<div>
+</div>
+</div> <div>
+<p>The UCP samples repository includes an <a href="https://github.com/Universal-Commerce-Protocol/samples/tree/main/a2a">AI-powered shopping assistant</a> built with ADK that combines UCP with A2A for end-to-end shopping workflows.</p><h3 id="4.-agent-payments-protocol-(ap2)"><b>4. Agent Payments Protocol (AP2)</b></h3><p>In the previous section, our kitchen manager gained the ability to place orders with suppliers. But who authorized that spending? There's no record of what limits were set, which merchants are approved, or when the authorization expires.</p><p>The Agent Payments Protocol (AP2) adds that missing layer with typed mandates that provide non-repudiatable proof of intent and enforce configurable guardrails on every transaction. UCP handles what you order and who you order from, whereas AP2 handles who approved the purchase and provides the audit trail. They work together: AP2 plugs into UCP as an extension, adding cryptographic proof of authorization to the checkout flow.</p><p>Instead of an uncontrolled transaction, you configure guardrails for your agent to follow. You define an <code>IntentMandate</code> to specify allowed merchants and set a spending limit for auto-approval. The agent then generates a <code>PaymentMandate</code> bound to a specific cart and amount. If the order exceeds the limit, the mandate remains unsigned until a manager explicitly approves it. A <code>PaymentReceipt</code> closes the audit trail.</p>
+</div>
+<div>
+<div>
+<img alt="diagram-4-ap2" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/diagram-4-ap2.original.png"/>
+</div>
+</div>
+<div>
+<p>The following code snippet uses real AP2 types from the official repo to show the full authorization flow, from intent through signed mandate to receipt.</p>
+</div> <div>
+<pre><code>from ap2.types.mandate import IntentMandate, PaymentMandate, PaymentMandateContents
+from ap2.types.payment_request import PaymentCurrencyAmount, PaymentItem, PaymentResponse
+from ap2.types.payment_receipt import PaymentReceipt, Success
+
+# The restaurant owner configures guardrails
+intent = IntentMandate(
+    natural_language_description="10 lbs salmon, 3 bottles olive oil",
+    merchants=["Example Wholesale"],    # ONLY these suppliers
+    requires_refundability=True,            # must be refundable
+    user_cart_confirmation_required=False,  # auto-approve under limit
+    intent_expiry="2026-02-23T20:00:00Z",   # expires in 1 hour
+)
+
+# Agent creates a PaymentMandate binding payment to the intent
+mandate = PaymentMandate(payment_mandate_contents=PaymentMandateContents(
+    payment_mandate_id="abc123",
+    payment_details_id="order-001",
+    payment_details_total=PaymentItem(
+        label="10 lbs salmon + 3 bottles olive oil",
+        amount=PaymentCurrencyAmount(currency="USD", value=294.00)),
+    payment_response=PaymentResponse(request_id="order-001", method_name="CARD"),
+    merchant_agent="Example Wholesale",
+))
+
+# Manager signs (simulated - real AP2 uses JWT/biometric on secure device)
+mandate.user_authorization = "signed_hash_abc123"
+
+# PaymentReceipt closes the audit trail
+receipt = PaymentReceipt(
+    payment_mandate_id="abc123", payment_id="PAY-001",
+    amount=PaymentCurrencyAmount(currency="USD", value=294.00),
+    payment_status=Success(merchant_confirmation_id="ORD-A1B2C3"),
+)
+# IntentMandate -&gt; PaymentMandate (signed) -&gt; PaymentReceipt
+# Full audit trail: what was intended, authorized, and paid</code></pre>
+<div>
+        Python
+    </div>
+<div>
+<span>Copied</span>
+</div>
+<div>
+</div>
+</div> <div>
+<p>AP2 is in v0.1 and its types are provided as a separate package, not built into ADK core. Explore the protocol and reference implementation in the <a href="https://github.com/google-agentic-commerce/AP2">AP2 repo</a>.</p><h3 id="5.-agent-to-user-interface-protocol-(a2ui)"><b>5. Agent-to-User Interface Protocol (A2UI)</b></h3><p>At this point, our kitchen manager can check inventory, get quotes, place orders, and authorize payments. But every result comes back as plain text and sometimes text isn't enough. When your agent needs to present an inventory dashboard, an order form, or a supplier comparison, you'd normally have to build a separate frontend component for each one. Every new UI requirement means more frontend code to write and maintain.</p><p>The <a href="https://a2ui.org/">Agent-to-User Interface Protocol (A2UI)</a> solves this by letting the agent dynamically compose novel layouts from a fixed catalog. It uses a declarative JSON format made up of just 18 safe component primitives, such as rows, columns, and text fields.</p>
+</div>
+<div>
+<div>
+<img alt="diagram-5-a2ui" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/diagram-5-a2ui.original.png"/>
+</div>
+</div>
+<div>
+<p>A2UI separates the UI structure from the underlying data. The agent sends a flat list of components referencing each other by ID, followed by a separate data payload. A renderer on the client side turns this JSON into native UI using frameworks like Lit, Flutter, or Angular.</p>
+</div> <div>
+<pre><code># This is what the agent sends. A renderer (Lit, Flutter, Angular) turns it into native UI.
+
+a2ui_messages = [
+    # 1. Create a rendering surface
+    {"beginRendering": {"surfaceId": "default", "root": "card"}},
+
+    # 2. Send the component tree (flat list, ID references - not nested)
+    {"surfaceUpdate": {"surfaceId": "default", "components": [
+        {"id": "card", "component": {"Card": {"child": "col"}}},
+        {"id": "col", "component": {"Column": {"children": {"explicitList": ["title", "price", "buy"]}}}},
+        {"id": "title", "component": {"Text": {"usageHint": "h3", "text": {"path": "name"}}}},
+        {"id": "price", "component": {"Text": {"text": {"path": "price"}}}},
+        {"id": "buy", "component": {"Button": {"child": "btn-label", "action": {"name": "purchase",
+            "context": [{"key": "item", "value": {"path": "name"}}]}}}},
+        {"id": "btn-label", "component": {"Text": {"text": {"literalString": "Buy Now"}}}},
+    ]}},
+
+    # 3. Send the data (separate from structure - update data without resending components)
+    {"dataModelUpdate": {"surfaceId": "default", "contents": [
+        {"key": "name",  "valueString": "Fresh Atlantic Salmon"},
+        {"key": "price", "valueString": "$24.00/lb"},
+    ]}},
+]</code></pre>
+<div>
+        Python
+    </div>
+<div>
+<span>Copied</span>
+</div>
+<div>
+</div>
+</div> <div>
+<p>Now the agent can compose completely different interfaces from the same 18 primitives depending on the request. Here, three prompts to the same agent produce an inventory checklist, an order form, and a supplier comparison, all built from components like <code>CheckBox</code>, <code>TextField</code>, <code>DateTimeInput</code>, and <code>Card</code>, with no additional frontend code.</p>
+</div>
+<div>
+<div>
+<img alt="widgets-a2ui" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/widgets-a2ui.original.png"/>
+</div>
+</div>
+<div>
+<p>During development, <a href="https://google.github.io/adk-docs/runtime/web-interface/">ADK's web interface</a> (<code>adk web</code>) can render A2UI components natively, so you can test your agent's UI output without building a custom renderer.</p><p>Explore the <a href="https://github.com/google/A2UI/tree/main/samples">A2UI samples</a> for more component patterns, or try the <a href="https://a2ui-composer.ag-ui.com/">A2UI Widget Builder</a> to compose layouts interactively.</p><h3 id="6.-agent-user-interaction-protocol-(ag-ui)"><b>6. Agent-User Interaction Protocol (AG-UI)</b></h3><p>Traditional REST APIs return a response and they're done. Agents are different. They stream text incrementally, call tools in the middle of a response, and sometimes pause to wait for human input. This makes connecting an agent to a frontend more complex than a standard API call.</p><p>You can handle this yourself. ADK provides a native <code>/run_sse</code> endpoint that streams events directly, and a few dozen lines of frontend code is enough to parse the stream and render tool calls. But that parsing code is boilerplate, and it breaks every time the event format changes.</p><p>The <a href="https://docs.ag-ui.com/">Agent-User Interaction Protocol (AG-UI)</a> eliminates that boilerplate. It acts as a middleware that translates raw framework events into a standardized SSE stream. Your frontend listens for typed events like <code>TEXT_MESSAGE_CONTENT</code> or <code>TOOL_CALL_START</code> without caring which agent framework produced them.</p>
+</div>
+<div>
+<div>
+<img alt="diagram-6-ag-ui" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/diagram-6-ag-ui.original.png"/>
+</div>
+</div>
+<div>
+<p>To turn our kitchen manager agent into an AG-UI streaming endpoint, we wrap it with the <code>ag_ui_adk</code> package and mount it to a FastAPI app:</p>
+</div> <div>
+<pre><code>from ag_ui_adk import ADKAgent, add_adk_fastapi_endpoint
+from fastapi import FastAPI
+
+# Wrap the agent, create the app, mount the endpoint
+ag_ui_agent = ADKAgent(adk_agent=kitchen_mgr, app_name="kitchen", user_id="chef")
+app = FastAPI()
+add_adk_fastapi_endpoint(app, ag_ui_agent, path="/")
+# Run with: uvicorn module:app
+
+# The SSE stream emits typed events:
+#   RUN_STARTED
+#   TOOL_CALL_START    toolCallName="check_inventory"
+#   TOOL_CALL_RESULT   content="3 lbs in stock, REORDER NEEDED"
+#   TOOL_CALL_END
+#   TEXT_MESSAGE_CONTENT  delta="Based on "
+#   TEXT_MESSAGE_CONTENT  delta="current inventory..."
+#   RUN_FINISHED</code></pre>
+<div>
+        Python
+    </div>
+<div>
+<span>Copied</span>
+</div>
+<div>
+</div>
+</div> <div>
+<p>Explore the <a href="https://www.copilotkit.ai/examples">AG-UI examples</a> to see more streaming patterns in action.</p><h2 id="putting-it-all-together:-the-agent-in-action"><b>Putting It All Together: The Agent in Action</b></h2><p>With all six protocols in place, our bare LLM at the start has become quite a capable agent that can check real inventory, discover suppliers, place orders, authorize payments, and stream interactive dashboards. Here's what happens when a user sends a request that invokes all of the agent’s functionality:</p><blockquote><i>"Check our salmon inventory, get today's wholesale price and quality grade, and if we're low order 10 lbs from Example Wholesale and authorize the payment."</i></blockquote>
+</div>
+<div>
+<div>
+<img alt="kichen manager agent_overall" loading="lazy" src="../media/d5bbae96b826dae04c.png"/>
+</div>
+</div>
+<div>
+<p>The agent handles each stage of the request using a different protocol:</p><p><b>Stage 1: Gather information</b></p><ul><li>First, check what's in stock. <b>MCP</b> queries the inventory database for salmon (<code>check_inventory</code>).</li><li>The stock is low. What's the going rate? <b>A2A</b> queries the remote pricing and quality agents (<code>ask_agent</code>).</li></ul><p><b>Stage 2: Complete the transaction</b></p><ul><li>The price looks right, place the order. <b>UCP</b> sends a checkout request to Example Wholesale (<code>place_order</code>).</li><li>But who approved this? <b>AP2</b> secures the order with a payment mandate within configured guardrails (<code>authorize_payment</code>).</li></ul><p><b>Stage 3: Present the results</b></p><ul><li>Now show the user what happened. <b>A2UI</b> composes interactive widgets from the results.</li><li>Stream it all to the frontend. <b>AG-UI</b> delivers the tool calls and text responses in real time.</li></ul>
+</div>
+<div>
+</div> <div>
+<p>Six protocols, each solving a different problem, all working through a single agent.</p><h2 id="tips-for-working-with-these-protocols"><b>Tips for working with these protocols</b></h2><p><b>Know what problem each protocol solves:</b> MCP connects agents to tools and data. A2A connects agents to other agents. UCP standardizes commerce. AP2 handles payment authorization. A2UI defines what to render. AG-UI defines how to stream it. Understanding these boundaries keeps your architecture clean.</p><p><b>Add protocols as you need them:</b> You don't need all six in your agent on day one. Most agents start with MCP for data access. As your requirements grow (multi-agent communication, commerce, payments, rich UI, streaming), bring in the protocol that solves that specific problem.</p><p><b>Don’t start from scratch:</b> Before building with a protocol, check for an ADK integration, an official SDK, and sample code. These protocols move fast, and the official tooling handles details you don't want to reimplement yourself.</p><p><b>Adopt standards early:</b> These protocols are still maturing, but the patterns they establish (discovery via well-known URLs, typed request/response schemas, standard event streams) make your agent compatible with the growing ecosystem of tools, services, and other agents.</p><h2 id="get-started-now"><b>Get Started Now</b></h2><p>Every code sample in this post uses <a href="https://google.github.io/adk-docs/">ADK</a>. Set up your first agent, connect it to an <a href="https://google.github.io/adk-docs/tools-custom/mcp-tools/">MCP</a> server, and start adding protocols from there. Browse the <a href="https://google.github.io/adk-docs/integrations/">ADK Integrations</a> to see what tools and services are already available. Links to each protocol's documentation and samples are throughout this guide.</p><p>We can’t wait to see what you build.</p>
+</div>
+</div>
+</section>
+<section>
+<div>
+<div>
+<span>
+            posted in:
+          </span>
+</div>
+<div>
+<ul>
+<li>
+<a href="https://developers.googleblog.com/en/search/?technology_categories=AI">AI</a>
+</li>
+<li>
+<a href="https://developers.googleblog.com/en/search/?technology_categories=Cloud">Cloud</a>
+</li>
+<li>
+<a href="https://developers.googleblog.com/en/search/?content_type_categories=Announcements">Announcements</a>
+</li>
+<li>
+<a href="https://developers.googleblog.com/en/search/?content_type_categories=Best+Practices">Best Practices</a>
+</li>
+<li>
+<a href="https://developers.googleblog.com/en/search/?tag=Explore">Explore</a>
+</li>
+<li>
+<a href="https://developers.googleblog.com/en/search/?tag=Influence">Influence</a>
+</li>
+<li>
+<a href="https://developers.googleblog.com/en/search/?tag=Learn">Learn</a>
+</li>
+</ul>
+</div>
+</div>
+<div>
+<div>
+<a href="https://developers.googleblog.com/en/announcing-adk-for-java-100-building-the-future-of-ai-agents-in-java/">
+</a>
+<span>Previous</span>
+</div>
+<div>
+<span>Next</span>
+<a href="https://developers.googleblog.com/en/plan-mode-now-available-in-gemini-cli/">
+</a>
+</div>
+</div>
+</section>
+<section>
+<span>Related Posts</span>
+<div>
+<div>
+<!-- Previous -->
+<!-- Next -->
+<!-- List -->
+<div>
+<div>
+<a href="https://developers.googleblog.com/en/run-gemma-4-faster-on-desktop-with-new-litert-accelerators/">
+<div>
+<img alt="Run Gemma 4 faster on desktop with new LiteRT accelerators" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Gemini_Generated_Image_86eb2a67577.2e16d0ba.fill-800x400.jpg"/>
+<div>
+<div>
+<span>AI</span>
+<span>How-To Guides</span>
+<span>Announcements</span>
+</div>
+<p>Run Gemma 4 faster on desktop with new LiteRT accelerators</p>
+<div>
+<span>DEC. 17, 2026</span>
+</div>
+</div>
+</div>
+</a>
+<a href="https://developers.googleblog.com/en/evaluating-sandbox-agents-with-harbor-on-gemini-platform/">
+<div>
+<img alt="Evaluating sandbox agents with Harbor on Gemini platform" loading="lazy" src="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Figure-0-Social-1200x630.2e16d0ba.fill-800x400.png"/>
+<div>
+<div>
+<span>AI</span>
+<span>Cloud</span>
+<span>Announcements</span>
+<span>Best Practices</span>
+</div>
+<p>Evaluating sandbox agents with Harbor on Gemini platform</p>
+<div>
+<span>DEC. 16, 2026</span>
+</div>
+</div>
+</div>
+</a>
+</div>
+</div>
+<!-- Navigation dots -->
+<div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<div>
+</div>
+<div>
+<div>
+</div>
+</div>
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

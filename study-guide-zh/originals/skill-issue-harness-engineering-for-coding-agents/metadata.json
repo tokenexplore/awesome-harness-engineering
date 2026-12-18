@@ -1,0 +1,24 @@
+{
+  "id": "skill-issue-harness-engineering-for-coding-agents",
+  "source_id": "537",
+  "title": "Skill Issue: Harness Engineering for Coding Agents",
+  "indexed_title": "Skill Issue: Harness Engineering for Coding Agents",
+  "source_url": "https://www.humanlayer.dev/blog/skill-issue-harness-engineering-for-coding-agents",
+  "read_url": "https://www.humanlayer.dev/blog/skill-issue-harness-engineering-for-coding-agents",
+  "module": "01-foundations",
+  "archive_date": "2026-12-18",
+  "author": "Kyle",
+  "published": "3/12/2026",
+  "note": "01-foundations/skill-issue-harness-engineering-for-coding-agents.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://www.humanlayer.dev/blog/skill-issue/harness-components.png",
+      "alt": "编码 Harness 构件",
+      "file": "27b0e09fbaea658c9f.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 27098
+}

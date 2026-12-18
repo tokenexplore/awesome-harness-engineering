@@ -1,0 +1,24 @@
+{
+  "id": "microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more",
+  "source_id": "382",
+  "title": "Microsoft Agent Framework at BUILD 2026: Agent Harness, Hosted Agents, CodeAct, and more | Microsoft Agent Framework",
+  "indexed_title": "Microsoft Agent Framework at BUILD 2026: Agent Harness, Hosted Agents, CodeAct, and more",
+  "source_url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-at-build-2026-announce/",
+  "read_url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-at-build-2026-announce/",
+  "module": "09-reference-implementations",
+  "archive_date": "2026-12-18",
+  "author": "Shawn Henry",
+  "published": "2026-06-03",
+  "note": "09-reference-implementations/microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://devblogs.microsoft.com/agent-framework/wp-content/uploads/sites/78/2026/05/Screenshot-2026-05-30-222939-300x125.webp",
+      "alt": "Agent Framework 构建演示",
+      "file": "684665c5342418168c.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 11819
+}

@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Handle approvals and user input - Claude Code Docs · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/05-permissions-and-oversight/claude-agent-sdk-handle-approvals-and-user-input.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Handle approvals and user input - Claude Code Docs</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/05-permissions-and-oversight/claude-agent-sdk-handle-approvals-and-user-input.html" class="btn">返回中文详读</a><a href="https://platform.claude.com/docs/en/agent-sdk/user-input">打开发布者页面</a><a href="https://code.claude.com/docs/en/agent-sdk/user-input">当前发布页</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><span id="background-color"></span><span></span><span></span><!--$--><!--/$--><div><div id="content-side-layout"><div id="table-of-contents-layout"><div id="table-of-contents"><div><div></div></div></div></div></div><div id="content-area"><div><div>Input and output</div><div><h1 id="page-title">Handle approvals and user input</h1><div id="page-context-menu"><div><span><span>Copy page</span><span>Copy page</span></span></div></div></div></div><div><p>Surface Claude’s approval requests and clarifying questions to users, then return their decisions to the SDK.</p></div><div><div><span><span>Copy page</span><span>Copy page</span></span></div></div><div><span>While working on a task, Claude sometimes needs to check in with users. It might need permission before deleting files, or need to ask which database to use for a new project. Your application needs to surface these requests to users so Claude can continue with their input.</span>
+<span>Claude requests user input in two situations: when it needs <strong>permission to use a tool</strong> (like deleting files or running commands), and when it has <strong>clarifying questions</strong> (via the <code>AskUserQuestion</code> tool). Both trigger your <code>canUseTool</code> callback, which pauses execution until you return a response. This is different from normal conversation turns where Claude finishes and waits for your next message.</span>
+<span>For clarifying questions, Claude generates the questions and options. Your role is to present them to users and return their selections. You can’t add your own questions to this flow; if you need to ask users something yourself, do that separately in your application logic.</span>
+<span>The callback can stay pending indefinitely. Execution remains paused until your callback returns. If a user might take longer to respond than your process can reasonably stay running, register a <a href="https://code.claude.com/docs/en/agent-sdk/hooks"><code>PreToolUse</code> hook</a> that returns the <a href="https://code.claude.com/docs/en/hooks#defer-a-tool-call-for-later"><code>defer</code> decision</a> instead of waiting in the callback, so the process can exit and resume later from the persisted session.</span>
+<span>This guide shows you how to detect each type of request and respond appropriately.</span>
+<h2 id="detect-when-claude-needs-input"><a href="#detect-when-claude-needs-input"></a><span id="_R_b9deehld74t9_">Detect when Claude needs input</span></h2>
+<span>Pass a <code>canUseTool</code> callback in your query options. The callback fires whenever Claude needs user input, receiving the tool name and input as arguments:</span>
+<div><div><div><div><div><div><div>Python</div><div></div><div>TypeScript</div></div></div></div></div><div><div id="base-ui-_R_1t98f9deehld74t9_"></div><div id="base-ui-_R_1tp8f9deehld74t9_"><span></span></div><div id="base-ui-_R_1u98f9deehld74t9_"></div></div></div><div><div id="base-ui-_R_68f9deehld74t9_"><div><div><div><div><pre><code><span><span>from</span><span> claude_agent_sdk </span><span>import</span><span> ClaudeAgentOptions</span></span>
+<span></span>
+<span></span>
+<span><span>async</span><span> def</span><span> handle_tool_request</span><span>(</span><span>tool_name</span><span>, </span><span>input_data</span><span>, </span><span>context</span><span>):</span></span>
+<span><span>    # Prompt user and return allow or deny</span></span>
+<span><span>    ...</span></span>
+<span></span>
+<span></span>
+<span><span>options </span><span>=</span><span> ClaudeAgentOptions(</span><span>can_use_tool</span><span>=</span><span>handle_tool_request)</span></span>
+</code></pre></div></div></div></div><div></div></div><div id="base-ui-_R_a8f9deehld74t9_"><div><div><div><div><pre><code><span><span>import</span><span> type</span><span> { </span><span>CanUseTool</span><span> } </span><span>from</span><span> "@anthropic-ai/claude-agent-sdk"</span><span>;</span></span>
+<span></span>
+<span><span>const</span><span> handleToolRequest</span><span>:</span><span> CanUseTool</span><span> =</span><span> async</span><span> (</span><span>toolName</span><span>, </span><span>input</span><span>, </span><span>options</span><span>) </span><span>=&gt;</span><span> {</span></span>
+<span><span>  // options includes { signal: AbortSignal, suggestions?: PermissionUpdate[] }</span></span>
+<span><span>  // Prompt the user here, then return allow or deny</span></span>
+<span><span>  return</span><span> { </span><span>behavior:</span><span> "deny"</span><span>, </span><span>message:</span><span> "User declined"</span><span> };</span></span>
+<span><span>};</span></span>
+<span></span>
+<span><span>const</span><span> options</span><span> =</span><span> { </span><span>canUseTool:</span><span> handleToolRequest</span><span> };</span></span>
+</code></pre></div></div></div></div><div></div></div></div></div>
+<span>The callback fires in two cases:</span>
+<ol>
+<li><strong>Tool needs approval</strong>: Claude makes a call that the <a href="https://code.claude.com/docs/en/agent-sdk/permissions#how-permissions-are-evaluated">permission flow</a> hasn’t already approved or denied. Check <code>tool_name</code> for the tool (for example, <code>"Bash"</code>, <code>"Write"</code>).</li>
+<li><strong>Claude asks a question</strong>: Claude calls the <code>AskUserQuestion</code> tool. Check if <code>tool_name == "AskUserQuestion"</code> to handle it differently. If you specify a <code>tools</code> array, include <code>AskUserQuestion</code> for this to work. For more information, see <a href="#handle-clarifying-questions">Handle clarifying questions</a>.</li>
+</ol>
+<div><div></div><div><span><strong>An earlier step can allow or deny a call before <code>canUseTool</code> runs.</strong> The <a href="https://code.claude.com/docs/en/agent-sdk/permissions#how-permissions-are-evaluated">permission evaluation flow</a> checks deny rules, the permission mode, and allow rules before your callback.</span><span>To check calls that run without your callback, such as file reads inside your <a href="https://code.claude.com/docs/en/permissions#working-directories">working directories</a>, use a <a href="https://code.claude.com/docs/en/agent-sdk/hooks"><code>PreToolUse</code> hook</a>, which can allow, deny, or modify them.</span></div></div>
+<span>You can also use the <a href="https://code.claude.com/docs/en/agent-sdk/hooks#available-hooks"><code>PermissionRequest</code> hook</a> to send external notifications (Slack, email, push) when Claude is waiting for approval.</span>
+<h2 id="handle-tool-approval-requests"><a href="#handle-tool-approval-requests"></a><span id="_R_p9deehld74t9_">Handle tool approval requests</span></h2>
+<span>Once you’ve passed a <code>canUseTool</code> callback in your query options, it fires when Claude wants to use a tool that nothing earlier in the permission flow has approved. In some configurations, such as <code>dontAsk</code> mode, Claude Code doesn’t call it; the last step of <a href="https://code.claude.com/docs/en/agent-sdk/permissions#how-permissions-are-evaluated">How permissions are evaluated</a> lists them and says what happens to the call instead.</span>
+<span>Your callback receives three arguments:</span>
+<!-- --><div><div><div><div><div class="table-wrap"><table><thead><tr><th>Argument</th><th>Description</th></tr></thead><tbody><tr><td><code>toolName</code></td><td>The name of the tool Claude wants to use (for example, <code>"Bash"</code>, <code>"Write"</code>, <code>"Edit"</code>)</td></tr><tr><td><code>input</code></td><td>The parameters Claude is passing to the tool. Contents vary by tool.</td></tr><tr><td><code>options</code> (TS) / <code>context</code> (Python)</td><td>Additional context including optional <code>suggestions</code> (proposed <code>PermissionUpdate</code> entries to avoid re-prompting) and a cancellation signal. In TypeScript, <code>signal</code> is an <code>AbortSignal</code>; in Python, the signal field is reserved for future use. See <a href="https://code.claude.com/docs/en/agent-sdk/python#toolpermissioncontext"><code>ToolPermissionContext</code></a> for Python.</td></tr></tbody></table></div></div></div></div></div>
+<span>The <code>input</code> object contains tool-specific parameters. Common examples:</span>
+<!-- --><div><div><div><div><div class="table-wrap"><table><thead><tr><th>Tool</th><th>Input fields</th></tr></thead><tbody><tr><td><code>Bash</code></td><td><code>command</code>, <code>description</code>, <code>timeout</code></td></tr><tr><td><code>Write</code></td><td><code>file_path</code>, <code>content</code></td></tr><tr><td><code>Edit</code></td><td><code>file_path</code>, <code>old_string</code>, <code>new_string</code></td></tr><tr><td><code>Read</code></td><td><code>file_path</code>, <code>offset</code>, <code>limit</code></td></tr></tbody></table></div></div></div></div></div>
+<span>See the SDK reference for complete input schemas: <a href="https://code.claude.com/docs/en/agent-sdk/python#tool-input%2Foutput-types">Python</a> | <a href="https://code.claude.com/docs/en/agent-sdk/typescript#tool-input-types">TypeScript</a>.</span>
+<span>You can display this information to the user so they can decide whether to allow or reject the action, then return the appropriate response.</span>
+<span>The following example asks Claude to create and delete a test file. When Claude attempts each operation, the callback prints the tool request to the terminal and prompts for y/n approval.</span>
+<div><div><div><div><div><div><div>Python</div><div></div><div>TypeScript</div></div></div></div></div><div><div id="base-ui-_R_1t99b9deehld74t9_"></div><div id="base-ui-_R_1tp9b9deehld74t9_"><span></span></div><div id="base-ui-_R_1u99b9deehld74t9_"></div></div></div><div><div id="base-ui-_R_69b9deehld74t9_"><div><div><div><div><pre><code><span><span>import</span><span> asyncio</span></span>
+<span></span>
+<span><span>from</span><span> claude_agent_sdk </span><span>import</span><span> ClaudeAgentOptions, ResultMessage, query</span></span>
+<span><span>from</span><span> claude_agent_sdk.types </span><span>import</span><span> (</span></span>
+<span><span>    HookMatcher,</span></span>
+<span><span>    PermissionResultAllow,</span></span>
+<span><span>    PermissionResultDeny,</span></span>
+<span><span>    ToolPermissionContext,</span></span>
+<span><span>)</span></span>
+<span></span>
+<span></span>
+<span><span>async</span><span> def</span><span> can_use_tool</span><span>(</span></span>
+<span><span>    tool_name</span><span>: </span><span>str</span><span>, </span><span>input_data</span><span>: </span><span>dict</span><span>, </span><span>context</span><span>: ToolPermissionContext</span></span>
+<span><span>) -&gt; PermissionResultAllow </span><span>|</span><span> PermissionResultDeny:</span></span>
+<span><span>    # Display the tool request</span></span>
+<span><span>    print</span><span>(</span><span>f</span><span>"</span><span>\n</span><span>Tool: </span><span>{</span><span>tool_name</span><span>}</span><span>"</span><span>)</span></span>
+<span><span>    if</span><span> tool_name </span><span>==</span><span> "Bash"</span><span>:</span></span>
+<span><span>        print</span><span>(</span><span>f</span><span>"Command: </span><span>{</span><span>input_data.get(</span><span>'command'</span><span>)</span><span>}</span><span>"</span><span>)</span></span>
+<span><span>        if</span><span> input_data.get(</span><span>"description"</span><span>):</span></span>
+<span><span>            print</span><span>(</span><span>f</span><span>"Description: </span><span>{</span><span>input_data.get(</span><span>'description'</span><span>)</span><span>}</span><span>"</span><span>)</span></span>
+<span><span>    else</span><span>:</span></span>
+<span><span>        print</span><span>(</span><span>f</span><span>"Input: </span><span>{</span><span>input_data</span><span>}</span><span>"</span><span>)</span></span>
+<span></span>
+<span><span>    # Get user approval</span></span>
+<span><span>    response </span><span>=</span><span> input</span><span>(</span><span>"Allow this action? (y/n): "</span><span>)</span></span>
+<span></span>
+<span><span>    # Return allow or deny based on user's response</span></span>
+<span><span>    if</span><span> response.lower() </span><span>==</span><span> "y"</span><span>:</span></span>
+<span><span>        # Allow: tool executes with the original (or modified) input</span></span>
+<span><span>        return</span><span> PermissionResultAllow(</span><span>updated_input</span><span>=</span><span>input_data)</span></span>
+<span><span>    else</span><span>:</span></span>
+<span><span>        # Deny: tool doesn't execute, Claude sees the message</span></span>
+<span><span>        return</span><span> PermissionResultDeny(</span><span>message</span><span>=</span><span>"User denied this action"</span><span>)</span></span>
+<span></span>
+<span></span>
+<span><span># Required workaround: dummy hook keeps the stream open for can_use_tool</span></span>
+<span><span>async</span><span> def</span><span> dummy_hook</span><span>(</span><span>input_data</span><span>, </span><span>tool_use_id</span><span>, </span><span>context</span><span>):</span></span>
+<span><span>    return</span><span> {</span><span>"continue_"</span><span>: </span><span>True</span><span>}</span></span>
+<span></span>
+<span></span>
+<span><span>async</span><span> def</span><span> prompt_stream</span><span>():</span></span>
+<span><span>    yield</span><span> {</span></span>
+<span><span>        "type"</span><span>: </span><span>"user"</span><span>,</span></span>
+<span><span>        "message"</span><span>: {</span></span>
+<span><span>            "role"</span><span>: </span><span>"user"</span><span>,</span></span>
+<span><span>            "content"</span><span>: </span><span>"Create a test file in /tmp and then delete it"</span><span>,</span></span>
+<span><span>        },</span></span>
+<span><span>    }</span></span>
+<span></span>
+<span></span>
+<span><span>async</span><span> def</span><span> main</span><span>():</span></span>
+<span><span>    async</span><span> for</span><span> message </span><span>in</span><span> query(</span></span>
+<span><span>        prompt</span><span>=</span><span>prompt_stream(),</span></span>
+<span><span>        options</span><span>=</span><span>ClaudeAgentOptions(</span></span>
+<span><span>            can_use_tool</span><span>=</span><span>can_use_tool,</span></span>
+<span><span>            hooks</span><span>=</span><span>{</span><span>"PreToolUse"</span><span>: [HookMatcher(</span><span>matcher</span><span>=</span><span>None</span><span>, </span><span>hooks</span><span>=</span><span>[dummy_hook])]},</span></span>
+<span><span>        ),</span></span>
+<span><span>    ):</span></span>
+<span><span>        if</span><span> isinstance</span><span>(message, ResultMessage) </span><span>and</span><span> message.subtype </span><span>==</span><span> "success"</span><span>:</span></span>
+<span><span>            print</span><span>(message.result)</span></span>
+<span></span>
+<span></span>
+<span><span>asyncio.run(main())</span></span>
+</code></pre></div></div></div></div><div></div></div><div id="base-ui-_R_a9b9deehld74t9_"><div><div><div><div><pre><code><span><span>import</span><span> { </span><span>query</span><span> } </span><span>from</span><span> "@anthropic-ai/claude-agent-sdk"</span><span>;</span></span>
+<span><span>import</span><span> *</span><span> as</span><span> readline</span><span> from</span><span> "readline"</span><span>;</span></span>
+<span></span>
+<span><span>// Helper to prompt user for input in the terminal</span></span>
+<span><span>function</span><span> prompt</span><span>(</span><span>question</span><span>:</span><span> string</span><span>)</span><span>:</span><span> Promise</span><span>&lt;</span><span>string</span><span>&gt; {</span></span>
+<span><span>  const</span><span> rl</span><span> =</span><span> readline</span><span>.</span><span>createInterface</span><span>({</span></span>
+<span><span>    input:</span><span> process</span><span>.</span><span>stdin</span><span>,</span></span>
+<span><span>    output:</span><span> process</span><span>.</span><span>stdout</span></span>
+<span><span>  });</span></span>
+<span><span>  return</span><span> new</span><span> Promise</span><span>((</span><span>resolve</span><span>) </span><span>=&gt;</span></span>
+<span><span>    rl</span><span>.</span><span>question</span><span>(</span><span>question</span><span>, (</span><span>answer</span><span>) </span><span>=&gt;</span><span> {</span></span>
+<span><span>      rl</span><span>.</span><span>close</span><span>();</span></span>
+<span><span>      resolve</span><span>(</span><span>answer</span><span>);</span></span>
+<span><span>    })</span></span>
+<span><span>  );</span></span>
+<span><span>}</span></span>
+<span></span>
+<span><span>for</span><span> await</span><span> (</span><span>const</span><span> message</span><span> of</span><span> query</span><span>({</span></span>
+<span><span>  prompt:</span><span> "Create a test file in /tmp and then delete it"</span><span>,</span></span>
+<span><span>  options:</span><span> {</span></span>
+<span><span>    canUseTool</span><span>:</span><span> async</span><span> (</span><span>toolName</span><span>, </span><span>input</span><span>) </span><span>=&gt;</span><span> {</span></span>
+<span><span>      // Display the tool request</span></span>
+<span><span>      console</span><span>.</span><span>log</span><span>(</span><span>`</span><span>\n</span><span>Tool: </span><span>${</span><span>toolName</span><span>}</span><span>`</span><span>);</span></span>
+<span><span>      if</span><span> (</span><span>toolName</span><span> ===</span><span> "Bash"</span><span>) {</span></span>
+<span><span>        console</span><span>.</span><span>log</span><span>(</span><span>`Command: </span><span>${</span><span>input</span><span>.</span><span>command</span><span>}</span><span>`</span><span>);</span></span>
+<span><span>        if</span><span> (</span><span>input</span><span>.</span><span>description</span><span>) </span><span>console</span><span>.</span><span>log</span><span>(</span><span>`Description: </span><span>${</span><span>input</span><span>.</span><span>description</span><span>}</span><span>`</span><span>);</span></span>
+<span><span>      } </span><span>else</span><span> {</span></span>
+<span><span>        console</span><span>.</span><span>log</span><span>(</span><span>`Input: </span><span>${</span><span>JSON</span><span>.</span><span>stringify</span><span>(</span><span>input</span><span>, </span><span>null</span><span>, </span><span>2</span><span>)</span><span>}</span><span>`</span><span>);</span></span>
+<span><span>      }</span></span>
+<span></span>
+<span><span>      // Get user approval</span></span>
+<span><span>      const</span><span> response</span><span> =</span><span> await</span><span> prompt</span><span>(</span><span>"Allow this action? (y/n): "</span><span>);</span></span>
+<span></span>
+<span><span>      // Return allow or deny based on user's response</span></span>
+<span><span>      if</span><span> (</span><span>response</span><span>.</span><span>toLowerCase</span><span>() </span><span>===</span><span> "y"</span><span>) {</span></span>
+<span><span>        // Allow: tool executes with the original (or modified) input</span></span>
+<span><span>        return</span><span> { </span><span>behavior:</span><span> "allow"</span><span>, </span><span>updatedInput:</span><span> input</span><span> };</span></span>
+<span><span>      } </span><span>else</span><span> {</span></span>
+<span><span>        // Deny: tool doesn't execute, Claude sees the message</span></span>
+<span><span>        return</span><span> { </span><span>behavior:</span><span> "deny"</span><span>, </span><span>message:</span><span> "User denied this action"</span><span> };</span></span>
+<span><span>      }</span></span>
+<span><span>    }</span></span>
+<span><span>  }</span></span>
+<span><span>})) {</span></span>
+<span><span>  if</span><span> (</span><span>"result"</span><span> in</span><span> message</span><span>) </span><span>console</span><span>.</span><span>log</span><span>(</span><span>message</span><span>.</span><span>result</span><span>);</span></span>
+<span><span>}</span></span>
+</code></pre></div></div></div></div><div></div></div></div></div>
+<span>This example uses a <code>y/n</code> flow where any input other than <code>y</code> is treated as a denial. In practice, you might build a richer UI that lets users modify the request, provide feedback, or redirect Claude entirely. See <a href="#respond-to-tool-requests">Respond to tool requests</a> for all the ways you can respond.</span>
+<h3 id="respond-to-tool-requests"><a href="#respond-to-tool-requests"></a><span id="_R_1f9deehld74t9_">Respond to tool requests</span></h3>
+<span>Your callback returns one of two response types:</span>
+<!-- --><div><div><div><div><div class="table-wrap"><table><thead><tr><th>Response</th><th>Python</th><th>TypeScript</th></tr></thead><tbody><tr><td><strong>Allow</strong></td><td><code>PermissionResultAllow(updated_input=...)</code></td><td><code>{ behavior: "allow", updatedInput }</code></td></tr><tr><td><strong>Deny</strong></td><td><code>PermissionResultDeny(message=...)</code></td><td><code>{ behavior: "deny", message }</code></td></tr></tbody></table></div></div></div></div></div>
+<span>When allowing, the tool runs with the input Claude requested unless you return a modified input, <code>updatedInput</code> in TypeScript or <code>updated_input</code> in Python. Before v2.1.207, Claude Code rejected an allow result that omitted <code>updatedInput</code> and denied the tool call with a validation error.</span>
+<span>When denying, provide a message explaining why. Claude sees this message and may adjust its approach.</span>
+<span>Beyond allowing or denying, you can modify the tool’s input or provide context that helps Claude adjust its approach:</span>
+<ul>
+<li><strong>Approve</strong>: let the tool execute as Claude requested</li>
+<li><strong>Approve with changes</strong>: modify the input before execution (for example, sanitize paths, add constraints)</li>
+<li><strong>Approve and remember</strong>: echo a suggested permission rule back so matching calls skip the prompt next time</li>
+<li><strong>Reject</strong>: block the tool and tell Claude why</li>
+<li><strong>Suggest alternative</strong>: block but guide Claude toward what the user wants instead</li>
+<li><strong>Redirect entirely</strong>: use <a href="https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode">streaming input</a> to send Claude a completely new instruction</li>
+</ul>
+<span>The <code>ask_user</code> and <code>askUser</code> helpers in the following snippets stand in for your application’s own prompt UI.</span>
+<div><ul><li id="approve"><div> <!-- -->Approve</div></li><li id="approve-with-changes"><div> <!-- -->Approve with changes</div></li><li id="approve-and-remember"><div> <!-- -->Approve and remember</div></li><li id="reject"><div> <!-- -->Reject</div></li><li id="suggest-alternative"><div> <!-- -->Suggest alternative</div></li><li id="redirect-entirely"><div> <!-- -->Redirect entirely</div></li></ul><div><div id="panel-approve-0"><span>The user approves the action as-is. Pass through the <code>input</code> from your callback unchanged and the tool executes exactly as Claude requested.</span><div><div><div><div><div><div><div>Python</div><div></div><div>TypeScript</div></div></div></div></div><div><div id="base-ui-_R_7l5hhv9deehld74t9_"></div><div id="base-ui-_R_7n5hhv9deehld74t9_"><span></span></div><div id="base-ui-_R_7p5hhv9deehld74t9_"></div></div></div><div><div id="base-ui-_R_phhv9deehld74t9_"><div><div><div><div><pre><code><span><span>async</span><span> def</span><span> can_use_tool</span><span>(</span><span>tool_name</span><span>, </span><span>input_data</span><span>, </span><span>context</span><span>):</span></span>
+<span><span>    print</span><span>(</span><span>f</span><span>"Claude wants to use </span><span>{</span><span>tool_name</span><span>}</span><span>"</span><span>)</span></span>
+<span><span>    approved </span><span>=</span><span> await</span><span> ask_user(</span><span>"Allow this action?"</span><span>)</span></span>
+<span></span>
+<span><span>    if</span><span> approved:</span></span>
+<span><span>        return</span><span> PermissionResultAllow(</span><span>updated_input</span><span>=</span><span>input_data)</span></span>
+<span><span>    return</span><span> PermissionResultDeny(</span><span>message</span><span>=</span><span>"User declined"</span><span>)</span></span>
+</code></pre></div></div></div></div><div></div></div><div id="base-ui-_R_19hhv9deehld74t9_"><div><div><div><div><pre><code><span><span>canUseTool</span><span>: </span><span>async</span><span> (</span><span>toolName</span><span>, </span><span>input</span><span>) </span><span>=&gt;</span><span> {</span></span>
+<span><span>  console</span><span>.</span><span>log</span><span>(</span><span>`Claude wants to use </span><span>${</span><span>toolName</span><span>}</span><span>`</span><span>);</span></span>
+<span><span>  const</span><span> approved</span><span> =</span><span> await</span><span> askUser</span><span>(</span><span>"Allow this action?"</span><span>);</span></span>
+<span></span>
+<span><span>  if</span><span> (</span><span>approved</span><span>) {</span></span>
+<span><span>    return</span><span> { </span><span>behavior:</span><span> "allow"</span><span>, </span><span>updatedInput:</span><span> input</span><span> };</span></span>
+<span><span>  }</span></span>
+<span><span>  return</span><span> { </span><span>behavior:</span><span> "deny"</span><span>, </span><span>message:</span><span> "User declined"</span><span> };</span></span>
+<span><span>};</span></span>
+</code></pre></div></div></div></div><div></div></div></div></div></div><div id="panel-approve-with-changes-1"><span>The user approves but wants to modify the request first. You can change the input before the tool executes. Useful for sanitizing parameters, adding constraints, or scoping access.</span><div><div><div><div><div><div><div>Python</div><div></div><div>TypeScript</div></div></div></div></div><div><div id="base-ui-_R_7l5ihv9deehld74t9_"></div><div id="base-ui-_R_7n5ihv9deehld74t9_"><span></span></div><div id="base-ui-_R_7p5ihv9deehld74t9_"></div></div></div><div><div id="base-ui-_R_pihv9deehld74t9_"><div><div><div><div><pre><code><span><span>async</span><span> def</span><span> can_use_tool</span><span>(</span><span>tool_name</span><span>, </span><span>input_data</span><span>, </span><span>context</span><span>):</span></span>
+<span><span>    if</span><span> not</span><span> await</span><span> ask_user(</span><span>f</span><span>"Allow </span><span>{</span><span>tool_name</span><span>}</span><span>?"</span><span>):</span></span>
+<span><span>        return</span><span> PermissionResultDeny(</span><span>message</span><span>=</span><span>"User declined"</span><span>)</span></span>
+<span></span>
+<span><span>    if</span><span> tool_name </span><span>==</span><span> "Bash"</span><span>:</span></span>
+<span><span>        # User approved, but change /tmp paths to /tmp/sandbox</span></span>
+<span><span>        sandboxed_input </span><span>=</span><span> {</span><span>**</span><span>input_data}</span></span>
+<span><span>        sandboxed_input[</span><span>"command"</span><span>] </span><span>=</span><span> input_data[</span><span>"command"</span><span>].replace(</span></span>
+<span><span>            "/tmp"</span><span>, </span><span>"/tmp/sandbox"</span></span>
+<span><span>        )</span></span>
+<span><span>        return</span><span> PermissionResultAllow(</span><span>updated_input</span><span>=</span><span>sandboxed_input)</span></span>
+<span><span>    return</span><span> PermissionResultAllow(</span><span>updated_input</span><span>=</span><span>input_data)</span></span>
+</code></pre></div></div></div></div><div></div></div><div id="base-ui-_R_19ihv9deehld74t9_"><div><div><div><div><pre><code><span><span>canUseTool</span><span>: </span><span>async</span><span> (</span><span>toolName</span><span>, </span><span>input</span><span>) </span><span>=&gt;</span><span> {</span></span>
+<span><span>  if</span><span> (</span><span>!</span><span>(</span><span>await</span><span> askUser</span><span>(</span><span>`Allow </span><span>${</span><span>toolName</span><span>}</span><span>?`</span><span>))) {</span></span>
+<span><span>    return</span><span> { </span><span>behavior:</span><span> "deny"</span><span>, </span><span>message:</span><span> "User declined"</span><span> };</span></span>
+<span><span>  }</span></span>
+<span></span>
+<span><span>  if</span><span> (</span><span>toolName</span><span> ===</span><span> "Bash"</span><span>) {</span></span>
+<span><span>    // User approved, but change /tmp to /tmp/sandbox in the command</span></span>
+<span><span>    const</span><span> sandboxedInput</span><span> =</span><span> {</span></span>
+<span><span>      ...</span><span>input</span><span>,</span></span>
+<span><span>      command:</span><span> (</span><span>input</span><span>.</span><span>command</span><span> as</span><span> string</span><span>).</span><span>replace</span><span>(</span><span>/</span><span>\/</span><span>tmp/</span><span>g</span><span>, </span><span>"/tmp/sandbox"</span><span>)</span></span>
+<span><span>    };</span></span>
+<span><span>    return</span><span> { </span><span>behavior:</span><span> "allow"</span><span>, </span><span>updatedInput:</span><span> sandboxedInput</span><span> };</span></span>
+<span><span>  }</span></span>
+<span><span>  return</span><span> { </span><span>behavior:</span><span> "allow"</span><span>, </span><span>updatedInput:</span><span> input</span><span> };</span></span>
+<span><span>};</span></span>
+</code></pre></div></div></div></div><div></div></div></div></div></div><div id="panel-approve-and-remember-2"><span>The user approves and doesn’t want to be asked again for this kind of call. The third callback argument carries <code>suggestions</code>, an array of ready-made <a href="https://code.claude.com/docs/en/agent-sdk/typescript#permissionupdate"><code>PermissionUpdate</code></a> entries. Echo one back in <code>updatedPermissions</code> to apply it. A suggestion with the <code>localSettings</code> destination writes the rule to <code>.claude/settings.local.json</code> so future sessions skip the prompt for matching calls.</span><span>In TypeScript, skip the always-allow choice for a request whose options carry <a href="https://code.claude.com/docs/en/agent-sdk/typescript#canusetool"><code>suppressAlwaysAllowRule: true</code></a>. The hint requires Agent SDK v0.3.268 or later, and the Python <code>context</code> doesn’t carry it.</span><span>The Python example requires <code>claude-agent-sdk</code> 0.1.80 or later.</span><div><div><div><div><div><div><div>Python</div><div></div><div>TypeScript</div></div></div></div></div><div><div id="base-ui-_R_fab3hv9deehld74t9_"></div><div id="base-ui-_R_feb3hv9deehld74t9_"><span></span></div><div id="base-ui-_R_fib3hv9deehld74t9_"></div></div></div><div><div id="base-ui-_R_1j3hv9deehld74t9_"><div><div><div><div><pre><code><span><span>async</span><span> def</span><span> can_use_tool</span><span>(</span><span>tool_name</span><span>, </span><span>input_data</span><span>, </span><span>context</span><span>):</span></span>
+<span><span>    choice </span><span>=</span><span> await</span><span> ask_user(</span><span>f</span><span>"Allow </span><span>{</span><span>tool_name</span><span>}</span><span>?"</span><span>, [</span><span>"once"</span><span>, </span><span>"always"</span><span>, </span><span>"no"</span><span>])</span></span>
+<span></span>
+<span><span>    if</span><span> choice </span><span>==</span><span> "always"</span><span>:</span></span>
+<span><span>        persist </span><span>=</span><span> [</span></span>
+<span><span>            s </span><span>for</span><span> s </span><span>in</span><span> context.suggestions </span><span>if</span><span> s.destination </span><span>==</span><span> "localSettings"</span></span>
+<span><span>        ]</span></span>
+<span><span>        return</span><span> PermissionResultAllow(</span></span>
+<span><span>            updated_input</span><span>=</span><span>input_data, </span><span>updated_permissions</span><span>=</span><span>persist</span></span>
+<span><span>        )</span></span>
+<span><span>    if</span><span> choice </span><span>==</span><span> "once"</span><span>:</span></span>
+<span><span>        return</span><span> PermissionResultAllow(</span><span>updated_input</span><span>=</span><span>input_data)</span></span>
+<span><span>    return</span><span> PermissionResultDeny(</span><span>message</span><span>=</span><span>"User declined"</span><span>)</span></span>
+</code></pre></div></div></div></div><div></div></div><div id="base-ui-_R_2j3hv9deehld74t9_"><div><div><div><div><pre><code><span><span>canUseTool</span><span>: </span><span>async</span><span> (</span><span>toolName</span><span>, </span><span>input</span><span>, { </span><span>suggestions</span><span> =</span><span> [] }) </span><span>=&gt;</span><span> {</span></span>
+<span><span>  const</span><span> choice</span><span> =</span><span> await</span><span> askUser</span><span>(</span><span>`Allow </span><span>${</span><span>toolName</span><span>}</span><span>?`</span><span>, [</span><span>"once"</span><span>, </span><span>"always"</span><span>, </span><span>"no"</span><span>]);</span></span>
+<span></span>
+<span><span>  if</span><span> (</span><span>choice</span><span> ===</span><span> "always"</span><span>) {</span></span>
+<span><span>    const</span><span> persist</span><span> =</span><span> suggestions</span><span>.</span><span>filter</span><span>(</span></span>
+<span><span>      (</span><span>s</span><span>) </span><span>=&gt;</span><span> s</span><span>.</span><span>destination</span><span> ===</span><span> "localSettings"</span></span>
+<span><span>    );</span></span>
+<span><span>    return</span><span> {</span></span>
+<span><span>      behavior:</span><span> "allow"</span><span>,</span></span>
+<span><span>      updatedInput:</span><span> input</span><span>,</span></span>
+<span><span>      updatedPermissions:</span><span> persist</span></span>
+<span><span>    };</span></span>
+<span><span>  }</span></span>
+<span><span>  if</span><span> (</span><span>choice</span><span> ===</span><span> "once"</span><span>) {</span></span>
+<span><span>    return</span><span> { </span><span>behavior:</span><span> "allow"</span><span>, </span><span>updatedInput:</span><span> input</span><span> };</span></span>
+<span><span>  }</span></span>
+<span><span>  return</span><span> { </span><span>behavior:</span><span> "deny"</span><span>, </span><span>message:</span><span> "User declined"</span><span> };</span></span>
+<span><span>};</span></span>
+</code></pre></div></div></div></div><div></div></div></div></div></div><div id="panel-reject-3"><span>The user doesn’t want this action to happen. Block the tool and provide a message explaining why. Claude sees this message and may try a different approach.</span><div><div><div><div><div><div><div>Python</div><div></div><div>TypeScript</div></div></div></div></div><div><div id="base-ui-_R_7l5khv9deehld74t9_"></div><div id="base-ui-_R_7n5khv9deehld74t9_"><span></span></div><div id="base-ui-_R_7p5khv9deehld74t9_"></div></div></div><div><div id="base-ui-_R_pkhv9deehld74t9_"><div><div><div><div><pre><code><span><span>async</span><span> def</span><span> can_use_tool</span><span>(</span><span>tool_name</span><span>, </span><span>input_data</span><span>, </span><span>context</span><span>):</span></span>
+<span><span>    approved </span><span>=</span><span> await</span><span> ask_user(</span><span>f</span><span>"Allow </span><span>{</span><span>tool_name</span><span>}</span><span>?"</span><span>)</span></span>
+<span></span>
+<span><span>    if</span><span> not</span><span> approved:</span></span>
+<span><span>        return</span><span> PermissionResultDeny(</span><span>message</span><span>=</span><span>"User rejected this action"</span><span>)</span></span>
+<span><span>    return</span><span> PermissionResultAllow(</span><span>updated_input</span><span>=</span><span>input_data)</span></span>
+</code></pre></div></div></div></div><div></div></div><div id="base-ui-_R_19khv9deehld74t9_"><div><div><div><div><pre><code><span><span>canUseTool</span><span>: </span><span>async</span><span> (</span><span>toolName</span><span>, </span><span>input</span><span>) </span><span>=&gt;</span><span> {</span></span>
+<span><span>  const</span><span> approved</span><span> =</span><span> await</span><span> askUser</span><span>(</span><span>`Allow </span><span>${</span><span>toolName</span><span>}</span><span>?`</span><span>);</span></span>
+<span></span>
+<span><span>  if</span><span> (</span><span>!</span><span>approved</span><span>) {</span></span>
+<span><span>    return</span><span> {</span></span>
+<span><span>      behavior:</span><span> "deny"</span><span>,</span></span>
+<span><span>      message:</span><span> "User rejected this action"</span></span>
+<span><span>    };</span></span>
+<span><span>  }</span></span>
+<span><span>  return</span><span> { </span><span>behavior:</span><span> "allow"</span><span>, </span><span>updatedInput:</span><span> input</span><span> };</span></span>
+<span><span>};</span></span>
+</code></pre></div></div></div></div><div></div></div></div></div></div><div id="panel-suggest-alternative-4"><span>The user doesn’t want this specific action, but has a different idea. Block the tool and include guidance in your message. Claude will read this and decide how to proceed based on your feedback.</span><div><div><div><div><div><div><div>Python</div><div></div><div>TypeScript</div></div></div></div></div><div><div id="base-ui-_R_7l5lhv9deehld74t9_"></div><div id="base-ui-_R_7n5lhv9deehld74t9_"><span></span></div><div id="base-ui-_R_7p5lhv9deehld74t9_"></div></div></div><div><div id="base-ui-_R_plhv9deehld74t9_"><div><div><div><div><pre><code><span><span>async</span><span> def</span><span> can_use_tool</span><span>(</span><span>tool_name</span><span>, </span><span>input_data</span><span>, </span><span>context</span><span>):</span></span>
+<span><span>    if</span><span> tool_name </span><span>==</span><span> "Bash"</span><span> and</span><span> input_data.get(</span><span>"command"</span><span>, </span><span>""</span><span>).startswith(</span><span>"rm "</span><span>):</span></span>
+<span><span>        # User doesn't want to delete, suggest archiving instead</span></span>
+<span><span>        return</span><span> PermissionResultDeny(</span></span>
+<span><span>            message</span><span>=</span><span>"User doesn't want to delete files. They asked if you could compress them into an archive instead."</span></span>
+<span><span>        )</span></span>
+<span><span>    if</span><span> not</span><span> await</span><span> ask_user(</span><span>f</span><span>"Allow </span><span>{</span><span>tool_name</span><span>}</span><span>?"</span><span>):</span></span>
+<span><span>        return</span><span> PermissionResultDeny(</span><span>message</span><span>=</span><span>"User declined"</span><span>)</span></span>
+<span><span>    return</span><span> PermissionResultAllow(</span><span>updated_input</span><span>=</span><span>input_data)</span></span>
+</code></pre></div></div></div></div><div></div></div><div id="base-ui-_R_19lhv9deehld74t9_"><div><div><div><div><pre><code><span><span>canUseTool</span><span>: </span><span>async</span><span> (</span><span>toolName</span><span>, </span><span>input</span><span>) </span><span>=&gt;</span><span> {</span></span>
+<span><span>  if</span><span> (</span><span>toolName</span><span> ===</span><span> "Bash"</span><span> &amp;&amp;</span><span> (</span><span>input</span><span>.</span><span>command</span><span> as</span><span> string</span><span>).</span><span>startsWith</span><span>(</span><span>"rm "</span><span>)) {</span></span>
+<span><span>    // User doesn't want to delete, suggest archiving instead</span></span>
+<span><span>    return</span><span> {</span></span>
+<span><span>      behavior:</span><span> "deny"</span><span>,</span></span>
+<span><span>      message:</span></span>
+<span><span>        "User doesn't want to delete files. They asked if you could compress them into an archive instead."</span></span>
+<span><span>    };</span></span>
+<span><span>  }</span></span>
+<span><span>  if</span><span> (</span><span>!</span><span>(</span><span>await</span><span> askUser</span><span>(</span><span>`Allow </span><span>${</span><span>toolName</span><span>}</span><span>?`</span><span>))) {</span></span>
+<span><span>    return</span><span> { </span><span>behavior:</span><span> "deny"</span><span>, </span><span>message:</span><span> "User declined"</span><span> };</span></span>
+<span><span>  }</span></span>
+<span><span>  return</span><span> { </span><span>behavior:</span><span> "allow"</span><span>, </span><span>updatedInput:</span><span> input</span><span> };</span></span>
+<span><span>};</span></span>
+</code></pre></div></div></div></div><div></div></div></div></div></div><div id="panel-redirect-entirely-5"><span>For a complete change of direction (not just a nudge), use <a href="https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode">streaming input</a> to send Claude a new instruction directly. This bypasses the current tool request and gives Claude entirely new instructions to follow.</span></div></div></div>
+<h2 id="handle-clarifying-questions"><a href="#handle-clarifying-questions"></a><span id="_R_219deehld74t9_">Handle clarifying questions</span></h2>
+<span>When Claude needs more direction on a task with multiple valid approaches, it calls the <code>AskUserQuestion</code> tool. This triggers your <code>canUseTool</code> callback with <code>toolName</code> set to <code>AskUserQuestion</code>. The input contains Claude’s questions as multiple-choice options, which you display to the user and return their selections.</span>
+<div><div></div><div><span>Clarifying questions are especially common in <a href="https://code.claude.com/docs/en/agent-sdk/permissions#plan-mode-plan"><code>plan</code> mode</a>, where Claude explores the codebase and asks questions before proposing a plan. This makes plan mode ideal for interactive workflows where you want Claude to gather requirements before making changes.</span></div></div>
+<span>The following steps show how to handle clarifying questions:</span>
+<div><div><div></div><div><div><div>1</div></div></div><div><p>Pass a canUseTool callback</p><div><span>Pass a <code>canUseTool</code> callback in your query options. By default, <code>AskUserQuestion</code> is available. If you specify a <code>tools</code> array to restrict Claude’s capabilities (for example, a read-only agent with only <code>Read</code>, <code>Glob</code>, and <code>Grep</code>), include <code>AskUserQuestion</code> in that array. Otherwise, Claude won’t be able to ask clarifying questions:</span><div><div><div><div><div><div><div>Python</div><div></div><div>TypeScript</div></div></div></div></div><div><div id="base-ui-_R_ukmma99deehld74t9_"></div><div id="base-ui-_R_usmma99deehld74t9_"><span></span></div><div id="base-ui-_R_v4mma99deehld74t9_"></div></div></div><div><div id="base-ui-_R_36ma99deehld74t9_"><div><div><div><div><pre><code><span><span>async</span><span> for</span><span> message </span><span>in</span><span> query(</span></span>
+<span><span>    prompt</span><span>=</span><span>"Analyze this codebase"</span><span>,</span></span>
+<span><span>    options</span><span>=</span><span>ClaudeAgentOptions(</span></span>
+<span><span>        # Include AskUserQuestion in your tools list</span></span>
+<span><span>        tools</span><span>=</span><span>[</span><span>"Read"</span><span>, </span><span>"Glob"</span><span>, </span><span>"Grep"</span><span>, </span><span>"AskUserQuestion"</span><span>],</span></span>
+<span><span>        can_use_tool</span><span>=</span><span>can_use_tool,</span></span>
+<span><span>    ),</span></span>
+<span><span>):</span></span>
+<span><span>    print</span><span>(message)</span></span>
+</code></pre></div></div></div></div><div></div></div><div id="base-ui-_R_56ma99deehld74t9_"><div><div><div><div><pre><code><span><span>for</span><span> await</span><span> (</span><span>const</span><span> message</span><span> of</span><span> query</span><span>({</span></span>
+<span><span>  prompt:</span><span> "Analyze this codebase"</span><span>,</span></span>
+<span><span>  options:</span><span> {</span></span>
+<span><span>    // Include AskUserQuestion in your tools list</span></span>
+<span><span>    tools:</span><span> [</span><span>"Read"</span><span>, </span><span>"Glob"</span><span>, </span><span>"Grep"</span><span>, </span><span>"AskUserQuestion"</span><span>],</span></span>
+<span><span>    canUseTool</span><span>:</span><span> async</span><span> (</span><span>toolName</span><span>, </span><span>input</span><span>) </span><span>=&gt;</span><span> {</span></span>
+<span><span>      // Placeholder that approves every call. The Detect AskUserQuestion step replaces it.</span></span>
+<span><span>      return</span><span> { </span><span>behavior:</span><span> "allow"</span><span>, </span><span>updatedInput:</span><span> input</span><span> };</span></span>
+<span><span>    }</span></span>
+<span><span>  }</span></span>
+<span><span>})) {</span></span>
+<span><span>  console</span><span>.</span><span>log</span><span>(</span><span>message</span><span>);</span></span>
+<span><span>}</span></span>
+</code></pre></div></div></div></div><div></div></div></div></div></div></div></div><div><div></div><div><div><div>2</div></div></div><div><p>Detect AskUserQuestion</p><div><span>In your callback, check if <code>toolName</code> equals <code>AskUserQuestion</code> to handle it differently from other tools:</span><div><div><div><div><div><div><div>Python</div><div></div><div>TypeScript</div></div></div></div></div><div><div id="base-ui-_R_ukmmi99deehld74t9_"></div><div id="base-ui-_R_usmmi99deehld74t9_"><span></span></div><div id="base-ui-_R_v4mmi99deehld74t9_"></div></div></div><div><div id="base-ui-_R_36mi99deehld74t9_"><div><div><div><div><pre><code><span><span>async</span><span> def</span><span> can_use_tool</span><span>(</span><span>tool_name</span><span>: </span><span>str</span><span>, </span><span>input_data</span><span>: </span><span>dict</span><span>, </span><span>context</span><span>):</span></span>
+<span><span>    if</span><span> tool_name </span><span>==</span><span> "AskUserQuestion"</span><span>:</span></span>
+<span><span>        # Your implementation to collect answers from the user</span></span>
+<span><span>        return</span><span> await</span><span> handle_clarifying_questions(input_data)</span></span>
+<span><span>    # Handle other tools normally</span></span>
+<span><span>    return</span><span> await</span><span> prompt_for_approval(tool_name, input_data)</span></span>
+</code></pre></div></div></div></div><div></div></div><div id="base-ui-_R_56mi99deehld74t9_"><div><div><div><div><pre><code><span><span>canUseTool</span><span>: </span><span>async</span><span> (</span><span>toolName</span><span>, </span><span>input</span><span>) </span><span>=&gt;</span><span> {</span></span>
+<span><span>  if</span><span> (</span><span>toolName</span><span> ===</span><span> "AskUserQuestion"</span><span>) {</span></span>
+<span><span>    // Your implementation to collect answers from the user</span></span>
+<span><span>    return</span><span> handleClarifyingQuestions</span><span>(</span><span>input</span><span>);</span></span>
+<span><span>  }</span></span>
+<span><span>  // Handle other tools normally</span></span>
+<span><span>  return</span><span> promptForApproval</span><span>(</span><span>toolName</span><span>, </span><span>input</span><span>);</span></span>
+<span><span>};</span></span>
+</code></pre></div></div></div></div><div></div></div></div></div></div></div></div><div><div></div><div><div><div>3</div></div></div><div><p>Parse the question input</p><div><span>The input contains Claude’s questions in a <code>questions</code> array. Each question has a <code>question</code> (the text to display), <code>options</code> (the choices), and <code>multiSelect</code> (whether multiple selections are allowed):</span><div><div><div id="base-ui-_R_3qmmq99deehld74t9_"></div><div id="base-ui-_R_3smmq99deehld74t9_"><span></span></div><div id="base-ui-_R_3ummq99deehld74t9_"></div></div><div><div><div><div><pre><code><span><span>{</span></span>
+<span><span>  "questions"</span><span>: [</span></span>
+<span><span>    {</span></span>
+<span><span>      "question"</span><span>: </span><span>"How should I format the output?"</span><span>,</span></span>
+<span><span>      "header"</span><span>: </span><span>"Format"</span><span>,</span></span>
+<span><span>      "options"</span><span>: [</span></span>
+<span><span>        { </span><span>"label"</span><span>: </span><span>"Summary"</span><span>, </span><span>"description"</span><span>: </span><span>"Brief overview"</span><span> },</span></span>
+<span><span>        { </span><span>"label"</span><span>: </span><span>"Detailed"</span><span>, </span><span>"description"</span><span>: </span><span>"Full explanation"</span><span> }</span></span>
+<span><span>      ],</span></span>
+<span><span>      "multiSelect"</span><span>: </span><span>false</span></span>
+<span><span>    },</span></span>
+<span><span>    {</span></span>
+<span><span>      "question"</span><span>: </span><span>"Which sections should I include?"</span><span>,</span></span>
+<span><span>      "header"</span><span>: </span><span>"Sections"</span><span>,</span></span>
+<span><span>      "options"</span><span>: [</span></span>
+<span><span>        { </span><span>"label"</span><span>: </span><span>"Introduction"</span><span>, </span><span>"description"</span><span>: </span><span>"Opening context"</span><span> },</span></span>
+<span><span>        { </span><span>"label"</span><span>: </span><span>"Conclusion"</span><span>, </span><span>"description"</span><span>: </span><span>"Final summary"</span><span> }</span></span>
+<span><span>      ],</span></span>
+<span><span>      "multiSelect"</span><span>: </span><span>true</span></span>
+<span><span>    }</span></span>
+<span><span>  ]</span></span>
+<span><span>}</span></span>
+</code></pre></div></div></div></div><div></div></div><span>See <a href="#question-format">Question format</a> for full field descriptions.</span></div></div></div><div><div></div><div><div><div>4</div></div></div><div><p>Collect answers from the user</p><div><span>Present the questions to the user and collect their selections. How you do this depends on your application: a terminal prompt, a web form, a mobile dialog, etc.</span></div></div></div><div><div></div><div><div><div>5</div></div></div><div><p>Return answers to Claude</p><div><span>Build the <code>answers</code> object as a record where each key is the <code>question</code> text and each value is the selected option’s <code>label</code>:</span><div><div><div><div><div class="table-wrap"><table><thead><tr><th>From the question object</th><th>Use as</th></tr></thead><tbody><tr><td><code>question</code> field (for example, <code>"How should I format the output?"</code>)</td><td>Key</td></tr><tr><td>Selected option’s <code>label</code> field (for example, <code>"Summary"</code>)</td><td>Value</td></tr></tbody></table></div></div></div></div></div><span>For multi-select questions, pass an array of labels or join them with <code>", "</code>. If you <a href="#support-free-text-input">support free-text input</a>, use the user’s custom text as the value.</span><div><div><div><div><div><div><div>Python</div><div></div><div>TypeScript</div></div></div></div></div><div><div id="base-ui-_R_1t9cna99deehld74t9_"></div><div id="base-ui-_R_1tpcna99deehld74t9_"><span></span></div><div id="base-ui-_R_1u9cna99deehld74t9_"></div></div></div><div><div id="base-ui-_R_6cna99deehld74t9_"><div><div><div><div><pre><code><span><span>return</span><span> PermissionResultAllow(</span></span>
+<span><span>    updated_input</span><span>=</span><span>{</span></span>
+<span><span>        "questions"</span><span>: input_data.get(</span><span>"questions"</span><span>, []),</span></span>
+<span><span>        "answers"</span><span>: {</span></span>
+<span><span>            "How should I format the output?"</span><span>: </span><span>"Summary"</span><span>,</span></span>
+<span><span>            "Which sections should I include?"</span><span>: [</span><span>"Introduction"</span><span>, </span><span>"Conclusion"</span><span>],</span></span>
+<span><span>        },</span></span>
+<span><span>    }</span></span>
+<span><span>)</span></span>
+</code></pre></div></div></div></div><div></div></div><div id="base-ui-_R_acna99deehld74t9_"><div><div><div><div><pre><code><span><span>return</span><span> {</span></span>
+<span><span>  behavior:</span><span> "allow"</span><span>,</span></span>
+<span><span>  updatedInput:</span><span> {</span></span>
+<span><span>    questions:</span><span> input</span><span>.</span><span>questions</span><span>,</span></span>
+<span><span>    answers:</span><span> {</span></span>
+<span><span>      "How should I format the output?"</span><span>:</span><span> "Summary"</span><span>,</span></span>
+<span><span>      "Which sections should I include?"</span><span>:</span><span> "Introduction, Conclusion"</span></span>
+<span><span>    }</span></span>
+<span><span>  }</span></span>
+<span><span>};</span></span>
+</code></pre></div></div></div></div><div></div></div></div></div></div></div></div></div>
+<h3 id="question-format"><a href="#question-format"></a><span id="_R_2b9deehld74t9_">Question format</span></h3>
+<span>The input contains Claude’s generated questions in a <code>questions</code> array. Each question has these fields:</span>
+<!-- --><div><div><div><div><div class="table-wrap"><table><thead><tr><th>Field</th><th>Description</th></tr></thead><tbody><tr><td><code>question</code></td><td>The full question text to display</td></tr><tr><td><code>header</code></td><td>Short label for the question (max 12 characters)</td></tr><tr><td><code>options</code></td><td>Array of 2-4 choices, each with <code>label</code> and <code>description</code>. TypeScript: optionally <code>preview</code>. See <a href="#option-previews-typescript">Option previews</a>.</td></tr><tr><td><code>multiSelect</code></td><td>If <code>true</code>, users can select multiple options</td></tr></tbody></table></div></div></div></div></div>
+<span>The structure your callback receives:</span>
+<div><div><div id="base-ui-_R_7laj9deehld74t9_"></div><div id="base-ui-_R_7paj9deehld74t9_"><span></span></div><div id="base-ui-_R_7taj9deehld74t9_"></div></div><div><div><div><div><pre><code><span><span>{</span></span>
+<span><span>  "questions"</span><span>: [</span></span>
+<span><span>    {</span></span>
+<span><span>      "question"</span><span>: </span><span>"How should I format the output?"</span><span>,</span></span>
+<span><span>      "header"</span><span>: </span><span>"Format"</span><span>,</span></span>
+<span><span>      "options"</span><span>: [</span></span>
+<span><span>        { </span><span>"label"</span><span>: </span><span>"Summary"</span><span>, </span><span>"description"</span><span>: </span><span>"Brief overview of key points"</span><span> },</span></span>
+<span><span>        { </span><span>"label"</span><span>: </span><span>"Detailed"</span><span>, </span><span>"description"</span><span>: </span><span>"Full explanation with examples"</span><span> }</span></span>
+<span><span>      ],</span></span>
+<span><span>      "multiSelect"</span><span>: </span><span>false</span></span>
+<span><span>    }</span></span>
+<span><span>  ]</span></span>
+<span><span>}</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<h4 id="option-previews-typescript"><a href="#option-previews-typescript"></a><span id="_R_2l9deehld74t9_">Option previews (TypeScript)</span></h4>
+<span><code>toolConfig.askUserQuestion.previewFormat</code> adds a <code>preview</code> field to each option so your app can show a visual mockup alongside the label. Without this setting, Claude does not generate previews and the field is absent.</span>
+<!-- --><div><div><div><div><div class="table-wrap"><table><thead><tr><th><code>previewFormat</code></th><th><code>preview</code> contains</th></tr></thead><tbody><tr><td>unset (default)</td><td>Field is absent. Claude does not generate previews.</td></tr><tr><td><code>"markdown"</code></td><td>ASCII art and fenced code blocks</td></tr><tr><td><code>"html"</code></td><td>A styled <code>&lt;div&gt;</code> fragment (the SDK rejects <code>&lt;script&gt;</code>, <code>&lt;style&gt;</code>, and <code>&lt;!DOCTYPE&gt;</code> before your callback runs)</td></tr></tbody></table></div></div></div></div></div>
+<span>The format applies to all questions in the session. Claude includes <code>preview</code> on options where a visual comparison helps (layout choices, color schemes) and omits it where one wouldn’t (yes/no confirmations, text-only choices). Check for <code>undefined</code> before rendering.</span>
+<div><div><div id="base-ui-_R_7lat9deehld74t9_"></div><div id="base-ui-_R_7pat9deehld74t9_"><span></span></div><div id="base-ui-_R_7tat9deehld74t9_"></div></div><div><div><div><div><pre><code><span><span>import</span><span> { </span><span>query</span><span> } </span><span>from</span><span> "@anthropic-ai/claude-agent-sdk"</span><span>;</span></span>
+<span></span>
+<span><span>for</span><span> await</span><span> (</span><span>const</span><span> message</span><span> of</span><span> query</span><span>({</span></span>
+<span><span>  prompt:</span><span> "Help me choose a card layout"</span><span>,</span></span>
+<span><span>  options:</span><span> {</span></span>
+<span><span>    toolConfig:</span><span> {</span></span>
+<span><span>      askUserQuestion:</span><span> { </span><span>previewFormat:</span><span> "html"</span><span> }</span></span>
+<span><span>    },</span></span>
+<span><span>    canUseTool</span><span>:</span><span> async</span><span> (</span><span>toolName</span><span>, </span><span>input</span><span>) </span><span>=&gt;</span><span> {</span></span>
+<span><span>      // input.questions[].options[].preview is an HTML string or undefined</span></span>
+<span><span>      return</span><span> { </span><span>behavior:</span><span> "allow"</span><span>, </span><span>updatedInput:</span><span> input</span><span> };</span></span>
+<span><span>    }</span></span>
+<span><span>  }</span></span>
+<span><span>})) {</span></span>
+<span><span>  // ...</span></span>
+<span><span>}</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<span>An option with an HTML preview:</span>
+<div><div><div id="base-ui-_R_7lb19deehld74t9_"></div><div id="base-ui-_R_7pb19deehld74t9_"><span></span></div><div id="base-ui-_R_7tb19deehld74t9_"></div></div><div><div><div><div><pre><code><span><span>{</span></span>
+<span><span>  "label"</span><span>: </span><span>"Compact"</span><span>,</span></span>
+<span><span>  "description"</span><span>: </span><span>"Title and metric value only"</span><span>,</span></span>
+<span><span>  "preview"</span><span>: </span><span>"&lt;div style=</span><span>\"</span><span>padding:12px;border:1px solid #ddd;border-radius:8px</span><span>\"</span><span>&gt;&lt;div style=</span><span>\"</span><span>font-size:12px;color:#666</span><span>\"</span><span>&gt;Active users&lt;/div&gt;&lt;div style=</span><span>\"</span><span>font-size:28px;font-weight:600</span><span>\"</span><span>&gt;1,284&lt;/div&gt;&lt;/div&gt;"</span></span>
+<span><span>}</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<h3 id="response-format"><a href="#response-format"></a><span id="_R_339deehld74t9_">Response format</span></h3>
+<span>Return an <code>answers</code> object mapping each question’s <code>question</code> field to the selected option’s <code>label</code>:</span>
+<!-- --><div><div><div><div><div class="table-wrap"><table><thead><tr><th>Field</th><th>Description</th></tr></thead><tbody><tr><td><code>questions</code></td><td>Pass through the original questions array (required for tool processing)</td></tr><tr><td><code>answers</code></td><td>Object where keys are question text and values are selected labels</td></tr><tr><td><code>response</code></td><td>Optional freeform reply the user typed instead of answering the structured questions</td></tr></tbody></table></div></div></div></div></div>
+<span>For multi-select questions, pass an array of labels or join them with <code>", "</code>. For per-question free text such as an “Other” option, put the user’s text in <code>answers[question]</code> as shown in <a href="#support-free-text-input">Support free-text input</a>. Set <code>response</code> only when your UI lets the user dismiss the question card and type a general reply that isn’t an answer to any specific question. When <code>response</code> is set, Claude receives “The user responded: …” instead of the per-question answer list.</span>
+<div><div><div id="base-ui-_R_7lbb9deehld74t9_"></div><div id="base-ui-_R_7pbb9deehld74t9_"><span></span></div><div id="base-ui-_R_7tbb9deehld74t9_"></div></div><div><div><div><div><pre><code><span><span>{</span></span>
+<span><span>  "questions"</span><span>: [</span></span>
+<span><span>    // ...</span></span>
+<span><span>  ],</span></span>
+<span><span>  "answers"</span><span>: {</span></span>
+<span><span>    "How should I format the output?"</span><span>: </span><span>"Summary"</span><span>,</span></span>
+<span><span>    "Which sections should I include?"</span><span>: [</span><span>"Introduction"</span><span>, </span><span>"Conclusion"</span><span>]</span></span>
+<span><span>  }</span></span>
+<span><span>}</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<h4 id="support-free-text-input"><a href="#support-free-text-input"></a><span id="_R_3d9deehld74t9_">Support free-text input</span></h4>
+<span>Claude’s predefined options won’t always cover what users want. To let users type their own answer, display an additional “Other” choice after Claude’s options that accepts text input. Use the user’s custom text as the answer value (not the word “Other”).</span>
+<span>See the <a href="#complete-example">complete example</a> below for a full implementation.</span>
+<h3 id="complete-example"><a href="#complete-example"></a><span id="_R_3j9deehld74t9_">Complete example</span></h3>
+<span>Claude asks clarifying questions when it needs user input to proceed. For example, when asked to help decide on a tech stack for a mobile app, Claude might ask about cross-platform vs native, backend preferences, or target platforms. These questions help Claude make decisions that match the user’s preferences rather than guessing.</span>
+<span>This example handles those questions in a terminal application. Here’s what happens at each step:</span>
+<ol>
+<li><strong>Route the request</strong>: The <code>canUseTool</code> callback checks if the tool name is <code>"AskUserQuestion"</code> and routes to a dedicated handler</li>
+<li><strong>Display questions</strong>: The handler loops through the <code>questions</code> array and prints each question with numbered options</li>
+<li><strong>Collect input</strong>: The user can enter a number to select an option, or type free text directly (for example, “jquery”, “i don’t know”)</li>
+<li><strong>Map answers</strong>: The code checks if input is numeric (uses the option’s label) or free text (uses the text directly)</li>
+<li><strong>Return to Claude</strong>: The response includes both the original <code>questions</code> array and the <code>answers</code> mapping</li>
+</ol>
+<span>Save the TypeScript version as <code>ask.ts</code> and run it with <code>npx tsx ask.ts</code>, or save the Python version as <code>ask.py</code> and run it with <code>python ask.py</code>.</span>
+<div><div><div><div><div><div><div>Python</div><div></div><div>TypeScript</div></div></div></div></div><div><div id="base-ui-_R_1t9bt9deehld74t9_"></div><div id="base-ui-_R_1tpbt9deehld74t9_"><span></span></div><div id="base-ui-_R_1u9bt9deehld74t9_"></div></div></div><div><div id="base-ui-_R_6bt9deehld74t9_"><div><div><div><div><pre><code><span><span>import</span><span> asyncio</span></span>
+<span></span>
+<span><span>from</span><span> claude_agent_sdk </span><span>import</span><span> ClaudeAgentOptions, ResultMessage, query</span></span>
+<span><span>from</span><span> claude_agent_sdk.types </span><span>import</span><span> HookMatcher, PermissionResultAllow</span></span>
+<span></span>
+<span></span>
+<span><span>def</span><span> parse_response</span><span>(</span><span>response</span><span>: </span><span>str</span><span>, </span><span>options</span><span>: </span><span>list</span><span>) -&gt; </span><span>str</span><span>:</span></span>
+<span><span>    """Parse user input as option number(s) or free text."""</span></span>
+<span><span>    try</span><span>:</span></span>
+<span><span>        indices </span><span>=</span><span> [</span><span>int</span><span>(s.strip()) </span><span>-</span><span> 1</span><span> for</span><span> s </span><span>in</span><span> response.split(</span><span>","</span><span>)]</span></span>
+<span><span>        labels </span><span>=</span><span> [options[i][</span><span>"label"</span><span>] </span><span>for</span><span> i </span><span>in</span><span> indices </span><span>if</span><span> 0</span><span> &lt;=</span><span> i </span><span>&lt;</span><span> len</span><span>(options)]</span></span>
+<span><span>        return</span><span> ", "</span><span>.join(labels) </span><span>if</span><span> labels </span><span>else</span><span> response</span></span>
+<span><span>    except</span><span> ValueError</span><span>:</span></span>
+<span><span>        return</span><span> response</span></span>
+<span></span>
+<span></span>
+<span><span>async</span><span> def</span><span> handle_ask_user_question</span><span>(</span><span>input_data</span><span>: </span><span>dict</span><span>) -&gt; PermissionResultAllow:</span></span>
+<span><span>    """Display Claude's questions and collect user answers."""</span></span>
+<span><span>    answers </span><span>=</span><span> {}</span></span>
+<span></span>
+<span><span>    for</span><span> q </span><span>in</span><span> input_data.get(</span><span>"questions"</span><span>, []):</span></span>
+<span><span>        print</span><span>(</span><span>f</span><span>"</span><span>\n</span><span>{</span><span>q[</span><span>'header'</span><span>]</span><span>}</span><span>: </span><span>{</span><span>q[</span><span>'question'</span><span>]</span><span>}</span><span>"</span><span>)</span></span>
+<span></span>
+<span><span>        options </span><span>=</span><span> q[</span><span>"options"</span><span>]</span></span>
+<span><span>        for</span><span> i, opt </span><span>in</span><span> enumerate</span><span>(options):</span></span>
+<span><span>            print</span><span>(</span><span>f</span><span>"  </span><span>{</span><span>i </span><span>+</span><span> 1</span><span>}</span><span>. </span><span>{</span><span>opt[</span><span>'label'</span><span>]</span><span>}</span><span> - </span><span>{</span><span>opt[</span><span>'description'</span><span>]</span><span>}</span><span>"</span><span>)</span></span>
+<span><span>        if</span><span> q.get(</span><span>"multiSelect"</span><span>):</span></span>
+<span><span>            print</span><span>(</span><span>"  (Enter numbers separated by commas, or type your own answer)"</span><span>)</span></span>
+<span><span>        else</span><span>:</span></span>
+<span><span>            print</span><span>(</span><span>"  (Enter a number, or type your own answer)"</span><span>)</span></span>
+<span></span>
+<span><span>        response </span><span>=</span><span> input</span><span>(</span><span>"Your choice: "</span><span>).strip()</span></span>
+<span><span>        answers[q[</span><span>"question"</span><span>]] </span><span>=</span><span> parse_response(response, options)</span></span>
+<span></span>
+<span><span>    return</span><span> PermissionResultAllow(</span></span>
+<span><span>        updated_input</span><span>=</span><span>{</span></span>
+<span><span>            "questions"</span><span>: input_data.get(</span><span>"questions"</span><span>, []),</span></span>
+<span><span>            "answers"</span><span>: answers,</span></span>
+<span><span>        }</span></span>
+<span><span>    )</span></span>
+<span></span>
+<span></span>
+<span><span>async</span><span> def</span><span> can_use_tool</span><span>(</span></span>
+<span><span>    tool_name</span><span>: </span><span>str</span><span>, </span><span>input_data</span><span>: </span><span>dict</span><span>, </span><span>context</span></span>
+<span><span>) -&gt; PermissionResultAllow:</span></span>
+<span><span>    # Route AskUserQuestion to our question handler</span></span>
+<span><span>    if</span><span> tool_name </span><span>==</span><span> "AskUserQuestion"</span><span>:</span></span>
+<span><span>        return</span><span> await</span><span> handle_ask_user_question(input_data)</span></span>
+<span><span>    # Auto-approve other tools for this example</span></span>
+<span><span>    return</span><span> PermissionResultAllow(</span><span>updated_input</span><span>=</span><span>input_data)</span></span>
+<span></span>
+<span></span>
+<span><span>async</span><span> def</span><span> prompt_stream</span><span>():</span></span>
+<span><span>    yield</span><span> {</span></span>
+<span><span>        "type"</span><span>: </span><span>"user"</span><span>,</span></span>
+<span><span>        "message"</span><span>: {</span></span>
+<span><span>            "role"</span><span>: </span><span>"user"</span><span>,</span></span>
+<span><span>            "content"</span><span>: </span><span>"Help me decide on the tech stack for a new mobile app"</span><span>,</span></span>
+<span><span>        },</span></span>
+<span><span>    }</span></span>
+<span></span>
+<span></span>
+<span><span># Required workaround: dummy hook keeps the stream open for can_use_tool</span></span>
+<span><span>async</span><span> def</span><span> dummy_hook</span><span>(</span><span>input_data</span><span>, </span><span>tool_use_id</span><span>, </span><span>context</span><span>):</span></span>
+<span><span>    return</span><span> {</span><span>"continue_"</span><span>: </span><span>True</span><span>}</span></span>
+<span></span>
+<span></span>
+<span><span>async</span><span> def</span><span> main</span><span>():</span></span>
+<span><span>    async</span><span> for</span><span> message </span><span>in</span><span> query(</span></span>
+<span><span>        prompt</span><span>=</span><span>prompt_stream(),</span></span>
+<span><span>        options</span><span>=</span><span>ClaudeAgentOptions(</span></span>
+<span><span>            can_use_tool</span><span>=</span><span>can_use_tool,</span></span>
+<span><span>            hooks</span><span>=</span><span>{</span><span>"PreToolUse"</span><span>: [HookMatcher(</span><span>matcher</span><span>=</span><span>None</span><span>, </span><span>hooks</span><span>=</span><span>[dummy_hook])]},</span></span>
+<span><span>        ),</span></span>
+<span><span>    ):</span></span>
+<span><span>        if</span><span> isinstance</span><span>(message, ResultMessage) </span><span>and</span><span> message.subtype </span><span>==</span><span> "success"</span><span>:</span></span>
+<span><span>            print</span><span>(message.result)</span></span>
+<span></span>
+<span></span>
+<span><span>asyncio.run(main())</span></span>
+</code></pre></div></div></div></div><div></div></div><div id="base-ui-_R_abt9deehld74t9_"><div><div><div><div><pre><code><span><span>import</span><span> { </span><span>query</span><span> } </span><span>from</span><span> "@anthropic-ai/claude-agent-sdk"</span><span>;</span></span>
+<span><span>import</span><span> type</span><span> { </span><span>PermissionResult</span><span> } </span><span>from</span><span> "@anthropic-ai/claude-agent-sdk"</span><span>;</span></span>
+<span><span>import</span><span> *</span><span> as</span><span> readline</span><span> from</span><span> "readline/promises"</span><span>;</span></span>
+<span></span>
+<span><span>// Helper to prompt user for input in the terminal</span></span>
+<span><span>async</span><span> function</span><span> prompt</span><span>(</span><span>question</span><span>:</span><span> string</span><span>)</span><span>:</span><span> Promise</span><span>&lt;</span><span>string</span><span>&gt; {</span></span>
+<span><span>  const</span><span> rl</span><span> =</span><span> readline</span><span>.</span><span>createInterface</span><span>({ </span><span>input:</span><span> process</span><span>.</span><span>stdin</span><span>, </span><span>output:</span><span> process</span><span>.</span><span>stdout</span><span> });</span></span>
+<span><span>  const</span><span> answer</span><span> =</span><span> await</span><span> rl</span><span>.</span><span>question</span><span>(</span><span>question</span><span>);</span></span>
+<span><span>  rl</span><span>.</span><span>close</span><span>();</span></span>
+<span><span>  return</span><span> answer</span><span>;</span></span>
+<span><span>}</span></span>
+<span></span>
+<span><span>// Parse user input as option number(s) or free text</span></span>
+<span><span>function</span><span> parseResponse</span><span>(</span><span>response</span><span>:</span><span> string</span><span>, </span><span>options</span><span>:</span><span> any</span><span>[])</span><span>:</span><span> string</span><span> {</span></span>
+<span><span>  const</span><span> indices</span><span> =</span><span> response</span><span>.</span><span>split</span><span>(</span><span>","</span><span>).</span><span>map</span><span>((</span><span>s</span><span>) </span><span>=&gt;</span><span> parseInt</span><span>(</span><span>s</span><span>.</span><span>trim</span><span>()) </span><span>-</span><span> 1</span><span>);</span></span>
+<span><span>  const</span><span> labels</span><span> =</span><span> indices</span></span>
+<span><span>    .</span><span>filter</span><span>((</span><span>i</span><span>) </span><span>=&gt;</span><span> !</span><span>isNaN</span><span>(</span><span>i</span><span>) </span><span>&amp;&amp;</span><span> i</span><span> &gt;=</span><span> 0</span><span> &amp;&amp;</span><span> i</span><span> &lt;</span><span> options</span><span>.</span><span>length</span><span>)</span></span>
+<span><span>    .</span><span>map</span><span>((</span><span>i</span><span>) </span><span>=&gt;</span><span> options</span><span>[</span><span>i</span><span>].</span><span>label</span><span>);</span></span>
+<span><span>  return</span><span> labels</span><span>.</span><span>length</span><span> &gt;</span><span> 0</span><span> ?</span><span> labels</span><span>.</span><span>join</span><span>(</span><span>", "</span><span>) </span><span>:</span><span> response</span><span>;</span></span>
+<span><span>}</span></span>
+<span></span>
+<span><span>// Display Claude's questions and collect user answers</span></span>
+<span><span>async</span><span> function</span><span> handleAskUserQuestion</span><span>(</span><span>input</span><span>:</span><span> any</span><span>)</span><span>:</span><span> Promise</span><span>&lt;</span><span>PermissionResult</span><span>&gt; {</span></span>
+<span><span>  const</span><span> answers</span><span>:</span><span> Record</span><span>&lt;</span><span>string</span><span>, </span><span>string</span><span>&gt; </span><span>=</span><span> {};</span></span>
+<span></span>
+<span><span>  for</span><span> (</span><span>const</span><span> q</span><span> of</span><span> input</span><span>.</span><span>questions</span><span>) {</span></span>
+<span><span>    console</span><span>.</span><span>log</span><span>(</span><span>`</span><span>\n</span><span>${</span><span>q</span><span>.</span><span>header</span><span>}</span><span>: </span><span>${</span><span>q</span><span>.</span><span>question</span><span>}</span><span>`</span><span>);</span></span>
+<span></span>
+<span><span>    const</span><span> options</span><span> =</span><span> q</span><span>.</span><span>options</span><span>;</span></span>
+<span><span>    options</span><span>.</span><span>forEach</span><span>((</span><span>opt</span><span>:</span><span> any</span><span>, </span><span>i</span><span>:</span><span> number</span><span>) </span><span>=&gt;</span><span> {</span></span>
+<span><span>      console</span><span>.</span><span>log</span><span>(</span><span>`  </span><span>${</span><span>i</span><span> +</span><span> 1</span><span>}</span><span>. </span><span>${</span><span>opt</span><span>.</span><span>label</span><span>}</span><span> - </span><span>${</span><span>opt</span><span>.</span><span>description</span><span>}</span><span>`</span><span>);</span></span>
+<span><span>    });</span></span>
+<span><span>    if</span><span> (</span><span>q</span><span>.</span><span>multiSelect</span><span>) {</span></span>
+<span><span>      console</span><span>.</span><span>log</span><span>(</span><span>"  (Enter numbers separated by commas, or type your own answer)"</span><span>);</span></span>
+<span><span>    } </span><span>else</span><span> {</span></span>
+<span><span>      console</span><span>.</span><span>log</span><span>(</span><span>"  (Enter a number, or type your own answer)"</span><span>);</span></span>
+<span><span>    }</span></span>
+<span></span>
+<span><span>    const</span><span> response</span><span> =</span><span> (</span><span>await</span><span> prompt</span><span>(</span><span>"Your choice: "</span><span>)).</span><span>trim</span><span>();</span></span>
+<span><span>    answers</span><span>[</span><span>q</span><span>.</span><span>question</span><span>] </span><span>=</span><span> parseResponse</span><span>(</span><span>response</span><span>, </span><span>options</span><span>);</span></span>
+<span><span>  }</span></span>
+<span></span>
+<span><span>  // Return the answers to Claude (must include original questions)</span></span>
+<span><span>  return</span><span> {</span></span>
+<span><span>    behavior:</span><span> "allow"</span><span>,</span></span>
+<span><span>    updatedInput:</span><span> { </span><span>questions:</span><span> input</span><span>.</span><span>questions</span><span>, </span><span>answers</span><span> }</span></span>
+<span><span>  };</span></span>
+<span><span>}</span></span>
+<span></span>
+<span><span>async</span><span> function</span><span> main</span><span>() {</span></span>
+<span><span>  for</span><span> await</span><span> (</span><span>const</span><span> message</span><span> of</span><span> query</span><span>({</span></span>
+<span><span>    prompt:</span><span> "Help me decide on the tech stack for a new mobile app"</span><span>,</span></span>
+<span><span>    options:</span><span> {</span></span>
+<span><span>      canUseTool</span><span>:</span><span> async</span><span> (</span><span>toolName</span><span>, </span><span>input</span><span>) </span><span>=&gt;</span><span> {</span></span>
+<span><span>        // Route AskUserQuestion to our question handler</span></span>
+<span><span>        if</span><span> (</span><span>toolName</span><span> ===</span><span> "AskUserQuestion"</span><span>) {</span></span>
+<span><span>          return</span><span> handleAskUserQuestion</span><span>(</span><span>input</span><span>);</span></span>
+<span><span>        }</span></span>
+<span><span>        // Auto-approve other tools for this example</span></span>
+<span><span>        return</span><span> { </span><span>behavior:</span><span> "allow"</span><span>, </span><span>updatedInput:</span><span> input</span><span> };</span></span>
+<span><span>      }</span></span>
+<span><span>    }</span></span>
+<span><span>  })) {</span></span>
+<span><span>    if</span><span> (</span><span>"result"</span><span> in</span><span> message</span><span>) </span><span>console</span><span>.</span><span>log</span><span>(</span><span>message</span><span>.</span><span>result</span><span>);</span></span>
+<span><span>  }</span></span>
+<span><span>}</span></span>
+<span></span>
+<span><span>main</span><span>();</span></span>
+</code></pre></div></div></div></div><div></div></div></div></div>
+<h2 id="limitations"><a href="#limitations"></a><span id="_R_3v9deehld74t9_">Limitations</span></h2>
+<ul>
+<li><strong>Subagents</strong>: <code>AskUserQuestion</code> is not currently available in subagents spawned via the Agent tool</li>
+<li><strong>Question limits</strong>: each <code>AskUserQuestion</code> call supports 1-4 questions with 2-4 options each</li>
+</ul>
+<h2 id="other-ways-to-get-user-input"><a href="#other-ways-to-get-user-input"></a><span id="_R_439deehld74t9_">Other ways to get user input</span></h2>
+<span>The <code>canUseTool</code> callback and <code>AskUserQuestion</code> tool cover most approval and clarification scenarios, but the SDK offers other ways to get input from users:</span>
+<h3 id="streaming-input"><a href="#streaming-input"></a><span id="_R_479deehld74t9_">Streaming input</span></h3>
+<span>Use <a href="https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode">streaming input</a> when you need to:</span>
+<ul>
+<li><strong>Interrupt the agent mid-task</strong>: send a cancel signal or change direction while Claude is working</li>
+<li><strong>Provide additional context</strong>: add information Claude needs without waiting for it to ask</li>
+<li><strong>Build chat interfaces</strong>: let users send follow-up messages during long-running operations</li>
+</ul>
+<span>Streaming input is ideal for conversational UIs where users interact with the agent throughout execution, not just at approval checkpoints.</span>
+<h3 id="custom-tools"><a href="#custom-tools"></a><span id="_R_4f9deehld74t9_">Custom tools</span></h3>
+<span>Use <a href="https://code.claude.com/docs/en/agent-sdk/custom-tools">custom tools</a> when you need to:</span>
+<ul>
+<li><strong>Collect structured input</strong>: build forms, wizards, or multi-step workflows that go beyond <code>AskUserQuestion</code>’s multiple-choice format</li>
+<li><strong>Integrate external approval systems</strong>: connect to existing ticketing, workflow, or approval platforms</li>
+<li><strong>Implement domain-specific interactions</strong>: create tools tailored to your application’s needs, like code review interfaces or deployment checklists</li>
+</ul>
+<span>Custom tools give you full control over the interaction, but require more implementation work than using the built-in <code>canUseTool</code> callback.</span>
+<h2 id="related-resources"><a href="#related-resources"></a><span id="_R_4n9deehld74t9_">Related resources</span></h2>
+<ul>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/permissions">Configure permissions</a>: set up permission modes and rules</li>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/hooks">Control execution with hooks</a>: run custom code at key points in the agent lifecycle</li>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/typescript#canusetool">TypeScript SDK reference</a>: full canUseTool API documentation</li>
+</ul></div><div><div><div><div><div></div></div></div></div></div></div></div></article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

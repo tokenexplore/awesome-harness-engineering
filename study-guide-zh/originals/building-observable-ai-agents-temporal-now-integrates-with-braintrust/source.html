@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Building observable AI agents: Temporal now integrates with Braintrust · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/07-tracing-and-debugging/building-observable-ai-agents-temporal-now-integrates-with-braintrust.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Building observable AI agents: Temporal now integrates with Braintrust</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/07-tracing-and-debugging/building-observable-ai-agents-temporal-now-integrates-with-braintrust.html" class="btn">返回中文详读</a><a href="https://temporal.io/blog/building-observable-ai-agents-temporal-now-integrates-with-braintrust">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><!--[--><!--[0--><!--[--><!--[--><!--[-1--><!--[--><!--[0--><!-- --> <div><!-- --><div><!-- --><div><div><!--[0--><div><ul><li><a href="https://temporal.io/blog">Blog</a></li> <!--[0--><li><a href="https://temporal.io/blog/categories/announcements">Announcements</a></li><!--]--></ul></div><!--]--> <!--[0--><h1>Building observable AI agents: Temporal now integrates with Braintrust</h1><!--]--> <!--[-1--><!--]--> <!--[-1--><!--]--></div><!-- --><!-- --></div><!-- --><!-- --> <!-- --><div><div><!--[0--><div><div>AUTHORS</div> <div><!--[0--><ul><!--[--><li><span><!--[0--><!--[-1--><!--[1--> <img alt="Ethan Ruhe" loading="lazy" src="https://images.ctfassets.net/0uuz8ydxyd9p/6WiRQ3UjdRQjeGbbovQhYQ/45d2540ced7cab1a26a8a50703db8c6a/ethan-ruhe.jpeg?f=face&amp;fit=thumb&amp;fm=jpg&amp;q=80&amp;w=32&amp;h=32"/><!--]--><!--]--><!--]--><!-- --></span> <div><a href="https://temporal.io/authors/ethan-ruhe">Ethan Ruhe</a> <!--[0--><span>Staff Product Manager, AI</span><!--]--></div></li><li><span><!--[0--><!--[-1--><!--[1--> <img alt="Ornella Altunyan" loading="lazy" src="https://images.ctfassets.net/0uuz8ydxyd9p/78LCeIvT1UURiXzQhIBBxb/ed1d34fe17a1e698a9e62238e5adbd34/1711650566117.jpeg?f=face&amp;fit=thumb&amp;fm=jpg&amp;q=80&amp;w=32&amp;h=32"/><!--]--><!--]--><!--]--><!-- --></span> <div><a href="https://temporal.io/authors/ornella-altunyan">Ornella Altunyan</a> <!--[0--><span>Developer Marketing, Braintrust</span><!--]--></div></li><!--]--></ul><!--]--><!-- --></div></div><!--]--> <!--[1--><div><div>PUBLISHED</div> <div>Jan 20, 2026</div></div><!--]--> <!--[0--><div><div>CATEGORY</div> <div><div><a href="https://temporal.io/blog/categories/announcements">Announcements</a></div></div></div><!--]--> <!--[0--><div><div>DURATION</div> <div>6 MIN</div></div><!--]--> <!--[0--><div><ul><!--[--><li>AI/ML</li><li>Code Samples</li><li>Durable Execution</li><li>Python</li><li>Observability</li><!--]--></ul></div><!--]--> <!--[0--><div><div></div></div><!--]--> <!--[-1--><!--]--><!-- --></div><!-- --><!-- --></div><!-- --><!-- --> <!-- --><div><article><div><!--[0--><!-- --><p>AI agents are rapidly becoming the dominant pattern for LLM applications. But as these agents grow more sophisticated — orchestrating multiple models, calling external APIs, and executing multi-step workflows — two challenges emerge: <strong>durability</strong> and <strong>observability</strong>.</p>
+<p>What happens when your agent crashes mid-task? How do you know which prompt version produced better results? How do you debug a workflow that touches five different models across dozens of API calls?</p>
+<p>Today, we’re excited to announce the integration between Braintrust and Temporal, bringing together Durable Execution and LLM observability to make AI agents easier to build, monitor, and operate in production.</p>
+<h2 id="the-problem-ai-agents-in-the-real-world">The problem: AI agents in the real world<a href="#the-problem-ai-agents-in-the-real-world"><span>#</span></a></h2>
+<p>Getting an agent to production means dealing with some familiar headaches:</p>
+<ul>
+<li><strong>Agents fail mid-execution.</strong> API rate limits, network timeouts, model errors — your 30-minute research workflow dies at minute 29.</li>
+<li><strong>Prompts are black boxes.</strong> You tweak a system prompt, but you can’t quantify whether outputs improved or regressed.</li>
+<li><strong>Debugging is archaeology.</strong> Something went wrong, but reconstructing what happened across multiple LLM calls is painful.</li>
+<li><strong>Iteration is slow.</strong> Changing a prompt requires a code deploy, even when the logic hasn’t changed.</li>
+</ul>
+<h2 id="what-is-temporal">What is Temporal?<a href="#what-is-temporal"><span>#</span></a></h2>
+<p><a href="https://temporal.io">Temporal</a> provides <strong>Durable Execution</strong> for your code. When you write a Temporal Workflow, you get:</p>
+<ul>
+<li><strong>Automatic retries:</strong> Failed Activities retry with configurable backoff</li>
+<li><strong>State persistence:</strong> If your Worker crashes, another picks up exactly where it left off</li>
+<li><strong>Visibility:</strong> See every Workflow execution, its state, and its history</li>
+</ul>
+<p>For AI agents, this means your multi-step research Workflow survives infrastructure failures. If the synthesis step fails after 20 successful web searches, you don’t re-run those searches; Temporal replays the cached results and retries only the failed step.</p>
+<p>Some of the most sophisticated agentic applications on the market already run on Temporal, including those at OpenAI, Scale AI, and Replit.</p>
+<h2 id="what-is-braintrust">What is Braintrust?<a href="#what-is-braintrust"><span>#</span></a></h2>
+<p><a href="https://braintrust.dev">Braintrust</a> is the <strong>AI observability platform</strong>. By connecting evals and observability in one workflow, Braintrust gives builders the visibility to understand how AI behaves in production and the tools to improve it. Teams at Notion, Stripe, Zapier, Vercel, and Ramp use Braintrust to compare models, test prompts, and catch regressions — turning production data into better AI with every release.</p>
+<h2 id="the-integration-better-together">The integration: Better together<a href="#the-integration-better-together"><span>#</span></a></h2>
+<p>The Braintrust-Temporal integration connects these capabilities:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>YOUR AI AGENT</th>
+</tr>
+</thead>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Temporal</th>
+<th>Braintrust</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Durable workflow execution</td>
+<td>LLM call tracing</td>
+</tr>
+<tr>
+<td>Automatic retries</td>
+<td>Prompt versioning</td>
+</tr>
+<tr>
+<td>State persistence</td>
+<td>Offline evals</td>
+</tr>
+<tr>
+<td>Workflow visibility</td>
+<td>Cost and latency metrics</td>
+</tr>
+</tbody>
+</table></div>
+<p>With a few lines of code, every Temporal Workflow and Activity becomes a Braintrust span. Every LLM call is traced with full context. And prompts can be managed in Braintrust’s UI while your Temporal Workers pull the latest versions automatically.</p>
+<h2 id="demo-deep-research-agent">Demo: Deep research agent<a href="#demo-deep-research-agent"><span>#</span></a></h2>
+<p>Let’s look at a real example: a <strong>deep research agent</strong> that takes a question, plans a research strategy, fans out into parallel web searches, and synthesizes findings into a report.</p>
+<p>The agent orchestrates four specialized sub-agents:</p>
+<ul>
+<li><strong>Planning agent:</strong> Decomposes the question into research aspects</li>
+<li><strong>Query generation agent:</strong> Creates optimized search queries</li>
+<li><strong>Web search agent:</strong> Executes searches and extracts findings (multiple run in parallel)</li>
+<li><strong>Synthesis agent:</strong> Produces the final research report</li>
+</ul>
+<p>This workflow can take several minutes and involves dozens of API calls. Without Temporal, a failure at any point means starting over. Without Braintrust, you’re flying blind.</p>
+<h3 id="setting-up-the-integration">Setting up the integration<a href="#setting-up-the-integration"><span>#</span></a></h3>
+<p>First, install the dependencies:</p>
+<pre><code><span><span>uv</span><span> pip</span><span> install</span><span> temporalio</span><span> braintrust</span><span> openai</span></span></code></pre>
+<h3 id="step-1-wrap-your-openai-client">Step 1: Wrap your OpenAI client<a href="#step-1-wrap-your-openai-client"><span>#</span></a></h3>
+<p>One line to trace every LLM call:</p>
+<pre><code><span><span># activities/invoke_model.py</span></span>
+<span><span>from</span><span> braintrust </span><span>import</span><span> wrap_openai</span></span>
+<span><span>from</span><span> openai </span><span>import</span><span> AsyncOpenAI</span></span>
+<span></span>
+<span><span># Every call through this client is now traced in Braintrust</span></span>
+<span><span># max_retries=0 because Temporal handles retries</span></span>
+<span><span>client </span><span>=</span><span> wrap_openai(AsyncOpenAI(</span><span>max_retries</span><span>=</span><span>0</span><span>))</span></span></code></pre>
+<h3 id="step-2-add-the-braintrust-plugin-to-temporal">Step 2: Add the Braintrust plugin to Temporal<a href="#step-2-add-the-braintrust-plugin-to-temporal"><span>#</span></a></h3>
+<p>Initialize the logger and add the plugin to your Worker:</p>
+<pre><code><span><span># worker.py</span></span>
+<span><span>import</span><span> os</span></span>
+<span><span>from</span><span> braintrust </span><span>import</span><span> init_logger</span></span>
+<span><span>from</span><span> braintrust.contrib.temporal </span><span>import</span><span> BraintrustPlugin</span></span>
+<span><span>from</span><span> temporalio.client </span><span>import</span><span> Client</span></span>
+<span><span>from</span><span> temporalio.worker </span><span>import</span><span> Worker</span></span>
+<span></span>
+<span><span># Initialize Braintrust before creating the worker</span></span>
+<span><span>init_logger(</span><span>project</span><span>=</span><span>os.environ.get(</span><span>"</span><span>BRAINTRUST_PROJECT</span><span>"</span><span>, </span><span>"</span><span>deep-research</span><span>"</span><span>))</span></span>
+<span></span>
+<span><span>async</span><span> def</span><span> main</span><span>():</span></span>
+<span><span>    client </span><span>=</span><span> await</span><span> Client.connect(</span><span>"</span><span>localhost:7233</span><span>"</span><span>)</span></span>
+<span></span>
+<span><span>    worker </span><span>=</span><span> Worker(</span></span>
+<span><span>        client,</span></span>
+<span><span>        task_queue</span><span>=</span><span>"</span><span>deep-research-task-queue</span><span>"</span><span>,</span></span>
+<span><span>        workflows</span><span>=</span><span>[DeepResearchWorkflow],</span></span>
+<span><span>        activities</span><span>=</span><span>[invoke_model],</span></span>
+<span><span>        plugins</span><span>=</span><span>[BraintrustPlugin()],  </span><span># ← This is all you need</span></span>
+<span><span>    )</span></span>
+<span></span>
+<span><span>    await</span><span> worker.run()</span></span></code></pre>
+<p>Add the plugin to your Client for full trace propagation:</p>
+<pre><code><span><span># start_workflow.py</span></span>
+<span><span>from</span><span> braintrust </span><span>import</span><span> init_logger, start_span</span></span>
+<span><span>from</span><span> braintrust.contrib.temporal </span><span>import</span><span> BraintrustPlugin</span></span>
+<span><span>from</span><span> temporalio.client </span><span>import</span><span> Client</span></span>
+<span></span>
+<span><span>init_logger(</span><span>project</span><span>=</span><span>"</span><span>deep-research</span><span>"</span><span>)</span></span>
+<span></span>
+<span><span>async</span><span> def</span><span> main</span><span>():</span></span>
+<span><span>    client </span><span>=</span><span> await</span><span> Client.connect(</span></span>
+<span><span>        "</span><span>localhost:7233</span><span>"</span><span>,</span></span>
+<span><span>        plugins</span><span>=</span><span>[BraintrustPlugin()],</span></span>
+<span><span>    )</span></span>
+<span></span>
+<span><span>    with</span><span> start_span(</span><span>name</span><span>=</span><span>"</span><span>deep-research-request</span><span>"</span><span>, </span><span>type</span><span>=</span><span>"</span><span>task</span><span>"</span><span>) </span><span>as</span><span> span:</span></span>
+<span><span>        span.log(</span><span>input</span><span>=</span><span>{</span><span>"</span><span>query</span><span>"</span><span>: research_query})</span></span>
+<span></span>
+<span><span>        result </span><span>=</span><span> await</span><span> client.execute_workflow(</span></span>
+<span><span>            DeepResearchWorkflow.run,</span></span>
+<span><span>            research_query,</span></span>
+<span><span>            id</span><span>=</span><span>workflow_id,</span></span>
+<span><span>            task_queue</span><span>=</span><span>"</span><span>deep-research-task-queue</span><span>"</span><span>,</span></span>
+<span><span>        )</span></span>
+<span></span>
+<span><span>        span.log(</span><span>output</span><span>=</span><span>{</span><span>"</span><span>result</span><span>"</span><span>: result})</span></span></code></pre>
+<p>That’s it. Now every Workflow execution appears in Braintrust with full hierarchy.</p>
+<h3 id="step-3-manage-prompts-with-load_prompt">Step 3: Manage prompts with load_prompt()<a href="#step-3-manage-prompts-with-load_prompt"><span>#</span></a></h3>
+<p>Instead of hardcoding prompts , you can load them from Braintrust:</p>
+<pre><code><span><span># activities/invoke_model.py</span></span>
+<span><span>import</span><span> braintrust</span></span>
+<span><span>from</span><span> temporalio </span><span>import</span><span> activity</span></span>
+<span></span>
+<span><span>@</span><span>activity</span><span>.</span><span>defn</span></span>
+<span><span>async</span><span> def</span><span> invoke_model</span><span>(</span><span>request</span><span>: InvokeModelRequest) -&gt; InvokeModelResponse:</span></span>
+<span><span>    instructions </span><span>=</span><span> request.instructions  </span><span># Fallback</span></span>
+<span></span>
+<span><span>    # Load prompt from Braintrust if available</span></span>
+<span><span>    if</span><span> request.prompt_slug:</span></span>
+<span><span>        try</span><span>:</span></span>
+<span><span>            prompt </span><span>=</span><span> braintrust.load_prompt(</span></span>
+<span><span>                project</span><span>=</span><span>os.environ.get(</span><span>"</span><span>BRAINTRUST_PROJECT</span><span>"</span><span>, </span><span>"</span><span>deep-research</span><span>"</span><span>),</span></span>
+<span><span>                slug</span><span>=</span><span>request.prompt_slug,</span></span>
+<span><span>            )</span></span>
+<span><span>            built </span><span>=</span><span> prompt.build()</span></span>
+<span><span>            for</span><span> msg </span><span>in</span><span> built.get(</span><span>"</span><span>messages</span><span>"</span><span>, []):</span></span>
+<span><span>                if</span><span> msg.get(</span><span>"</span><span>role</span><span>"</span><span>) </span><span>==</span><span> "</span><span>system</span><span>"</span><span>:</span></span>
+<span><span>                    instructions </span><span>=</span><span> msg[</span><span>"</span><span>content</span><span>"</span><span>]</span></span>
+<span><span>                    activity.logger.info(</span></span>
+<span><span>                        f</span><span>"Loaded prompt '</span><span>{</span><span>request.prompt_slug</span><span>}</span><span>' from Braintrust"</span></span>
+<span><span>                    )</span></span>
+<span><span>                    break</span></span>
+<span><span>        except</span><span> Exception</span><span> as</span><span> e:</span></span>
+<span><span>            activity.logger.warning(</span><span>f</span><span>"Failed to load prompt: </span><span>{</span><span>e</span><span>}</span><span>"</span><span>)</span></span>
+<span></span>
+<span><span>    client </span><span>=</span><span> wrap_openai(AsyncOpenAI(</span><span>max_retries</span><span>=</span><span>0</span><span>))</span></span>
+<span><span>    # ... use instructions in your LLM call</span></span></code></pre>
+<p>Your synthesis agent can then reference a Braintrust-managed prompt:</p>
+<pre><code><span><span># agents/research_report_synthesis.py</span></span>
+<span><span>result </span><span>=</span><span> await</span><span> workflow.execute_activity(</span></span>
+<span><span>    invoke_model,</span></span>
+<span><span>    InvokeModelRequest(</span></span>
+<span><span>        model</span><span>=</span><span>COMPLEX_REASONING_MODEL,</span></span>
+<span><span>        instructions</span><span>=</span><span>REPORT_SYNTHESIS_INSTRUCTIONS,  </span><span># Fallback</span></span>
+<span><span>        prompt_slug</span><span>=</span><span>"</span><span>report-synthesis</span><span>"</span><span>,  </span><span># ← Load from Braintrust</span></span>
+<span><span>        input</span><span>=</span><span>synthesis_input,</span></span>
+<span><span>        response_format</span><span>=</span><span>ResearchReport,</span></span>
+<span><span>    ),</span></span>
+<span><span>    start_to_close_timeout</span><span>=</span><span>timedelta(</span><span>seconds</span><span>=</span><span>300</span><span>),</span></span>
+<span><span>)</span></span></code></pre>
+<p>The workflow:</p>
+<ol>
+<li><strong>Develop</strong> prompts in code, see results in Braintrust traces</li>
+<li><strong>Create</strong> a prompt in Braintrust UI from your best version</li>
+<li><strong>Evaluate</strong> different versions using Braintrust’s eval tools</li>
+<li><strong>Deploy</strong> by pointing your code at the Braintrust prompt</li>
+<li><strong>Iterate</strong> in the UI — changes go live without code deploys</li>
+</ol>
+<h2 id="what-you-can-see-in-braintrust">What you can see in Braintrust<a href="#what-you-can-see-in-braintrust"><span>#</span></a></h2>
+<p>Once integrated, you get complete visibility into your agent’s behavior:</p>
+<ul>
+<li><strong>Full trace hierarchy:</strong> From client request through every Workflow step</li>
+<li><strong>LLM call details:</strong> Inputs, outputs, token counts, latency for each call</li>
+<li><strong>Prompt versions:</strong> Which version was used for each execution</li>
+<li><strong>Cost metrics:</strong> What each research query costs across models</li>
+</ul>
+<h2 id="what-you-can-see-in-temporal">What you can see in Temporal<a href="#what-you-can-see-in-temporal"><span>#</span></a></h2>
+<p>And on the Temporal side:</p>
+<ul>
+<li><strong>Workflow executions:</strong> Every research request with full Event History</li>
+<li><strong>Activity retries:</strong> Which Activities failed and how they recovered</li>
+<li><strong>Execution state:</strong> Where each Workflow is in its lifecycle</li>
+</ul>
+<h2 id="try-it-yourself">Try it yourself<a href="#try-it-yourself"><span>#</span></a></h2>
+<p>The complete deep research example is available on GitHub:</p>
+<p><strong>→ <a href="https://www.braintrust.dev/docs/cookbook/recipes/TemporalDeepResearch">View the deep research cookbook example</a></strong></p>
+<p>To run it locally:</p>
+<pre><code><span><span># Terminal 1: Start Temporal</span></span>
+<span><span>temporal</span><span> server</span><span> start-dev</span></span>
+<span></span>
+<span><span># Terminal 2: Start the Worker</span></span>
+<span><span>export</span><span> BRAINTRUST_API_KEY</span><span>=</span><span>"</span><span>your-api-key</span><span>"</span></span>
+<span><span>export</span><span> OPENAI_API_KEY</span><span>=</span><span>"</span><span>your-api-key</span><span>"</span></span>
+<span><span>export</span><span> BRAINTRUST_PROJECT</span><span>=</span><span>"</span><span>deep-research</span><span>"</span></span>
+<span><span>uv</span><span> run</span><span> python</span><span> -m</span><span> worker</span></span>
+<span></span>
+<span><span># Terminal 3: Run a research query</span></span>
+<span><span>uv</span><span> run</span><span> python</span><span> -m</span><span> start_workflow</span><span> "</span><span>What are the latest advances in quantum computing?</span><span>"</span></span></code></pre>
+<p>We’re excited to see what you build. If you have questions or feedback, reach out: we’d love to hear from you.</p>
+<p><em>Ethan Ruhe is the Product Lead for AI at Temporal. Ornella Altunyan is a Developer Marketer at Braintrust.</em></p><!-- --><!--]--></div> <!--[-1--><!--]--><!-- --><!-- --></article><!-- --><!-- --></div><!-- --><!-- --> <!-- --><div><div><div><div>SHARE</div> <div><!--[0--><a href="https://temporal.io/blog/feed.xml" title="Share on RSS"><!--[0--><!--]--><!-- --></a><!--]--> <a href="https://x.com/intent/post?url=&amp;text=Building%20observable%20AI%20agents%3A%20Temporal%20now%20integrates%20with%20Braintrust&amp;via=temporalio" title="Share on X"><!--[0--><!--]--><!-- --></a> <a href="https://bsky.app/intent/compose?text=Building%20observable%20AI%20agents%3A%20Temporal%20now%20integrates%20with%20Braintrust%0A" title="Share on Bluesky"><!--[0--><!--]--><!-- --></a> <a href="https://www.linkedin.com/shareArticle?url=" title="Share on LinkedIn"><!--[0--><!--]--><!-- --></a> <a href="https://www.hackernews.com/submitlink?u=&amp;t=Building%20observable%20AI%20agents%3A%20Temporal%20now%20integrates%20with%20Braintrust" title="Share on Hacker News"><!--[0--><!--]--><!-- --></a></div></div><!-- --> <div><!--[0--><div><!--[0--><!-- --><p><!-- -->Temporal Cloud<!-- --><!-- --></p><!-- --><!--]--> <!--[0--><!-- --><p><!-- -->Ready to see for yourself?<!-- --><!-- --></p><!-- --><!--]--> <!--[0--><div><!--[0--><!-- --><p>Sign up for Temporal Cloud today and get $150 in free credits.</p><!-- --><!--]--></div> <!--[-1--><!--]--><!-- --><!--]--> <!--[0--><div><!--[--><!-- --><a href="https://temporal.io/get-cloud"><!--[-1--><!--]--> <!--[0--><!-- -->Get started<!-- --><!--]--> <!--[0--><!--[0--><!--]--><!--]--><!-- --></a><!-- --><!--]--></div><!--]--></div><!--]--><!-- --></div></div><!-- --><!-- --></div><!-- --><!-- --><!-- --><!-- --></div><!-- --><!-- --></div> <!-- --><div><!-- --><div><div><h2>More Posts</h2> <!--[0--><ul><!--[--><li><div><!--[0--><span>Dec 15, 2026</span><!--]--> <!--[0--><a href="https://temporal.io/blog/categories/announcements">Announcements</a><!--]--> <!--[0--><span>6 MIN READ</span><!--]--></div> <!--[0--><p><a href="https://temporal.io/blog/temporal-cloud-monthly-usage-credit">Temporal Cloud now includes $5 of free usage every month</a></p><!--]--></li><li><div><!--[0--><span>Nov 24, 2026</span><!--]--> <!--[0--><a href="https://temporal.io/blog/categories/announcements">Announcements</a><!--]--> <!--[0--><span>4 MIN READ</span><!--]--></div> <!--[0--><p><a href="https://temporal.io/blog/durable-digest-november-highlights">Durable Digest: November highlights</a></p><!--]--></li><!--]--></ul><!--]--></div><!-- --><!-- --></div><!-- --><!-- --><!-- --></div><!-- --><!-- --> <!--[0--><!-- --><div><!--[0--><!-- --><div><!--[-1--><!--]--> <!--[0--><!-- --><p><!-- -->Build invincible applications<!-- --><!-- --></p><!-- --><!--]--> <!--[0--><!-- --><p><!-- -->It sounds like magic, we promise it's not.<!-- --><!-- --></p><!-- --><!--]--> <!--[0--><div><!--[--><!-- --><a href="https://docs.temporal.io"><!--[1--><!--[0--><!--]--><!--]--> <!--[0--><!-- -->Documentation<!-- --><!--]--> <!--[-1--><!--]--><!-- --></a><!-- --><!-- --><a href="https://github.com/temporalio"><!--[1--><!--[0--><!--]--><!--]--> <!--[0--><!-- -->Code Base<!-- --><!--]--> <!--[-1--><!--]--><!-- --></a><!-- --><!-- --><a href="https://learn.temporal.io/examples"><!--[1--><!--[0--><!--]--><!--]--> <!--[0--><!-- -->Samples<!-- --><!--]--> <!--[-1--><!--]--><!-- --></a><!-- --><!--]--></div><!--]--><!-- --><!-- --></div><!-- --><!--]--> <!--[-1--><!--]--><!-- --><!-- --></div><!-- --><!--]--><!-- --><!--]--><!--]--><!--]--><!--]--><!-- --><!--]--><!--]--><!--]--><!-- --></article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

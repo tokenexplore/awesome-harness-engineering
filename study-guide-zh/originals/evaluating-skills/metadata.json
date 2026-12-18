@@ -1,0 +1,24 @@
+{
+  "id": "evaluating-skills",
+  "source_id": "427",
+  "title": "Evaluating Skills",
+  "indexed_title": "Evaluating Skills",
+  "source_url": "https://blog.langchain.com/evaluating-skills/",
+  "read_url": "https://www.langchain.com/blog/evaluating-skills",
+  "module": "06-verification-and-evals",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "06-verification-and-evals/evaluating-skills.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cfb6d32795415db868cddf_69cfb23f9d2aa9ed9c6228c8_69cfa3fbb101f6a5628d97b5_69cba9c337082f0531073b74_skill_trace.png",
+      "alt": "技能评估流程图",
+      "file": "30e5210633a4cecd8b.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 12388
+}

@@ -1,0 +1,24 @@
+{
+  "id": "under-the-hood-security-architecture-of-github-agentic-workflows",
+  "source_id": "675",
+  "title": "Under the hood: Security architecture of GitHub Agentic Workflows",
+  "indexed_title": "Under the Hood: Security Architecture of GitHub Agentic Workflows",
+  "source_url": "https://github.blog/ai-and-ml/generative-ai/under-the-hood-security-architecture-of-github-agentic-workflows/",
+  "read_url": "https://blog.github.com/ai-and-ml/generative-ai/under-the-hood-security-architecture-of-github-agentic-workflows/",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": "Landon Cox",
+  "published": "2026-03-09",
+  "note": "05-permissions-and-oversight/under-the-hood-security-architecture-of-github-agentic-workflows.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://blog.github.com/wp-content/uploads/2026/03/image3.jpg",
+      "alt": "从代理提议到可信写入",
+      "file": "46bed1a8ac16ee0dc5.jpg"
+    }
+  ],
+  "status": "archived",
+  "chars": 10868
+}

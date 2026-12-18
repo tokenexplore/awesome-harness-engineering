@@ -1,0 +1,24 @@
+{
+  "id": "you-can-t-whisper-at-an-ai-agent",
+  "source_id": "264",
+  "title": "You can't whisper at an AI agent",
+  "indexed_title": "You can't whisper at an AI agent",
+  "source_url": "https://stripe.dev/blog/ai-steering-experiments",
+  "read_url": "https://stripe.dev/blog/ai-steering-experiments",
+  "module": "04-tools-skills-protocols",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "04-tools-skills-protocols/you-can-t-whisper-at-an-ai-agent.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://stripe.dev/images/ai-steering-experiments/tweet.png",
+      "alt": "Stripe 集成技能示例",
+      "file": "b7cff76162cea0f056.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 13562
+}

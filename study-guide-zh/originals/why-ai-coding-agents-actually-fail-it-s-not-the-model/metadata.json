@@ -1,0 +1,24 @@
+{
+  "id": "why-ai-coding-agents-actually-fail-it-s-not-the-model",
+  "source_id": "492",
+  "title": "Why AI coding agents actually fail (it's not the model)",
+  "indexed_title": "Why AI Coding Agents Actually Fail (It's Not the Model)",
+  "source_url": "https://www.faros.ai/blog/why-do-ai-coding-agents-fail",
+  "read_url": "https://www.faros.ai/blog/why-do-ai-coding-agents-fail",
+  "module": "07-tracing-and-debugging",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "07-tracing-and-debugging/why-ai-coding-agents-actually-fail-it-s-not-the-model.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cdn.prod.website-files.com/695be6d603b11be779b0b9b2/6a85e829bdcc182b466ea0e0_Screenshot%202026-08-19%20at%2010.29.54%E2%80%AFAM.webp",
+      "alt": "按评估维度比较各模型的失误",
+      "file": "e08f6fc55c61d55132.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 11627
+}

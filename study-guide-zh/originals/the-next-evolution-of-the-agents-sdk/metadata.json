@@ -1,0 +1,24 @@
+{
+  "id": "the-next-evolution-of-the-agents-sdk",
+  "source_id": "395",
+  "title": "The next evolution of the Agents SDK",
+  "indexed_title": "The next evolution of the Agents SDK",
+  "source_url": "https://openai.com/index/the-next-evolution-of-the-agents-sdk/",
+  "read_url": "https://openai.com/index/the-next-evolution-of-the-agents-sdk/",
+  "module": "09-reference-implementations",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-04-15",
+  "note": "09-reference-implementations/the-next-evolution-of-the-agents-sdk.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://images.ctfassets.net/kftzwdyauwt9/0CDmKna4q9MihFzOSA6x/1d84c545399ba4487a404beee8864ff3/AgentSDK_HarnessSeparate-LightMode-500px__1_.svg?w=3840&q=90",
+      "alt": "SDK 与沙箱执行环境的编排",
+      "file": "b2a80e8eb774637bb1.svg"
+    }
+  ],
+  "status": "archived",
+  "chars": 7434
+}

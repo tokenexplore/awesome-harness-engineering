@@ -1,0 +1,24 @@
+{
+  "id": "code-execution-with-mcp-building-more-efficient-agents",
+  "source_id": "252",
+  "title": "Code execution with MCP for efficient agents",
+  "indexed_title": "Code Execution with MCP: Building More Efficient Agents",
+  "source_url": "https://www.anthropic.com/engineering/code-execution-with-mcp",
+  "read_url": "https://www.anthropic.com/research/code-execution-with-mcp",
+  "module": "04-tools-skills-protocols",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2025-11-04",
+  "note": "04-tools-skills-protocols/code-execution-with-mcp-building-more-efficient-agents.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://assets.claude.com/9ecf165020005c09a22a9472cee6309555485619.png?w=2560&q=70&fm=webp&fit=max",
+      "alt": "将工具定义和结果送进模型的默认方式",
+      "file": "4c744c9390ee5a4ff9.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 13961
+}

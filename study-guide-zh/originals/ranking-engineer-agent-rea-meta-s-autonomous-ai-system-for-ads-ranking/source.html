@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ranking Engineer Agent (REA): The Autonomous AI Agent Accelerating Meta’s Ads Ranking Innovation · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/10-production-and-operations/ranking-engineer-agent-rea-meta-s-autonomous-ai-system-for-ads-ranking.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Ranking Engineer Agent (REA): The Autonomous AI Agent Accelerating Meta’s Ads Ranking Innovation</h1><dl class="meta"><div><dt>发布</dt><dd>2026-03-17</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/10-production-and-operations/ranking-engineer-agent-rea-meta-s-autonomous-ai-system-for-ads-ranking.html" class="btn">返回中文详读</a><a href="https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<!-- Do the left sidebar check. -->
+<div id="primary">
+<article id="post-23732">
+<div>
+			POSTED ON <span>MARCH 17, 2026</span> TO <span><a href="https://engineering.fb.com/category/developer-tools/">DevInfra</a>, <a href="https://engineering.fb.com/category/ml-applications/">ML Applications</a></span>
+<h1><div>Ranking Engineer Agent (REA): The Autonomous AI Agent Accelerating Meta’s Ads Ranking Innovation</div></h1> </div><!-- .entry-meta -->
+<!-- .entry-header -->
+<figure id="post-feat-image-container">
+<img alt="" loading="lazy" src="../media/9fd268559e788e1ecf.png"/> </figure>
+<div>
+<div>
+				By <a href="https://engineering.fb.com/author/ashwin-kumar/" title="Posts by Ashwin Kumar">Ashwin Kumar</a>, <a href="https://engineering.fb.com/author/erwin-gao/" title="Posts by Erwin Gao">Erwin Gao</a>, <a href="https://engineering.fb.com/author/matan-levi/" title="Posts by Matan Levi">Matan Levi</a>, <a href="https://engineering.fb.com/author/sheela-yadawad/" title="Posts by Sheela Yadawad">Sheela Yadawad</a>, <a href="https://engineering.fb.com/author/sherman-wong/" title="Posts by Sherman Wong">Sherman Wong</a>, <a href="https://engineering.fb.com/author/sneha-iyer/" title="Posts by Sneha Iyer">Sneha Iyer</a>, <a href="https://engineering.fb.com/author/vinodh-kumar-sunkara/" title="Posts by Vinodh Kumar Sunkara">Vinodh Kumar Sunkara</a> </div>
+</div>
+<div>
+<ul>
+<li>Meta’s Ranking Engineer Agent (REA) autonomously executes key steps across the end-to-end machine learning (ML) lifecycle for ads ranking models.</li>
+<li>This post covers REA’s ML experimentation capabilities: autonomously generating hypotheses, launching training jobs, debugging failures, and iterating on results. Future posts will cover additional REA capabilities.</li>
+<li>REA reduces the need for manual intervention. It manages asynchronous workflows spanning days to weeks through a hibernate-and-wake mechanism, with human oversight at key strategic decision points.</li>
+<li>In its first production rollout, REA delivered:
+<ul>
+<li><strong>2x Model Accuracy:</strong> REA-driven iterations doubled average model accuracy over baseline across six models.</li>
+<li><strong>5x Engineering Output:</strong> With REA-driven iteration, three engineers delivered proposals to launch improvements for eight models — work that historically required two engineers per model.</li>
+</ul>
+</li>
+</ul>
+<h2>The Bottleneck in Traditional ML Experimentation</h2>
+<p>Meta’s advertising system delivers personalized experiences to billions of people across Facebook, Instagram, Messenger, and WhatsApp. Powering these interactions are highly sophisticated, complex and massively distributed machine learning (ML) models that continuously evolve to serve both advertisers and people who use the platforms.</p>
+<p>Optimizing these ML models has traditionally been time-consuming. Engineers craft hypotheses, design experiments, launch training runs, debug failures across complex codebases, analyze results and iterate. Each full cycle can span days to weeks. As Meta’s models have matured over the years, finding meaningful improvements has become increasingly challenging. The manual, sequential nature of traditional ML experimentation has become a bottleneck to innovation.</p>
+<p>To address this, Meta built the Ranking Engineer Agent, an autonomous AI agent designed to drive the end-to-end ML lifecycle and iteratively evolve Meta’s ads ranking models at scale.</p>
+<h2>Introducing REA: A New Kind of Autonomous Agent</h2>
+<p>Many AI tools used in ML workflows today function as assistants: They are reactive, task-scoped and session-bound. They can help with individual steps (for example, drafting a hypothesis, writing configuration files, interpreting logs), but they typically cannot run an experiment end to end. An engineer still has to decide what to do next, re-establish context, and drive progress across long-running jobs — and debug inevitable failures.</p>
+<p>REA is different: an autonomous agent built to drive the end-to-end ML lifecycle, coordinating and advancing ML experiments across multiday workflows with minimal human intervention.</p>
+<p>REA addresses three core challenges in autonomous ML experimentation:</p>
+<ul>
+<li><strong>Long-Horizon, Asynchronous Workflow Autonomy:</strong> ML training jobs run for hours or days, far beyond what any session-bound assistant can manage. REA maintains persistent state and memory across multiround workflows spanning days or weeks, staying coordinated without continuous human supervision.</li>
+<li><strong>High-Quality, Diverse Hypothesis Generation:</strong> Experiment quality is only as good as the hypothesis that drives it. REA synthesizes outcomes from historical experiments and frontier ML research to surface configurations unlikely to emerge from any single approach, and it improves with every iteration.</li>
+<li><strong>Resilient Operation Within Real-World Constraints:</strong> Infrastructure failures, unexpected errors and compute budgets can’t halt an autonomous agent. REA adapts within predefined guardrails, keeping workflows moving without escalating routine failures to humans.</li>
+</ul>
+<p>REA addresses these challenges through a <strong>Hibernate-and-Wake Mechanism</strong> for continuous multiweek operation, a <strong>Dual-Source Hypothesis Engine</strong> that combines a historical insights database with a deep ML research agent, and a <strong>Three-Phase Planning Framework</strong> (Validation → Combination → Exploitation) that operates within engineer-approved compute budgets.</p>
+<h2>How REA Manages Multi-Day ML Workflows Autonomously</h2>
+<p>REA is built around a core insight: Complex ML optimization isn’t a single task. It is a multistage process that unfolds over days or weeks. The agent must reason, plan, adapt and persist across this entire horizon.</p>
+<h3>Long-Horizon Workflow Autonomy</h3>
+<p>Traditional AI assistants operate in short bursts, responding to prompts and then waiting for the next query. ML experimentation doesn’t work that way. Training jobs run for hours or days, and the agent must remain coordinated across these extended timelines.</p>
+<p>REA uses a hibernate-and-wake mechanism. When the agent launches a training job, it delegates the wait to a background system, shuts down to conserve resources, and automatically resumes where it left off when the job completes. This enables efficient, continuous operation across extended time frames without requiring constant human monitoring.</p>
+<p>To support this, Meta built REA on an internal AI agent framework, <a href="https://arxiv.org/abs/2512.10398">Confucius</a>, designed for complex, multistep reasoning tasks. It provides strong code generation capabilities and a flexible SDK for integrating with Meta’s internal tooling systems, including job schedulers, experiment tracking infrastructure and codebase navigation tools.</p>
+<h3>High-Quality, Diverse Hypothesis Generation</h3>
+<p>The quality of the hypothesis directly determines the quality of an ML experiment. REA consults two specialized systems to generate diverse, high-quality ideas:</p>
+<ul>
+<li><strong>Historical Insights Database:</strong> A curated repository of past experiments that enables in-context learning and pattern recognition across prior successes and failures.</li>
+<li><strong>ML Research Agent:</strong> A deep research component that investigates baseline model configurations and proposes novel optimization strategies, using Meta’s historical insights database.</li>
+</ul>
+<p>By synthesizing insights from both sources, REA surfaces configurations unlikely to emerge from any single approach in isolation. REA’s most impactful improvements have combined architectural optimizations with training-efficiency techniques — a result of this cross-system methodology.</p>
+<h3>Resilient Execution Within Real-World Constraints</h3>
+<p>Real-world experimentation operates under compute constraints and inevitable failures. REA addresses both through structured planning and autonomous adaptation.</p>
+<p>Before executing any plan, REA proposes a detailed exploration strategy, estimates total GPU compute cost, and confirms the approach with an engineer. A typical multiphase plan proceeds through three stages:</p>
+<ol>
+<li><strong>Validation:</strong> Individual hypotheses from different sources are tested in parallel to establish quality baselines.</li>
+<li><strong>Combination:</strong> Promising hypotheses are combined to search for synergistic improvements.</li>
+<li><strong>Exploitation (Intensive Optimization):</strong> The most promising candidates are explored aggressively to maximize results within the approved compute budget.</li>
+</ol>
+<p>When REA encounters failures — such as infrastructure issues, unexpected errors, or suboptimal results — it adjusts the plan within predefined guardrails instead of waiting for human intervention. It consults a runbook of common failure patterns, makes prioritization decisions (such as excluding jobs with clear out-of-memory errors or training instability signals such as loss explosions), and debugs preliminary infrastructure failures from first principles. This resilience is critical for maintaining autonomy over long-horizon tasks, where engineers provide periodic oversight rather than continuous monitoring.</p>
+<p>REA operates with rigorous safeguards. It works exclusively on Meta’s ads ranking model codebase. Engineers grant explicit access controls through preflight checklist reviews, and REA confirms compute budgets up front, halting or pausing runs when thresholds are reached.</p>
+<h2>The REA System Architecture</h2>
+<p><img alt="" loading="lazy" src="https://engineering.fb.com/wp-content/uploads/2026/03/Meta-REA_image-2.jpg"/></p>
+<p>The Ranking Engineer Agent is built on two interconnected components, <strong>REA Planner</strong> and <strong>REA Executor</strong>, supported by a shared <strong>Skill, Knowledge and Tool System</strong> that provides ML capabilities, historical experiment data, and integrations with Meta’s internal infrastructure. Together, they directly enable the agent’s three core capabilities.</p>
+<p><strong>Long-Horizon Autonomy</strong> is powered by the execution flow: An engineer collaborates with the hypothesis generator to create a detailed experiment plan through the REA Planner. That plan is exported to the REA Executor, which manages asynchronous job execution through an agent loop and wait state, entering a wait state during training runs and resuming with results upon completion rather than requiring continuous human monitoring across multiweek workflows.</p>
+<p><strong>High-Quality, Diverse Hypothesis Generation</strong> is driven by the knowledge flow: As the executor completes experiments, a dedicated experiment logger records outcomes, key metrics, and configurations into a centralized hypothesis experiment insight database. This persistent memory accumulates knowledge across the full history of the agent’s operation. The hypothesis generator draws on these insights to identify patterns, learn from prior successes and failures, and propose increasingly sophisticated hypotheses for each subsequent round, closing the loop and compounding the system’s intelligence over time.</p>
+<p><strong>Resilient Execution</strong> is maintained across both flows: When the executor encounters failures, infrastructure errors, out-of-memory signals, or training instability, it consults a runbook of common failure patterns and applies prioritization logic to adapt autonomously within predefined guardrails. It then resumes the planner with actionable results rather than surfacing routine interruptions to engineers.</p>
+<h2>Impact: Model Accuracy and Engineering Productivity</h2>
+<h3>2x Model Accuracy Over Baseline Approaches</h3>
+<p>In the first production validation across a set of six models, REA-driven iterations doubled average model accuracy over baseline approaches. This translates directly to stronger advertiser outcomes and better experiences on Meta platforms.</p>
+<h3>5x Engineering Productivity Gains</h3>
+<p>REA amplifies impact by automating the mechanics of ML experimentation, enabling engineers to focus on creative problem-solving and strategic thinking. Complex architectural improvements that previously required multiple engineers over several weeks can now be completed by smaller teams in days.</p>
+<p>Early adopters using REA increased their model-improvement proposals from one to five in the same time frame. Work that once took two engineers per model now takes three engineers across eight models.</p>
+<h2>The Future of Human-AI Collaboration in ML Engineering</h2>
+<p>REA represents a shift in how Meta approaches ML engineering. By building agents that can autonomously manage the entire experimentation lifecycle, the team is changing the structure of ML development — moving engineers from hands-on experiment execution toward strategic oversight, hypothesis direction, and architectural decision-making.</p>
+<p>This new paradigm, where agents handle iterative mechanics while humans make strategic decisions and final approvals, is just the beginning. Privacy, security, and governance remain key priorities for the agent. Meta continues to enhance REA’s capabilities by fine-tuning specialized models for hypothesis generation, expanding analysis tools, and extending the approach to new domains.</p>
+<h2><span>Acknowledgements</span></h2>
+<p>Ashwin Kumar, Harpal Bassali, Shashank Ankit, Deepak Chandra, Chaorong Chen, Wenlin Chen, Vitor Cid, Peter Chu, Xiaoyu Deng, Jingyi Guan, Junhua Gu, Liquan Huang, Qinjin Jia, Santanu Kolay, Jakob Moberg, Shweta Memane, Jp Owed, Sandeep Pandey, Vijay Pappu, Shyam Rajaram, Ben Schulte, Jags Somadder, Matt Steiner, Ritwik Tewari, Hangjun Xu, Zhaodong Wang, Fan Yang, Xin Zhao, Zoe Zu</p>
+<div><div><h3>Share this:</h3><div><ul><li><a href="https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/?share=facebook">
+<span id="sharing-facebook-23732">Share on Facebook (Opens in new window)</span>
+<span>Facebook</span>
+</a></li><li><a href="https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/?share=threads">
+<span id="sharing-threads-23732">Share on Threads (Opens in new window)</span>
+<span>Threads</span>
+</a></li><li><a href="https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/?share=jetpack-whatsapp">
+<span id="sharing-whatsapp-23732">Share on WhatsApp (Opens in new window)</span>
+<span>WhatsApp</span>
+</a></li><li><a href="https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/?share=linkedin">
+<span id="sharing-linkedin-23732">Share on LinkedIn (Opens in new window)</span>
+<span>LinkedIn</span>
+</a></li><li><a href="https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/?share=reddit">
+<span id="sharing-reddit-23732">Share on Reddit (Opens in new window)</span>
+<span>Reddit</span>
+</a></li><li><a href="https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/?share=x">
+<span id="sharing-x-23732">Share on X (Opens in new window)</span>
+<span>X</span>
+</a></li><li><a href="https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/?share=bluesky">
+<span id="sharing-bluesky-23732">Share on Bluesky (Opens in new window)</span>
+<span>Bluesky</span>
+</a></li><li><a href="https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/?share=mastodon">
+<span id="sharing-mastodon-23732">Share on Mastodon (Opens in new window)</span>
+<span>Mastodon</span>
+</a></li><li><a href="https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/?share=custom-1699562127">
+<span id="sharing-custom-23732">Share on Hacker News (Opens in new window)</span>
+<span>Hacker News</span>
+</a></li><li>
+<span id="sharing-email-23732">Email a link to a friend (Opens in new window)</span>
+<span>Email</span>
+</li><li></li></ul></div></div></div>
+</div><!-- .entry-content -->
+</article><!-- #post-## -->
+<!-- .entry-footer -->
+<div>
+</div>
+<div>
+<div>
+<h3>Read More in DevInfra</h3>
+<a href="https://engineering.fb.com/category/developer-tools/">
+			View All		</a>
+</div>
+<div>
+<div>
+<div>
+<article id="post-25068">
+<img alt="" loading="lazy" src="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-Scaling-Techniques-image-2-2.png?w=580&amp;h=326&amp;crop=1" title="Meta Scaling Techniques- image 2 (2)"/>
+<div>
+<span>
+
+					NOV 18, 2026				
+</span>
+</div>
+<div>
+<div>
+<a href="https://engineering.fb.com/2026/11/18/ml-applications/ai-agents-to-scale-ml-innovations-across-ads-ranking-models/">
+					How Meta Uses AI Agents to Scale ML Innovations Across Ads Ranking Models				</a>
+</div>
+</div>
+<!-- .entry-header -->
+</article><!-- #post-## -->
+</div><!-- /.article-grid -->
+<div>
+<article id="post-25067">
+<img alt="" loading="lazy" src="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-Standard-Model-Templates-SMT.png?w=580&amp;h=326&amp;crop=1" title="Meta Standard Model Templates SMT"/>
+<div>
+<span>
+
+					NOV 18, 2026				
+</span>
+</div>
+<div>
+<div>
+<a href="https://engineering.fb.com/2026/11/18/ml-applications/design-once-deploy-at-scale-template-driven-ml-ecosystem/">
+					Design Once, Deploy at Scale: Building a Template-Driven ML Ecosystem				</a>
+</div>
+</div>
+<!-- .entry-header -->
+</article><!-- #post-## -->
+</div><!-- /.article-grid -->
+<div>
+<article id="post-24984">
+<img alt="" loading="lazy" src="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-hero.png?w=580&amp;h=326&amp;crop=1" title="Meta TLX hero"/>
+<div>
+<span>
+
+					NOV 10, 2026				
+</span>
+</div>
+<div>
+<div>
+<a href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/">
+					How We Built TLX: A Hardware-Native GPU Compiler for Production ML at Scale				</a>
+</div>
+</div>
+<!-- .entry-header -->
+</article><!-- #post-## -->
+</div><!-- /.article-grid -->
+<div>
+<article id="post-24955">
+<img alt="" loading="lazy" src="https://engineering.fb.com/wp-content/uploads/2026/11/Extending-LLDB-Hero.png?w=580&amp;h=326&amp;crop=1" title="Extending LLDB Hero"/>
+<div>
+<span>
+
+					NOV 9, 2026				
+</span>
+</div>
+<div>
+<div>
+<a href="https://engineering.fb.com/2026/11/09/developer-tools/extending-lldb-to-debug-applications-that-span-cpus-and-gpus/">
+					Extending LLDB to Debug Applications That Span CPUs and GPUs				</a>
+</div>
+</div>
+<!-- .entry-header -->
+</article><!-- #post-## -->
+</div><!-- /.article-grid -->
+<div>
+<article id="post-24841">
+<img alt="" loading="lazy" src="https://engineering.fb.com/wp-content/uploads/2026/10/Python-Typing-Survey-Meta.webp?w=580&amp;h=326&amp;crop=1" title="Python-Typing-Survey-Meta"/>
+<div>
+<span>
+
+					OCT 27, 2026				
+</span>
+</div>
+<div>
+<div>
+<a href="https://engineering.fb.com/2026/10/27/developer-tools/python-typing-survey-2026-ai-tools-checker-landscape/">
+					Python Typing Survey 2026: AI Tools and the Shifting Checker Landscape				</a>
+</div>
+</div>
+<!-- .entry-header -->
+</article><!-- #post-## -->
+</div><!-- /.article-grid -->
+<div>
+<article id="post-24816">
+<img alt="" loading="lazy" src="https://engineering.fb.com/wp-content/uploads/2026/10/OCP-2026-Santosh-Meta.jpg?w=580&amp;h=326&amp;crop=1" title="OCP 2026 - Santosh Meta"/>
+<div>
+<span>
+
+					OCT 26, 2026				
+</span>
+</div>
+<div>
+<div>
+<a href="https://engineering.fb.com/2026/10/26/open-source/ocp-summit-2026-meta-networking-talks/">
+					Meta Networking at the 2026 OCP Global Summit: Open Innovation for Scale-Up, Scale-Out, and Scale-Across AI Networks				</a>
+</div>
+</div>
+<!-- .entry-header -->
+</article><!-- #post-## -->
+</div><!-- /.article-grid -->
+</div><!-- /.row -->
+</div><!--/.article-grids -->
+</div><!-- /.related-articles -->
+<!-- #main -->
+</div><!-- #primary -->
+<!-- Do the right sidebar check. -->
+<div id="right-sidebar">
+</div><!-- #secondary -->
+<!-- <php get_template_part('content-single-side-bar'); ?> -->
+<!-- Do the right sidebar check. -->
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

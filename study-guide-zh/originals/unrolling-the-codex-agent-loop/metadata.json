@@ -1,0 +1,24 @@
+{
+  "id": "unrolling-the-codex-agent-loop",
+  "source_id": "71",
+  "title": "Unrolling the Codex agent loop",
+  "indexed_title": "Unrolling the Codex Agent Loop",
+  "source_url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+  "read_url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+  "module": "02-loop-and-planning",
+  "archive_date": "2026-12-18",
+  "author": "Michael Bolin",
+  "published": "2026-01-23",
+  "note": "02-loop-and-planning/unrolling-the-codex-agent-loop.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://images.ctfassets.net/kftzwdyauwt9/6eFpyKRVVEF6nNnKv7Tp1o/557f226a1f0e9c704af62a5c842a3037/oai_Unrolling_the_Codex_agent_loop_Agent_loop_desktop-light.svg?w=3840&q=90",
+      "alt": "模型、工具与反馈的基本循环",
+      "file": "11a16dc0e08d30d7ad.svg"
+    }
+  ],
+  "status": "archived",
+  "chars": 22684
+}

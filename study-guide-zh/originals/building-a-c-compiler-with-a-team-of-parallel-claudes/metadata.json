@@ -1,0 +1,18 @@
+{
+  "id": "building-a-c-compiler-with-a-team-of-parallel-claudes",
+  "source_id": "365",
+  "title": "Building a C compiler with parallel Claudes",
+  "indexed_title": "Building a C Compiler with a Team of Parallel Claudes",
+  "source_url": "https://www.anthropic.com/engineering/building-c-compiler",
+  "read_url": "https://www.anthropic.com/research/building-c-compiler",
+  "module": "08-orchestration-and-recovery",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-02-05",
+  "note": "08-orchestration-and-recovery/building-a-c-compiler-with-a-team-of-parallel-claudes.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [],
+  "status": "archived",
+  "chars": 15196
+}

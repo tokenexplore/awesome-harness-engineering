@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>先画仓库影响图，再让代理实施 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">循环、停止条件与任务规划</p><h1>先画仓库影响图，再让代理实施</h1><p lang="en" class="original-title">Harness engineering: Structured workflows for AI-assisted development | Red Hat Developer</p><dl class="meta"><div><dt>作者</dt><dd>Marco Rizzi</dd></div><div><dt>发布</dt><dd>2026-04-07</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/harness-engineering-structured-workflows-for-ai-assisted-development/source.html" class="btn">阅读本地原文</a><a href="https://developers.redhat.com/articles/2026/04/07/harness-engineering-structured-workflows-ai-assisted-development">打开发布者原文</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">先弄清改动会穿过什么边界</a></li><li><a href="#section-3">把确认过的地图变成可以交付的任务</a></li><li><a href="#section-4">用同一旧工单作对照</a></li><li><a href="#section-5">原文细读</a></li><li><a href="#section-6">问题：模糊不清，模糊不清</a></li><li><a href="#section-7">第一阶段：储存库影响图</a></li><li><a href="#section-8">为什么这样行得通</a></li><li><a href="#section-9">外卖</a></li><li><a href="#section-10">今后步骤</a></li><li><a href="#section-11">结论与取舍</a></li><li><a href="#section-12">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Red Hat 的双阶段做法先生成仓库影响图，标明业务改动触及的现有模块、边界和数据流。确认地图以后，再生成适合交付的结构化任务。</p></div>
+<section class="section"><h2 id="section-2">先弄清改动会穿过什么边界</h2><p>文章从模糊工单会让代理作大量架构猜测的问题出发。阶段一先让代理查看代码并输出仓库影响图，覆盖改动涉及的组件、已有依赖、数据流和预期变更边界。维护者在还没有代码时就能指出风险，例如已有工作流该复用或目标数据属于另一层。</p>
+</section>
+<section class="section"><h2 id="section-3">把确认过的地图变成可以交付的任务</h2><p>阶段二使用结构化模板表达期望行为、范围、约束及验证。先确定实施必需的修改和明显不相关的区域，再给验收入口。人工检查点放在规划与实现之间，以少量时间纠正架构假设。针对任务有现成流程的团队，可以用一个标准的模板把影响图和后续决策交给执行者。</p>
+</section>
+<section class="section"><h2 id="section-4">用同一旧工单作对照</h2><p>让同一模型根据旧工单和结构化任务各跑一次，记录多余修改、是否找到目标模块、产物能否满足业务行为。保留原始影响图及重新规划的理由。批量生成详细文档会占注意力，地图的价值来自能提前发现哪个实现假设错了。</p>
+</section>
+<section class="evidence"><h2 id="section-5">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
+<section class="section"><h3 id="section-6">问题：模糊不清，模糊不清</h3><p>我当时正在研究一个多存储器项目，包括一个Rust后端，一个TypeScript前端，Helm图表和性能测试。我想用AI来加速软件开发生命周期(SDLC )。 最初的尝试是这样的：将一个Jira功能描述粘贴在AI编码工具中，告诉它&quot;执行这个&quot;,希望得到最好的效果。</p><p>结果无法预测，有时AI会成功。 有时它会幻觉文件路径，发明不存在的 API, 或者完全修改错误的模块。 失败模式总是一样：AI在猜测代码基础而不是查看它。</p><details class="quotation"><summary>核对原文 · The problem: Vague in, vague out</summary><blockquote lang="en"><p>I was working on a multi-repository project that included a Rust backend, a TypeScript frontend, Helm charts, and performance tests. I wanted to use AI to accelerate the software development lifecycle (SDLC). The first attempts went like this: paste a Jira feature description into an AI coding tool, tell it to &quot;implement this,&quot; and hope for the best.</p><p>The results were unpredictable. Sometimes the AI would succeed. Other times it would hallucinate file paths, invent APIs that didn&#x27;t exist, or modify the wrong module entirely. The failure mode was always the same: the AI was guessing about the code base instead of looking at it.</p></blockquote></details></section>
+<section class="section"><h3 id="section-7">第一阶段：储存库影响图</h3><p>在创建任何任务之前，我先有AI扫描实际的代码基础，并制作一个寄存器撞击图，它以寄存器为基础，作为真理的单一来源。</p><p>AI使用语言服务器协议(LSP)和模式上下文协议(MCP)服务器来检查寄存器结构：它找到符号，追踪引用，并搜索图案。然后生成这样一张地图：</p><details class="quotation"><summary>核对原文 · Phase 1: The repository impact map</summary><blockquote lang="en"><p>Before any tasks are created, I have the AI scan the actual code base and produce a repository impact map. It&#x27;s grounded in the repository as the single source of truth.</p><p>The AI uses Language Server Protocol (LSP) and Model Context Protocol (MCP) servers to inspect the repository structure: it finds symbols, traces references, and searches for patterns. Then it produces a map like this:</p></blockquote></details></section>
+<section class="section"><h3 id="section-8">为什么这样行得通</h3><p>当AI针对真实代码进行计划时，它会生成被基于的计划。 当它针对一个结构化的有真实文件路径和符号名称的光谱执行时，它会产生目标明确的代码修改。</p><p>我对此进行了反复研究，每次都收紧反馈循环。 早期的规划技巧会丢弃一堵分析墙，而无需检查检查点。 结果，AI会从“我发现的”直接赶到创建任务。 加入对撞击图进行人文审查的明确暂停是一个小的改变，明显减少了错误。</p><details class="quotation"><summary>核对原文 · Why this works</summary><blockquote lang="en"><p>When the AI plans against real code, it produces grounded plans. When it implements against a structured spec with real file paths and symbol names, it produces targeted code changes.</p><p>I iterated on this, tightening the feedback loop each time. Early versions of the planning skill would dump a wall of analysis without a review checkpoint. As a result, the AI would rush from &quot;here&#x27;s what I found&quot; straight to creating tasks. Adding the explicit pause for human review of the impact map was a small change that reduced errors noticeably.</p></blockquote></details></section>
+<section class="section"><h3 id="section-9">外卖</h3><p>如果你正在构建AI辅助开发工作流，请不要从写代码开始。首先通过设计环境来创建绳带工程：</p><p>让AI在规划前查看真实的代码，一个从符号分析中构建的寄存器撞击图在真实代码中每个下游任务的位置。</p><details class="quotation"><summary>核对原文 · The takeaway</summary><blockquote lang="en"><p>If you&#x27;re building AI-assisted development workflows, don&#x27;t start by writing code. Start with harness engineering by designing the environment:</p><p>Make the AI look at real code before planning. A repository impact map built from symbol analysis grounds every downstream task in real code.</p></blockquote></details></section>
+<section class="section"><h3 id="section-10">今后步骤</h3><p>使寄存器成为包括惯例在内的单一真理来源。 将样式指南、 命名规则和建筑决定移入回存器本身( 例如 CLAUDE. md 或 ConventionS. md)。 当 AI 读取代码基础时，它会自动拾取规则—— 不复制复制到提示中。</p><p>将Harness视为您维护的软件。 技能、 提示和 MCP 配置是代码。 版本后，用 PR 来检讨，当它们漂移时再重构它们。 一个 steal fail 腐烂就像一个 steal test。</p><details class="quotation"><summary>核对原文 · Next steps</summary><blockquote lang="en"><p>Make the repository the single source of truth, including conventions. Move style guides, naming rules, and architectural decisions into the repo itself (for example, CLAUDE.md or CONVENTIONS.md). When the AI reads the code base, it picks up the rules automatically—no copy-pasting into prompts.</p><p>Treat the harness as software you maintain. Skills, prompts, and MCP configurations are code. Version them, review them in PRs, and refactor them when they drift. A stale prompt rots just like a stale test.</p></blockquote></details></section>
+</section>
+<section class="section"><h2 id="section-11">结论与取舍</h2><p>人工检查点前移到规划阶段，容易识别能编译却解决错问题的方案。任务模板明确范围、预期行为、约束和验证。</p></section>
+<section class="exercise"><h2 id="section-12">动手练习</h2><p>拿一个旧工单重写影响图，请维护者核对受影响文件和依赖，然后比较代理按旧工单和新任务产生的差异。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

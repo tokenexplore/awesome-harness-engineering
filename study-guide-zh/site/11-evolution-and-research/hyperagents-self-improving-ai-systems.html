@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>通过评估循环理解可修改的代理实现 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">跟进研究与 Harness 演进</p><h1>通过评估循环理解可修改的代理实现</h1><p lang="en" class="original-title">HyperAgents Explained: Self-Improving AI Systems from Meta Research - Pooya Golchian</p><dl class="meta"><div><dt>作者</dt><dd>Pooya Golchian</dd></div><div><dt>发布</dt><dd>2026-03-30</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/hyperagents-self-improving-ai-systems/source.html" class="btn">阅读本地原文</a><a href="https://web.archive.org/web/20260408090850/https://pooya.blog/blog/hyperagents-self-improving-ai-meta-research-2026/">打开发布者原文</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">自我修改方法由表示、候选与部署组成</a></li><li><a href="#section-3">两个层面需要不同检测</a></li><li><a href="#section-4">用有界配置更新做小型实践</a></li><li><a href="#section-5">原文细读</a></li><li><a href="#section-6">HyperAgents: 重写它自己的代码的自我参考AI</a></li><li><a href="#section-7">一致性问题</a></li><li><a href="#section-8">安全问题</a></li><li><a href="#section-9">与其他方法的比较</a></li><li><a href="#section-10">关于波雅高尔琴</a></li><li><a href="#section-11">结论与取舍</a></li><li><a href="#section-12">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>二手文章介绍 HyperAgents 让系统把自身改进逻辑表示为可修改的程序，生成候选并在评估下筛选可保留更新。</p></div>
+<section class="section"><h2 id="section-2">自我修改方法由表示、候选与部署组成</h2><p>第三方文章综述 HyperAgents，把改进逻辑以可修改程序表达。系统从运行状态和评估发现弱项，生成修改候选，再按基准选择保留。如果同一系统也能修改自己的改进规则，就形成外层循环。具体实证范围要以原研究为准。</p>
+</section>
+<section class="section"><h2 id="section-3">两个层面需要不同检测</h2><p>功能改动应复测任务表现，改进策略变化还要测候选能否稳定产生、费用、越界改动和是否干扰评估。相同模型提升某项分数可能是适配特定任务。文章把长期稳定和安全作为开放问题。</p>
+</section>
+<section class="section"><h2 id="section-4">用有界配置更新做小型实践</h2><p>选一个可回滚的规则和一组保留用例，限制候选只能修改这一项。每次生成的候选都先过独立 verifier，比较基线与回退。人工确认上线版本，观察新失败是否来自新策略。避免让系统同时改动规则与评分依据。</p>
+</section>
+<section class="evidence"><h2 id="section-5">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
+<section class="section"><h3 id="section-6">HyperAgents: 重写它自己的代码的自我参考AI</h3><p>Meta Research上周发表了一篇关于HyperAgents的论文，这个概念简单而深刻的意义：可以修改自己源代码的AI代理。</p><p>由此创建了自我优惠环路。 代理程序会读取自己的执行，识别改进，生成补丁，并自我更新。 改进后的版本会重复进程。 这不是迭代训练。 这是运行时的自主自修改。</p><details class="quotation"><summary>核对原文 · HyperAgents: Self-Referential AI That Rewrites Its Own Code</summary><blockquote lang="en"><p>Meta Research published a paper on HyperAgents last week. The concept is simple to state and profound in implication: AI agents that can modify their own source code.</p><p>This creates a self-referential loop. The agent reads its own implementation, identifies improvements, generates patches, and updates itself. The improved version then repeats the process. This is not iterative training. This is autonomous self-modification at runtime.</p></blockquote></details></section>
+<section class="section"><h3 id="section-7">一致性问题</h3><p>当代理修改了自己的判断逻辑时，它如何确保新逻辑是正确的？评估补丁的代理使用旧逻辑，补丁会改变评估标准。</p><p>Meta的解决方案：限定属性的正式校验。 代理在数学上证明，某些变异者在修改之前和之后持有。</p><details class="quotation"><summary>核对原文 · The Consistency Problem</summary><blockquote lang="en"><p>When an agent modifies its own decision logic, how does it ensure the new logic is correct? The agent evaluating the patch uses the old logic. The patch changes the evaluation criteria.</p><p>Meta&#x27;s solution: Formal verification of bounded properties. The agent proves mathematically that certain invariants hold before and after modification.</p></blockquote></details></section>
+<section class="section"><h3 id="section-8">安全问题</h3><p>Meta的解决方案：多重目标限制。 改进必须满足安全、公平和稳健的标准，而不仅仅是性能。</p><details class="quotation"><summary>核对原文 · The Safety Problem</summary><blockquote lang="en"><p>Meta&#x27;s solution: Multi-objective constraints. Improvements must satisfy safety, fairness, and robustness criteria, not just performance.</p></blockquote></details></section>
+<section class="section"><h3 id="section-9">与其他方法的比较</h3><p>HyperAgents是，有限 原始核查 宪法研究 AINO 基于规则的ProductionRLHF No Human反馈 Production Debate No AdversarialResearch Imployment NoDepression Data Producation</p><p>在将自我修改与正式安全保障相结合方面，超能剂是独一无二的，其他方法要么缺乏自我修改，要么依赖不太严格的安全机制。</p><details class="quotation"><summary>核对原文 · Comparison to Other Approaches</summary><blockquote lang="en"><p>HyperAgentsYes, limitedFormal verificationResearchConstitutional AINoRule-basedProductionRLHFNoHuman feedbackProductionDebateNoAdversarialResearchImitation LearningNoDemonstration dataProduction</p><p>HyperAgents are unique in combining self-modification with formal safety guarantees. Other approaches either lack self-modification or rely on less rigorous safety mechanisms.</p></blockquote></details></section>
+<section class="section"><h3 id="section-10">关于波雅高尔琴</h3><p>HyperAgents是能够读取和修改自己源代码的AI系统。 Pooya Golchian解释它们创建了自我偏好循环：代理分析自己的执行，识别改进，生成补丁，并向自己部署更新。 这可以实现无人干预的持续自主改进。</p><p>Meta Research实施了多种保障措施。 Pooya Golchian指出，这些包括能力限制、沙箱测试环境、人类对重大改变的核准门以及约束行为的数学证明。 当前的系统受到特定、可核查改进的限制。</p><details class="quotation"><summary>核对原文 · About Pooya Golchian</summary><blockquote lang="en"><p>HyperAgents are AI systems that can read and modify their own source code. Pooya Golchian explains they create a self-referential loop: the agent analyzes its own implementation, identifies improvements, generates patches, and deploys updates to itself. This enables continuous autonomous improvement without human intervention.</p><p>Meta Research implemented multiple safeguards. Pooya Golchian notes these include capability limits, sandboxed testing environments, human approval gates for major changes, and mathematical proofs of bounded behavior. The current systems are constrained to specific, verifiable improvements.</p></blockquote></details></section>
+</section>
+<section class="section"><h2 id="section-11">结论与取舍</h2><p>作者讨论一致性、运行稳定性和评估能否长期跟上变化，这些是递归改进的工程边界。文中部分内容属于展望。</p></section>
+<section class="exercise"><h2 id="section-12">动手练习</h2><p>用小范围可回滚的规则修改说明候选、评估和发布三步，再用保留用例检查回归。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

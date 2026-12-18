@@ -1,0 +1,18 @@
+{
+  "id": "openai-agents-api",
+  "source_id": "795",
+  "title": "Agents | OpenAI API",
+  "indexed_title": "OpenAI Agents API",
+  "source_url": "https://developers.openai.com/api/docs/guides/agents",
+  "read_url": "https://developers.openai.com/api/docs/guides/agents",
+  "module": "09-reference-implementations",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "09-reference-implementations/openai-agents-api.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [],
+  "status": "archived",
+  "chars": 2849
+}

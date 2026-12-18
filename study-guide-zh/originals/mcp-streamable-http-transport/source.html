@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Transports - Model Context Protocol · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/04-tools-skills-protocols/mcp-streamable-http-transport.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Transports - Model Context Protocol</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/04-tools-skills-protocols/mcp-streamable-http-transport.html" class="btn">返回中文详读</a><a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/transports">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><span id="background-color"></span><!--$--><!--/$--><div><div id="content-side-layout"><div id="table-of-contents-layout"><div id="table-of-contents"><div><div></div></div></div></div></div><div id="content-area"><div><div>Base Protocol</div><div><h1 id="page-title">Transports</h1><div id="page-context-menu"><div><span><span>Copy page</span><span>Copy page</span></span></div></div></div></div><div><div><span><span>Copy page</span><span>Copy page</span></span></div></div><div><div id="enable-section-numbers"></div>
+<span>MCP uses JSON-RPC to encode messages. JSON-RPC messages <strong>MUST</strong> be UTF-8 encoded.</span>
+<span>The protocol currently defines two standard transport mechanisms for client-server
+communication:</span>
+<ol>
+<li><a href="#stdio">stdio</a>, communication over standard in and standard out</li>
+<li><a href="#streamable-http">Streamable HTTP</a></li>
+</ol>
+<span>Clients <strong>SHOULD</strong> support stdio whenever possible.</span>
+<span>It is also possible for clients and servers to implement
+<a href="#custom-transports">custom transports</a> in a pluggable fashion.</span>
+<h2 id="stdio"><a href="#stdio"></a><span id="_R_d9deehld74t9_">stdio</span></h2>
+<span>In the <strong>stdio</strong> transport:</span>
+<ul>
+<li>The client launches the MCP server as a subprocess.</li>
+<li>The server reads JSON-RPC messages from its standard input (<code>stdin</code>) and sends messages
+to its standard output (<code>stdout</code>).</li>
+<li>Messages are individual JSON-RPC requests, notifications, or responses.</li>
+<li>Messages are delimited by newlines, and <strong>MUST NOT</strong> contain embedded newlines.</li>
+<li>The server <strong>MAY</strong> write UTF-8 strings to its standard error (<code>stderr</code>) for any
+logging purposes including informational, debug, and error messages.</li>
+<li>The client <strong>MAY</strong> capture, forward, or ignore the server’s <code>stderr</code> output
+and <strong>SHOULD NOT</strong> assume <code>stderr</code> output indicates error conditions.</li>
+<li>The server <strong>MUST NOT</strong> write anything to its <code>stdout</code> that is not a valid MCP message.</li>
+<li>The client <strong>MUST NOT</strong> write anything to the server’s <code>stdin</code> that is not a valid MCP
+message.</li>
+</ul>
+<!-- -->
+<h2 id="streamable-http"><a href="#streamable-http"></a><span id="_R_l9deehld74t9_">Streamable HTTP</span></h2>
+<div><div></div><div><span>This replaces the <a href="https://modelcontextprotocol.io/specification/2024-11-05/basic/transports#http-with-sse">HTTP+SSE
+transport</a> from
+protocol version 2024-11-05. See the <a href="#backwards-compatibility">backwards compatibility</a>
+guide below.</span></div></div>
+<span>In the <strong>Streamable HTTP</strong> transport, the server operates as an independent process that
+can handle multiple client connections. This transport uses HTTP POST and GET requests.
+Server can optionally make use of
+<a href="https://en.wikipedia.org/wiki/Server-sent_events">Server-Sent Events</a> (SSE) to stream
+multiple server messages. This permits basic MCP servers, as well as more feature-rich
+servers supporting streaming and server-to-client notifications and requests.</span>
+<span>The server <strong>MUST</strong> provide a single HTTP endpoint path (hereafter referred to as the
+<strong>MCP endpoint</strong>) that supports both POST and GET methods. For example, this could be a
+URL like <code>https://example.com/mcp</code>.</span>
+<h4 id="security-warning"><a href="#security-warning"></a><span id="_R_t9deehld74t9_">Security Warning</span></h4>
+<span>When implementing Streamable HTTP transport:</span>
+<ol>
+<li>Servers <strong>MUST</strong> validate the <code>Origin</code> header on all incoming connections to prevent DNS rebinding attacks<!-- -->
+<ul>
+<li>If the <code>Origin</code> header is present and invalid, servers <strong>MUST</strong> respond with HTTP 403 Forbidden. The HTTP response
+body <strong>MAY</strong> comprise a JSON-RPC <em>error response</em> that has no <code>id</code></li>
+</ul>
+</li>
+<li>When running locally, servers <strong>SHOULD</strong> bind only to localhost (127.0.0.1) rather than all network interfaces (0.0.0.0)</li>
+<li>Servers <strong>SHOULD</strong> implement proper authentication for all connections</li>
+</ol>
+<span>Without these protections, attackers could use DNS rebinding to interact with local MCP servers from remote websites.</span>
+<h3 id="sending-messages-to-the-server"><a href="#sending-messages-to-the-server"></a><span id="_R_159deehld74t9_">Sending Messages to the Server</span></h3>
+<span>Every JSON-RPC message sent from the client <strong>MUST</strong> be a new HTTP POST request to the
+MCP endpoint.</span>
+<ol>
+<li>The client <strong>MUST</strong> use HTTP POST to send JSON-RPC messages to the MCP endpoint.</li>
+<li>The client <strong>MUST</strong> include an <code>Accept</code> header, listing both <code>application/json</code> and
+<code>text/event-stream</code> as supported content types.</li>
+<li>The body of the POST request <strong>MUST</strong> be a single JSON-RPC <em>request</em>, <em>notification</em>, or <em>response</em>.</li>
+<li>If the input is a JSON-RPC <em>response</em> or <em>notification</em>:<!-- -->
+<ul>
+<li>If the server accepts the input, the server <strong>MUST</strong> return HTTP status code 202
+Accepted with no body.</li>
+<li>If the server cannot accept the input, it <strong>MUST</strong> return an HTTP error status code
+(e.g., 400 Bad Request). The HTTP response body <strong>MAY</strong> comprise a JSON-RPC <em>error
+response</em> that has no <code>id</code>.</li>
+</ul>
+</li>
+<li>If the input is a JSON-RPC <em>request</em>, the server <strong>MUST</strong> either
+return <code>Content-Type: text/event-stream</code>, to initiate an SSE stream, or
+<code>Content-Type: application/json</code>, to return one JSON object. The client <strong>MUST</strong>
+support both these cases.</li>
+<li>If the server initiates an SSE stream:<!-- -->
+<ul>
+<li>The server <strong>SHOULD</strong> immediately send an SSE event consisting of an event
+ID and an empty <code>data</code> field in order to prime the client to reconnect
+(using that event ID as <code>Last-Event-ID</code>).</li>
+<li>After the server has sent an SSE event with an event ID to the client, the
+server <strong>MAY</strong> close the <em>connection</em> (without terminating the <em>SSE stream</em>)
+at any time in order to avoid holding a long-lived connection. The client
+<strong>SHOULD</strong> then “poll” the SSE stream by attempting to reconnect.</li>
+<li>If the server does close the <em>connection</em> prior to terminating the <em>SSE stream</em>,
+it <strong>SHOULD</strong> send an SSE event with a standard <a href="https://html.spec.whatwg.org/multipage/server-sent-events.html#:~:text=field%20name%20is%20%22retry%22"><code>retry</code></a> field before
+closing the connection. The client <strong>MUST</strong> respect the <code>retry</code> field,
+waiting the given number of milliseconds before attempting to reconnect.</li>
+<li>The SSE stream <strong>SHOULD</strong> eventually include a JSON-RPC <em>response</em> for the
+JSON-RPC <em>request</em> sent in the POST body.</li>
+<li>The server <strong>MAY</strong> send JSON-RPC <em>requests</em> and <em>notifications</em> before sending the
+JSON-RPC <em>response</em>. These messages <strong>SHOULD</strong> relate to the originating client
+<em>request</em>.</li>
+<li>The server <strong>MAY</strong> terminate the SSE stream if the <a href="#session-management">session</a>
+expires.</li>
+<li>After the JSON-RPC <em>response</em> has been sent, the server <strong>SHOULD</strong> terminate the
+SSE stream.</li>
+<li>Disconnection <strong>MAY</strong> occur at any time (e.g., due to network conditions).
+Therefore:<!-- -->
+<ul>
+<li>Disconnection <strong>SHOULD NOT</strong> be interpreted as the client cancelling its request.</li>
+<li>To cancel, the client <strong>SHOULD</strong> explicitly send an MCP <code>CancelledNotification</code>.</li>
+<li>To avoid message loss due to disconnection, the server <strong>MAY</strong> make the stream
+<a href="#resumability-and-redelivery">resumable</a>.</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<h3 id="listening-for-messages-from-the-server"><a href="#listening-for-messages-from-the-server"></a><span id="_R_1b9deehld74t9_">Listening for Messages from the Server</span></h3>
+<ol>
+<li>The client <strong>MAY</strong> issue an HTTP GET to the MCP endpoint. This can be used to open an
+SSE stream, allowing the server to communicate to the client, without the client first
+sending data via HTTP POST.</li>
+<li>The client <strong>MUST</strong> include an <code>Accept</code> header, listing <code>text/event-stream</code> as a
+supported content type.</li>
+<li>The server <strong>MUST</strong> either return <code>Content-Type: text/event-stream</code> in response to
+this HTTP GET, or else return HTTP 405 Method Not Allowed, indicating that the server
+does not offer an SSE stream at this endpoint.</li>
+<li>If the server initiates an SSE stream:<!-- -->
+<ul>
+<li>The server <strong>MAY</strong> send JSON-RPC <em>requests</em> and <em>notifications</em> on the stream.</li>
+<li>These messages <strong>SHOULD</strong> be unrelated to any concurrently-running JSON-RPC
+<em>request</em> from the client.</li>
+<li>The server <strong>MUST NOT</strong> send a JSON-RPC <em>response</em> on the stream <strong>unless</strong>
+<a href="#resumability-and-redelivery">resuming</a> a stream associated with a previous client
+request.</li>
+<li>The server <strong>MAY</strong> close the SSE stream at any time.</li>
+<li>If the server closes the <em>connection</em> without terminating the <em>stream</em>, it
+<strong>SHOULD</strong> follow the same polling behavior as described for POST requests:
+sending a <code>retry</code> field and allowing the client to reconnect.</li>
+<li>The client <strong>MAY</strong> close the SSE stream at any time.</li>
+</ul>
+</li>
+</ol>
+<h3 id="multiple-connections"><a href="#multiple-connections"></a><span id="_R_1f9deehld74t9_">Multiple Connections</span></h3>
+<ol>
+<li>The client <strong>MAY</strong> remain connected to multiple SSE streams simultaneously.</li>
+<li>The server <strong>MUST</strong> send each of its JSON-RPC messages on only one of the connected
+streams; that is, it <strong>MUST NOT</strong> broadcast the same message across multiple streams.<!-- -->
+<ul>
+<li>The risk of message loss <strong>MAY</strong> be mitigated by making the stream
+<a href="#resumability-and-redelivery">resumable</a>.</li>
+</ul>
+</li>
+</ol>
+<h3 id="resumability-and-redelivery"><a href="#resumability-and-redelivery"></a><span id="_R_1j9deehld74t9_">Resumability and Redelivery</span></h3>
+<span>To support resuming broken connections, and redelivering messages that might otherwise be
+lost:</span>
+<ol>
+<li>Servers <strong>MAY</strong> attach an <code>id</code> field to their SSE events, as described in the
+<a href="https://html.spec.whatwg.org/multipage/server-sent-events.html#event-stream-interpretation">SSE standard</a>.<!-- -->
+<ul>
+<li>If present, the ID <strong>MUST</strong> be globally unique across all streams within that
+<a href="#session-management">session</a>—or all streams with that specific client, if session
+management is not in use.</li>
+<li>Event IDs <strong>SHOULD</strong> encode sufficient information to identify the originating
+stream, enabling the server to correlate a <code>Last-Event-ID</code> to the correct stream.</li>
+</ul>
+</li>
+<li>If the client wishes to resume after a disconnection (whether due to network failure
+or server-initiated closure), it <strong>SHOULD</strong> issue an HTTP GET to the MCP endpoint,
+and include the
+<a href="https://html.spec.whatwg.org/multipage/server-sent-events.html#the-last-event-id-header"><code>Last-Event-ID</code></a>
+header to indicate the last event ID it received.<!-- -->
+<ul>
+<li>The server <strong>MAY</strong> use this header to replay messages that would have been sent
+after the last event ID, <em>on the stream that was disconnected</em>, and to resume the
+stream from that point.</li>
+<li>The server <strong>MUST NOT</strong> replay messages that would have been delivered on a
+different stream.</li>
+<li>This mechanism applies regardless of how the original stream was initiated (via
+POST or GET). Resumption is always via HTTP GET with <code>Last-Event-ID</code>.</li>
+</ul>
+</li>
+</ol>
+<span>In other words, these event IDs should be assigned by servers on a <em>per-stream</em> basis, to
+act as a cursor within that particular stream.</span>
+<h3 id="session-management"><a href="#session-management"></a><span id="_R_1r9deehld74t9_">Session Management</span></h3>
+<span>An MCP “session” consists of logically related interactions between a client and a
+server, beginning with the <a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle">initialization phase</a>. To support
+servers which want to establish stateful sessions:</span>
+<ol>
+<li>A server using the Streamable HTTP transport <strong>MAY</strong> assign a session ID at
+initialization time, by including it in an <code>MCP-Session-Id</code> header on the HTTP
+response containing the <code>InitializeResult</code>.<!-- -->
+<ul>
+<li>The session ID <strong>SHOULD</strong> be globally unique and cryptographically secure (e.g., a
+securely generated UUID, a JWT, or a cryptographic hash).</li>
+<li>The session ID <strong>MUST</strong> only contain visible ASCII characters (ranging from 0x21 to
+0x7E).</li>
+<li>The client <strong>MUST</strong> handle the session ID in a secure manner, see <a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices#session-hijacking">Session Hijacking mitigations</a> for more details.</li>
+</ul>
+</li>
+<li>If an <code>MCP-Session-Id</code> is returned by the server during initialization, clients using
+the Streamable HTTP transport <strong>MUST</strong> include it in the <code>MCP-Session-Id</code> header on
+all of their subsequent HTTP requests.<!-- -->
+<ul>
+<li>Servers that require a session ID <strong>SHOULD</strong> respond to requests without an
+<code>MCP-Session-Id</code> header (other than initialization) with HTTP 400 Bad Request.</li>
+</ul>
+</li>
+<li>The server <strong>MAY</strong> terminate the session at any time, after which it <strong>MUST</strong> respond
+to requests containing that session ID with HTTP 404 Not Found.</li>
+<li>When a client receives HTTP 404 in response to a request containing an
+<code>MCP-Session-Id</code>, it <strong>MUST</strong> start a new session by sending a new <code>InitializeRequest</code>
+without a session ID attached.</li>
+<li>Clients that no longer need a particular session (e.g., because the user is leaving
+the client application) <strong>SHOULD</strong> send an HTTP DELETE to the MCP endpoint with the
+<code>MCP-Session-Id</code> header, to explicitly terminate the session.<!-- -->
+<ul>
+<li>The server <strong>MAY</strong> respond to this request with HTTP 405 Method Not Allowed,
+indicating that the server does not allow clients to terminate sessions.</li>
+</ul>
+</li>
+</ol>
+<h3 id="sequence-diagram"><a href="#sequence-diagram"></a><span id="_R_219deehld74t9_">Sequence Diagram</span></h3>
+<!-- -->
+<h3 id="protocol-version-header"><a href="#protocol-version-header"></a><span id="_R_259deehld74t9_">Protocol Version Header</span></h3>
+<span>If using HTTP, the client <strong>MUST</strong> include the <code>MCP-Protocol-Version: &lt;protocol-version&gt;</code> HTTP header on all subsequent requests to the MCP
+server, allowing the MCP server to respond based on the MCP protocol version.</span>
+<span>For example: <code>MCP-Protocol-Version: 2025-11-25</code></span>
+<span>The protocol version sent by the client <strong>SHOULD</strong> be the one <a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle#version-negotiation">negotiated during
+initialization</a>.</span>
+<span>For backwards compatibility, if the server does <em>not</em> receive an <code>MCP-Protocol-Version</code>
+header, and has no other way to identify the version - for example, by relying on the
+protocol version negotiated during initialization - the server <strong>SHOULD</strong> assume protocol
+version <code>2025-03-26</code>.</span>
+<span>If the server receives a request with an invalid or unsupported
+<code>MCP-Protocol-Version</code>, it <strong>MUST</strong> respond with <code>400 Bad Request</code>.</span>
+<h3 id="backwards-compatibility"><a href="#backwards-compatibility"></a><span id="_R_2h9deehld74t9_">Backwards Compatibility</span></h3>
+<span>Clients and servers can maintain backwards compatibility with the deprecated <a href="https://modelcontextprotocol.io/specification/2024-11-05/basic/transports#http-with-sse">HTTP+SSE
+transport</a> (from
+protocol version 2024-11-05) as follows:</span>
+<span><strong>Servers</strong> wanting to support older clients should:</span>
+<ul>
+<li>Continue to host both the SSE and POST endpoints of the old transport, alongside the
+new “MCP endpoint” defined for the Streamable HTTP transport.<!-- -->
+<ul>
+<li>It is also possible to combine the old POST endpoint and the new MCP endpoint, but
+this may introduce unneeded complexity.</li>
+</ul>
+</li>
+</ul>
+<span><strong>Clients</strong> wanting to support older servers should:</span>
+<ol>
+<li>Accept an MCP server URL from the user, which may point to either a server using the
+old transport or the new transport.</li>
+<li>Attempt to POST an <code>InitializeRequest</code> to the server URL, with an <code>Accept</code> header as
+defined above:<!-- -->
+<ul>
+<li>If it succeeds, the client can assume this is a server supporting the new Streamable
+HTTP transport.</li>
+<li>If it fails with the following HTTP status codes “400 Bad Request”, “404 Not
+Found” or “405 Method Not Allowed”:<!-- -->
+<ul>
+<li>Issue a GET request to the server URL, expecting that this will open an SSE stream
+and return an <code>endpoint</code> event as the first event.</li>
+<li>When the <code>endpoint</code> event arrives, the client can assume this is a server running
+the old HTTP+SSE transport, and should use that transport for all subsequent
+communication.</li>
+</ul>
+</li>
+</ul>
+</li>
+</ol>
+<h2 id="custom-transports"><a href="#custom-transports"></a><span id="_R_2t9deehld74t9_">Custom Transports</span></h2>
+<span>Clients and servers <strong>MAY</strong> implement additional custom transport mechanisms to suit
+their specific needs. The protocol is transport-agnostic and can be implemented over any
+communication channel that supports bidirectional message exchange.</span>
+<span>Implementers who choose to support custom transports <strong>MUST</strong> ensure they preserve the
+JSON-RPC message format and lifecycle requirements defined by MCP. Custom transports
+<strong>SHOULD</strong> document their specific connection establishment and message exchange patterns
+to aid interoperability.</span></div><div><div><p>Was this page helpful?</p><div><div><small>Yes</small><small>No</small></div><div></div></div></div></div><div><div><div><div><div></div></div></div></div></div></div></div></article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

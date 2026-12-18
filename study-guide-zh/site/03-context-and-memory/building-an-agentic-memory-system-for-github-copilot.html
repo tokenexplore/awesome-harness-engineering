@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用代码证据验证跨代理记忆 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">上下文、压缩与持久记忆</p><h1>用代码证据验证跨代理记忆</h1><p lang="en" class="original-title">Building an agentic memory system for GitHub Copilot</p><dl class="meta"><div><dt>作者</dt><dd>Tiferet Gazit</dd></div><div><dt>发布</dt><dd>2026-01-15</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/building-an-agentic-memory-system-for-github-copilot/source.html" class="btn">阅读本地原文</a><a href="https://github.blog/ai-and-ml/github-copilot/building-an-agentic-memory-system-for-github-copilot/">打开发布者原文</a><a href="https://blog.github.com/ai-and-ml/github-copilot/building-an-agentic-memory-system-for-github-copilot/">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">用声明和代码引用表示可共享记忆</a></li><li><a href="#section-3">及时验证可以阻止陈旧事实影响行动</a></li><li><a href="#section-4">通过重构制造过时输入</a></li><li><a href="#section-5">原文细读</a></li><li><a href="#section-6">为 GitHub 副驾驶建立代理内存系统</a></li><li><a href="#section-7">挑战：应当记住什么，何时应当忘记</a></li><li><a href="#section-8">作为工具的记忆创建</a></li><li><a href="#section-9">交叉代理内存共享</a></li><li><a href="#section-10">衡量对开发者的影响</a></li><li><a href="#section-11">原文图表</a></li><li><a href="#section-12">结论与取舍</a></li><li><a href="#section-13">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Copilot 跨编码代理、CLI 和审查复用仓库经验。记忆包含可追溯的代码证据，在使用之前按当前仓库状态验证，减少陈旧内容影响。</p></div>
+<section class="section"><h2 id="section-2">用声明和代码引用表示可共享记忆</h2><p>Copilot 将仓库关联的经验持久化，可由编码、CLI 和审查使用。通过工具写入事实及其可回查证据，使用时取回任务匹配的内容并验证代码是否仍支持。这不同于让模型盲信先前一段对话，仓库更新后可直接检查依赖条件变化。</p>
+</section>
+<section class="section"><h2 id="section-3">及时验证可以阻止陈旧事实影响行动</h2><p>命中记忆时核对引用文件、现有实现和时效性。若测试入口或约定已经迁移，旧记录应失效或更新。原文讨论隐私边界、启用要求和跨代理共享，维护团队需要能追踪谁新增了哪些事实，同时避免组织或仓库间串用。</p>
+</section>
+<section class="section"><h2 id="section-4">通过重构制造过时输入</h2><p>先创建一条关于函数或测试入口的可信记忆，完成一次重构，再让新代理执行同类任务。观察是否搜索当前仓库、发现引用变化并执行有效入口。跑一条故意写错记忆的用例，检查系统能查证并合理回退。</p>
+</section>
+<section class="evidence"><h2 id="section-5">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
+<section class="section"><h3 id="section-6">为 GitHub 副驾驶建立代理内存系统</h3><p>副驾驶的跨代理内存系统让代理在您的开发工作流中学习和改进，从编码代理，CLI,代码审查开始。</p><p>我们的愿景是把GitHub Copilot发展成一个从编码和代码审查到安全、调试、部署和维护的整个发展生命周期合作的代理生态系统。 为了释放多代理工作流的全部潜力，我们需要超越孤立的互动。从零开始，每次互动都从零开始。并逐步形成一个随各种用途而增长的累积知识库。</p><details class="quotation"><summary>核对原文 · Building an agentic memory system for GitHub Copilot</summary><blockquote lang="en"><p>Copilot’s cross-agent memory system lets agents learn and improve across your development workflow, starting with coding agent, CLI, and code review.</p><p>Our vision is to evolve GitHub Copilot into an ecosystem of agents that collaborate across the entire development lifecycle from coding and code review to security, debugging, deployment, and maintenance. To unlock the full potential of multi-agent workflows, we need to move beyond isolated interactions—that start from scratch each session—and toward a cumulative knowledge base that grows with every use.</p></blockquote></details></section>
+<section class="section"><h3 id="section-7">挑战：应当记住什么，何时应当忘记</h3><p>我们的代理在提取特定任务所需的背景方面不断改进。 内存系统的核心挑战不是信息检索，而是确保任何存储的知识随着代码跨分支和跨时间的演变而继续有效。</p><p>在实践中，这意味着一个内存系统必须处理代码的更改、废弃的分支和相互矛盾的观察。所有这些都确保代理机构只能根据与当前任务和代码状态相关的信息行事。 例如，在一个分支中观察到的伐木公约可能后来被修改、取代或永远不合并。</p><details class="quotation"><summary>核对原文 · The challenge: What to remember and when to forget</summary><blockquote lang="en"><p>Our agents continuously improve at extracting the context needed for specific tasks. The core challenge for memory systems isn’t about information retrieval, but ensuring that any stored knowledge remains valid as code evolves across branches and time.</p><p>In practice, this means a memory system must handle changes to code, abandoned branches, and conflicting observations—all while ensuring that agents only act on information that’s relevant to the current task and code state. For example, a logging convention observed in one branch may later be modified, superseded, or never merged at all.</p></blockquote></details></section>
+<section class="section"><h3 id="section-8">作为工具的记忆创建</h3><p>我们实施了记忆创造，作为代理在发现可能对未来任务有可操作影响的东西时可以引用的工具。</p><p>请考虑这个例子：在审查来自有经验的开发者的拉动请求时，Copilot 代码审查发现 API 版本的跟踪必须保持代码库不同部分的同步。 它可能会在同一个拉动请求中遇到这三种更新：</p><details class="quotation"><summary>核对原文 · Memory creation as a tool call</summary><blockquote lang="en"><p>We implemented memory creation as a tool that agents can invoke when they discover something that’s likely to have actionable implications for future tasks.</p><p>Consider this example: While reviewing a pull request from an experienced developer, Copilot code review discovers that API version tracking must stay synchronized across different parts of a codebase. It might encounter these three updates in the same pull request:</p></blockquote></details></section>
+<section class="section"><h3 id="section-9">交叉代理内存共享</h3><p>副驾驶代码审查在审查拉动请求时发现了一个伐木公约：“ 日志文件名应该遵循“ app- YYYYMMDD.log” 模式。 使用温斯顿来记录格式：时间戳、错误代码、用户ID。 ”</p><p>副驾驶编码代理后来被指派任务执行一个新的微服务，它查看和验证内存并自动应用相同的日志格式。</p><details class="quotation"><summary>核对原文 · Cross-agent memory sharing</summary><blockquote lang="en"><p>Copilot code review discovers a logging convention while reviewing a pull request: “Log file names should follow pattern ‘app-YYYYMMDD.log’. Use Winston for logging with format: timestamp, error code, user ID.”</p><p>Copilot coding agent is later assigned a task to implement a new microservice. It sees and verifies the memory and automatically applies the same logging format.</p></blockquote></details></section>
+<section class="section"><h3 id="section-10">衡量对开发者的影响</h3><p>我们的内存系统的最终测试是它在日常工作流中对真正的开发者的影响。我们运行了A/B测试前两位副驾驶代理，以部署内存，副驾驶代码审查和副驾驶编码代理，测量对关键用户度量标准的影响。</p><details class="quotation"><summary>核对原文 · Measuring impact on developers</summary><blockquote lang="en"><p>The ultimate test of our memory system was its impact on real developers in their everyday workflows. We ran A/B tests on the first two Copilot agents to deploy memory, Copilot code review and Copilot coding agent, measuring the impact on key user metrics.</p></blockquote></details></section>
+</section>
+<section><h2 id="section-11">原文图表</h2>
+<figure><img loading="lazy" src="../../originals/media/00f40a2e4f9b6637a2.jpg" alt="Copilot 记忆的创建、引用和核验"><figcaption><span>Copilot 记忆的创建、引用和核验</span><a href="https://blog.github.com/wp-content/uploads/2026/01/01_Memory_generation-Blog-1200x630_15-12-25_1.jpg">查看发布者原图</a></figcaption></figure>
+</section>
+<section class="section"><h2 id="section-12">结论与取舍</h2><p>创建、检索和验证各在不同阶段发生，过期或已被代码反驳的记忆可以失效。产品有数据边界和启用条件。</p></section>
+<section class="exercise"><h2 id="section-13">动手练习</h2><p>让一次重构改变记忆引用的文件位置，验证代理发现过时迹象后回查仓库，而后再决定是否继续使用。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

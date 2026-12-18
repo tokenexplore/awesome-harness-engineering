@@ -1,0 +1,18 @@
+{
+  "id": "owasp-llm01-2025-prompt-injection",
+  "source_id": "665",
+  "title": "LLM01:2025 Prompt Injection",
+  "indexed_title": "OWASP LLM01:2025 — Prompt Injection",
+  "source_url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+  "read_url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": "OWASPGenAIProject Editor",
+  "published": null,
+  "note": "05-permissions-and-oversight/owasp-llm01-2025-prompt-injection.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [],
+  "status": "archived",
+  "chars": 11218
+}

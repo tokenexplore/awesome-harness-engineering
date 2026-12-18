@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>通过 Codex Hooks 执行生命周期规则 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">循环、停止条件与任务规划</p><h1>通过 Codex Hooks 执行生命周期规则</h1><p lang="en" class="original-title">Hooks | ChatGPT Learn</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/hooks-codex/source.html" class="btn">阅读本地原文</a><a href="https://developers.openai.com/codex/hooks">打开发布者原文</a><a href="https://learn.chatgpt.com/docs/hooks">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">挂钩是运行时事件和处理逻辑的绑定</a></li><li><a href="#section-3">知道何时能注入反馈或拦住动作</a></li><li><a href="#section-4">把超时、信任与输出视为功能的一部分</a></li><li><a href="#section-5">异常不能当成明确拒绝</a></li><li><a href="#section-6">把使用表面也加入回归条件</a></li><li><a href="#section-7">原文细读</a></li><li><a href="#section-8">有云彩的钩子</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>配置用事件与 matcher 选择脚本或已连接的 MCP 工具。文档分别说明挂钩的输入输出、项目配置是否受信，以及已有会话和客户端的支持范围。</p></div>
+<section class="section"><h2 id="section-2">挂钩是运行时事件和处理逻辑的绑定</h2><p>配置按事件选择 handler，可进一步通过 matcher 判断工具或输入。项目、本机和管理员配置有各自的匹配范围，同一环境里的信任决定 Hooks 是否能运行。命令与 MCP handler 的执行、输出和权限行为有差别。选择前先确认文档支持的运行时与事件。</p>
+</section>
+<section class="section"><h2 id="section-3">知道何时能注入反馈或拦住动作</h2><p>SessionStart 可把必要规则送入新会话。PreToolUse 等执行前事件适合校验将执行的动作；PostToolUse 更适合观察结果及提供验证反馈。停止、权限请求等节点有专用字段。拒绝的语义随事件而定，记录用途的后台任务也可能延后完成。给 Hook 补一个能复跑的输入与期望输出。</p>
+</section>
+<section class="section"><h2 id="section-4">把超时、信任与输出视为功能的一部分</h2><p>尝试用一次只读操作演练允许、明确拒绝、异常返回和超时。不依赖 Hook 日志证明底层被挡住，检查实际调用是否发生。大型输出要避免占满上下文。共享配置旁记录生效版本、触发时机及关闭方式，团队升级 Codex 后能快速发现行为差异。</p>
+</section>
+<section class="section"><h2 id="section-5">异常不能当成明确拒绝</h2><p>文档区分处理程序成功返回拦截决定，与遇到超时、错误或无效响应。某些前置事件的异常不会保证阻止操作。对重要访问要求另外靠执行层强制政策，并分别验收显式拒绝、故意异常以及不命中 matcher。用管理配置或组织可控设置保护必须执行的规则，防止项目目录更改引发不确定行为。</p>
+</section>
+<section class="section"><h2 id="section-6">把使用表面也加入回归条件</h2><p>本地、托管以及工具类型能支持的事件与 handler 并不总一致。文档对本地命令与云端 Global MCP Hooks 做了区别，也说明某些事件的时间上限。升级或迁移前列明每条 Hook 配置来源、触发的客户端、是否可阻断动作，以及日志在哪里。再从命令、MCP 工具和跨轮事件各取一条进行验证。</p>
+</section>
+<section class="evidence"><h2 id="section-7">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
+<section class="section"><h3 id="section-8">有云彩的钩子</h3><p>在启用有管理政策和远程钩子的工作空间中，具有本地计算机访问和点的Work Cloud可以在支持的任务和工具事件时调用 MCP 服务。这些调用使用 mcp_tool 处理器，您在代理安全中配置了工作空间管理员。没有本地计算机访问和个人账户的工作云不使用这些企业钩子。</p><p>Cloud 管弦乐只支持 Global MCP 钩子，即使一个工具运行在连接的计算机上。 它不支持命令、 即时或代理处理器、 来自本地配置的钩子、 插件、 或本地目录、 环境范围钩子，或Session End MCP 勾子。 当管弦乐和执行都是局部时，本地仅限 Work 和 Codex 线程继续支持它们现有的钩子。</p><details class="quotation"><summary>核对原文 · Hooks with cloud orchestration</summary><blockquote lang="en"><p>In workspaces with managed policy and remote hooks enabled, Work Cloud with local computer access and dots can call an MCP service at supported task and tool events. These calls use the mcp_tool handlers your workspace admin configures in Agent Security. Work Cloud without local computer access and personal accounts do not use these enterprise hooks.</p><p>Cloud orchestration supports only Global MCP hooks, even when a tool runs on a connected computer. It does not support command, prompt, or agent handlers, hooks from local configuration, plugins, or local directories, environment-scoped hooks, or SessionEnd MCP hooks. Local-only Work and Codex threads continue to support their existing hooks when both orchestration and execution are local.</p></blockquote></details></section>
+</section>
+<section class="section"><h2 id="section-9">结论与取舍</h2><p>在进入上下文、工具运行前后及停止时挂接逻辑，可以注入规则、收集结果或应用政策。受支持的动作与事件类型有关。</p></section>
+<section class="exercise"><h2 id="section-10">动手练习</h2><p>给挂钩准备允许、拒绝和超时三个测试。清楚区分能够拦截动作的规则与仅记录执行的挂钩。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

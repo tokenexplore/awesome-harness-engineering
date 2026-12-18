@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Microsoft Agent Framework at BUILD 2026: Agent Harness, Hosted Agents, CodeAct, and more | Microsoft Agent Framework · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/09-reference-implementations/microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Microsoft Agent Framework at BUILD 2026: Agent Harness, Hosted Agents, CodeAct, and more | Microsoft Agent Framework</h1><dl class="meta"><div><dt>作者</dt><dd>Shawn Henry</dd></div><div><dt>发布</dt><dd>2026-06-03</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/09-reference-implementations/microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more.html" class="btn">返回中文详读</a><a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-at-build-2026-announce/">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<div>
+<div>
+<div>
+</div>
+<!-- alert-banner-starts -->
+<!-- alert-banner-ends -->
+</div>
+<div> <!-- page container -->
+<div><!-- container-sidebar-left-post - top heading -->
+<div></div>
+<div>
+<div>
+<div>
+<span>June 3rd, 2026</span>
+</div>
+<div id="reactionsMini">
+<span></span><span>0 reactions</span> </div>
+</div>
+<h1>Microsoft Agent Framework at BUILD 2026: Agent Harness, Hosted Agents, CodeAct, and more</h1> <!-- .entry-header -->
+<div>
+<div>
+<div>
+<img alt="" loading="lazy" src="https://devblogs.microsoft.com/agent-framework/wp-content/uploads/sites/78/2024/10/ShawnHenry-96x96.jpg"/>
+</div>
+<div>
+<div>
+<a href="https://devblogs.microsoft.com/agent-framework/author/shawnhenry">Shawn Henry</a>
+</div>
+<div>Principal Group Product Manager</div> </div>
+</div>
+</div>
+</div>
+<div></div>
+</div><!-- container-sidebar-left-post - top heading -->
+<div id="single-wrapper">
+<article id="post-5473">
+<div>
+<h1>Microsoft Agent Framework at BUILD 2026: Agent Harness, Hosted Agents, CodeAct, and more</h1>
+<p><a href="https://devblogs.microsoft.com/agent-framework/wp-content/uploads/sites/78/2026/05/Screenshot-2026-05-30-222939.webp"><img alt="Screenshot 2026 05 30 222939 image" loading="lazy" src="../media/684665c5342418168c.webp"/></a></p>
+<p><a href="https://build.microsoft.com/">BUILD 2026</a> is underway, and the Microsoft Agent Framework team have a round-up of exciting announcements! Microsoft Agent Framework (MAF) is our open-source SDK and runtime for building AI agents and multi-agent workflows, with the same concepts and APIs across .NET and Python. It gives you a clean programming model – chat clients, tools, MCP integrations, context providers, middleware, and multi-step workflows – so you can focus on agent logic instead of plumbing. MAF reached <strong>1.0 GA on April 2, 2026</strong>, bringing the convergence of AutoGen and Semantic Kernel into a single, supported platform. Everything below builds on that 1.0 foundation.</p>
+<h2>What’s new</h2>
+<h3>Agent Harness: production patterns, built in</h3>
+<p>The <em>agent harness</em> is the layer where model reasoning meets real execution: shell and filesystem access, human-in-the-loop approval flows, and context management across long-running sessions. With MAF, these patterns are now first-class and consistently built in from the get-go. Agent harness extensions turn any chat client into a fully-featured Agent Harness using a single method.</p>
+<p>These building blocks ship in the harness:</p>
+<ul>
+<li><strong>Automatic context compaction:</strong> monitors token usage and compacts chat history mid-loop to prevent context window overflow during long tool-calling chains</li>
+<li><strong>Built-in default instructions and instruction merging:</strong> ships with opinionated system instructions for task breakdown, tool usage, and reasoning patterns</li>
+<li><strong>Instruction merging:</strong> harness instructions appear first, then your custom agent instructions</li>
+</ul>
+<p>Built-in Providers and tools:</p>
+<ul>
+<li><strong>FileMemoryProvider</strong>: session-scoped file-based memory so the agent can persist notes/learnings across turns; stored in <code>agent-file-memory/{session}/</code></li>
+<li><strong>FileAccessProvider: </strong>general file access so that the agent can access and change any files it needs to operate on</li>
+<li><strong>TodoProvider: </strong>lets the agent track work items (add, complete, remove, list) in session state for multi-step task management</li>
+<li><strong>AgentModeProvider:</strong> supports “plan” vs “execute” operating modes so the agent can separate planning from action</li>
+<li><strong>AgentSkillsProvider:</strong> skill discovery and execution from the file system, enabling modular capability injection</li>
+<li><strong>BackgroundAgentsProvider:</strong> delegate subtasks to child agents running in parallel for fan-out orchestration</li>
+<li><strong>Web search:</strong> hosted web search tool out of the box (disable with <code>DisableWebSearch</code>)</li>
+<li><strong>Shell execution</strong> (.NET only): run shell commands via a sandboxed <code>ShellExecutor</code></li>
+</ul>
+<p>Middleware and customization:</p>
+<ul>
+<li><strong>ToolApprovalAgent:</strong> “don’t ask again” approval rules for sensitive tool calls</li>
+<li><strong>OpenTelemetryAgent:</strong> automatic opent telemetry Semantic Conventions tracing</li>
+<li><strong>Pluggable storage backends:</strong> swap <code>FileMemoryStore</code> and <code>FileAccessStore</code> with any <code>AgentFileStore</code> implementation (file system, blob storage, etc.)<code></code></li>
+</ul>
+<div>
+<div></div>
+</div>
+<div>
+<div>
+<div>Example in .NET:</div>
+</div>
+</div>
+<pre><code>AIAgent agent =
+    chatClient.AsHarnessAgent(MaxContextWindowTokens, MaxOutputTokens, new HarnessAgentOptions
+    {
+        Name = "BlogWriterAgent",
+        Description = "A blog writing assistant that researches a topic, plans an outline, and drafts a blog post.",
+        FileMemoryStore = new FileSystemAgentFileStore(Path.Combine(AppContext.BaseDirectory, "artifacts")),
+        ChatOptions = new ChatOptions
+        {
+            Instructions = instructions,
+            Tools =
+            [
+                new WebBrowsingTool(),
+            ],
+        },
+    });
+
+// Run the interactive console session using the shared HarnessConsole helper.
+await HarnessConsole.RunAgentAsync(
+    agent,
+    userPrompt: "Enter a blog topic to get started.",
+    new HarnessConsoleOptions
+    {
+        Observers = [
+            new OpenAIResponsesWebSearchDisplayObserver(),
+            new OpenAIResponsesErrorObserver()
+        ]
+        CommandHandlers = HarnessConsoleOptions.BuildDefaultCommandHandlers(agent),
+    });
+</code></pre>
+<p>Example in python:</p>
+<pre><code># Create a harness agent with research-specific instructions.
+# All other features (todo, mode, compaction, skills, telemetry, web search) are
+# automatically configured with sensible defaults.
+agent = create_harness_agent(
+    client=client,
+    max_context_window_tokens=128_000,
+    max_output_tokens=16_384,
+    name="ResearchAgent",
+    description="A research assistant that plans and executes research tasks.",
+    agent_instructions=RESEARCH_INSTRUCTIONS,
+)</code></pre>
+<p><strong>Learn more:</strong> <a href="https://devblogs.microsoft.com/agent-framework/agent-harness-in-agent-framework/">Agent Harness in Agent Framework</a> · <a href="https://github.com/microsoft/agent-framework/tree/main/dotnet/samples/02-agents/Harness">Harness samples on GitHub</a></p>
+<h3>Foundry Hosted Agents: from local to production</h3>
+<p>Once your MAF agent runs locally, the next question is how to deploy, monitor, evaluate, and version it. <strong>Hosted Agents in Foundry Agent Service</strong> is the easiest way to give that agent a production home with your own code, packaged as a container and deployed onto Foundry-managed infrastructure, with built-in identity, automatic scaling, managed session state, observability, and versioning.</p>
+<p>What you get out of the box:</p>
+<ul>
+<li><strong>Scale to zero</strong>, pay nothing while the agent is idle; it scales back up on the next request.</li>
+<li><strong>Resume with filesystem intact</strong>, files, disk state, and session identity persist across scale-to-zero, so the agent restarts exactly where it left off.</li>
+<li><strong>Per-session isolation</strong>, every session gets its own VM-isolated sandbox with persistent state.</li>
+<li><strong>Built-in observability</strong>, MAF’s OpenTelemetry traces flow into Application Insights with zero extra wiring.</li>
+</ul>
+<p>Turning a local agent into a hosted agent takes only a few lines. In .NET:</p>
+<pre><code>using Microsoft.Agents.AI.Foundry.Hosting;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddFoundryResponses(agent);
+
+var app = builder.Build();
+app.MapFoundryResponses();
+
+app.Run();</code></pre>
+<p>And in Python:</p>
+<pre><code>server = ResponsesHostServer(agent)
+
+server.run()</code></pre>
+<p><strong>Learn more:</strong> <a href="https://devblogs.microsoft.com/agent-framework/from-local-to-production-deploy-your-microsoft-agent-framework-agent-with-foundry-hosted-agents/">From Local to Production with Foundry Hosted Agents</a> · <a href="https://github.com/microsoft/agent-framework/tree/main/dotnet/samples/04-hosting/FoundryHostedAgents">.NET samples</a> · <a href="https://github.com/microsoft/agent-framework/tree/main/python/samples/04-hosting/foundry-hosted-agents">Python samples</a></p>
+<h3>CodeAct: faster agents with fewer model turns</h3>
+<p>Many agents aren’t bottlenecked by model quality, they’re bottlenecked by orchestration overhead. When an agent chains together many small tool calls, each step is a separate model turn, driving up latency and token usage.</p>
+<p><strong>CodeAct</strong> collapses that loop. Instead of choosing a tool, waiting, and choosing the next one, the model writes a single short Python program that calls your tools via call_tool(…), runs it once in a sandbox, and returns a consolidated result. CodeAct ships in the new agent-framework-hyperlight (alpha) package, which runs the model-generated code in a fresh, locally isolated <a href="https://github.com/hyperlight-dev/hyperlight">Hyperlight</a> micro-VM per call, so strong isolation is essentially free at the granularity of a single tool call.</p>
+<p>Wiring it in is a one-line change to how your tools are registered:</p>
+<pre><code>from agent_framework import Agent, tool
+from agent_framework_hyperlight import HyperlightCodeActProvider
+
+@tool
+def get_weather(city: str) -&gt; dict[str, float | str]:
+    """Return the current weather for a city."""
+    return {"city": city, "temperature_c": 21.5, "conditions": "partly cloudy"}
+
+codeact = HyperlightCodeActProvider(
+    tools=[get_weather],
+    approval_mode="never_require",
+)
+
+agent = Agent(
+    client=client,
+    name="CodeActAgent",
+    instructions="You are a helpful assistant.",
+    context_providers=[codeact],
+)
+
+result = await agent.run(
+    "Get the weather for Seattle and Amsterdam and compare them."
+)</code></pre>
+<p>On a representative multi-step workload (computing order totals across many users, dozens of tool calls), the difference is significant:</p>
+<div class="table-wrap"><table>
+<tbody>
+<tr>
+<td>Wiring</td>
+<td>Time</td>
+<td>Tokens</td>
+</tr>
+<tr>
+<td>Traditional</td>
+<td>27.81s</td>
+<td>6,890</td>
+</tr>
+<tr>
+<td>CodeAct</td>
+<td>13.23s</td>
+<td>2,489</td>
+</tr>
+<tr>
+<td><strong>Improvement</strong></td>
+<td><strong>52.4%</strong></td>
+<td><strong>63.9%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Learn more:</strong> <a href="https://devblogs.microsoft.com/agent-framework/codeact-with-hyperlight/">CodeAct in Agent Framework</a> · <a href="https://github.com/microsoft/agent-framework/tree/main/python/packages/hyperlight">Hyperlight package</a> · <a href="https://github.com/microsoft/agent-framework/blob/main/python/packages/hyperlight/samples/codeact_benchmark.py">Benchmark sample</a></p>
+<h2>Also reaching 1.0</h2>
+<p>The features in Microsoft Agent Framework are graduating from preview to release:</p>
+<h3>GitHub Copilot SDK integration</h3>
+<p>MAF now supports building agents on the <a href="https://github.com/github/copilot-sdk">GitHub Copilot SDK</a> as a backend, bringing Copilot’s coding-oriented capabilities  (shell execution, file operations, URL fetching, and MCP server integration) into the standard MAF programming model.</p>
+<p>Python:</p>
+<pre><code>
+import asyncio
+from agent_framework.github import GitHubCopilotAgent
+
+async def basic_example():
+    agent = GitHubCopilotAgent(
+        default_options={"instructions": "You are a helpful assistant."},
+    )
+
+    async with agent:
+        result = await agent.run("What is Microsoft Agent Framework?")
+        print(result)</code></pre>
+<p>.NET:</p>
+<pre><code>using GitHub.Copilot.SDK;
+using Microsoft.Agents.AI;
+
+await using CopilotClient copilotClient = new();
+await copilotClient.StartAsync();
+
+AIAgent agent = copilotClient.AsAIAgent();
+
+Console.WriteLine(await agent.RunAsync("What is Microsoft Agent Framework?"));</code></pre>
+<p>The Copilot agent is a standard MAF agent, so it supports tools, instructions, streaming, sessions, MCP servers, and built-in OpenTelemetry observability.</p>
+<p><strong>Learn more:</strong> <a href="https://learn.microsoft.com/en-us/agent-framework/agents/providers/github-copilot">GitHub Copilot provider docs</a></p>
+<h3>Multi-agent orchestration: the Handoff pattern</h3>
+<p>Multi-agent systems often start as a router that forwards to a specialist, and sometimes break the first time an agent needs a follow-up question, more context from a peer, or realizes mid-turn that the request belongs elsewhere. <strong>Handoff orchestration</strong> is built for exactly that: you declare the agents and the directed edges between them, and the framework injects the handoff tools each agent uses to transfer control. Topology and guardrails stay with the developer; routing decisions stay with the agents.</p>
+<p>.NET</p>
+<pre><code>using Microsoft.Agents.AI;
+using Microsoft.Agents.AI.Workflows;
+
+AIAgent triage = chatClient.AsAIAgent(
+    instructions: "You receive a user request and route it to the right specialist.",
+    name: "Triage");
+
+AIAgent billing = chatClient.AsAIAgent(
+    instructions: "You handle billing questions.", name: "Billing");
+
+AIAgent tech = chatClient.AsAIAgent(
+    instructions: "You handle technical support questions.", name: "Tech");
+
+Workflow workflow = AgentWorkflowBuilder
+    .CreateHandoffBuilderWith(triage)
+    .WithHandoff(triage, billing)
+    .WithHandoff(triage, tech)
+    .Build();</code></pre>
+<p>The same graph in Python:</p>
+<pre><code>from agent_framework_orchestrations import HandoffBuilder
+
+workflow = (
+    HandoffBuilder(participants=[triage, billing, tech])
+    .with_start_agent(triage)
+    .add_handoff(triage, [billing, tech])
+    .build()
+)</code></pre>
+<p><strong>Learn more:</strong> <a href="https://devblogs.microsoft.com/agent-framework/a-tour-of-handoff-orchestration-pattern/">A Tour of the Handoff Orchestration Pattern</a></p>
+<h2>See us at BUILD</h2>
+<p>Come find the team at the <strong>Foundry booths and sessions</strong> at BUILD. Bring your agents and your questions!</p>
+<p>Can’t make it in person? Watch online. Sessions featuring Microsoft Agent Framework:</p>
+<ul>
+<li><strong>BRK243: </strong><a href="https://build.microsoft.com/en-US/sessions/BRK243?source=sessions"><strong>Claw and agent harness in Microsoft Foundry</strong></a></li>
+<li><strong>BRK 241: </strong><a href="https://build.microsoft.com/en-US/sessions/BRK241?source=sessions"><strong>From prototype to production: build and run agents at scale</strong></a></li>
+<li><strong>DEM361: </strong><a href="https://build.microsoft.com/en-US/sessions/DEM361?source=sessions"><strong>Understand and fix Agent Framework apps with observability and evals</strong></a></li>
+<li><strong>DEM333: </strong><a href="https://build.microsoft.com/en-US/sessions/DEM333?source=sessions"><strong>How Foundry integrates with open-source frameworks and tools</strong></a></li>
+<li><strong>DEM312: </strong><a href="https://build.microsoft.com/en-US/sessions/DEM312?source=sessions"><strong>Multi-agents in action with 3 AI agents, 3 frameworks, tools &amp; models</strong></a></li>
+<li><strong>BRK250: </strong><a href="https://build.microsoft.com/en-US/sessions/BRK250?source=sessions"><strong>Observe and control agents across any framework with open source tools</strong></a></li>
+</ul>
+<p>If you’ve enjoyed building with Agent Framework, give us a star on <a href="https://github.com/microsoft/agent-framework">GitHub</a> and share feedback in our <a href="https://github.com/microsoft/agent-framework/discussions">Discussions</a>. We can’t wait to see what you build. <a href="https://github.com/microsoft/agent-framework">Download the SDK on GitHub</a>, <a href="https://learn.microsoft.com/en-us/agent-framework/">read the documentation</a>, <a href="https://devblogs.microsoft.com/agent-framework/">visit the developer blog</a>, or <a href="https://discordapp.com/channels/1113626258182504448/1422947050441543861">join the Discord</a>.</p>
+<p> </p>
+</div><!-- .entry-content -->
+<!-- AI Disclaimer -->
+</article>
+<div>
+</div></div><!-- This is the end of main section three column -->
+<div>
+<div></div>
+<div>
+<div><div><h3>Category</h3><ul><li><a href="https://devblogs.microsoft.com/agent-framework/category/agent-framework/">Agent Framework</a></li></ul></div><div>
+<h3>Share</h3>
+<ul>
+<li>
+<a href="https://www.facebook.com/sharer/sharer.php?u=https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-at-build-2026-announce/">
+<span></span></a>
+</li>
+<li>
+<a href="https://twitter.com/intent/tweet?url=https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-at-build-2026-announce/&amp;text=Microsoft Agent Framework at BUILD 2026: Agent Harness, Hosted Agents, CodeAct, and more">
+<span></span></a>
+</li>
+<li>
+<a href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-at-build-2026-announce/"><span></span></a>
+</li>
+</ul>
+</div></div> <div><!-- Author section -->
+<h2>Author</h2>
+<div><div><div><div><img alt="Shawn Henry" loading="lazy" src="https://devblogs.microsoft.com/agent-framework/wp-content/uploads/sites/78/2024/10/ShawnHenry-96x96.jpg"/></div><div><div><a href="https://devblogs.microsoft.com/agent-framework/author/shawnhenry">Shawn Henry</a></div><div>Principal Group Product Manager</div></div></div><p>Principal Group Product Manager</p></div></div> </div>
+</div>
+<div></div>
+</div> <div><!-- start comments bottom full-width section -->
+<div></div><!-- Place holder for left sidebar -->
+<div><!-- start max-width bottom section -->
+<!-- Comments section -->
+<div id="comments">
+<div>
+<h2><span>0</span> comments</h2>
+<p>Discussion is closed.				</p>
+<div id="comment-reply-respond">
+</div>
+<ul>
+</ul><!-- .commentlist -->
+</div><!-- #comments .comments-area -->
+</div>
+<div>
+<div>
+<!-- Read Next Section -->
+<h2>Read next</h2>
+<div>
+<article>
+<div>
+<div>June 9, 2026</div>
+<h3><a href="https://devblogs.microsoft.com/agent-framework/icymi-inside-the-microsoft-agent-framework-how-we-designed-a-layered-sdk/">ICYMI: Inside the Microsoft Agent Framework: How we designed a layered SDK</a></h3>
+<div><div>
+<div>
+<img alt="" loading="lazy" src="https://devblogs.microsoft.com/agent-framework/wp-content/uploads/sites/78/2024/10/ShawnHenry-96x96.jpg"/>
+</div>
+<span>Shawn Henry</span>
+</div></div>
+</div>
+</article><article>
+<div>
+<div>June 22, 2026</div>
+<h3><a href="https://devblogs.microsoft.com/agent-framework/build-your-own-claw-and-agent-harness-with-microsoft-agent-framework/">Build your own claw and agent harness with Microsoft Agent Framework</a></h3>
+<div><div>
+<div>
+</div>
+<span>Wes Steyn</span>
+</div></div>
+</div>
+</article> </div>
+</div>
+</div>
+<!-- Stay Informed Section -->
+<div>
+<div id="subscribe_form">
+<h2 id="stayInformed">Stay informed</h2>
+<div>Get notified when new posts are published.</div>
+</div> <div>
+<div>Follow this blog</div>
+<ul>
+<li><a href="https://twitter.com/msdev" title="twitter"></a></li><li><a href="https://www.linkedin.com/showcase/microsoft-developers/" title="linkedin"><img alt="linkedin" loading="lazy" src="https://devblogs.microsoft.com/agent-framework/wp-content/themes/devblogs-evo/images/social-icons/linkedin.svg"/></a></li><li><a href="https://devblogs.microsoft.com/agent-framework/feed/" title="RSS Feed"></a></li> </ul>
+</div>
+</div>
+</div><!-- end max-width bottom section -->
+</div><!-- end comments bottom full-width section -->
+</div>
+<!-- Comment icon loader model / popup -->
+<div id="dev-cm-error-msg">
+<div>
+<div>
+<div>
+</div>
+</div>
+</div>
+</div>
+<!-- Comment icon cofirm model / popup -->
+<div id="mi-modal">
+<div>
+<div>
+<div>
+<div id="myModalLabel">Are you sure you wish to delete this
+          comment?</div>
+<!-- <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button> -->
+</div>
+<div>
+OK
+Cancel
+</div>
+</div>
+</div>
+</div>
+<!-- Code Header for Post detail pages and Code to append a click to copy button -->
+<!-- End -->
+</div><!-- end .wrapper -->
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

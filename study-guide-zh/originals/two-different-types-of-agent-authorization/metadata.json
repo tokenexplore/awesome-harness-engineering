@@ -1,0 +1,24 @@
+{
+  "id": "two-different-types-of-agent-authorization",
+  "source_id": "300",
+  "title": "Two different types of agent authorization",
+  "indexed_title": "Two Different Types of Agent Authorization",
+  "source_url": "https://blog.langchain.com/two-different-types-of-agent-authorization/",
+  "read_url": "https://www.langchain.com/blog/two-different-types-of-agent-authorization",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "05-permissions-and-oversight/two-different-types-of-agent-authorization.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cb92bfcc1b0764b5d20114_Fleet-agent-identity.png",
+      "alt": "使用代理或用户身份的方式",
+      "file": "680056b4984a121d07.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 5888
+}

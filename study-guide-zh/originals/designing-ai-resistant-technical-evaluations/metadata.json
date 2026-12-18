@@ -1,0 +1,24 @@
+{
+  "id": "designing-ai-resistant-technical-evaluations",
+  "source_id": "735",
+  "title": "Designing AI resistant technical evaluations",
+  "indexed_title": "Designing AI-Resistant Technical Evaluations",
+  "source_url": "https://www.anthropic.com/engineering/AI-resistant-technical-evaluations",
+  "read_url": "https://www.anthropic.com/research/AI-resistant-technical-evaluations",
+  "module": "06-verification-and-evals",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-01-21",
+  "note": "06-verification-and-evals/designing-ai-resistant-technical-evaluations.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://assets.claude.com/006a27c5a2d3f669b50879fc66409fe15a8cfd3a.png?w=2560&q=70&fm=webp&fit=max",
+      "alt": "技术评估的结果原图",
+      "file": "11de7198f4b76e2a2e.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 17021
+}

@@ -1,0 +1,24 @@
+{
+  "id": "scaling-managed-agents-decoupling-the-brain-from-the-hands",
+  "source_id": "381",
+  "title": "Scaling Managed Agents with stable interfaces",
+  "indexed_title": "Scaling Managed Agents: Decoupling the Brain from the Hands",
+  "source_url": "https://www.anthropic.com/engineering/managed-agents",
+  "read_url": "https://www.anthropic.com/research/managed-agents",
+  "module": "10-production-and-operations",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-04-08",
+  "note": "10-production-and-operations/scaling-managed-agents-decoupling-the-brain-from-the-hands.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://assets.claude.com/7e932a72d45541a6a8a7585181f10efbf018d5c8.png?w=2560&q=70&fm=webp&fit=max",
+      "alt": "托管代理的运行架构",
+      "file": "5fc1e8c80b9d1f87cb.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 12794
+}

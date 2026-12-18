@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Graph API overview - Docs by LangChain · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/02-loop-and-planning/langgraph-low-level-concepts.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Graph API overview - Docs by LangChain</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/02-loop-and-planning/langgraph-low-level-concepts.html" class="btn">返回中文详读</a><a href="https://langchain-ai.github.io/langgraph/concepts/low_level/">打开发布者页面</a><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">当前发布页</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><div id="content-side-layout"><div id="table-of-contents-layout"><div id="table-of-contents"><div><div></div></div></div></div></div><div id="content-area"><div><div><h1 id="page-title">Graph API overview</h1><div id="page-context-menu"><div><span><span>Copy page</span><span>Copy page</span></span></div></div></div></div><div><p>Learn how LangGraph models agent workflows as graphs of shared state, nodes, and edges.</p></div><div><div><span><span>Copy page</span><span>Copy page</span></span></div></div><div><span>The Graph API defines agent workflows as a graph of <a href="#state">state</a>, <a href="#nodes">nodes</a>, and <a href="#edges">edges</a>. <a href="#send"><code>Send</code></a> and <a href="#command"><code>Command</code></a> control how the graph runs work: <code>Send</code> dynamically invokes nodes for fan-out, and <code>Command</code> updates state while routing to the next node (including resume after an interrupt). Use the Graph API when you want explicit shared state and a visual control flow.</span>
+<span>For step-by-step decisions while building, see the <a href="https://docs.langchain.com/oss/python/langgraph/use-graph-api">Build checklist for the Graph API</a>. For a guided walkthrough, see <a href="https://docs.langchain.com/oss/python/langgraph/thinking-in-graph-api">Thinking in the Graph API</a>.</span>
+<h2 id="graphs"><a href="#graphs"></a><span id="_R_59crmhld74t9_">Graphs</span></h2>
+<span>LangGraph models agent workflows as graphs built from three parts:</span>
+<ol>
+<li><a href="#state"><code>State</code></a>: A shared snapshot of the application. Usually a typed schema.</li>
+<li><a href="#nodes"><code>Nodes</code></a>: Functions that read state, do work, and return updates.</li>
+<li><a href="#edges"><code>Edges</code></a>: Fixed or conditional transitions that determine the next node.</li>
+</ol>
+<span>Compose nodes and edges to build sequences, branches, and loops. Nodes and edges are ordinary functions. They can call an LLM or run other code.</span>
+<span>In short: nodes do the work; edges decide what runs next.</span>
+<h3 id="super-steps"><a href="#super-steps"></a><span id="_R_f9crmhld74t9_">Super-steps</span></h3>
+<span>LangGraph runs graphs with <a href="https://en.wikipedia.org/wiki/Message_passing">message passing</a>, in the style of Google’s <a href="https://research.google/pubs/pregel-a-system-for-large-scale-graph-processing/">Pregel</a> system. Execution advances in discrete <strong>super-steps</strong>:</span>
+<ul>
+<li>Nodes that run in parallel share one super-step.</li>
+<li>Nodes that run in sequence use separate super-steps.</li>
+<li>A node becomes active when it receives input on an incoming edge.</li>
+<li>After a super-step, nodes with no pending messages become inactive.</li>
+<li>The run ends when every node is inactive and no messages remain in transit.</li>
+</ul>
+<h3 id="stategraph"><a href="#stategraph"></a><span id="_R_l9crmhld74t9_">StateGraph</span></h3>
+<span><a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph"><code>StateGraph</code></a> is the main graph builder. Parameterize it with your state schema.</span>
+<h3 id="compiling-your-graph"><a href="#compiling-your-graph"></a><span id="_R_p9crmhld74t9_">Compiling your graph</span></h3>
+<span>Build a graph by defining <a href="#state">state</a>, adding <a href="#nodes">nodes</a> and <a href="#edges">edges</a>, then compiling. Compilation checks the graph structure. It is also where you attach runtime options such as <a href="https://docs.langchain.com/oss/python/langgraph/persistence">checkpointers</a> and breakpoints.</span>
+<span>Compilation checks that the graph has an entry point from <code>START</code> and that every edge starts and ends at a node that exists. It does not flag a node that no edge reaches, because a node can also be invoked at runtime with <a href="#send"><code>Send</code></a>. Such a node compiles without a warning and runs only when something sends to it.</span>
+<span>You must compile the graph before you invoke or stream it. This is the smallest end-to-end example:</span>
+<div><div><div id="base-ui-_R_3sh19crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>from</span><span> typing_extensions </span><span>import</span><span> TypedDict</span></span>
+<span></span>
+<span><span>from</span><span> langgraph</span><span>.</span><span>graph </span><span>import</span><span> END</span><span>,</span><span> START</span><span>,</span><span> StateGraph</span></span>
+<span></span>
+<span></span>
+<span><span>class</span><span> State</span><span>(</span><span>TypedDict</span><span>):</span></span>
+<span><span>    text</span><span>:</span><span> str</span></span>
+<span></span>
+<span></span>
+<span><span>def</span><span> node_a</span><span>(</span><span>state</span><span>:</span><span> State</span><span>):</span></span>
+<span><span>    return</span><span> {</span><span>"text"</span><span>:</span><span> state</span><span>[</span><span>"</span><span>text</span><span>"</span><span>]</span><span> +</span><span> "a"</span><span>}</span></span>
+<span></span>
+<span></span>
+<span><span>graph </span><span>=</span><span> (</span></span>
+<span><span>    StateGraph</span><span>(</span><span>State</span><span>)</span></span>
+<span><span>    .</span><span>add_node</span><span>(</span><span>"node_a"</span><span>,</span><span> node_a</span><span>)</span></span>
+<span><span>    .</span><span>add_edge</span><span>(</span><span>START</span><span>,</span><span> "node_a"</span><span>)</span></span>
+<span><span>    .</span><span>add_edge</span><span>(</span><span>"node_a"</span><span>,</span><span> END</span><span>)</span></span>
+<span><span>    .</span><span>compile</span><span>()</span></span>
+<span><span>)</span></span>
+<span></span>
+<span><span>graph</span><span>.</span><span>invoke</span><span>({</span><span>"text"</span><span>:</span><span> ""</span><span>})</span></span>
+<span><span># {'text': 'a'}</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<h2 id="state"><a href="#state"></a><span id="_R_139crmhld74t9_">State</span></h2>
+<span>State is the shared data that nodes read and update. LangGraph stores that data in <strong>channels</strong>: named slots in the state schema (the keys of your state object). Each channel holds a value and defines how updates merge into it. Most channels use last-write-wins. Channels with a <a href="#reducers">reducer</a> combine values instead, for example by appending to a list.</span>
+<span>State has two parts:</span>
+<ul>
+<li>A <a href="#schema">schema</a> that declares the channels in the graph</li>
+<li>Optional <a href="#reducers">reducers</a> that control how updates merge into each channel</li>
+</ul>
+<span>Nodes return partial updates. LangGraph applies those updates through each channel’s reducer.</span>
+<span>Define state with a <a href="https://docs.python.org/3/library/typing.html#typing.TypedDict"><code>TypedDict</code></a>, a <a href="https://docs.python.org/3/library/dataclasses.html"><code>dataclass</code></a> (for defaults), or a Pydantic <a href="https://docs.langchain.com/oss/python/langgraph/graph-api-state#use-pydantic-models-for-graph-state"><code>BaseModel</code></a> when you need validation. Prefer <code>TypedDict</code> or <code>dataclass</code> for performance.</span>
+<div><div></div><div><span><a href="https://docs.langchain.com/oss/python/langchain/agents"><code>create_agent</code></a> state schemas must be <code>TypedDict</code>. Pydantic models are not supported.</span></div></div>
+<h3 id="schema"><a href="#schema"></a><span id="_R_1h9crmhld74t9_">Schema</span></h3>
+<span>By default, the graph input and output schemas match the full state. You can narrow them when some keys are internal only. See <a href="https://docs.langchain.com/oss/python/langgraph/graph-api-state#define-input-and-output-schemas">Define input and output schemas</a>.</span>
+<h4 id="multiple-schemas"><a href="#multiple-schemas"></a><span id="_R_1l9crmhld74t9_">Multiple schemas</span></h4>
+<span>Most graphs share one state schema. Use multiple schemas when you need either of the following:</span>
+<ul>
+<li>Private channels that internal nodes share, but that are not part of graph input or output</li>
+<li>Explicit input and output schemas that are subsets of the full internal state</li>
+</ul>
+<span>A node can write to any channel in the graph state, including channels outside its declared input schema. Nodes can also introduce private channels when those schemas are defined. Input and output schemas constrain what <code>invoke</code> accepts and returns. They do not hide channels from <a href="https://docs.langchain.com/oss/python/langgraph/streaming">streaming</a> by default. See <a href="https://docs.langchain.com/oss/python/langgraph/graph-api-state#private-channels-and-streaming">Private channels and streaming</a>.</span>
+<span>For examples, see <a href="https://docs.langchain.com/oss/python/langgraph/graph-api-state#define-input-and-output-schemas">Define input and output schemas</a> and <a href="https://docs.langchain.com/oss/python/langgraph/graph-api-state#pass-private-state-between-nodes">Pass private state between nodes</a>.</span>
+<h3 id="reducers"><a href="#reducers"></a><span id="_R_1v9crmhld74t9_">Reducers</span></h3>
+<span>Reducers control how node updates merge into state. Each key has its own reducer. With no reducer, updates overwrite the previous value.</span>
+<h4 id="reducer-arguments"><a href="#reducer-arguments"></a><span id="_R_239crmhld74t9_">Reducer arguments</span></h4>
+<span>A reducer is a binary function:</span>
+<ul>
+<li><strong>Left</strong>: The current value in state for that key</li>
+<li><strong>Right</strong>: The update returned by a node for that key</li>
+</ul>
+<div><div><div id="base-ui-_R_3si99crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>new_value </span><span>=</span><span> reducer</span><span>(</span><span>left</span><span>=</span><span>current_state</span><span>[</span><span>key</span><span>],</span><span> right</span><span>=</span><span>node_update</span><span>[</span><span>key</span><span>])</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<span>Define a reducer and attach it to a state key with <code>Annotated</code>:</span>
+<div><div><div id="base-ui-_R_3sid9crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>from</span><span> typing </span><span>import</span><span> Annotated</span></span>
+<span></span>
+<span><span>from</span><span> typing_extensions </span><span>import</span><span> TypedDict</span></span>
+<span></span>
+<span></span>
+<span><span>def</span><span> append_strings</span><span>(</span><span>left</span><span>:</span><span> list</span><span>[</span><span>str</span><span>],</span><span> right</span><span>:</span><span> list</span><span>[</span><span>str</span><span>])</span><span> -&gt;</span><span> list</span><span>[</span><span>str</span><span>]:</span></span>
+<span><span>    """Combine the existing state value (left) with a node update (right)."""</span></span>
+<span><span>    return</span><span> left </span><span>+</span><span> right</span></span>
+<span></span>
+<span></span>
+<span><span>class</span><span> State</span><span>(</span><span>TypedDict</span><span>):</span></span>
+<span><span>    tags</span><span>:</span><span> Annotated</span><span>[</span><span>list</span><span>[</span><span>str</span><span>],</span><span> append_strings</span><span>]</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<span>Calling the reducer with left and right shows how values combine:</span>
+<div><div><div id="base-ui-_R_3sih9crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>append_strings</span><span>(</span><span>left</span><span>=</span><span>[</span><span>"draft"</span><span>],</span><span> right</span><span>=</span><span>[</span><span>"review"</span><span>])</span><span>  # returns ["draft", "review"]</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<h4 id="default-reducer"><a href="#default-reducer"></a><span id="_R_2j9crmhld74t9_">Default reducer</span></h4>
+<span>The default reducer replaces the left value with the right. Nodes return partial updates, not the full state.</span>
+<span>For example, start with <code>{"foo": 1, "bar": ["hi"]}</code>. An update of <code>{"foo": 2}</code> yields <code>{"foo": 2, "bar": ["hi"]}</code>. A later <code>{"bar": ["bye"]}</code> yields <code>{"foo": 2, "bar": ["bye"]}</code>.</span>
+<h4 id="custom-reducers"><a href="#custom-reducers"></a><span id="_R_2p9crmhld74t9_">Custom reducers</span></h4>
+<span>Use a custom reducer to combine values, such as appending to a list.</span>
+<div><div><div id="base-ui-_R_3sit9crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>import</span><span> operator</span></span>
+<span><span>from</span><span> typing </span><span>import</span><span> Annotated</span></span>
+<span></span>
+<span><span>from</span><span> typing_extensions </span><span>import</span><span> TypedDict</span></span>
+<span></span>
+<span></span>
+<span><span>class</span><span> State</span><span>(</span><span>TypedDict</span><span>):</span></span>
+<span><span>    foo</span><span>:</span><span> int</span></span>
+<span><span>    bar</span><span>:</span><span> Annotated</span><span>[</span><span>list</span><span>[</span><span>str</span><span>],</span><span> operator</span><span>.</span><span>add</span><span>]</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<span>Here <code>foo</code> overwrites. <code>bar</code> appends with <code>operator.add</code>. From <code>{"foo": 1, "bar": ["hi"]}</code>, an update of <code>{"bar": ["bye"]}</code> becomes <code>{"foo": 1, "bar": ["hi", "bye"]}</code>.</span>
+<h4 id="overwrite"><a href="#overwrite"></a><span id="_R_319crmhld74t9_">Overwrite</span></h4>
+<span>To bypass a merging reducer and replace a value (including clearing it), use <a href="https://reference.langchain.com/python/langgraph/types/"><code>Overwrite</code></a>. See <a href="https://docs.langchain.com/oss/python/langgraph/graph-api-state#bypass-reducers-with-overwrite">Bypass reducers with Overwrite</a>.</span>
+<h4 id="resetting-a-reducer-field"><a href="#resetting-a-reducer-field"></a><span id="_R_359crmhld74t9_">Resetting a reducer field</span></h4>
+<span>With a merging reducer, returning an empty value keeps prior data. That matters for error buffers or retry counters that must clear between attempts. See <a href="https://docs.langchain.com/oss/python/langgraph/graph-api-state#resetting-a-reducer-field">Resetting a reducer field</a> and <a href="https://docs.langchain.com/oss/python/langgraph/graph-api-state#bypass-reducers-with-overwrite">Bypass reducers with Overwrite</a>.</span>
+<h3 id="working-with-messages-in-graph-state"><a href="#working-with-messages-in-graph-state"></a><span id="_R_399crmhld74t9_">Working with messages in graph state</span></h3>
+<h4 id="why-use-messages"><a href="#why-use-messages"></a><span id="_R_3b9crmhld74t9_">Why use messages?</span></h4>
+<span>Chat models take a list of messages as input. LangChain’s <a href="https://docs.langchain.com/oss/python/langchain/models">chat model interface</a> accepts message objects such as <a href="https://reference.langchain.com/python/langchain-core/messages/human/HumanMessage"><code>HumanMessage</code></a> and <a href="https://reference.langchain.com/python/langchain-core/messages/ai/AIMessage"><code>AIMessage</code></a>. See the <a href="https://docs.langchain.com/oss/python/langchain/messages">Messages conceptual guide</a>.</span>
+<h4 id="using-messages-in-your-graph"><a href="#using-messages-in-your-graph"></a><span id="_R_3f9crmhld74t9_">Using messages in your graph</span></h4>
+<span>Store conversation history as a list of messages in state, with a reducer that appends new messages and updates existing ones by ID.</span>
+<span>Use <a href="https://reference.langchain.com/python/langgraph/graph/message/add_messages"><code>add_messages</code></a> on a <code>messages</code> key. Plain <code>operator.add</code> only appends, so it cannot update an existing message in place during human-in-the-loop edits.</span>
+<div><div><div id="base-ui-_R_3sjl9crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>from</span><span> typing </span><span>import</span><span> Annotated</span></span>
+<span></span>
+<span><span>from</span><span> langchain</span><span>.</span><span>messages </span><span>import</span><span> AnyMessage</span></span>
+<span><span>from</span><span> langgraph</span><span>.</span><span>graph</span><span>.</span><span>message </span><span>import</span><span> add_messages</span></span>
+<span><span>from</span><span> typing_extensions </span><span>import</span><span> TypedDict</span></span>
+<span></span>
+<span></span>
+<span><span>class</span><span> GraphState</span><span>(</span><span>TypedDict</span><span>):</span></span>
+<span><span>    messages</span><span>:</span><span> Annotated</span><span>[</span><span>list</span><span>[</span><span>AnyMessage</span><span>],</span><span> add_messages</span><span>]</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<h4 id="serialization"><a href="#serialization"></a><span id="_R_3n9crmhld74t9_">Serialization</span></h4>
+<span>Message reducers also deserialize common wire formats into LangChain message objects.</span>
+<div><div><div id="base-ui-_R_3sjr9crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span># Supported</span></span>
+<span><span>{</span><span>"messages"</span><span>:</span><span> [</span><span>HumanMessage</span><span>(</span><span>content</span><span>=</span><span>"message"</span><span>)]}</span></span>
+<span></span>
+<span><span># Also supported</span></span>
+<span><span>{</span><span>"messages"</span><span>:</span><span> [{</span><span>"type"</span><span>:</span><span> "human"</span><span>,</span><span> "content"</span><span>:</span><span> "message"</span><span>}]}</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<span>Access attributes with dot notation, for example <code>state["messages"][-1].content</code>. See <a href="https://docs.langchain.com/oss/python/langchain/messages#serialization">LangChain serialization</a>.</span>
+<h4 id="messagesstate"><a href="#messagesstate"></a><span id="_R_3v9crmhld74t9_">MessagesState</span></h4>
+<span><code>MessagesState</code> is a prebuilt state with a single <code>messages</code> key that uses <a href="https://reference.langchain.com/python/langgraph/graph/message/add_messages"><code>add_messages</code></a>. Subclass it to add fields:</span>
+<div><div><div id="base-ui-_R_3sk39crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>from</span><span> langgraph</span><span>.</span><span>graph </span><span>import</span><span> MessagesState</span></span>
+<span></span>
+<span></span>
+<span><span>class</span><span> State</span><span>(</span><span>MessagesState</span><span>):</span></span>
+<span><span>    documents</span><span>:</span><span> list</span><span>[</span><span>str</span><span>]</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<h2 id="nodes"><a href="#nodes"></a><span id="_R_459crmhld74t9_">Nodes</span></h2>
+<span>Nodes are sync or async functions that implement a step of the graph.</span>
+<span>A node can accept:</span>
+<ol>
+<li><code>state</code>: The graph <a href="#state">state</a></li>
+<li><code>config</code>: A <a href="https://reference.langchain.com/python/langchain-core/runnables/config/RunnableConfig"><code>RunnableConfig</code></a> with values such as <code>thread_id</code> and <code>tags</code></li>
+<li><code>runtime</code>: A <code>Runtime</code> object with <a href="#runtime-context">runtime context</a>, <code>store</code>, <code>stream_writer</code>, <code>execution_info</code>, and related helpers</li>
+</ol>
+<span>Add nodes with <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node"><code>add_node</code></a>:</span>
+<div><div><div id="base-ui-_R_3skf9crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>from</span><span> dataclasses </span><span>import</span><span> dataclass</span></span>
+<span></span>
+<span><span>from</span><span> langgraph</span><span>.</span><span>graph </span><span>import</span><span> StateGraph</span></span>
+<span><span>from</span><span> langgraph</span><span>.</span><span>runtime </span><span>import</span><span> Runtime</span></span>
+<span><span>from</span><span> typing_extensions </span><span>import</span><span> TypedDict</span></span>
+<span></span>
+<span></span>
+<span><span>class</span><span> State</span><span>(</span><span>TypedDict</span><span>):</span></span>
+<span><span>    input</span><span>:</span><span> str</span></span>
+<span><span>    results</span><span>:</span><span> str</span></span>
+<span></span>
+<span></span>
+<span><span>@dataclass</span></span>
+<span><span>class</span><span> Context</span><span>:</span></span>
+<span><span>    user_id</span><span>:</span><span> str</span></span>
+<span></span>
+<span></span>
+<span><span>builder </span><span>=</span><span> StateGraph</span><span>(</span><span>State</span><span>)</span></span>
+<span></span>
+<span></span>
+<span><span>def</span><span> plain_node</span><span>(</span><span>state</span><span>:</span><span> State</span><span>):</span></span>
+<span><span>    return</span><span> state</span></span>
+<span></span>
+<span></span>
+<span><span>def</span><span> node_with_runtime</span><span>(</span><span>state</span><span>:</span><span> State</span><span>,</span><span> runtime</span><span>:</span><span> Runtime</span><span>[</span><span>Context</span><span>]):</span></span>
+<span><span>    return</span><span> {</span><span>"results"</span><span>:</span><span> f</span><span>"Hello, </span><span>{</span><span>state</span><span>[</span><span>'</span><span>input</span><span>'</span><span>]</span><span>}</span><span>!"</span><span>}</span></span>
+<span></span>
+<span></span>
+<span><span>builder</span><span>.</span><span>add_node</span><span>(</span><span>"plain_node"</span><span>,</span><span> plain_node</span><span>)</span></span>
+<span><span>builder</span><span>.</span><span>add_node</span><span>(</span><span>"node_with_runtime"</span><span>,</span><span> node_with_runtime</span><span>)</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<span>Behind the scenes, LangGraph wraps functions as <a href="https://reference.langchain.com/python/langchain-core/runnables/base/RunnableLambda"><code>RunnableLambda</code></a> so they gain batching, async support, and <a href="https://docs.langchain.com/langsmith/observability">tracing</a>.</span>
+<span>If you omit a node name, LangGraph uses the function name.</span>
+<div><div><div id="base-ui-_R_3skl9crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>builder</span><span>.</span><span>add_node</span><span>(</span><span>my_node</span><span>)</span></span>
+<span><span># Reference the node as "my_node" in edges</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<h3 id="re-execution-and-idempotency"><a href="#re-execution-and-idempotency"></a><span id="_R_4n9crmhld74t9_">Re-execution and idempotency</span></h3>
+<span>With a <a href="https://docs.langchain.com/oss/python/langgraph/persistence">checkpointer</a>, LangGraph saves checkpoints at <a href="#super-steps">super-step</a> boundaries, not mid-function inside a node. After an <a href="https://docs.langchain.com/oss/python/langgraph/interrupts">interrupt</a> or <a href="https://docs.langchain.com/oss/python/langgraph/fault-tolerance#retries">retry</a>, the affected node runs again from the start of its function. Side effects before the pause run again.</span>
+<span>Design node logic so re-execution is safe. Prefer idempotency keys, upserts, or read-before-write checks. For durable keys and external side effects under retries, see <a href="https://docs.langchain.com/oss/python/langgraph/fault-tolerance#retry-boundaries-and-idempotency">Retry boundaries and idempotency</a>. For effects around <code>interrupt()</code>, see <a href="https://docs.langchain.com/oss/python/langgraph/interrupts#side-effects-called-before-interrupt-must-be-idempotent">Side effects called before <code>interrupt</code> must be idempotent</a>.</span>
+<span>You can add or remove nodes and edges without breaking resume for existing threads. Resumed runs use saved state and the graph you compile now.</span>
+<span>If a node calls <a href="https://docs.langchain.com/oss/python/langgraph/functional-api#task">tasks</a> or <a href="https://reference.langchain.com/python/langgraph/types/interrupt"><code>interrupt</code></a>, stricter <a href="https://docs.langchain.com/oss/python/langgraph/functional-api#determinism">determinism</a> rules apply on resume. Completed task results are restored from the checkpointer. Changing task or interrupt order before the resume point can mismatch cached values. See <a href="https://docs.langchain.com/oss/python/langgraph/functional-api#idempotency">Idempotency</a>.</span>
+<h3 id="choose-the-unit-of-work"><a href="#choose-the-unit-of-work"></a><span id="_R_519crmhld74t9_">Choose the unit of work</span></h3>
+<span>A <a href="#nodes">node</a> is a checkpoint and retry boundary. It is also where the graph can take a different path. Deterministic work such as parsing, retrieval, or a fixed tool chain does not need its own node unless you want that boundary.</span>
+<span>Ask whether the step decides what happens next, or executes something already decided. Then pick the primitive that matches the recovery behavior you need:</span>
+<!-- --><div><div><div><div><div class="table-wrap"><table><thead><tr><th>Primitive</th><th>Own checkpoint</th><th>On resume or retry</th><th>Choose when</th></tr></thead><tbody><tr><td>Plain function inside a node</td><td>No. It runs inside the node’s <a href="#super-steps">super-step</a>.</td><td>Re-runs whenever the node re-runs.</td><td>No routing fork after the step, and repeating it with the rest of the node is acceptable.</td></tr><tr><td><a href="https://docs.langchain.com/oss/python/langgraph/functional-api#task">Task</a></td><td>No new graph checkpoint. The result is stored with the running entrypoint or parent checkpoint.</td><td>The enclosing entrypoint or node replays from the start. Completed tasks return stored results.</td><td>The step has a side effect or is expensive, and must not repeat on resume.</td></tr><tr><td><a href="https://docs.langchain.com/oss/python/langgraph/use-subgraphs">Subgraph</a></td><td>Yes for stateful modes: nodes checkpoint under a namespace of the parent thread. Compile with <code>checkpointer=False</code> for no subgraph checkpoints.</td><td>Stateful modes resume inside the subgraph at the interrupted or failed node.</td><td>The unit has its own routing or state schema, or more than one parent graph reuses it.</td></tr><tr><td>Graph node</td><td>Yes. A checkpoint follows the <a href="#super-steps">super-step</a> it runs in.</td><td>Resume starts at that node. Earlier nodes do not re-run.</td><td>A routing fork is possible after the step, or you need an interrupt, resume, or <a href="https://docs.langchain.com/oss/python/langgraph/use-time-travel">time travel</a> boundary.</td></tr></tbody></table></div></div></div></div></div>
+<span>For side effects under retries, see <a href="https://docs.langchain.com/oss/python/langgraph/fault-tolerance#retry-boundaries-and-idempotency">Retry boundaries and idempotency</a>. For task retries and timeouts, see <a href="https://docs.langchain.com/oss/python/langgraph/fault-tolerance">Fault tolerance</a>.</span>
+<h3 id="using-tasks-in-nodes"><a href="#using-tasks-in-nodes"></a><span id="_R_5b9crmhld74t9_">Using tasks in nodes</span></h3>
+<span>When one node runs several operations that should checkpoint independently, wrap each operation in a <a href="https://docs.langchain.com/oss/python/langgraph/functional-api#task">task</a> instead of splitting the work across nodes. With a checkpointer, completed task results are saved, so a resumed thread can skip finished work inside the node. For patterns and examples, see <a href="https://docs.langchain.com/oss/python/langgraph/functional-api#task">Tasks</a> and <a href="https://docs.langchain.com/oss/python/langgraph/functional-api#common-pitfalls">Common pitfalls</a>.</span>
+<h3 id="start-node"><a href="#start-node"></a><span id="_R_5f9crmhld74t9_"><code>START</code> node</span></h3>
+<span><a href="https://reference.langchain.com/python/langgraph/constants/START"><code>START</code></a> is the virtual entry that delivers user input into the graph. Use it to mark which nodes run first.</span>
+<div><div><div id="base-ui-_R_3slj9crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>from</span><span> langgraph</span><span>.</span><span>graph </span><span>import</span><span> START</span></span>
+<span></span>
+<span><span>graph</span><span>.</span><span>add_edge</span><span>(</span><span>START</span><span>,</span><span> "node_a"</span><span>)</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<h3 id="end-node"><a href="#end-node"></a><span id="_R_5l9crmhld74t9_"><code>END</code> node</span></h3>
+<span><code>END</code> marks a terminal edge. Use it when a path should stop.</span>
+<div><div><div id="base-ui-_R_3slp9crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>from</span><span> langgraph</span><span>.</span><span>graph </span><span>import</span><span> END</span></span>
+<span></span>
+<span><span>graph</span><span>.</span><span>add_edge</span><span>(</span><span>"node_a"</span><span>,</span><span> END</span><span>)</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<h3 id="node-caching"><a href="#node-caching"></a><span id="_R_5r9crmhld74t9_">Node caching</span></h3>
+<span>LangGraph can cache node (and task) results by input. Pass a cache when you compile the graph, and attach a <a href="https://reference.langchain.com/python/langgraph/types/CachePolicy"><code>CachePolicy</code></a> on the node.</span>
+<span>For options, end-to-end examples, and graph-wide defaults, see <a href="https://docs.langchain.com/oss/python/langgraph/graph-api-nodes#add-node-caching">Add node caching</a>.</span>
+<h2 id="edges"><a href="#edges"></a><span id="_R_619crmhld74t9_">Edges</span></h2>
+<span>Edges decide where control goes next:</span>
+<ul>
+<li><strong>Normal edges</strong>: Always go from one node to the next</li>
+<li><strong>Conditional edges</strong>: Call a function to determine the next node(s)</li>
+<li><strong>Entry point</strong>: First node after user input (<code>START</code> → node)</li>
+<li><strong>Conditional entry point</strong>: Route from <code>START</code> with a function</li>
+</ul>
+<span>A node can have multiple outgoing edges. Destinations on those edges run in parallel in the next super-step.</span>
+<div><div></div><div><span>For each node, use either static edges or dynamic routing (<a href="#conditional-edges">conditional edges</a> / <a href="https://reference.langchain.com/python/langgraph/types/Command"><code>Command</code></a>), not both. Mixing them can run both paths.</span></div></div>
+<h3 id="normal-edges"><a href="#normal-edges"></a><span id="_R_6b9crmhld74t9_">Normal edges</span></h3>
+<span>If you always want to go from node A to node B, use <a href="https://reference.langchain.com/python/langgraph/pregel/_draw/add_edge"><code>add_edge</code></a>:</span>
+<div><div><div id="base-ui-_R_3smf9crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>graph</span><span>.</span><span>add_edge</span><span>(</span><span>"node_a"</span><span>,</span><span> "node_b"</span><span>)</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<h3 id="conditional-edges"><a href="#conditional-edges"></a><span id="_R_6h9crmhld74t9_">Conditional edges</span></h3>
+<span>If you want to optionally route to one or more nodes (or terminate), use <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_conditional_edges"><code>add_conditional_edges</code></a>. Pass the source node and a routing function to call after that node runs:</span>
+<div><div><div id="base-ui-_R_3sml9crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>graph</span><span>.</span><span>add_conditional_edges</span><span>(</span><span>"node_a"</span><span>,</span><span> routing_function</span><span>)</span></span>
+<span><span># Or with an explicit map:</span></span>
+<span><span>graph</span><span>.</span><span>add_conditional_edges</span><span>(</span></span>
+<span><span>    "node_a"</span><span>,</span></span>
+<span><span>    routing_function</span><span>,</span></span>
+<span><span>    {</span><span>"path_a"</span><span>:</span><span> "node_b"</span><span>,</span><span> "path_b"</span><span>:</span><span> "node_c"</span><span>},</span></span>
+<span><span>)</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<span>The routing function receives the current graph state. By default, its return value is the name of the next node (or a list of names). Those nodes run in parallel in the next super-step. You can also pass a dictionary that maps the function’s output to node names.</span>
+<span>The routing function can return a node name, <code>END</code>, a list of names (fan-out), or <a href="https://reference.langchain.com/python/langgraph/types/Send"><code>Send</code></a> objects for map-reduce. See <a href="https://docs.langchain.com/oss/python/langgraph/graph-api-control-flow">Build sequences, branches, and loops</a>.</span>
+<div><div></div><div><span>Use <a href="https://reference.langchain.com/python/langgraph/types/Command"><code>Command</code></a> instead of conditional edges when you want to combine state updates and routing in a single function.</span></div></div>
+<h3 id="entry-point"><a href="#entry-point"></a><span id="_R_6t9crmhld74t9_">Entry point</span></h3>
+<span>The entry point is the first node (or nodes) that run when the graph starts. Add an edge from the virtual <a href="https://reference.langchain.com/python/langgraph/constants/START"><code>START</code></a> node to the first node to execute:</span>
+<div><div><div id="base-ui-_R_3sn19crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>graph</span><span>.</span><span>add_edge</span><span>(</span><span>START</span><span>,</span><span> "node_a"</span><span>)</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<h3 id="conditional-entry-point"><a href="#conditional-entry-point"></a><span id="_R_739crmhld74t9_">Conditional entry point</span></h3>
+<span>A conditional entry point lets you start at different nodes depending on custom logic. Use <a href="https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_conditional_edges"><code>add_conditional_edges</code></a> from <a href="https://reference.langchain.com/python/langgraph/constants/START"><code>START</code></a>:</span>
+<div><div><div id="base-ui-_R_3sn79crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>graph</span><span>.</span><span>add_conditional_edges</span><span>(</span><span>START</span><span>,</span><span> routing_function</span><span>)</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<span>You can optionally provide a dictionary that maps the routing function’s output to the next node name.</span>
+<h2 id="send"><a href="#send"></a><span id="_R_7b9crmhld74t9_"><code>Send</code></span></h2>
+<span>Use <a href="https://reference.langchain.com/python/langgraph/types/Send"><code>Send</code></a> when you need to run the same node once per item, each with its own input, and the number of items is only known at runtime. That shape is often called map-reduce or orchestrator-worker: one node produces a list, workers process each item in parallel, then a later node reads the combined results.</span>
+<span>Normal edges cannot do this. They choose which nodes run next, but every chosen node still receives the shared graph state, and the topology is fixed when you build the graph.</span>
+<span>Return one or more <code>Send</code> objects from a conditional edge. Each <code>Send</code> names a target node and passes a custom argument as that invocation’s input. LangGraph runs those invocations in parallel. When workers write to shared state keys, <a href="#reducers">reducers</a> merge their updates, for example by concatenating lists.</span>
+<span>The first argument to <code>Send</code> is the target node name. The second is the state (or partial state) for that invocation.</span>
+<div><div><div id="base-ui-_R_3snl9crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>from</span><span> langgraph</span><span>.</span><span>types </span><span>import</span><span> Send</span></span>
+<span></span>
+<span></span>
+<span><span>def</span><span> continue_to_jokes</span><span>(</span><span>state</span><span>:</span><span> OverallState</span><span>):</span></span>
+<span><span>    return</span><span> [</span><span>Send</span><span>(</span><span>"generate_joke"</span><span>,</span><span> {</span><span>"subject"</span><span>:</span><span> s</span><span>})</span><span> for</span><span> s </span><span>in</span><span> state</span><span>[</span><span>"</span><span>subjects</span><span>"</span><span>]]</span></span>
+<span></span>
+<span></span>
+<span><span>graph</span><span>.</span><span>add_conditional_edges</span><span>(</span><span>"node_a"</span><span>,</span><span> continue_to_jokes</span><span>)</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<span>For a full map-reduce example, see <a href="https://docs.langchain.com/oss/python/langgraph/graph-api-send-command#use-send-for-map-reduce">Use Send for map-reduce</a>.</span>
+<h2 id="command"><a href="#command"></a><span id="_R_7p9crmhld74t9_"><code>Command</code></span></h2>
+<span>Use <a href="https://reference.langchain.com/python/langgraph/types/Command"><code>Command</code></a> when a single step must both update state and choose what runs next. Normally those jobs are separate: a node returns state updates, and <a href="#edges">edges</a> (or <a href="#conditional-edges">conditional edges</a>) decide the next node. Return <code>Command</code> from a node when the next hop depends on work you just did in that same function.</span>
+<span><code>Command</code> also covers two other cases that plain returns and edges do not: resume a run after an <a href="https://docs.langchain.com/oss/python/langgraph/interrupts">interrupt</a>, and update or route from inside a <a href="#return-from-tools">tool</a>.</span>
+<span>For routing alone, prefer conditional edges. Reach for <code>Command</code> when you need the update and the route together (or one of the interrupt / tool cases above).</span>
+<span><code>Command</code> accepts:</span>
+<ul>
+<li><strong><code>update</code></strong>: State updates (like a normal node return)</li>
+<li><strong><code>goto</code></strong>: Next node(s) (like a conditional edge)</li>
+<li><strong><code>graph</code></strong>: Parent graph target when navigating from a <a href="https://docs.langchain.com/oss/python/langgraph/use-subgraphs">subgraph</a></li>
+<li><strong><code>resume</code></strong>: Value used to resume after an <a href="https://docs.langchain.com/oss/python/langgraph/interrupts">interrupt</a></li>
+</ul>
+<span>Use <code>Command</code> in three places:</span>
+<ul>
+<li><strong><a href="#return-from-nodes">Return from nodes</a></strong>: <code>update</code>, <code>goto</code>, and <code>graph</code></li>
+<li><strong><a href="#input-to-invoke-or-stream">Input to <code>invoke</code> or <code>stream</code></a></strong>: <code>resume</code> after an interrupt</li>
+<li><strong><a href="#return-from-tools">Return from tools</a></strong>: Updates and routing from inside a tool</li>
+</ul>
+<h3 id="return-from-nodes"><a href="#return-from-nodes"></a><span id="_R_899crmhld74t9_">Return from nodes</span></h3>
+<h4 id="update-and-goto"><a href="#update-and-goto"></a><span id="_R_8b9crmhld74t9_"><code>update</code> and <code>goto</code></span></h4>
+<span>Return <a href="https://reference.langchain.com/python/langgraph/types/Command"><code>Command</code></a> to update state and route in one step:</span>
+<div><div><div id="base-ui-_R_3sof9crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>def</span><span> my_node</span><span>(</span><span>state</span><span>:</span><span> CommandState</span><span>)</span><span> -&gt;</span><span> Command</span><span>[</span><span>Literal</span><span>[</span><span>"</span><span>my_other_node</span><span>"</span><span>]]:</span></span>
+<span><span>    return</span><span> Command</span><span>(</span></span>
+<span><span>        update</span><span>=</span><span>{</span><span>"foo"</span><span>:</span><span> "bar"</span><span>},</span></span>
+<span><span>        goto</span><span>=</span><span>"my_other_node"</span><span>,</span></span>
+<span><span>    )</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<span>Annotate the return type with the allowed destinations, for example <code>Command[Literal["my_other_node"]]</code>. That tells LangGraph which edges to render.</span>
+<span>Use <a href="https://reference.langchain.com/python/langgraph/types/Command"><code>Command</code></a> when you need both an update and a route. For routing alone, prefer <a href="#conditional-edges">conditional edges</a>.</span>
+<div><div></div><div><span><code>Command</code> adds dynamic edges. Static edges from the same node still run. Do not mix <code>Command</code> routing with <code>add_edge</code> from one node.</span></div></div>
+<span>See <a href="https://docs.langchain.com/oss/python/langgraph/graph-api-send-command#combine-control-flow-and-state-updates-with-command">Combine control flow and state updates with Command</a>.</span>
+<h4 id="graph"><a href="#graph"></a><span id="_R_8p9crmhld74t9_"><code>graph</code></span></h4>
+<span>From a <a href="https://docs.langchain.com/oss/python/langgraph/use-subgraphs">subgraph</a> node, navigate to a node in the parent graph with <code>Command.PARENT</code>:</span>
+<div><div><div id="base-ui-_R_3sot9crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>def</span><span> my_node</span><span>(</span><span>state</span><span>:</span><span> CommandState</span><span>)</span><span> -&gt;</span><span> Command</span><span>[</span><span>Literal</span><span>[</span><span>"</span><span>other_subgraph</span><span>"</span><span>]]:</span></span>
+<span><span>    return</span><span> Command</span><span>(</span></span>
+<span><span>        update</span><span>=</span><span>{</span><span>"foo"</span><span>:</span><span> "bar"</span><span>},</span></span>
+<span><span>        goto</span><span>=</span><span>"other_subgraph"</span><span>,</span><span>  # where `other_subgraph` is a node in the parent graph</span></span>
+<span><span>        graph</span><span>=</span><span>Command</span><span>.</span><span>PARENT</span><span>,</span></span>
+<span><span>    )</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<span>When you update a parent key that the subgraph also uses, define a <a href="#reducers">reducer</a> for that key in the parent. See <a href="https://docs.langchain.com/oss/python/langgraph/graph-api-send-command#navigate-to-a-node-in-a-parent-graph">Navigate to a node in a parent graph</a>.</span>
+<h3 id="input-to-invoke-or-stream"><a href="#input-to-invoke-or-stream"></a><span id="_R_919crmhld74t9_">Input to <code>invoke</code> or <code>stream</code></span></h3>
+<div><div></div><div><span><code>Command(resume=...)</code> is the only <code>Command</code> pattern meant as input to <code>invoke()</code> / <code>stream()</code> (optionally with <code>update=...</code> while resuming). Do not pass <code>Command(update=...)</code> alone to continue a conversation. Any <code>Command</code> as input resumes from the latest checkpoint, not from <code>START</code>, so a finished thread can look stuck. Pass a plain dict to start a new turn:</span><div><div><div id="base-ui-_R_1ud939crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span># Wrong: resumes from the latest checkpoint</span></span>
+<span><span>graph</span><span>.</span><span>invoke</span><span>(</span><span>Command</span><span>(</span><span>update</span><span>=</span><span>{</span></span>
+<span><span>    "messages"</span><span>:</span><span> [{</span><span>"role"</span><span>:</span><span> "user"</span><span>,</span><span> "content"</span><span>:</span><span> "follow up"</span><span>}]</span></span>
+<span><span>}),</span><span> config</span><span>)</span></span>
+<span></span>
+<span><span># Correct: plain dict restarts from START</span></span>
+<span><span>graph</span><span>.</span><span>invoke</span><span>({</span></span>
+<span><span>    "messages"</span><span>:</span><span> [{</span><span>"role"</span><span>:</span><span> "user"</span><span>,</span><span> "content"</span><span>:</span><span> "follow up"</span><span>}]</span></span>
+<span><span>},</span><span> config</span><span>)</span></span>
+</code></pre></div></div></div></div><div></div></div></div></div>
+<h4 id="resume"><a href="#resume"></a><span id="_R_959crmhld74t9_"><code>resume</code></span></h4>
+<span>Use <code>Command(resume=...)</code> after an <a href="https://docs.langchain.com/oss/python/langgraph/interrupts">interrupt</a>. The value becomes the return value of the paused <code>interrupt()</code> call:</span>
+<div><div><div id="base-ui-_R_3sp99crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>graph</span><span>.</span><span>invoke</span><span>(</span><span>Command</span><span>(</span><span>resume</span><span>=</span><span>"yes"</span><span>),</span><span> config</span><span>)</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<span>See <a href="https://docs.langchain.com/oss/python/langgraph/interrupts">Interrupts</a> for full patterns.</span>
+<h3 id="return-from-tools"><a href="#return-from-tools"></a><span id="_R_9d9crmhld74t9_">Return from tools</span></h3>
+<span>Return <a href="https://reference.langchain.com/python/langgraph/types/Command"><code>Command</code></a> from tools to update state and route after the tool finishes. <code>goto</code> from a tool adds a dynamic edge. Static edges on the calling node still run, so do not mix both.</span>
+<span>See <a href="https://docs.langchain.com/oss/python/langgraph/graph-api-send-command#use-inside-tools">Use inside tools</a>.</span>
+<h2 id="graph-migrations"><a href="#graph-migrations"></a><span id="_R_9j9crmhld74t9_">Graph migrations</span></h2>
+<span>You can change a graph’s nodes, edges, and state schema even when a <a href="https://docs.langchain.com/oss/python/langgraph/persistence">checkpointer</a> already stores thread state. What is safe depends on whether the thread has finished or is paused.</span>
+<span><strong>Topology (nodes and edges)</strong></span>
+<ul>
+<li>Finished threads (not interrupted): you can add, remove, or rename nodes and edges freely.</li>
+<li>Interrupted threads: you can change edges and add nodes. Do not rename or remove a node the thread is about to enter. On resume, LangGraph looks up that node by name, and a missing name fails the run.</li>
+</ul>
+<span><strong>State schema</strong></span>
+<ul>
+<li>Adding or removing keys is backwards and forwards compatible.</li>
+<li>Renaming a key drops the saved value for that key in existing threads.</li>
+<li>Incompatible type changes on an existing key (for example, narrowing or requiring a field that old checkpoints omit) can break older thread state.</li>
+</ul>
+<span>For logic changes that stay schema-compatible (for example, a new tool set), see <a href="https://docs.langchain.com/oss/python/langgraph/backward-compatibility#business-compatibility">Business compatibility</a>.</span>
+<h2 id="runtime-context"><a href="#runtime-context"></a><span id="_R_a19crmhld74t9_">Runtime context</span></h2>
+<span>Runtime context passes dependencies into nodes without putting them in graph state (for example, model name or a database handle).</span>
+<div><div><div id="base-ui-_R_3sq59crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>from</span><span> dataclasses </span><span>import</span><span> dataclass</span></span>
+<span></span>
+<span><span>from</span><span> langgraph</span><span>.</span><span>graph </span><span>import</span><span> END</span><span>,</span><span> START</span><span>,</span><span> StateGraph</span></span>
+<span><span>from</span><span> langgraph</span><span>.</span><span>runtime </span><span>import</span><span> Runtime</span></span>
+<span><span>from</span><span> typing_extensions </span><span>import</span><span> TypedDict</span></span>
+<span></span>
+<span></span>
+<span><span>class</span><span> State</span><span>(</span><span>TypedDict</span><span>):</span></span>
+<span><span>    input</span><span>:</span><span> str</span></span>
+<span><span>    output</span><span>:</span><span> str</span></span>
+<span></span>
+<span></span>
+<span><span>@dataclass</span></span>
+<span><span>class</span><span> ContextSchema</span><span>:</span></span>
+<span><span>    llm_provider</span><span>:</span><span> str</span><span> =</span><span> "openai"</span></span>
+<span></span>
+<span></span>
+<span><span>def</span><span> get_llm</span><span>(</span><span>provider</span><span>:</span><span> str</span><span>)</span><span> -&gt;</span><span> str</span><span>:</span></span>
+<span><span>    return</span><span> provider</span></span>
+<span></span>
+<span></span>
+<span><span>def</span><span> node_a</span><span>(</span><span>state</span><span>:</span><span> State</span><span>,</span><span> runtime</span><span>:</span><span> Runtime</span><span>[</span><span>ContextSchema</span><span>]):</span></span>
+<span><span>    llm </span><span>=</span><span> get_llm</span><span>(</span><span>runtime</span><span>.</span><span>context</span><span>.</span><span>llm_provider</span><span>)</span></span>
+<span><span>    return</span><span> {</span><span>"output"</span><span>:</span><span> llm</span><span>}</span></span>
+<span></span>
+<span></span>
+<span><span>graph </span><span>=</span><span> (</span></span>
+<span><span>    StateGraph</span><span>(</span><span>State</span><span>,</span><span> context_schema</span><span>=</span><span>ContextSchema</span><span>)</span></span>
+<span><span>    .</span><span>add_node</span><span>(</span><span>"node_a"</span><span>,</span><span> node_a</span><span>)</span></span>
+<span><span>    .</span><span>add_edge</span><span>(</span><span>START</span><span>,</span><span> "node_a"</span><span>)</span></span>
+<span><span>    .</span><span>add_edge</span><span>(</span><span>"node_a"</span><span>,</span><span> END</span><span>)</span></span>
+<span><span>    .</span><span>compile</span><span>()</span></span>
+<span><span>)</span></span>
+<span><span>graph</span><span>.</span><span>invoke</span><span>({</span><span>"input"</span><span>:</span><span> "hi"</span><span>},</span><span> context</span><span>=</span><span>{</span><span>"llm_provider"</span><span>:</span><span> "anthropic"</span><span>})</span></span>
+</code></pre></div></div></div></div><div></div></div>
+<span>See <a href="https://docs.langchain.com/oss/python/langgraph/graph-api-nodes#add-runtime-configuration">Add runtime configuration</a>.</span>
+<h3 id="recursion-limit"><a href="#recursion-limit"></a><span id="_R_a99crmhld74t9_">Recursion limit</span></h3>
+<span>The recursion limit caps how many <a href="#super-steps">super-steps</a> one run may execute. When the limit is exceeded, LangGraph raises <code>GraphRecursionError</code>.</span>
+<span>Starting in version 1.1.4, the default is 10,007 super-steps. Between 1.0.6 and 1.1.3, the default is 10,000 steps. Override it with the <code>LANGGRAPH_DEFAULT_RECURSION_LIMIT</code> environment variable, or pass <code>recursion_limit</code> as a top-level config key (not under <code>configurable</code>).</span>
+<span>For recipes (catching the error, reading <code>langgraph_step</code>, and Python <code>RemainingSteps</code>), see <a href="https://docs.langchain.com/oss/python/langgraph/graph-api-control-flow#impose-a-recursion-limit">Impose a recursion limit</a> and <a href="https://docs.langchain.com/oss/python/langgraph/graph-api-control-flow#access-and-handle-the-recursion-counter">Access and handle the recursion counter</a>.</span>
+<h2 id="learn-more"><a href="#learn-more"></a><span id="_R_ah9crmhld74t9_">Learn more</span></h2>
+<ul>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/thinking-in-graph-api">Thinking in the Graph API</a></li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/quickstart">LangGraph quickstart</a></li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/use-graph-api">Build checklist for the Graph API</a></li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/graph-api-state">Define and update state</a></li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/graph-api-control-flow">Build sequences, branches, and loops</a></li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/graph-api-send-command">Use Send and Command</a></li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/graph-api-nodes">Configure nodes</a></li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/graph-api-visualize">Visualize your graph</a></li>
+</ul>
+<hr/>
+<div><div><div></div><div><span><a href="https://docs.langchain.com/use-these-docs">Connect these docs</a> to your agent of choice via MCP for real-time answers.</span></div></div><div><div></div><div><span><a href="https://github.com/langchain-ai/docs/edit/main/src/oss/langgraph/graph-api.mdx">Edit this page on GitHub</a> or <a href="https://github.com/langchain-ai/docs/issues/new/choose">file an issue</a>.</span></div></div></div></div><div><div><p>Was this page helpful?</p><div><div><small>Yes</small><small>No</small></div><div></div></div></div></div><div><div><div><div><div></div></div></div></div></div></div></article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

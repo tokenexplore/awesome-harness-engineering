@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用 SQLite 保持动态任务图和可验收产物 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">编排、并行与耐久执行</p><h1>用 SQLite 保持动态任务图和可验收产物</h1><p lang="en" class="original-title">LightAgent/docs/lightdag.md at v0.11.0 · wanxingai/LightAgent</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/lightdag-lightagent/source.html" class="btn">阅读本地原文</a><a href="https://github.com/wanxingai/LightAgent/blob/v0.11.0/docs/lightdag.md">打开发布者原文</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">在单机用持久任务图协调 worker</a></li><li><a href="#section-3">用租约和 fencing 区分新旧持有者</a></li><li><a href="#section-4">在三个状态点模拟重启</a></li><li><a href="#section-5">原文细读</a></li><li><a href="#section-6">最小离线示例</a></li><li><a href="#section-7">核查和装置</a></li><li><a href="#section-8">安全边界</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>LightDAG 文档定义事件驱动的动态任务、有限并发和 worker 契约。运行状态与产物记录进入 SQLite，租约和 fencing 用于处理进程中断。</p></div>
+<section class="section"><h2 id="section-2">在单机用持久任务图协调 worker</h2><p>LightDAG 将待执行任务按依赖关系保存在 SQLite，多个 worker 在上限内争取工作。调用者为任务指定工作和验收，执行中还可创建依赖后续。状态与租约更新在持久化事务层处理，为中断或重启提供恢复记录。</p>
+</section>
+<section class="section"><h2 id="section-3">用租约和 fencing 区分新旧持有者</h2><p>worker 获得租约开始执行，租约失效时可能由另一位接手。旧 worker 即使之后算完，fencing 也可阻止它用过期主体发布成果。业务 verifier 决定任务是否完成及产物能否作为不可变版本公开。运行时负责秩序，验收由应用控制。</p>
+</section>
+<section class="section"><h2 id="section-4">在三个状态点模拟重启</h2><p>分别在领取、写临时产物和发布后中断。检查新 worker 的任务、旧 lease 结果和最终发布次数。业务验收必须能拒绝坏产物。此实现面向单机嵌入场景，跨主机或外部写操作要补独立的协调和权限控制。</p>
+</section>
+<section class="evidence"><h2 id="section-5">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
+<section class="section"><h3 id="section-6">最小离线示例</h3><p>默认商店是本地的SQLite,默认的艺术品商店是。 lightagent/artifacts. 生产应用应该通过明确的SqliteTaskGraphStore和本地的ArtifactStore路径。</p><details class="quotation"><summary>核对原文 · Minimal Offline Example</summary><blockquote lang="en"><p>The default store is local SQLite and the default artifact store is .lightagent/artifacts . Production applications should pass explicit SqliteTaskGraphStore and LocalArtifactStore paths.</p></blockquote></details></section>
+<section class="section"><h3 id="section-7">核查和装置</h3><p>散列、保证水平、诊断和证据参考。只有通过报告才能移动一个已上演的产物来发布并标记已经核实的任务。</p><details class="quotation"><summary>核对原文 · Verification And Artifacts</summary><blockquote lang="en"><p>hashes, assurance level, diagnostics, and evidence references. Only a pass report can move a staged artifact to published and mark a task verified .</p></blockquote></details></section>
+<section class="section"><h3 id="section-8">安全边界</h3><p>要求、最后期限和政策版本。 能力Gate在创建工人之前检查 dag.task.execution 能力，包括完成的任务。</p><details class="quotation"><summary>核对原文 · Security Boundary</summary><blockquote lang="en"><p>requirement, deadline, and policy version. CapabilityGate checks the dag.task.execute capability before Worker creation, including tasks that do</p></blockquote></details></section>
+</section>
+<section class="section"><h2 id="section-9">结论与取舍</h2><p>业务 verifier 决定任务完成与产物可否发布。文档标明单宿主等边界，以及调用方负责的授权。</p></section>
+<section class="exercise"><h2 id="section-10">动手练习</h2><p>模拟 worker 在写完产物后崩溃，确认新 worker 不会接受过期租约，也不会将未经验证的内容发布。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "id": "codex-as-a-platform-build-on-the-open-agent-harness",
+  "source_id": "370",
+  "title": "Codex as a platform: build on the open agent harness | OpenAI Developers",
+  "indexed_title": "Codex as a platform: build on the open agent harness",
+  "source_url": "https://developers.openai.com/blog/codex-as-a-platform",
+  "read_url": "https://developers.openai.com/blog/codex-as-a-platform",
+  "module": "09-reference-implementations",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "09-reference-implementations/codex-as-a-platform-build-on-the-open-agent-harness.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://developers.openai.com/images/blog/codex-platform-agent-stack.webp",
+      "alt": "业务逻辑、工具和 Codex 的分工",
+      "file": "0c58627ec9b924d88c.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 8132
+}

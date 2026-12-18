@@ -1,0 +1,24 @@
+{
+  "id": "human-judgment-in-the-agent-improvement-loop",
+  "source_id": "505",
+  "title": "Human judgment in the agent improvement loop",
+  "indexed_title": "Human Judgment in the Agent Improvement Loop",
+  "source_url": "https://blog.langchain.com/human-judgment-in-the-agent-improvement-loop/",
+  "read_url": "https://www.langchain.com/blog/human-judgment-in-the-agent-improvement-loop",
+  "module": "11-evolution-and-research",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "11-evolution-and-research/human-judgment-in-the-agent-improvement-loop.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69dce8f18d5f7e336d258f2c_agent-improvement-loop.png",
+      "alt": "专家判断加入代理迭代循环",
+      "file": "189edeb220dd57fb20.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 17804
+}

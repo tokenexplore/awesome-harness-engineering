@@ -1,0 +1,24 @@
+{
+  "id": "autogen-human-in-the-loop",
+  "source_id": "502",
+  "title": "Allowing Human Feedback in Agents | AutoGen 0.2",
+  "indexed_title": "AutoGen — Human-in-the-Loop",
+  "source_url": "https://microsoft.github.io/autogen/0.2/docs/tutorial/human-in-the-loop/",
+  "read_url": "https://microsoft.github.io/autogen/0.2/docs/tutorial/human-in-the-loop/",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "05-permissions-and-oversight/autogen-human-in-the-loop.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://microsoft.github.io/autogen/0.2/assets/images/human-in-the-loop-56dc002683ab4481042ffd3d346d1759.png",
+      "alt": "AutoGen 0.2 的人工输入流程",
+      "file": "8da585b39f100ae4ef.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 12526
+}

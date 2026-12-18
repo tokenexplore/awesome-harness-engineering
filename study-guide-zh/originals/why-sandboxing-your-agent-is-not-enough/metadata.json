@@ -1,0 +1,24 @@
+{
+  "id": "why-sandboxing-your-agent-is-not-enough",
+  "source_id": "693",
+  "title": "Why sandboxing your agent is not enough",
+  "indexed_title": "Why sandboxing your agent is not enough",
+  "source_url": "https://www.cncf.io/blog/2026/07/07/why-sandboxing-your-agent-is-not-enough/",
+  "read_url": "https://www.cncf.io/blog/2026/07/07/why-sandboxing-your-agent-is-not-enough/",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-07-07",
+  "note": "05-permissions-and-oversight/why-sandboxing-your-agent-is-not-enough.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://www.cncf.io/wp-content/uploads/2026/06/image-7-2.jpg",
+      "alt": "kagent 集成的操作界面",
+      "file": "2fe20baed72ef89437.jpg"
+    }
+  ],
+  "status": "archived",
+  "chars": 6223
+}

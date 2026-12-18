@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>What Is an Agent Harness? A Guide to Production AI Agents · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/10-production-and-operations/what-is-an-agent-harness-running-governed-managed-agents-in-production.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>What Is an Agent Harness? A Guide to Production AI Agents</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/10-production-and-operations/what-is-an-agent-harness-running-governed-managed-agents-in-production.html" class="btn">返回中文详读</a><a href="https://www.truefoundry.com/blog/agent-harness-managed-ai-agents">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><div><img alt="Blank white background with no objects or features visible." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/633e4f45ac6d2b575fc38184_x.svg"/><div><div><div><div><p>TrueFoundry is named a Leader in The Forrester Wave™: Agentic Control Plane Solutions, Q4 2026. <a href="https://www.truefoundry.com/forrester-wave-agentic-control-plane-2026">Read more. →</a></p></div></div></div><div><div></div></div><div><div></div></div><div></div></div></div><div><div><div><div><a href="https://www.truefoundry.com/?r=0"></a></div><div><div><a href="https://github.com/truefoundry/trueforge" id="book-demo-nav-button"><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/6a85b081edd172fc1ce2e735_github.svg"/><div id="github-stars">2k</div></a></div><div><a href="https://www.truefoundry.com/book-demo"><div>Book Demo</div></a></div><a href="https://signup.truefoundry.com/signup" id="signup-nav-button"><div>Sign Up</div></a><a href="https://www.truefoundry.com/login" id="login-nav-button">Login</a></div><div><img alt="Three horizontal black bars of varying lengths on a white background, menu or list icon symbol." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/62972a0b5e12a270284577ae_menu.svg"/><div></div></div><div></div></div><div><div><img alt="bg" loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/658d98ec5a7169f5d2302fa6_modal-bg.webp"/><div><div><a href="https://www.truefoundry.com/blog/agent-harness-managed-ai-agents" id="go-back"><img alt="Blank white background with no objects or features visible in the empty space provided entirely." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/6346f83270e5770dd13ffc0e_arrow-alt-right.svg"/><div>Go back</div></a></div><div><div>Try TrueFoundry — Live, Right Now</div><p>Get instant access to a live TrueFoundry environment. Deploy models, route LLM traffic, and explore the full platform — your sandbox is ready in seconds, no credit card required.</p><div><div>9.9</div><img alt="Red star symbol on white background, a five-pointed star icon in a blurry coral color." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/658d99a6f2e0bbe244d8b13f_Star%201.svg"/><img alt="C2 logo with stylized orange letter and arrow symbol on a white background." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/65851042f6019c3104b2835a_g2.avif"/></div><div><!--
+<iframe id="pardot-form-frame" 
+  src="https://go.truefoundry.com/l/1116243/2026-06-04/p225q" 
+  width="100%" height="220" type="text/html" frameborder="0" allowTransparency="true" style="border: 0"> </iframe>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const iframe = document.getElementById('pardot-form-frame');
+
+    if (!iframe) return;
+
+    // Existing page URL params
+    const pageParams = new URLSearchParams(window.location.search);
+
+    // Existing iframe URL
+    const iframeUrl = new URL(iframe.src);
+
+    // Append page params first
+    pageParams.forEach((value, key) => {
+      iframeUrl.searchParams.set(key, value);
+    });
+
+    // Append conversion attribution params
+    try {
+      const attribution = JSON.parse(localStorage.getItem('conversion_attribution') || '{}');
+
+      Object.entries(attribution).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && value !== '') {
+          iframeUrl.searchParams.set(key, value);
+        }
+      });
+    } catch (e) {
+      console.error('Failed to parse conversion_attribution', e);
+    }
+
+    iframe.src = iframeUrl.toString();
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const iframe = document.getElementById('pardot-form-frame');
+    iframe.src += window.location.search;
+    window.addEventListener('message', function (event) {
+      if (event.data && event.data.type === 'LIVE_DEMO_FORM') {
+        window.location.href = 'https://platform.live-demo.truefoundry.cloud/llm-gateway/playground?_mt=chat&_sm=cm4rc7h7f005a01tsfq0gbrxv';
+        localStorage.removeItem('conversion_attribution');
+      }
+    });
+  });
+</script>
+-->
+<div id="pardot-placeholder"></div>
+</div></div><div><div>Loved by Enterprises and Startups</div><div><img alt="Cargill logo with stylized gray swoosh above the company name on a white background." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/658d9af90fe3793da82b3aba_cargill.avif"/><img alt="MAVENIR logo with stylized text and underline on the letter M in black on white background." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/658d9af962cc519051676667_mavenir.avif"/><img alt="Whatfix software logo with stylized letter W and trademark symbol on white background." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/658d9af99707831da711eaeb_whatfix.avif"/><img alt="Wadhwani AI logo featuring a stylized starburst design on a clean white background." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/658d9af95ebb8f97278e8017_wadhwani.avif"/><img alt="Games logo with stylized sunburst design on white background." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/658d9af9cbeb870d23c30519_games.avif"/><img alt="Grey Aviso logo featuring a stylized triangle with a dot on a white background." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/658d9afa304ca15240fd3e9c_aviso.avif"/><img alt="Aviva logo displayed on a white background with dark grey text and distinctive dot design element." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/658d9af979a86571cae2cd26_aviva.avif"/><img alt="JanitorAI Logo" loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/658d9af90c1bc0352948f2f2_janitor.avif"/></div></div></div></div></div></div><div></div></div><div><div><div><div><div><div><div><div><h1>What is an Agent Harness? Running Governed Managed Agents in Production</h1></div><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6973173a4492b4a466706694_Screenshot%202026-01-23%20at%2012.07.41%E2%80%AFPM.webp"/><div><a href="https://www.truefoundry.com/blogs/authors/boyu"><span>By </span><span>Boyu Wang</span></a><p><span>Updated: </span><span>November 30, 2026</span></p><p><span>Published: </span><span>June 9, 2026</span><span></span><span></span></p></div></div></div><a href="https://www.truefoundry.com/blog/agent-harness-managed-ai-agents"><img alt=" Everything you need to know about AI agent harness" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6a27a9db42a1793292cc4ada_Screenshot%202026-06-08%20at%2010.51.19%E2%80%AFPM.webp"/></a></div></div></div></div><div><div><div><div><div><div><h3>Built for Speed: ~10ms Latency, Even Under Load</h3><p>Blazingly fast way to build, track and deploy your models!</p><ul><li>Handles 350+ RPS on just 1 vCPU — no tuning needed</li><li>Production-ready with full enterprise support</li></ul><div><a href="https://www.truefoundry.com/blog/agent-harness-managed-ai-agents">Get Started with Truefoundry Now</a><a href="https://www.truefoundry.com/blog/agent-harness-managed-ai-agents">Talk to the Expert</a></div></div><div><div><div>
+<span> TL;DR:</span>
+<p>An agent harness is the runtime layer around an LLM that manages how an agent plans, acts, observes, uses tools, and handles context. It adds sandboxing, approvals, state management, and observability to make agents reliable in production. A managed harness like TrueFoundry's centralizes orchestration, credentials, and governance across agents.</p>
+<details open="">
+<summary>Key takeaways:</summary>
+<ul>
+<li><b>What an agent harness does:</b> Manages the plan, act, and observe loop, along with tool routing, context management, sandboxing, approvals, state, and observability, to turn an LLM into a reliable, long-running agent.</li>
+<li><b>Why build vs. buy matters:</b> The real decision in agentic AI is about the harness, not the model or tools. Rebuilding the runtime for every team adds duplicated engineering work and operational risk.</li>
+<li><b>What a managed harness offers:</b> Lets you define agents declaratively by selecting a model, attaching MCP servers and skills, and writing instructions while the platform handles orchestration, tool execution, sandboxing, approvals, and tracing.</li>
+<li><b>What makes an agent harness production-ready:</b> Secure code sandboxes, context engineering through subagents, code mode, large-result offloading and compaction, human-in-the-loop approval gates, generative UI, and end-to-end observability across model, tool, and agent traffic.</li>
+<li><b>What to look for in a managed agent harness:</b> Centralized credential management, RBAC, budgets, guardrails, and observability under one control plane, with flexible deployment options. TrueFoundry's Agent Harness combines these capabilities through the AI Gateway and MCP Gateway and supports SaaS, self-hosted, and on-premises deployments.</li>
+</ul>
+</details>
+</div></div><p>Choosing a model and connecting it to tools can get an AI agent working. Getting that agent ready for production is a different challenge.</p><p>You need a reliable execution loop, a secure environment for running code, approval gates for sensitive actions, and traces that show what happened during each run. These capabilities sit in a layer called the agent harness. And once you're building agents at scale, you have to decide whether to build this layer yourself or use a managed solution.</p><p>Here’s an example: Sofia, a platform engineer, inherited three teams' worth of agents and a request to make them production-ready. </p><p>Each team had built its own runtime. One wrote an orchestration loop in Python, another wrapped an agent framework, and the third called a model directly from a cron job. API keys were stored in agent configurations and committed to repositories. Approval processes varied between teams, and two had no reliable way to trace an agent's actions.</p><p>The agents weren't necessarily missing better models or more tools. They were missing a common runtime to execute tasks, manage credentials, enforce approvals, and track what happened. Sofia needed an agent harness.</p><p>This is a common challenge once the initial demo works. Building an agent is one problem; operating it reliably and securely is another. Without a shared harness, every team ends up rebuilding the same capabilities, often with different gaps in security and observability. In this post, we'll explain what an agent harness does, which capabilities make it production-ready, and what to consider when deciding whether to build your own or adopt a managed harness.</p><div><div>
+<div>
+<div>
+<div>
+<h2>
+Bring Your AI Agents to Production with TrueFoundry
+        </h2>
+<div>
+Build, deploy, and govern AI agents with centralized credentials, controlled tool access, and end-to-end observability.
+        </div>
+<div>
+<a href="https://www.truefoundry.com/book-demo?ref=/blog/agent-harness-managed-ai-agents">
+<div>
+              Book a Demo
+            </div>
+<img alt="arrow1" loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/69d89a5e66a352058efc6e21_arrow-alt-right.svg"/>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div></div><h2>What is an Agent Harness?</h2><p>An agent harness is the runtime layer around a <a href="https://www.truefoundry.com/glossary/what-is-large-language-model">large language model (LLM)</a> that turns it from a text generator into an agent that can execute tasks. It manages the execution loop: the model decides what to do, the harness calls the required tool, observes the result, and feeds that result back to the model. The loop continues until the task is complete or a configured limit is reached.</p><p>The harness also handles the components needed to run agents reliably, including tool execution, memory, context management, security controls, human approval, and observability.</p><p>Think of the harness as the infrastructure that keeps an agent's work on track. The model provides the reasoning, and tools provide external capabilities. The harness connects them, manages execution, and enforces the boundaries that make the workflow usable in production.</p><figure><div><img alt="Agent harness managing model calls, tool execution, approvals, sandboxing, and run tracing." loading="lazy" src="../media/69b232370f8c27aaf4.webp"/></div></figure><h3>How does an agent harness work?</h3><p>An agent harness coordinates the steps between receiving a task and producing a result. Here’s how it works: </p><ol><li>The application or agent interface receives the user's request and passes it to the agent runtime. The harness creates a run and combines the request with the agent's instructions, relevant conversation history, available tools, and any retrieved context. It prepares this information in the format the model expects.</li><li>The harness assembles the context the model needs to respond. This can include system instructions, the user's request, previous messages, retrieved documents, tool descriptions, and outputs from earlier tool calls. A context-management component may retrieve, filter, summarize, or compact this information to keep it relevant. The harness then sends the assembled context to the LLM through the model API.</li><li>The LLM processes the request and context, then returns either a response or a proposed tool call. For example, a coding agent might decide it needs to inspect a file before fixing a bug. The model specifies the tool it wants to use and the arguments required. The harness receives this output and determines whether the proposed action is allowed to execute.</li><li>When the model requests a tool, the harness routes the call to the appropriate API, <a href="https://www.truefoundry.com/blog/mcp-server">MCP server</a>, database, or code execution environment. Before execution, it can check permissions, validate arguments, apply guardrails, and request human approval for sensitive actions. The tool performs the requested operation and returns its result to the harness. The model proposes the action; the harness and tool infrastructure handle its controlled execution.</li><li>The harness passes the tool's output back into the agent's context, typically as a tool-result message. It sends the updated context to the model again, allowing the model to interpret the result and choose the next action. The agent can repeat this loop across multiple tool calls until it has enough information or has completed the task. If the context grows too large, the harness may summarize or compact earlier information before continuing.</li><li>When the model returns a final response instead of requesting another action, the harness ends the run and passes the result back to the application for delivery to the user. It also records execution details such as model calls, tool activity, latency, token usage, and cost, depending on the configured observability system. The harness can also stop execution if it reaches a step limit, timeout, budget limit, or other configured constraint.</li></ol><p>For example, a coding agent asked to fix a bug might inspect a repository, run tests, modify a file, and rerun the tests. The agent harness coordinates these actions and controls how the agent accesses the code and execution environment.</p><h3>What Does an Agent Harness Manage?</h3><p>An agent harness brings together several components that would otherwise need to be implemented and maintained separately.</p><ul><li>Tool routing and execution connect the model to APIs, MCP servers, databases, and code execution environments. When the model requests a tool, the harness routes the call, receives the result, and passes it back to the model to determine the next action.</li><li>Memory and context management maintain conversation history, task state, and relevant information across multiple steps. The harness can retrieve information, summarize previous interactions, and compact context to keep it relevant during longer workflows.</li><li>Security and permissions control which tools, credentials, files, and systems an agent can access. The harness can enforce access policies and use sandboxes to isolate code execution and limit access to sensitive resources.</li><li>Human approval workflows pause execution when an action requires review, such as modifying production data or deleting files. The harness resumes or stops the workflow based on the approval decision and configured policies.</li><li>Reliability and execution limits handle tool errors, retries, timeouts, and iteration limits. These controls help prevent agents from repeating failed actions or running indefinitely.</li><li>Observability and tracing track model requests, tool calls, errors, latency, token usage, and costs. End-to-end traces help teams understand each step of a run and identify performance issues or failures.</li></ul><p>These components help teams move beyond simple model calls to agents that can perform multi-step work. However, a harness does not automatically make an agent secure or reliable. Its effectiveness depends on how its permissions, runtime controls, and execution policies are configured.</p><h2>Agent Harness vs Agent Framework vs Agent Runtime</h2><p>An agent harness, agent framework, and agent runtime play different roles in building and running AI agents. </p><p>A framework provides the tools to build an agent, a harness manages how it carries out tasks, and a runtime provides the environment where it runs. </p><p>An agent harness manages how an <a href="https://www.truefoundry.com/blog/types-of-ai-agents">AI agent</a> carries out a task. It coordinates model calls, tool execution, and the processing of results until the task is complete. It can also manage permissions, retries, execution limits, and logging to keep the agent's actions controlled and observable.</p><p>An agent framework provides the components developers need to build AI agents. These include model integrations, tool-calling interfaces, and workflow orchestration. For example, LangGraph helps developers define how an agent moves between tasks and tools. The harness manages the execution process, although some frameworks provide both capabilities.</p><p>An agent runtime provides the environment where an AI agent executes its tasks. It manages computing resources, process isolation, and deployment. For example, when a coding agent needs to run a test, the harness coordinates the action, while the runtime provides the environment in which the test runs.</p><h2>Where Does an Agent Harness Fit in the AI Infrastructure Stack? </h2><figure><div><img alt="TrueFoundry Agent Harness architecture showing orchestration, sandboxing, approvals, MCP access, governance, and observability" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6ae1c8d7faccc9b924235e8b_image1%20(65).webp"/></div></figure><p>The harness is the capstone of the control-plane story this series has been telling. The AI Gateway governs model traffic; the MCP Gateway governs tool traffic; the <a href="https://www.truefoundry.com/blog/agent-gateway">Agent Gateway</a> governs agent-to-agent traffic; the Skills Registry governs reusable, versioned skills; and the harness is the runtime that ties them together into a managed agent, running in the same plane so orchestration, governance, and <a href="https://www.truefoundry.com/docs/agent-platform/agent-harness/observability">observability</a> stay in one system rather than scattered across layers.</p><p>That co-location is the reason the harness can keep credentials out of definitions, gate destructive tools once, and trace a run end-to-end: it's not bolting governance onto an agent runtime after the fact; it's running the agent runtime inside the governance plane that was already there. For Sofia, that's the difference between standardizing three teams onto one governed runtime and continuing to babysit three bespoke ones.</p><h2>How Does an Agent Harness Compare with Managed Agent Platforms? </h2><p>TrueFoundry isn't the only managed harness, and the alternatives are good. Anthropic's Claude Managed Agents and LangChain's LangSmith Managed Deep Agents are both strong hosted runtimes, and for many teams they're an excellent fit. The useful way to compare them isn't a scoreboard; it's a difference in design philosophy, and which philosophy fits depends on your situation.</p><p>As documented at the time of writing, many managed-cloud runtimes lean pro-code and API-first: you define agents, sessions, and environments through an SDK or REST API, register credentials per agent or workspace (vault IDs, header arrays), set tool-approval policies per agent, and run in the provider's managed cloud. </p><p>That's a clean, tightly integrated model — especially if you're already standardized on one model provider or one orchestration framework, and your team is comfortable defining agents in code. TrueFoundry's philosophy is different: a no-code builder first (with the same definition available via SDK and REST), credentials centralized in the gateway control plane rather than registered per agent, destructive-tool approval flagged once org-wide, model access governed with RBAC and budgets across any provider, and deployment available as SaaS, self-hosted, or on-prem. The trade is integration simplicity within one ecosystem versus centralized governance across many.</p><h3>Managed harness vs building your own</h3><p>Building your own agent harness gives you control over tool execution, context management, permissions, and workflows. But your team must also build and maintain retries, failure handling, security controls, and observability.</p><p>A managed harness provides many of these capabilities out of the box, reducing infrastructure work so your team can focus on agent logic. Building makes sense when you need specialized behavior and can maintain it. A managed option is often better when you want to deploy faster and reduce operational overhead.</p><h2>Why "Build vs. Buy" the Harness is the Real Decision</h2><p>Here's the uncomfortable arithmetic of agentic AI: the model is a few lines of API call, the tools are a registry away, and the harness is the rest of the system. The orchestration loop with its stopping conditions, the sandbox with its lifecycle, the credential handling, the approval gates, the per-step tracing and cost accounting — that's where the engineering months go, and almost none of it is specific to your use case. It's undifferentiated heavy lifting, rebuilt every time a team starts an agent from scratch.</p><p>That's the trap Sofia's three teams fell into independently. Each spent real effort on runtime plumbing instead of on the agent's actual job, and each produced a different, partial version with its own gaps — the committed API key, the missing approval gate, the absent trace. Buying the harness (or adopting a managed one) is the decision to stop rebuilding the plumbing and standardize it once, so teams spend their effort on instructions, tools, and skills — the parts that are actually theirs.</p><div><div>
+<div>
+<div>
+<div>
+<h2>
+Govern Every AI Agent from One Platform
+        </h2>
+<div>
+Manage model access, MCP tools, credentials, and approval policies centrally without rebuilding runtime infrastructure for every agent.
+        </div>
+<div>
+<a href="https://www.truefoundry.com/book-demo?ref=/blog/agent-harness-managed-ai-agents">
+<div>
+              Book a Demo
+            </div>
+<img alt="arrow1" loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/69d89a5e66a352058efc6e21_arrow-alt-right.svg"/>
+</a>
+</div>
+</div>
+</div>
+</div>
+</div></div><h2>The TrueFoundry Agent Harness: Model + MCP + Skills + Instructions</h2><p>TrueFoundry's Agent Harness is a managed harness built on top of the <a href="https://www.truefoundry.com/ai-gateway">AI Gateway</a> and <a href="https://www.truefoundry.com/mcp-gateway">MCP Gateway</a>. The builder's mental model is deliberately small: you choose a model, connect MCP servers, add skills, and write instructions. </p><p>TrueFoundry provides the rest as managed capabilities — orchestration, sandbox lifecycle, tool execution, approval flows, governance, and observability — while teams still own the agent's instructions, tools, policies, and deployment posture. There's a no-code builder in the console for non-developers and a Python SDK and REST API for the same agent definition, so the path from "pick a model" to "working agent" is short, and the same definition can be driven from code.</p><p><em>An agent defined declaratively — model, tools, skills, instructions (illustrative)</em></p><pre></pre><p>Notice what's not in that definition: any secret. The model is a name, the MCP servers are names, the skill is a versioned reference. That absence is the whole point of the next section, and it's the difference between an agent definition you can safely commit to a repo and one you can't.</p><h2>Why Your Agents Shouldn't Handle API Keys and Credentials</h2><p>The single most consequential design choice in a harness is where credentials live. The tempting answer — paste the provider key and the tool tokens into the agent definition — is exactly what put Sofia's keys in a repo. It doesn't scale (every agent and every user re-registers secrets), it doesn't rotate cleanly (a key change touches every definition), and it doesn't stay secure (secrets spread to wherever definitions are stored).</p><p>TrueFoundry's harness takes the other path: no API keys or credentials are ever pasted into agent definitions. Provider credentials live in the AI Gateway, and agents reference model names while RBAC, budgets, and guardrails are enforced at the gateway. </p><p><a href="https://www.truefoundry.com/mcp-gateway">MCP authentication</a> — OAuth tokens, API keys — lives in the MCP Gateway, which handles credential injection, token refresh, and per-user delegation, so users authenticate inline and the agent calls tools by name. Skills are published in the Skills Registry with versioning and RBAC, so agents pick from a governed catalog. Platform teams configure access once; agent builders never handle secrets.</p><h2>The Capabilities That Make it Production-Ready</h2><p>An agent harness needs more than a loop that sends requests to a model and executes tool calls. To run reliably in production, it must manage context, control tool execution, handle failures, and know when to ask for human input. TrueFoundry's harness brings these capabilities together to address common problems that arise when agents handle real tasks.</p><h3>Context and State Management</h3><p>Long-running agents can fill their context windows with tool results, conversation history, and intermediate outputs. Context engineering helps keep that information manageable. TrueFoundry's harness supports subagents to isolate subtasks, code mode to process data programmatically, large-result offloading to prevent oversized tool outputs from overwhelming the context window, and compaction for longer runs. This complements gateway-side session management covered in our <a href="https://www.truefoundry.com/blog/context-engineering-gateway-session-management">context engineering guide</a>.</p><h3>Tool Execution and Sandboxing</h3><p>A sandbox gives an agent a controlled environment to run code, handle files, and execute tasks without directly exposing the host or sensitive systems. This is especially important for coding agents and workflows that process untrusted inputs. The harness also needs to manage tool calls and their results so the agent can continue working within defined limits.</p><h3>Human Approval and Guardrails</h3><p>Some tool calls should not execute without explicit approval. Human-in-the-loop controls let the harness pause a run until an authorized person approves a sensitive action. TrueFoundry can flag destructive tools centrally at the MCP Gateway, so the approval requirement applies to every agent that uses those tools instead of relying on each agent builder to configure it correctly.</p><h3>Error Handling and Long-Running Tasks</h3><p>Production agents need to handle failed tool calls, retries, execution limits, and interruptions without losing track of the task. Run tracing also helps teams understand what happened at each step and investigate failures. These controls are particularly important when a task involves several tools or takes a long time to complete.</p><h3>Generative UI and Agent Interaction</h3><p>Agents sometimes need more than a text response to complete a task. The harness can support interactions in which an agent asks the user for clarification or presents choices before continuing. Generative UI takes this further by allowing the agent to stream structured content, such as cards, tables, and charts, that the client can render. This makes it easier for users to review information and respond while a task is in progress.</p><p>Each capability addresses a specific failure mode. The table below shows how they contribute to a production-ready agent harness.</p><div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Failure it helps prevent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sandbox</td>
+<td>Agent-run code accessing the host or sensitive systems directly</td>
+</tr>
+<tr>
+<td>Human-in-the-loop approval</td>
+<td>A destructive or irreversible action running without confirmation</td>
+</tr>
+<tr>
+<td>Centralized credentials</td>
+<td>Secrets spreading across repositories and agent definitions</td>
+</tr>
+<tr>
+<td>Context engineering</td>
+<td>Large tool results overwhelming the context window</td>
+</tr>
+<tr>
+<td>Skills Registry</td>
+<td>Instructions drifting across teams without version control</td>
+</tr>
+<tr>
+<td>End-to-end run tracing</td>
+<td>Missing information when investigating an agent's actions</td>
+</tr>
+<tr>
+<td>MCP Gateway governance</td>
+<td>Scattered tool credentials and per-agent authentication overhead</td>
+</tr>
+</tbody>
+</table></div></div><pre></pre><p>In this example, the harness streams run events, logs tool calls, and pauses when a tool requires approval. The code is illustrative; the exact event names and API methods depend on the implementation.</p><p>The approval gate deserves particular attention because it determines when an agent can act independently. Instead of asking every agent builder to configure approval for every sensitive action, platform teams can flag destructive tools centrally.</p><pre></pre><p>Here, issuing a refund requires approval, while reading a balance does not. Centralizing this policy helps apply the same rule across agents that use the tool.</p><p>However, requiring approval is only part of the control. A useful policy should specify which tools require approval, who can approve, whether approval applies to an individual call or an entire session, what information the approver sees, and how long the approval remains valid. For example, a refund request should show the amount and recipient before approval. Without that context, a person cannot make an informed decision.</p><p>By enforcing these rules at the platform level, an agent harness helps teams maintain consistent controls as they build and deploy more agents.</p><h2>Observability: One Pane Across Model, Tool, and Agent Traffic</h2><p>Two of Sofia's three teams couldn't reconstruct what an agent did on a given run, which is the observability gap this whole series keeps returning to — now at the agent level. A harness has to emit an end-to-end trace per run: every LLM call, tool call, sandbox execution, and subagent, with cost, tokens, and latency attributed per step. Without that, a misbehaving agent is a black box, and the only signal you get is the bill or the complaint.</p><p>What the trace carries matters as much as that it exists. A useful per-step record ties together the run and step identity, the model and tool involved, the approval decision, the sandbox session, and the cost, tokens, and latency of the step — enough to reconstruct, attribute, and cost any run after the fact:</p><p><em>An illustrative per-step trace record (shape is gateway-specific)</em></p><pre></pre><p>A run is then just the ordered set of these records under one run_id — which is what turns "the agent did something expensive" into "step 4 called issue_refund after an approved gate, costing this much."</p><p>Because TrueFoundry's harness runs on the same gateway plane as model and MCP traffic, it inherits the AI Gateway's analytics, request logs, OpenTelemetry export, and Prometheus and Grafana integration — one pane of glass across model, MCP, and agent traffic rather than three disconnected dashboards. </p><p><a href="https://signup.truefoundry.com/signup/?ref=/blog/agent-harness-managed-ai-agents">Sign up</a> to see TrueFoundry in action.</p></div><div><p>TrueFoundry AI Gateway delivers ~3–4 ms latency, handles 350+ RPS on 1 vCPU, scales horizontally with ease, and is production-ready, while LiteLLM suffers from high latency, struggles beyond moderate RPS, lacks built-in scaling, and is best for light or prototype workloads.</p></div><div><div>Built for Speed: ~10ms Latency, Even Under Load</div><div><a href="https://www.truefoundry.com/book-demo"><div>Schedule your Demo Now</div></a></div></div><div><div><div><a href="https://www.truefoundry.com/?r=0"></a><h3>Try now.</h3><p>One gateway for all your models, MCP servers, and agents. No credit card needed.</p></div><a href="https://signup.truefoundry.com/signup" id="append-ref"><div>Start free</div></a></div></div><div><div><div><div>How Can You Prevent GenAI Costs From Spiraling at Scale?</div></div><img alt="Gartner report on best practices for optimizing generative and agentic AI costs and projected statistics." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/69ddf7f06c4a277b26cdccbe_1237.webp"/></div><div><a href="https://www.truefoundry.com/gartner-2026-best-practice-for-optimizing-agentic-ai-costs?utm_source=widget&amp;utm_medium=blog">Access Full 2026 Report</a></div></div><div><div><div><div>Gartner Hype Cycle for Platform Engineering 2026</div></div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/6a2108e3263afc97352375d2_1237.webp"/></div><div><a href="https://www.truefoundry.com/gartner-2026-hype-cycle-for-platform-engineering?_gl=1*7v78is*_gcl_au*MTA0MzI3NzA1Ni4xNzc2MTUzOTcw*_ga*MTYwNDg1NTg4MC4xNzc2MTUzOTY5*_ga_BCVB8L89W6*czE3ODA1NDk2NTQkbzc1JGcxJHQxNzgwNTQ5NjU2JGo1OCRsMCRoMCRkRnB0Zi03RnNNaXczR3RJT3lIYnhFbDZnVEdwMW5NMnpkUQ..">Access Full 2026 Report</a></div></div><div><div><div><div><h2>One Layer of Control for All AI</h2><div>Route and govern model and tool traffic with a centralized AI Gateway</div><div><a href="https://www.truefoundry.com/book-demo"><div>Book Demo</div><img alt="arrow1" loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/69d89a5e66a352058efc6e21_arrow-alt-right.svg"/></a></div></div></div></div></div></div><div><div><div><div><div>Table of Contents</div></div><div><div><div><a href="https://www.truefoundry.com/blog/agent-harness-managed-ai-agents">Text Link</a></div></div></div></div><div><a href="https://www.truefoundry.com/?r=0"></a><div><div><h3>One Gateway for Every LLM, Agent and MCP Server</h3><p>Book a 30-min with our <span>AI expert</span></p></div><a href="https://www.truefoundry.com/book-demo">Book a Demo</a></div></div><div><h3>The fastest way to build, govern and scale your AI</h3><a href="https://www.truefoundry.com/blog/agent-harness-managed-ai-agents">Book Demo</a></div><div><div>Summarize with</div><div><a href="https://chatgpt.com/?prompt=Provide+a+summary+of+the+content+at+"><div><div></div></div><img alt="ChatGPT logo by OpenAI" loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/69bcfd19d57eede2725e54dd_ChatGPT.svg"/></a><a href="https://www.perplexity.ai/search?q=Provide%20a%20summary%20of%20the%20content%20at"><div><div></div></div><img alt="Perplexity AI logo" loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/69bcfd1965c7c90c32490469_Perplexity.svg"/></a><a href="https://claude.ai/new?q=Provide%20a%20summary%20of%20the%20content%20at%20"><div><div></div></div><img alt="Blurry red snowflake on white background, symmetrical frosty design with soft edges and abstract shape." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/69bcfd1921763d0d24b43f8c_Claude.svg"/></a></div><div>
+</div></div></div></div></div></div></div></div><section><div><div><div><h2><em>Discover More</em></h2><div></div></div><div><div><div><a href="https://www.truefoundry.com/blog/typesafe-ai-jev"></a><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6aacdbc57fa8f963ef2b6c9d_Screenshot%202026-09-18%20at%2012.05.34%E2%80%AFPM.png"/><div><div><div><div><div><div></div></div><div>September 18, 2026</div></div><div>|</div><div><div>5 min read</div></div></div><h3>TypeSafe AI's Jev and "System One Models": What Actually Shipped</h3></div></div></div></div><div><a href="https://www.truefoundry.com/blog/ai-agent-portability"></a><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6a8ebebad90abc8723c8f2e1_Screenshot%202026-08-26%20at%203.53.46%E2%80%AFPM.webp"/><div><div><div><div><div><div></div></div><div>August 26, 2026</div></div><div>|</div><div><div>5 min read</div></div></div><h3>AI Agent Portability: Switch Models Without Rebuilding Your Agents</h3></div></div></div></div></div></div><div><div><div><div><img alt="Langflow vs LangChain visual comparison for AI workflow orchestration frameworks" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/68a6feb0c553658dc5df9de6_same%20for%20this%20_%20langflow%20vs%20langgraph.webp"/><div><div><div><div><div><div></div></div><div>December 17, 2026</div></div><div>|</div><div><div>5 min read</div></div></div><h3>Langflow vs LangGraph: A Detailed Comparison</h3></div><div><div><div><div><div>comparison</div></div></div></div></div></div></div><a href="https://www.truefoundry.com/blog/langflow-vs-langgraph"></a></div><div><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/68a6d50627174484d4296583_same%20for%20this%20_%20LangGraph%20vs%20n8n_%20Choosing%20the%20Right%20Workflow%20Framework%20(1).webp"/><div><div><div><div><div><div></div></div><div>December 17, 2026</div></div><div>|</div><div><div>5 min read</div></div></div><h3>LangGraph vs n8n: Choosing the Right Workflow Framework</h3></div><div><div><div><div><div>comparison</div></div></div></div></div></div></div><a href="https://www.truefoundry.com/blog/langgraph-vs-n8n"></a></div><div><div><img alt="What is an LLM Proxy" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/69982d7a4fbb8909a2cae0ab_689dcbbcb368b4f85d301473_create%20a%20featured%20image%20related%20to%20ai%20gateway.webp"/><div><div><div><div><div><div></div></div><div>December 17, 2026</div></div><div>|</div><div><div>5 min read</div></div></div><h3>What Is an LLM Proxy and How It Works?</h3></div><div><div><div><div>No items found.</div></div></div></div></div></div><a href="https://www.truefoundry.com/blog/llm-proxy"></a></div><div><div><img alt="Generative AI gateway" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/68b9add87d28cb44f658b463_create%20an%20image%20for%20llm%20proxy.webp"/><div><div><div><div><div><div></div></div><div>December 17, 2026</div></div><div>|</div><div><div>5 min read</div></div></div><h3>What Is Generative AI Gateway?</h3></div><div><div><div><div>No items found.</div></div></div></div></div></div><a href="https://www.truefoundry.com/blog/generative-ai-gateway"></a></div></div></div><div><div><div>No items found.</div></div></div></div></div></section><div></div><div><div><div><h2>Recent Blogs</h2><div><div><div><div><a href="https://www.truefoundry.com/blog/bigeye-agentic-ai-guardrails"></a><a href="https://www.truefoundry.com/blog/bigeye-agentic-ai-guardrails"><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6b211ba9204d6416ae042687_banner-bigeye-mcp-guardrails.png"/></div><div><h3>Agentic AI guardrails for MCP tool calls: Bigeye on TrueFoundry</h3><div><div>December 16, 2026</div><div><p><span>Rohan Ganesh</span></p></div></div></div></a></div><div><a href="https://www.truefoundry.com/blog/workload-identity-federation-keyless-model-provider-access"></a><a href="https://www.truefoundry.com/blog/workload-identity-federation-keyless-model-provider-access"><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6b1c43d19ca60e49e8136682_Screenshot%202026-12-12%20at%2012.11.04%E2%80%AFAM.png"/></div><div><h3>Keyless by default: Workload Identity Federation for Anthropic, OpenAI, Azure and GCP on TrueFoundry</h3><div><div>December 12, 2026</div><div><p><span>Juhi Ranjan</span></p></div></div></div></a></div><div><a href="https://www.truefoundry.com/blog/truefoundry-leader-forrester-wave-agentic-control-plane-solutions"></a><a href="https://www.truefoundry.com/blog/truefoundry-leader-forrester-wave-agentic-control-plane-solutions"><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6b196d88d2a77e7902a00ebc_FORRESTER%20blog%202%20(1).png"/></div><div><h3>TrueFoundry Is a Leader in the Inaugural Forrester Wave™ for Agentic Control Plane Solutions</h3><div><div>December 16, 2026</div><div><p><span>Nikunj Bajaj</span></p></div></div></div></a></div><div><a href="https://www.truefoundry.com/blog/ai-gateway-guardrails-wingback"></a><a href="https://www.truefoundry.com/blog/ai-gateway-guardrails-wingback"><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6b16565d2495f36518778a5a_banner-ai-gateway-guardrails-wingback.png"/></div><div><h3>AI gateway guardrails with Wingback: block prompt injection, mask PII and detect intent drift</h3><div><div>December 7, 2026</div><div><p><span>Rohan Ganesh</span></p></div></div></div></a></div><div><a href="https://www.truefoundry.com/blog/truefoundry-ai-gateway-now-post-quantum-by-default"></a><a href="https://www.truefoundry.com/blog/truefoundry-ai-gateway-now-post-quantum-by-default"><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6b12ff8d24fd0b828a2b2249_post-quantum-tls-blog-cover-v3-graphic-only.png"/></div><div><h3>TrueFoundry AI Gateway Now Post-Quantum By Default</h3><div><div>December 5, 2026</div><div><p><span>Nikunj Bajaj</span></p></div></div></div></a></div><div><a href="https://www.truefoundry.com/blog/bifrost-vs-mintive"></a><a href="https://www.truefoundry.com/blog/bifrost-vs-mintive"><div><img alt="Bifrost vs Mintive: a model layer you run, and a tool layer run for you." loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6b1149ee62ae2ac169eb3d8b_6b1148adc593b00bcb01a3e3_1-hero-layers-caption.png"/></div><div><h3>Bifrost vs Mintive (formerly MintMCP): do you need both?</h3><div><div>December 3, 2026</div><div><p><span>Mahizh Vannan</span></p></div></div></div></a></div><div><a href="https://www.truefoundry.com/blog/glm-5-4-is-now-live-on-truefoundry-ai-gateway"></a><a href="https://www.truefoundry.com/blog/glm-5-4-is-now-live-on-truefoundry-ai-gateway"><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6b1112e97343560424945f88_GLM5.4blog.png"/></div><div><h3>Z.ai's GLM-5.4 Is Now Live on TrueFoundry AI Gateway</h3><div><div>December 3, 2026</div></div></div></a></div><div><a href="https://www.truefoundry.com/blog/amazon-ergo-is-now-live-on-truefoundry-ai-gateway"></a><a href="https://www.truefoundry.com/blog/amazon-ergo-is-now-live-on-truefoundry-ai-gateway"><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6b10475467c05663cbd4f04e_blogtitleergo.png"/></div><div><h3>Amazon Ergo Is Now Live on TrueFoundry AI Gateway</h3><div><div>December 3, 2026</div><div><p><span>Jyoti Raj Mahanta</span></p></div></div></div></a></div><div><a href="https://www.truefoundry.com/blog/mintmcp-review-primary-kw-mintmcp-review-mintive-review"></a><a href="https://www.truefoundry.com/blog/mintmcp-review-primary-kw-mintmcp-review-mintive-review"><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6b0e7289d0d994c29d35cde6_download.png"/></div><div><h3>Mintive (Formerly MintMCP) Review: Architecture, Governance, and Performance, Tested Hands-On</h3><div><div>December 1, 2026</div><div><p><span>Saakshi Ghai</span></p></div></div></div></a></div><div><a href="https://www.truefoundry.com/blog/bifrost-vs-agentgateway-solo-io"></a><a href="https://www.truefoundry.com/blog/bifrost-vs-agentgateway-solo-io"><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6b06fb9e569885719ae9e94f_bifrost_vs_agentgateway.png"/></div><div><h3>Bifrost vs agentgateway: two open-source AI gateways built for different jobs</h3><div><div>November 25, 2026</div><div><p><span>Mahizh Vannan</span></p></div></div></div></a></div><div><a href="https://www.truefoundry.com/blog/bifrost-vs-kong-ai-gateway"></a><a href="https://www.truefoundry.com/blog/bifrost-vs-kong-ai-gateway"><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6b06f87288e0c07d0abb5dea_download%20(1).png"/></div><div><h3>Bifrost vs Kong AI Gateway: who should own your AI gateway?</h3><div><div>November 25, 2026</div><div><p><span>Mahizh Vannan</span></p></div></div></div></a></div><div><a href="https://www.truefoundry.com/blog/bifrost-vs-vercel-ai-gateway"></a><a href="https://www.truefoundry.com/blog/bifrost-vs-vercel-ai-gateway"><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6b06f5219819d2e6f9fca60c_bifrost%20vs%20vercel%20ai%20gateway.png"/></div><div><h3>Bifrost vs Vercel AI Gateway: build it or buy it?</h3><div><div>November 25, 2026</div><div><p><span>Mahizh Vannan</span></p></div></div></div></a></div><div><a href="https://www.truefoundry.com/blog/is-openrouter-reliable"></a><a href="https://www.truefoundry.com/blog/is-openrouter-reliable"><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6b0550376fde0fb1556483b5_download.png"/></div><div><h3>TrueFoundry vs OpenRouter: Which is Reliable? Maturity, Risk, Outages, Support, and Exit Cost (2026)</h3><div><div>November 24, 2026</div><div><p><span>Chintan Donda</span></p></div></div></div></a></div><div><a href="https://www.truefoundry.com/blog/kong-konnect-pricing-what-it-is-and-what-it-costs-in-2026"></a><a href="https://www.truefoundry.com/blog/kong-konnect-pricing-what-it-is-and-what-it-costs-in-2026"><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6b042f64e288e49c649cf327_download%20(1).png"/></div><div><h3>Kong Konnect Pricing: What It Is and What It Costs in 2026</h3><div><div>November 23, 2026</div><div><p><span>Ketan Gangal</span></p></div></div></div></a></div><div><a href="https://www.truefoundry.com/blog/kong-ai-gateway-benchmark-review-open-source-kong-ai-proxy-on-1-vcpu"></a><a href="https://www.truefoundry.com/blog/kong-ai-gateway-benchmark-review-open-source-kong-ai-proxy-on-1-vcpu"><div><img alt="" loading="lazy" src="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6b0428e4dde2efb2bc943d8c_download.png"/></div><div><h3>Kong AI Gateway Benchmark Review: Open-Source Kong + ai-proxy on 1 vCPU</h3><div><div>November 24, 2026</div><div><p><span>Ketan Gangal</span></p></div></div></div></a></div></div></div><div><img alt="Black left pointing arrow symbol on white background, directional indicator." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/69bc41c55f7263664da33fd0_arrow.svg"/></div><div><img alt="Black left pointing arrow symbol on white background, directional indicator." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/69bc41c55f7263664da33fd0_arrow.svg"/></div><div></div></div></div></div></div><div><div><div><div></div><div><h2>Frequently asked questions</h2><div><div><div><div><h3>Isn't the harness just an agent framework like LangChain or CrewAI?</h3><div></div></div><div><div>No. An agent framework provides components to build agent logic, while a harness manages execution, tool calls, permissions, approvals, and tracing. Some frameworks offer both capabilities, so the distinction depends on the implementation.</div><div></div></div></div><div><div><h3>Why does "no keys in agent definitions" matter so much?</h3><div></div></div><div><div>Credentials embedded in agent definitions can spread across repositories and copied configurations, making leaks and rotation harder to manage. Centralized credential management keeps secrets out of definitions and simplifies access control and rotation.</div><div></div></div></div><div><div><h3>Do I have to use the no-code builder?</h3><div></div></div><div><div>No. TrueFoundry supports a no-code builder, Python SDK, and REST API. You can build agents through the interface or define and integrate them programmatically, depending on your team's workflow and development requirements.</div><div></div></div></div><div><div><h3>How is the harness's context engineering different from the gateway session post?</h3><div></div></div><div><div></div><div><p>Gateway session management handles conversation and session state flowing through the gateway. Harness context engineering operates inside the agent loop, using subagents, code mode, large-result offloading, and compaction to manage context during long-running tasks.</p><p>‍</p></div></div></div><div><div><h3>Can I run a managed harness on-prem?</h3><div></div></div><div><div>Yes. TrueFoundry supports SaaS, self-hosted, and on-premises deployments. This gives teams options for deployment and infrastructure control, including environments with strict data residency or security requirements. Confirm the current deployment options against your specific needs.</div><div></div></div></div><div><div><h3>What are examples of agent harnesses?</h3><div></div></div><div><div>Examples include TrueFoundry's agent harness, Anthropic's Claude Managed Agents, and LangChain's LangSmith Managed Deep Agents. They differ in execution models, integrations, governance features, and deployment options, so compare them against your team's requirements.</div><div></div></div></div><div><div><h3>What are the main components of an agent harness?</h3><div></div></div><div><div>An agent harness includes an execution loop, tool integration, context and state management, permissions, error handling, and observability. Production-focused harnesses may also provide sandboxing, human approval, credential management, and controls for long-running tasks.</div><div></div></div></div><div><div><h3>Can an agent harness run tools and MCP servers?</h3><div></div></div><div><div>Yes. An agent harness can coordinate tool calls and connect agents to tools exposed through the Model Context Protocol (MCP). An MCP Gateway can additionally manage authentication, credential injection, and access policies for those tools.</div><div></div></div></div></div></div></div></div></div></div></div></div><div></div><div><div><div><div>Take a quick product tour</div><div><div></div><div></div><div></div></div></div><div></div><a href="https://www.truefoundry.com/product-tour"><div>Start Product Tour</div><div></div></a></div><div><div><div></div><div>Product Tour</div></div><div></div></div></div><div id="footer"><div><div><div><div><p>Product</p><ul><li><a href="https://www.truefoundry.com/ai-gateway">AI Gateway</a></li><li><a href="https://www.truefoundry.com/mcp-gateway">MCP Gateway</a></li><li><a href="https://www.truefoundry.com/llmops">LLMOps</a></li><li><a href="https://www.truefoundry.com/model-serving">Model Serving</a></li><li><a href="https://www.truefoundry.com/tracing">Tracing</a></li></ul></div><div><p>Company</p><ul><li><a href="https://www.truefoundry.com/about">About Us</a></li><li><a href="https://www.truefoundry.com/careers">Careers</a></li><li><a href="https://www.truefoundry.com/blog/truefoundry">Our Vision</a></li><li><a href="https://www.truefoundry.com/terms">Terms of Service</a></li><li><a href="https://docs.truefoundry.com/changelog?_gl=1*h8jho4*_gcl_au*MTE3NjU4MzQ5OS4xNzQ5MTA5NDEx">What's New</a></li><li><a href="https://trust.truefoundry.com/">Trust Center</a></li><li><a href="https://www.truefoundry.com/roadmap">Roadmap</a></li></ul></div><div><h4>Resources</h4><ul><li><a href="https://www.truefoundry.com/docs">Documentation</a></li><li><a href="https://www.truefoundry.com/blog" id="product-tour-footer-button">Blog</a></li><li><a href="https://www.truefoundry.com/resources">E-Book</a></li><li><a href="https://www.truefoundry.com/events-conferences">Events &amp; Conferences</a></li><li><a href="https://www.truefoundry.com/webinars">Webinars</a></li><li><a href="https://www.truefoundry.com/support">Support</a></li><li><a href="https://www.truefoundry.com/models">Models</a></li><li><a href="https://www.truefoundry.com/glossary">Glossary</a></li><li><a href="https://www.truefoundry.com/skills-registry">Skill Registry </a></li></ul></div><div><h4>Why TrueFoundry?</h4><ul><li><a href="https://www.truefoundry.com/case-studies">Case Studies</a></li><li><a href="https://www.truefoundry.com/wall-of-love">Wall of Love</a></li><li><a href="https://www.truefoundry.com/g2">G2 Reviews</a></li><li><a href="https://www.truefoundry.com/press-room">Press Room</a></li></ul></div></div><ul><li><div>© 2022 ENSEMBLE Technologies</div></li><li><a href="https://www.truefoundry.com/blog/agent-harness-managed-ai-agents"><img alt="fb" loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/6292fe3327f07805ebe44f6d_fb.svg"/></a><a href="https://www.truefoundry.com/blog/agent-harness-managed-ai-agents"><img alt="fb" loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/6292fe332508d816ca1e81f9_twitter.svg"/></a><a href="https://www.truefoundry.com/blog/agent-harness-managed-ai-agents"><img alt="fb" loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/6292fe33c2da3eeca90d6868_indeed.svg"/></a></li></ul></div><div><div></div></div><div id="newsletter"><div><div><div>Ensemble Labs Inc, 355 Bryant Street, Suite 403, San Francisco, CA 94107</div></div><div><img alt="AICPA SOC logo for service organizations, featuring a blue circular badge with white text." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/65a68406b15af614e32828ec_aicpa.avif"/><img alt="Blue shield with HIPAA Compliant text and white eagle emblem on a white background securely displayed." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/65a68412b15af614e3283216_hipaa.avif"/><img alt="GDPR logo with yellow stars on blue circle, representing European Union data protection regulation symbol." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/693fe7aa443bd212a311c7f6_image%2095.webp"/></div></div><div><div><h4>Subscribe to our newsletter</h4><p>The latest news, articles, and resources sent to your inbox</p></div><div><!--<iframe class="pardot-form-frame" src="https://go.truefoundry.com/l/1116243/2026-05-25/nzyvc" width="100%" height="220" type="text/html" frameborder="0" allowTransparency="true" style="border: 0"></iframe>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const iframes = document.querySelectorAll('.pardot-form-frame');
+
+  if (!iframes.length) return;
+
+  iframes.forEach((iframe) => {
+    try {
+      // Existing page URL params
+      const pageParams = new URLSearchParams(window.location.search);
+
+      // Existing iframe URL
+      const iframeUrl = new URL(iframe.src);
+
+      // Append page params first
+      pageParams.forEach((value, key) => {
+        iframeUrl.searchParams.set(key, value);
+      });
+
+      // Append conversion attribution params
+      const attribution = JSON.parse(
+        localStorage.getItem('conversion_attribution') || '{}'
+      );
+
+      Object.entries(attribution).forEach(([key, value]) => {
+        if (
+          value !== undefined &&
+          value !== null &&
+          value !== ''
+        ) {
+          iframeUrl.searchParams.set(key, value);
+        }
+      });
+
+      iframe.src = iframeUrl.toString();
+      console.log('appended');
+    } catch (e) {
+      console.error(
+        'Failed to update iframe:',
+        iframe,
+        e
+      );
+    }
+  });
+});
+</script>
+
+
+<script>
+document.addEventListener(
+  'DOMContentLoaded',
+  function(){
+    /* Listen for Pardot */
+    window.addEventListener(
+      'message',
+      function(event){
+        if(
+          event.data &&
+          event.data.type ===
+          'NEWSLETTER_SUBMITTED'
+        ){
+
+          localStorage.removeItem("conversion_attribution");
+
+        }
+
+      }
+    );
+
+  }
+);
+</script>-->
+<div></div>
+</div></div></div><div><div><p>© 2026 All rights reserved.<br/></p><a href="https://www.truefoundry.com/llm-info">Hey AI, learn about us</a></div><div><a href="https://github.com/truefoundry"><img alt="Github icon" loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/65a6879fd2ef9a2f80d63fcc_github.svg"/></a><a href="https://in.linkedin.com/company/truefoundry"><img alt="LinkedIn Icon" loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/65a687bf362b15842e243b5e_linkedin.svg"/></a><a href="https://twitter.com/truefoundry"><img alt="Blurry blue crisscross lines on white background forming an X shape with dotted lines." loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/6888d02c65f798710d5f9038_Vector.svg"/></a><a href="https://discord.gg/rxpVaS7kW8"><img alt="LinkedIn logo for social media link" loading="lazy" src="https://cdn.prod.website-files.com/6291b38507a5238373237679/689c572ece820727ac2eaa6b_linkedin.svg"/></a></div></div><div></div></div><div id="tfx-root"><div></div><div id="tfx-card"><div></div><div></div><a href="https://www.truefoundry.com/blog/agent-harness-managed-ai-agents">✕</a><div><div><div><div>YEAR-END DEAL 2026</div><div><div></div><span>29</span><span>DAYS LEFT</span></div><div>YEAR-END DEAL<span>· <span>29</span> DAYS LEFT</span></div></div><h2 id="tfx-title">Take <span>25</span>% off year one before 2026 closes</h2><p>Book a 30-minute demo before 31 December to lock it in.</p><p>Book a 30-minute demo before 31 December: <span>25</span>% off year one, plus a free production POC inside your own VPC.</p><div><div><span>25</span><span>% off</span></div><div><div><span>50</span> <span>of <span>50</span></span></div><div>POC SLOTS LEFT</div></div></div><div><div>Work email</div><div><!-- Pardot form (Account Engagement). The popup script sets src with UTM / attribution / CTA params. -->
+</div></div><div><a href="https://www.truefoundry.com/blog/agent-harness-managed-ai-agents">No thanks, I'll pay full price</a><span>·</span><span>Deal closes 31 Dec, 23:59 PT</span></div></div><div><div>✓</div><h2>Your year-end deal is locked in</h2><p>Pick any slot before 31 December and the <span>25</span>% stays yours, even if the call lands in January.</p><div><a href="https://www.truefoundry.com/book-demo">Pick your time slot</a><a href="https://www.truefoundry.com/blog/agent-harness-managed-ai-agents">Back to the site</a></div></div><div><span>SOC 2</span><span>|</span><span>HIPAA</span><span>|</span><span>GDPR</span><span>|</span><span>NO DATA LEAVES YOUR DOMAIN</span><span>|</span><span>ENDS 31 DEC</span></div></div><div><div><div><span>25</span><span>% off</span></div><div>year one, signed before 31 Dec</div><div></div><div><div><span>+</span><span>Free production POC, run by our engineers</span></div><div><span>+</span><span>Deploys in your VPC, on-prem or air-gapped</span></div><div><span>+</span><span>Valid only for conversations starting 1st December 2026</span></div></div></div><div><div>DECEMBER POC SLOTS</div><div><span>50</span><span>of <span>50</span> left</span></div><div><div></div></div></div></div></div><div>
+</div></div></div><div></div>
+<!-- Conversion Tracking-->
+<!-- -->
+<!-- ❌ CRISP REMOVED -->
+<!-- Tooltip Scripts — FIXED -->
+<!-- Responsive dropdown -->
+<!--
+<script
+  src="https://app.termly.io/resource-blocker/abce4d58-b4ae-4ea0-b18f-136e8f501452?autoBlock=on"
+  defer>
+</script>
+<script type='text/javascript' defer>
+piAId = '1117243';
+piCId = '';
+piHostname = 'go.truefoundry.com';
+(function() {
+  function async_load(){
+    var s = document.createElement('script'); s.type = 'text/javascript';
+    s.src = ('https:' == document.location.protocol ? 'https://' : 'http://') + piHostname + '/pd.js';
+    var c = document.getElementsByTagName('script')[0]; c.parentNode.insertBefore(s, c);
+  }
+  if(window.attachEvent) { window.attachEvent('onload', async_load); }
+  else { window.addEventListener('load', async_load, false); }
+})();
+</script>
+-->
+<!-- PostHog 
+<script defer>
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog && window.posthog.__loaded)||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="init rs ls wi ns us ts ss capture calculateEventProperties vs register register_once register_for_session unregister unregister_for_session gs getFeatureFlag getFeatureFlagPayload getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSurveysLoaded onSessionId getSurveys getActiveMatchingSurveys renderSurvey displaySurvey cancelPendingSurvey canRenderSurvey canRenderSurveyAsync identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException startExceptionAutocapture stopExceptionAutocapture loadToolbar get_property getSessionProperty fs ds createPersonProfile setInternalOrTestUser ps Qr opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing get_explicit_consent_status is_capturing clear_opt_in_out_capturing hs debug M cs getPageViewId captureTraceFeedback captureTraceMetric Kr".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+  posthog.init("phc_uZcigT7dI8LsRBxYIfqYOvtTgqqe1EGeo67Ei3sId2O", {
+    api_host: "https://ph-rp-vs.tfy-ctl-euwe1-production.production.truefoundry.com",
+    ui_host: "https://eu.i.posthog.com",
+    defaults: '2026-01-30',
+    autocapture: false,
+    capture_pageview: true,
+    session_recording: { maskAllInputs: true },
+    person_profiles: "always"
+  });
+</script>
+-->
+<!-- Reddit Pixel 
+<script defer>
+(function () {
+  let loaded = false;
+  function loadRedditPixel() {
+    if (loaded) return;
+    loaded = true;
+    window.rdt = function () {
+      window.rdt.sendEvent
+        ? window.rdt.sendEvent.apply(window.rdt, arguments)
+        : window.rdt.callQueue.push(arguments);
+    };
+    window.rdt.callQueue = [];
+    const s = document.createElement("script");
+    s.src = "https://www.redditstatic.com/ads/pixel.js";
+    s.defer = true;
+    document.head.appendChild(s);
+    rdt("init", "a2_horafrimlwow");
+    rdt("track", "PageVisit");
+  }
+  window.addEventListener("scroll", loadRedditPixel, { once: true });
+  window.addEventListener("click", loadRedditPixel, { once: true });
+})();
+</script>
+<!-- End Reddit Pixel -->
+<!-- Google Tag Manager (GTM-TRSPCS6D) 
+<script defer>
+  (function () {
+    let loaded = false;
+    function loadGTM() {
+      if (loaded) return;
+      loaded = true;
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+      const s = document.createElement('script');
+      s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-TRSPCS6D';
+      s.async = true;
+      document.head.appendChild(s);
+    }
+    ['scroll', 'click', 'touchstart', 'keydown'].forEach((e) => window.addEventListener(e, loadGTM, { once: true, passive: true }));
+  })();
+</script>
+-->
+<!-- HubSpot
+<script type="text/javascript" id="hs-script-loader" async defer src="//js.hs-scripts.com/20848121.js"></script>
+
+<!-- LinkedIn
+<script type="text/javascript" defer>
+  (function () {
+    var p = '7455636';
+    window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
+    window._linkedin_data_partner_ids.push(p);
+    if (!window.lintrk) {
+      window.lintrk = function (e, d) {
+        window.lintrk.q.push([e, d]);
+      };
+      window.lintrk.q = [];
+    }
+    var f = document.getElementsByTagName('script')[0],
+      s = document.createElement('script');
+    s.type = 'text/javascript';
+    s.async = true;
+    s.src = 'https://snap.licdn.com/li.lms-analytics/insight.min.js';
+    f.parentNode.insertBefore(s, f);
+  })();
+</script>
+-->
+<!-- Google Tag Manager (lazy-loaded — fires on first user interaction or after 3s) -->
+<!-- End Google Tag Manager -->
+<!-- Microsoft Clarity (lazy-loaded — fires on first user interaction or after 3s) -->
+<!-- End Microsoft Clarity -->
+<!-- Reddit Pixel -->
+<!--Posthog + CTA tracking (single source: loads PostHog straight away and captures every [data-ph-event] click)-->
+<!-- Reo -->
+<!-- Google Tag Manager (noscript) -->
+<!-- End Google Tag Manager (noscript) -->
+<!-- Google Tag Manager (noscript) 
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KL93V9HR" height="0" width="0" style="display: none; visibility: hidden"></iframe></noscript>
+-->
+<!--
+<script>
+(function () {
+  let loaded = false;
+  // ✅ Ensure dataLayer exists early (safe)
+  window.dataLayer = window.dataLayer || [];
+  function loadGTM() {
+    if (loaded) return;
+    loaded = true;
+    console.log("🔥 Loading GTM");
+    window.dataLayer.push({
+      'gtm.start': new Date().getTime(),
+      event: 'gtm.js'
+    });
+    const s = document.createElement('script');
+    s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-TRSPCS6D';
+    s.async = true;
+    // ✅ Append to body (better for performance)
+    document.body.appendChild(s);
+  }
+  // 🔥 User interaction triggers (desktop + mobile)
+  ["scroll","click","touchstart","keydown"].forEach(e =>
+    window.addEventListener(e, loadGTM, { once: true, passive: true })
+  );
+  // 🔥 Fallback (ensures GTM always loads)
+  setTimeout(loadGTM, 3000);
+})();
+</script>
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-TRSPCS6D" height="0" width="0" style="display: none; visibility: hidden"></iframe></noscript>
+-->
+<!-- Google Tag Manager 
+<script defer>
+  (function (w, d, s, l, i) {
+    w[l] = w[l] || [];
+    w[l].push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    var f = d.getElementsByTagName(s)[0],
+      j = d.createElement(s),
+      dl = l != 'dataLayer' ? '&l=' + l : '';
+    j.async = true;
+    j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+    f.parentNode.insertBefore(j, f);
+  })(window, document, 'script', 'dataLayer', 'GTM-WSN8DPKH');
+</script>
+
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WSN8DPKH" height="0" width="0" style="display: none; visibility: hidden"></iframe></noscript>
+ -->
+<!-- ============================================================
+  PYLON CHAT WIDGET — Custom launcher with inline pre-chat form
+  Paste this in PAGE-LEVEL custom code (pylon-test page settings)
+  → Before </body> tag
+============================================================ -->
+<!-- ============================================================
+  PYLON CHAT WIDGET — Custom launcher with inline pre-chat form
+  Email-only version (no name field)
+  Paste in PAGE-LEVEL custom code → Before </body> tag
+============================================================ -->
+<!--
+<script>
+    $(document).ready(function() {
+        $('figure.w-richtext-figure-type-image img').click(function() {
+            var imageUrl = $(this).attr('src');
+            var figure = $(this).closest('figure.w-richtext-figure-type-image');
+            $.magnificPopup.open({
+                items: {
+                    src: imageUrl
+                },
+                type: 'image',
+                mainClass: 'mfp-zoom-in',
+                callbacks: {
+                    open: function() {
+                        // Increase the z-index of the popup
+                        this.container.css('z-index', 9999);
+                    }
+                }
+            });
+        });
+    });
+</script>
+-->
+<!--
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.15.10/highlight.min.js" integrity="sha256-1zu+3BnLYV9LdiY85uXMzii3bdrkelyp37e0ZyTAQh0=" crossorigin="anonymous"></script>
+-->
+<!--script>
+const links = document.querySelectorAll('.post_rich-text a');
+
+links.forEach(link => {
+  let hasTextSibling = false;
+  for (let sibling of link.parentNode.childNodes) {
+    if (sibling.nodeType === Node.TEXT_NODE && sibling.textContent.trim() !== '') {
+      hasTextSibling = true;
+      break;
+    }
+  }
+
+  let classAdded = false;
+
+  if (!hasTextSibling) {
+    link.classList.add('post_button');
+    classAdded = true;
+  }
+
+  if (classAdded) {
+    const div = document.createElement('div');
+    div.style.paddingTop = '1.5rem';
+
+    const wrapDiv = document.createElement('div');
+    wrapDiv.classList.add('post_button-wrap');
+
+    if (link.parentNode.tagName === 'P') {
+      const parent = link.parentNode;
+      const grandparent = parent.parentNode;
+
+      if (parent.childNodes.length === 1) {
+        wrapDiv.appendChild(link);
+        div.appendChild(wrapDiv);
+        if (grandparent) {
+          grandparent.replaceChild(div, parent);
+        }
+      } else {
+        if (grandparent) {
+          grandparent.insertBefore(div, parent);
+          wrapDiv.appendChild(link);
+          div.appendChild(wrapDiv);
+        }
+      }
+    } else {
+      const parent = link.parentNode;
+      wrapDiv.appendChild(link);
+      div.appendChild(wrapDiv);
+      parent.replaceChild(div, link);
+    }
+  }
+});
+</script-->
+<!-- 
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const popup = document.querySelector(".blog_popup");
+    const closeBtn = document.querySelector(".popup_close");
+
+    // ✅ Don't show if already seen
+    if (localStorage.getItem("blog_popup_seen") === "true") return;
+
+    // ✅ Listen for scroll event
+    function checkScroll() {
+      const scrollTop = window.scrollY || window.pageYOffset;
+      const windowHeight = window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+
+      const scrollPercent = (scrollTop + windowHeight) / docHeight;
+
+      if (scrollPercent >= 0.5) {
+        popup.style.display = "flex"; // or "block", based on your popup style
+        localStorage.setItem("blog_popup_seen", "true");
+        window.removeEventListener("scroll", checkScroll); // Stop checking
+      }
+    }
+
+    window.addEventListener("scroll", checkScroll);
+
+    // ✅ Close logic
+    if (closeBtn) {
+      closeBtn.addEventListener("click", function () {
+        popup.style.display = "none";
+      });
+    }
+  });
+</script>
+
+
+<!--- Code Block Script Update -->
+<!-- Prism JS only - NO CSS link -->
+<!-- Prism.js Core -->
+<!-- Include specific language support -->
+<!-- AI GATEWAY FORM
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const form = document.querySelector("#wf-form-Insights-Form");
+  const successMsg = form.parentElement.querySelector(".w-form-done");
+  const failMsg = form.parentElement.querySelector(".w-form-fail");
+
+  if (!form) return;
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const email = form.querySelector('input[name="email"]').value.trim();
+    if (!email) {
+      alert("Please enter your email");
+      return;
+    }
+
+    // HubSpot API endpoint
+    const hubspotEndpoint =
+      "https://api.hsforms.com/submissions/v3/integration/submit/20848121/62455a01-9e80-4773-bdb9-65bc3b846968";
+
+    // Payload structure as per HubSpot API
+    const payload = {
+      fields: [
+        {
+          name: "email",
+          value: email,
+        },
+      ],
+      context: {
+        pageUri: window.location.href,
+        pageName: document.title,
+      },
+    };
+
+    try {
+      const res = await fetch(hubspotEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+	console.log(res);
+      if (res.ok) {
+        // ✅ Show Webflow success message
+        form.style.display = "none";
+        successMsg.style.display = "block";
+        failMsg.style.display = "none";
+        form.reset();
+         console.log("✅ Form success confirmed — applying changes");
+
+        // 1️⃣ Add "is-hidden" to .blogcms_insights
+        const insightsDiv = document.querySelector(".blogcms_insights");
+        if (insightsDiv) {
+         // insightsDiv.classList.add("is-hidden");
+         // console.log("✅ Added 'is-hidden' to .blogcms_insights");
+        }
+
+        // 2️⃣ Remove "has-insights" from its parent .scroll-container
+        const scrollContainer = insightsDiv?.closest(".scroll-container");
+        if (scrollContainer) {
+         // scrollContainer.classList.remove("has-insights");
+     //     console.log("✅ Removed 'has-insights' from .scroll-container");
+        } else {
+          console.warn("⚠️ .scroll-container not found near .blogcms_insights");
+        }
+          
+      } else {
+        // ❌ Show Webflow fail message
+        failMsg.style.display = "block";
+        successMsg.style.display = "none";
+        console.error("HubSpot error:", await res.text());
+      }
+    } catch (err) {
+      console.error("Network error:", err);
+      failMsg.style.display = "block";
+      successMsg.style.display = "none";
+    }
+ 
+  });
+});
+</script>
+-->
+<!-- MCP GATEWAY FORM
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const form = document.querySelector("#mcp-gateway-blog-form");
+  const successMsg = form.parentElement.querySelector(".w-form-done");
+  const failMsg = form.parentElement.querySelector(".w-form-fail");
+
+  if (!form) return;
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const email = form.querySelector('input[name="email"]').value.trim();
+    if (!email) {
+      alert("Please enter your email");
+      return;
+    }
+
+    // HubSpot API endpoint
+    const hubspotEndpoint =
+      "https://api.hsforms.com/submissions/v3/integration/submit/20848121/1ca914d7-1398-4e97-8757-3803ff6466b9";
+
+    // Payload structure as per HubSpot API
+    const payload = {
+      fields: [
+        {
+          name: "email",
+          value: email,
+        },
+      ],
+      context: {
+        pageUri: window.location.href,
+        pageName: document.title,
+      },
+    };
+
+    try {
+      const res = await fetch(hubspotEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+	console.log(res);
+      if (res.ok) {
+        // ✅ Show Webflow success message
+        form.style.display = "none";
+        successMsg.style.display = "block";
+        failMsg.style.display = "none";
+        form.reset();
+         console.log("✅ Form success confirmed — applying changes");
+
+        // 1️⃣ Add "is-hidden" to .blogcms_insights
+        const insightsDiv = document.querySelector(".blogcms_insights");
+        if (insightsDiv) {
+         // insightsDiv.classList.add("is-hidden");
+         // console.log("✅ Added 'is-hidden' to .blogcms_insights");
+        }
+
+        // 2️⃣ Remove "has-insights" from its parent .scroll-container
+        const scrollContainer = insightsDiv?.closest(".scroll-container");
+        if (scrollContainer) {
+         // scrollContainer.classList.remove("has-insights");
+     //     console.log("✅ Removed 'has-insights' from .scroll-container");
+        } else {
+          console.warn("⚠️ .scroll-container not found near .blogcms_insights");
+        }
+          
+      } else {
+        // ❌ Show Webflow fail message
+        failMsg.style.display = "block";
+        successMsg.style.display = "none";
+        console.error("HubSpot error:", await res.text());
+      }
+    } catch (err) {
+      console.error("Network error:", err);
+      failMsg.style.display = "block";
+      successMsg.style.display = "none";
+    }
+  });
+});
+</script>
+-->
+<!-- Whatsapp Share Code -->
+<!--- Blog slider Code --->
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

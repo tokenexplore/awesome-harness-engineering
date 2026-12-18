@@ -1,0 +1,1923 @@
+[
+  {
+    "id": "writing-effective-tools-for-agents",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/writing-effective-tools-for-agents.md",
+    "source_url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+    "zh_title": "把工具当作面向代理的交互接口",
+    "edited": "2026-12-18",
+    "opening": [
+      "文章以原型、真实任务评估和轨迹分析迭代工具。工具应直接解决一个目标，名称、参数和例子帮助模型在可选工具之间决策。",
+      "优先返回可辨识、可检索的字段及有意义的错误。支持过滤、分页和不同详细程度，避免让成页的内部 ID 和低价值元数据占据上下文。"
+    ],
+    "sections": [
+      {
+        "title": "先选代理真正需要解决的任务",
+        "body": "工具设计从真实工作样例开始。让代理调用已有系统的几个原型，给定目标、起始数据、已知正确状态和可核对的工具结果。观察同一个接口在哪些用例被误用，真正问题可能是把多步任务拆得过碎、名称相近、或返回一堆难辨认 ID。制作评估样例时应要求达到业务结果，保留复杂但常见的多步情况。"
+      },
+      {
+        "title": "接口名称、参数与结果一起决定可用性",
+        "body": "用名称空间隔开领域，例如按排程、文档与项目组织。描述说清使用时机、字段含义及常见组合。结果保留模型能使用的重点，如人能辨别的名称与状态。应用可支持按范围筛选、分页和详细级别。出错时说明缺少参数、权限不足或已找到多个候选，并提示下一步。"
+      },
+      {
+        "title": "从轨迹复测每一次设计调整",
+        "body": "记录工具选择、参数、重试、结果规模和任务完成。某些难题是工具覆盖不足，也可能是正确工具从一开始就没选上。对一个常见查询尝试不同描述与返回字段，固定任务和模型比较，核对是否一个改动同时改善 token 与成功率。有代表性的信息比让代理吞入完整后端响应更好用。"
+      },
+      {
+        "title": "接口从读者的目标出发",
+        "body": "例如代理要结束一次排班冲突调查，若几个工具只提供不带人名的内部 ID、重复日历记录和全量参与者，就容易选错对象。设计可以先支持用姓名或时间段筛选，再返回可辨识的对象、时区、状态和下一步需要的唯一 ID。错误区分「多个记录」「权限不允许」「这个时段无数据」。随后检查实际完成率，而不是只数减少了多少字段。"
+      }
+    ],
+    "exercise": "为一个常用工具建一组真实任务。观察错调用、重试、token 和完成率，再决定合并接口、改描述还是改响应。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Generating evaluation tasks",
+        "title": "产生评价任务",
+        "paragraphs": [
+          {
+            "zh": "使用您的早期原型，Claude Code 可以快速探索您的工具，并创建数十个提示与响应对。 即时反应应该受到现实世界的运用的启发，并且基于现实的数据源和服务(例如内部知识库和微服务 )。 我们建议您避免过于简单或肤浅的“沙箱”环境，这些环境不会用足够复杂的方式来测试您的工具。 强大的评估任务可能需要多个工具调用。潜在数十个。",
+            "en": "With your early prototype, Claude Code can quickly explore your tools and create dozens of prompt and response pairs. Prompts should be inspired by real-world uses and be based on realistic data sources and services (for example, internal knowledge bases and microservices). We recommend you avoid overly simplistic or superficial “sandbox” environments that don’t stress-test your tools with sufficient complexity. Strong evaluation tasks might require multiple tool calls—potentially dozens."
+          },
+          {
+            "zh": "下周安排和Jane会面 讨论我们最新的Acme公司项目 附上我们上次项目规划会议的说明 并保留一个会议室。",
+            "en": "Schedule a meeting with Jane next week to discuss our latest Acme Corp project. Attach the notes from our last project planning meeting and reserve a conference room."
+          }
+        ]
+      },
+      {
+        "section": "Running the evaluation",
+        "title": "运行评价",
+        "paragraphs": [
+          {
+            "zh": "我们建议用 LLM API 直接调用程序运行您的评估。 使用简单的代理循环( 同时- loops 包换 LLM API 和工具调用): 每个评估任务都有一个循环。 每个评估代理应该被赋予一个单一的任务即时和工具。",
+            "en": "We recommend running your evaluation programmatically with direct LLM API calls. Use simple agentic loops (while-loops wrapping alternating LLM API and tool calls): one loop for each evaluation task. Each evaluation agent should be given a single task prompt and your tools."
+          },
+          {
+            "zh": "在您的评估代理系统中，我们建议指示代理不仅输出结构化响应块(用于核查),而且还输出推理和反馈块。 指示代理在工具调用和响应块之前输出这些内容可能会通过触发思维链(CoT)行为而增加LLMs的有效智能。",
+            "en": "In your evaluation agents’ system prompts, we recommend instructing agents to output not just structured response blocks (for verification), but also reasoning and feedback blocks. Instructing agents to output these before tool call and response blocks may increase LLMs’ effective intelligence by triggering chain-of-thought (CoT) behaviors."
+          }
+        ]
+      },
+      {
+        "section": "Analyzing results",
+        "title": "分析结果",
+        "paragraphs": [
+          {
+            "zh": "代理是你们在发现问题和提供从自相矛盾的工具描述到效率低下的工具执行和混乱的工具计划等所有反馈方面的有益伙伴。 但是，记住那些代理在反馈和反应中遗漏的往往比它们包括的更重要。 LLMM并不总是说出它们的意思。",
+            "en": "Agents are your helpful partners in spotting issues and providing feedback on everything from contradictory tool descriptions to inefficient tool implementations and confusing tool schemas. However, keep in mind that what agents omit in their feedback and responses can often be more important than what they include. LLMs don’t always say what they mean."
+          },
+          {
+            "zh": "观察您的代理在哪些地方被砍断或迷惑。通过您的评估代理的推理和反馈(或 CoT)来识别粗糙的边缘。审查原始记录(包括工具调用和工具响应),以抓住代理代码中未明确描述的任何行为。请在行间阅读；请记住您评估代理不一定知道正确的答案和战略。",
+            "en": "Observe where your agents get stumped or confused. Read through your evaluation agents’ reasoning and feedback (or CoT) to identify rough edges. Review the raw transcripts (including tool calls and tool responses) to catch any behavior not explicitly described in the agent’s CoT. Read between the lines; remember that your evaluation agents don’t necessarily know the correct answers and strategies."
+          }
+        ]
+      },
+      {
+        "section": "Collaborating with agents",
+        "title": "与代理合作",
+        "paragraphs": [
+          {
+            "zh": "您甚至可以让代理分析您的结果，并改进您的工具。 只需将您评估代理的笔录整理成 Claude Code 并粘贴到其中。 克劳德是一位专家，负责分析笔录并同时重构大量工具。例如，在进行新的修改时确保工具执行和描述保持自我一致。",
+            "en": "You can even let agents analyze your results and improve your tools for you. Simply concatenate the transcripts from your evaluation agents and paste them into Claude Code. Claude is an expert at analyzing transcripts and refactoring lots of tools all at once—for example, to ensure tool implementations and descriptions remain self-consistent when new changes are made."
+          },
+          {
+            "zh": "事实上，这篇文章中的大部分建议来自我们反复优化使用Claude Code的内部工具实施。 我们的评估是在我们内部工作空间之上创建的，反映了我们内部工作流的复杂性，包括真正的项目、文件和讯息。",
+            "en": "In fact, most of the advice in this post came from repeatedly optimizing our internal tool implementations with Claude Code. Our evaluations were created on top of our internal workspace, mirroring the complexity of our internal workflows, including real projects, documents, and messages."
+          }
+        ]
+      },
+      {
+        "section": "Choosing the right tools for agents",
+        "title": "为代理选择合适的工具",
+        "paragraphs": [
+          {
+            "zh": "更多的工具并不总是能带来更好的结果。 我们观察到的一个常见错误是，仅仅包装现有软件功能或API端点的工具，不管这些工具是否适合代理。 这是因为代理对传统软件有不同的“承受能力 ” , 也就是说，他们有不同的方式来了解他们用这些工具可以采取的行动。",
+            "en": "More tools don’t always lead to better outcomes. A common error we’ve observed is tools that merely wrap existing software functionality or API endpoints—whether or not the tools are appropriate for agents. This is because agents have distinct “affordances” to traditional software—that is, they have different ways of perceiving the potential actions they can take with those tools"
+          },
+          {
+            "zh": "LLM 代理的“ 文本” 有限( 也就是说，他们可以同时处理多少信息是有限度的) , 而计算机内存是便宜和丰富的。 请考虑在地址簿中搜索联系人的任务。 传统的软件程序可以高效地存储和处理一个联系人列表，在继续前检查每个联系人。",
+            "en": "LLM agents have limited \"context\" (that is, there are limits to how much information they can process at once), whereas computer memory is cheap and abundant. Consider the task of searching for a contact in an address book. Traditional software programs can efficiently store and process a list of contacts one at a time, checking each one before moving on."
+          }
+        ]
+      },
+      {
+        "section": "Optimizing tool responses for token efficiency",
+        "title": "优化工具响应以达到象征性效率",
+        "paragraphs": [
+          {
+            "zh": "优化背景质量很重要，但是在工具反应中优化回归代理的背景数量也很重要。",
+            "en": "Optimizing the quality of context is important. But so is optimizing the quantity of context returned back to agents in tool responses."
+          },
+          {
+            "zh": "我们建议对所有工具响应实施一些组合，包括标注、范围选择、过滤和/或短路，并带有合理的默认参数值。对于Claude Code,我们默认将工具响应限制在25,000个令牌。我们期望代理的有效上下文长度会随着时间推移而增加，但需要保留高上下文效率的工具。",
+            "en": "We suggest implementing some combination of pagination, range selection, filtering, and/or truncation with sensible default parameter values for any tool responses that could use up lots of context. For Claude Code, we restrict tool responses to 25,000 tokens by default. We expect the effective context length of agents to grow over time, but the need for context-efficient tools to remain."
+          }
+        ]
+      },
+      {
+        "section": "Prompt-engineering your tool descriptions",
+        "title": "快速设计您的工具描述",
+        "paragraphs": [
+          {
+            "zh": "我们现在想出了改进工具的最有效方法之一：即即时设计您的工具描述和规格。 由于这些被装入了你的特工的背景，他们可以集体引导特工们采取有效的工具召唤行为。",
+            "en": "We now come to one of the most effective methods for improving tools: prompt-engineering your tool descriptions and specs. Because these are loaded into your agents’ context, they can collectively steer agents toward effective tool-calling behaviors."
+          },
+          {
+            "zh": "在撰写工具描述和规格时，考虑您如何描述您的工具给团队的新聘任。 请考虑您可能隐含的设置背景，特殊查询格式、 特殊术语定义、 基本资源之间的关系。 避免模糊性，清晰描述( 并严格使用数据模型执行) 预期输入和输出。 特别是，输入参数应当明确命名：而不是一个名为用户的参数，请尝试一个名为用户_ id 的参数。",
+            "en": "When writing tool descriptions and specs, think of how you would describe your tool to a new hire on your team. Consider the context that you might implicitly bring—specialized query formats, definitions of niche terminology, relationships between underlying resources—and make it explicit. Avoid ambiguity by clearly describing (and enforcing with strict data models) expected inputs and outputs. In particular, input parameters should be unambiguously named: instead of a parameter named user, try a parameter named user_id."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "supercharge-your-ai-agents-the-new-adk-integrations-ecosystem",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/supercharge-your-ai-agents-the-new-adk-integrations-ecosystem.md",
+    "source_url": "https://developers.googleblog.com/en/supercharge-your-ai-agents-adk-integrations-ecosystem/",
+    "zh_title": "把 ADK 连接器按能力选择",
+    "edited": "2026-12-18",
+    "opening": [
+      "这篇生态更新覆盖代码仓库、执行环境、任务管理、数据库、记忆和观测等集成。共同接口让代理在一个运行时里调用多种系统。",
+      "连接器目录展示的是可接入边界。每项接入仍需要独立考虑身份、权限、超时、返回字段和可观测性。"
+    ],
+    "sections": [
+      {
+        "title": "整合可以按业务能力分层",
+        "body": "ADK 生态目录涉及代码与隔离运行、项目管理和知识资料、数据库、记忆、观测、外部 API、音频与支付等。一个工作流可将工单系统、代码仓库和测试环境接到同一执行流程。先识别任务要完成的操作，再确认接入提供了具体行动入口及可核对的返回。"
+      },
+      {
+        "title": "连接器的配置也是 Harness 的行为",
+        "body": "有的集成提供直接工具定义，有的依赖现有服务和认证。应明确项目、账号、作用域、实际可读对象及写操作权限。隔离环境适合执行不可信输入，持久化或检索连接器适合记忆。观测接入可记录事件序列，帮助解释工具失败。服务能力、可用区域和版本看实际发布时间。"
+      },
+      {
+        "title": "用一个最小真实任务验收组合",
+        "body": "先用只读连接查看一条测试工单，再从仓库找到对应代码，确认每步可区分无记录、拒绝和服务故障。随后验证观测平台能关联同次运行。列出每项集成需要的凭据和撤销办法，衡量业务收益足够后再增加其他连接。"
+      }
+    ],
+    "exercise": "从业务所需的一项能力选连接器，用最小范围的测试凭据验证读写与错误行为。名单和支持状态以当前集成文档为准。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Supercharge your AI agents: The New ADK Integrations Ecosystem",
+        "title": "超级充电您的人工智能代理：新的 ADK 集成生态系统",
+        "paragraphs": [
+          {
+            "zh": "一个AI代理只有能够与系统互动的能力。一个能够“思考”的代理是伟大的，但是一个能够管理代码寄存器、触发工作流或查询数据库的代理是一个变革性的工作。",
+            "en": "An AI agent is only as capable as the systems it can interact with. An agent that can 'think' is great, but an agent that can manage code repositories, trigger workflows, or query databases is transformative."
+          },
+          {
+            "zh": "这种从聊天到动作的转变正是Adent Development Kit(ADK)所构建的。 作为开源框架，AdK提供了建立、测试和部署这些复杂、生产级代理工作流所需的灵活的原始开发者。",
+            "en": "This shift from chat to action is exactly what Agent Development Kit (ADK) was built for. As an open-source framework, ADK provides the flexible primitives developers need to build, test, and deploy these kinds of complex, production-grade agentic workflows."
+          }
+        ]
+      },
+      {
+        "section": "Code & development",
+        "title": "代码开发( D)",
+        "paragraphs": [
+          {
+            "zh": "代理可以直接连接到您的开发工具，帮助您管理代码，测试 API, 并在安全的环境中执行脚本：",
+            "en": "Agents can connect directly into your development tools to help you manage code, test APIs, and execute scripts in secure environments:"
+          }
+        ]
+      },
+      {
+        "section": "Email and messaging",
+        "title": "电子邮件和信件",
+        "paragraphs": [
+          {
+            "zh": "ADK还包括与Google Cloud服务的内置集成，包括BigQuery,Spanner,Pub/Sub等等。 请参见ADK工具与集成文档中的完整列表。",
+            "en": "ADK also includes built-in integrations with Google Cloud services including BigQuery, Spanner, Pub/Sub, and more. See the full list in the ADK Tools and Integrations documentation."
+          }
+        ]
+      },
+      {
+        "section": "A unified developer experience",
+        "title": "统一的开发者经验",
+        "paragraphs": [
+          {
+            "zh": "您代理的核心逻辑不应该与其工具结合。 通过使用 McpToolset 原始或插件架构，您可以用几行代码在代理中添加其中的任何第三方集成。 ADK 允许您进行实验并找到工作的最佳工具，而无需重置您的代理。 您不需要担心潜在的执行细节 - 只需要为您想要的工具复制配置，而ADK 处理其余的工具。",
+            "en": "Your agent's core logic shouldn't be coupled to its tools. By using the McpToolset primitive or plugin architecture, you can add any of these third-party integrations into your agent with just a few lines of code. ADK allows you to experiment and find the best tool for the job without ever having to refactor your agent. You don't need to worry about the underlying implementation details - just copy the configuration for the tool you want, and the ADK handles the rest."
+          },
+          {
+            "zh": "以下是将 GitHub 集成添加到 Python 的 ADK 代理中的例子，它立即帮助您授权您的代理管理寄存器和自动工作流：",
+            "en": "Here is an example of adding the GitHub integration to an ADK agent in Python, which instantly helps you empower your agent to manage repositories and automate workflows:"
+          }
+        ]
+      },
+      {
+        "section": "Get Started",
+        "title": "开始",
+        "paragraphs": [
+          {
+            "zh": "前往我们的 ADK 工具与集成文档 查看代码示例和安装指南 上面列出的每一个集成。",
+            "en": "Head over to our ADK Tools and Integrations documentation to see code examples and installation guides for every integration listed above."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "a-failed-network-check-is-a-finding-not-a-tool-crash",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/a-failed-network-check-is-a-finding-not-a-tool-crash.md",
+    "source_url": "https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6#file-readme-md",
+    "zh_title": "分开记录工具执行失败和检查发现异常",
+    "edited": "2026-12-18",
+    "opening": [
+      "Gist 以网络诊断为例，诊断工具发现连接问题时仍可能生成结构化报告并以非零状态结束。包装层若一律抛出异常，诊断证据就无法交回代理。",
+      "工具可返回执行状态、领域结果与经过校验的报告，配置等敏感参数在模型之外绑定。"
+    ],
+    "sections": [
+      {
+        "title": "将进程状态与业务结果分开",
+        "body": "事例中网络检查发现异常可用非零退出码表达，同时输出合法 JSON 报告。若应用把所有非零出口直接抛作程序异常，会丢掉可证明网络问题的结构数据。校验进程输出是否形成有意义报告，再决定用户看到的是检查发现还是调用未完成。"
+      },
+      {
+        "title": "配置由宿主绑定，模型接收决策字段",
+        "body": "敏感连接配置及运行参数可在模型外绑定。模型选择要查的对象，程序决定路径、端点以及保留怎样的数据。返回中带成功标志、业务结果类型、错误或报告要点，按需关联完整报告。避免把完整诊断日志注入模型或误叫执行失败重试。"
+      },
+      {
+        "title": "以三种状态验证工具契约",
+        "body": "构造连接正常、工具正常运行但发现网络问题，以及进程启动失败或无法产生报告三种情况。校验上层是否分别完成、反馈领域结果或决定重试。原文示例来自特定工具版本，采用前检查当前退出码约定和输出 schema。"
+      }
+    ],
+    "exercise": "为正常结果、发现故障、有错误而无有效报告三种情况写返回契约，让重试逻辑选择合适动作。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "A failed network check is a finding, not a tool crash",
+        "title": "网络检查失败是查找，而不是工具崩溃",
+        "paragraphs": [
+          {
+            "zh": "所请求的目标没有配置，执行失败或超时，或者报告不兼容。 不要发明网络诊断。",
+            "en": "The requested target was not configured, execution failed or timed out, or the report was incompatible. Do not invent a network diagnosis."
+          }
+        ]
+      },
+      {
+        "section": "Bind configuration outside the model's arguments",
+        "title": "在模型参数外绑定配置",
+        "paragraphs": [
+          {
+            "zh": "工厂接受可执行路径、 配置目标及超时。 返回的工具只接受主机。 将厂房装入可信任的应用程序设置，然后通过您通常的工具注册程序曝光返回的功能。 构建同一配置的注册对象列表。",
+            "en": "The factory accepts an executable path, configured targets and a timeout. The returned tool accepts only host. Bind the factory in trusted application setup, then expose the returned function through your harness's normal tool registry. Build the registry's target enum from the same configuration."
+          }
+        ]
+      },
+      {
+        "section": "Preserve a failure report",
+        "title": "保存失败报告",
+        "paragraphs": [
+          {
+            "zh": "适配器拨打 千巴特 原因 HOST - json 作为没有 shell 的字面子进程参数。 它接受 CLI 的诊断性退出代码 0 和 1 , 验证报告形状和检查是否与退出代码一致。 超时、 不兼容的报告或出乎意料的程序退出仍然是工具错误。",
+            "en": "The adapter calls exactly kilobat why HOST --json, as literal subprocess arguments without a shell. It accepts the CLI's diagnostic exit codes 0 and 1, validates the report shape and checks that ok agrees with the exit code. A timeout, incompatible report or unexpected process exit remains a tool error."
+          }
+        ]
+      },
+      {
+        "section": "Return only the fields needed for this decision",
+        "title": "只返回本决定所需的字段",
+        "paragraphs": [
+          {
+            "zh": "输出包括请求的主机、 启动时间、 诊断退出代码、 OK, 以及每个步骤的层和状态。 它不包含原始的 stdout/ stderr、 解析器和界面细节、 路径、 细节、 判断和下一个。 这会减少进入模型上下文的内容；这不是一个一般的匿名保证。 选定的目标和结果仍然可以到达代理及其潜在的提供者。",
+            "en": "The output includes the requested host, start time, diagnostic exit code, ok, and each step's layer and status. It leaves out raw stdout/stderr, resolver and interface details, routes, detail, verdict and next. This reduces what enters the model context; it is not a general anonymization guarantee. The selected target and findings still reach the agent and potentially its provider."
+          },
+          {
+            "zh": "示例接受裸体 ASCII 主机字符串。 完整的 URL、 路径、 证书、 查询字符串、 端口后缀和 IPv6 字节都在适配器的输入格式之外。 Kilobat 本身有更广泛的输入。 成功的主机探测器不会复制一个经认证的 API 操作，浏览器的私人代理配置，或远程/ 容器代理的网络环境。",
+            "en": "The example accepts bare ASCII host strings. Full URLs, paths, credentials, query strings, port suffixes and IPv6 literals are outside this adapter's input format. Kilobat itself has broader inputs. A successful host probe does not reproduce an authenticated API operation, a browser's private proxy configuration, or a remote/container agent's network environment."
+          }
+        ]
+      },
+      {
+        "section": "Reproduction and limits",
+        "title": "复制和限制",
+        "paragraphs": [
+          {
+            "zh": "单独的模拟可执行套件检查错误的 JSON, 意外退出，不一致的退出/ ok, 空步列表，超时，以及设置后删除的可执行文件。 全部返回相应的工具_ error。 有四个未配置或变形的模型参数被拒绝，没有启动固定程序。 一份模拟报告确认省略了跳过的生存和未选中的细节字段。",
+            "en": "Separate simulated executable fixtures checked malformed JSON, an unexpected exit, inconsistent exit/ok, an empty step list, timeout, and an executable removed after setup. All returned the corresponding tool_error. Four unconfigured or malformed model arguments were rejected without launching the fixture. A simulated report confirmed that skipped survives and unselected detail fields are omitted."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tool-use-claude-api-docs",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/tool-use-claude-api-docs.md",
+    "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+    "zh_title": "理解 Claude 的客户端与服务器工具语义",
+    "edited": "2026-12-18",
+    "opening": [
+      "应用定义客户端工具后处理 tool_use 块，然后以 tool_result 带回结果。供应商提供的服务端工具则在服务端执行并直接形成结果块。",
+      "轮次停止原因、并行调用、工具选择和返回 ID 决定消息如何串起来。应用要限制并校验可执行行为。"
+    ],
+    "sections": [
+      {
+        "title": "客户端执行与服务端执行的分界",
+        "body": "应用自定义工具通过 schema 让模型生成结构化请求。收到 tool_use stop reason 时，客户端执行并用相同工具 ID 回传 tool_result。服务端工具则在 Claude 服务内运行，其生命周期和结果块由 API 定义。客户端应将错误随原身份回填，模型在下一轮可基于结果继续。"
+      },
+      {
+        "title": "如何管理并行、多轮与停止",
+        "body": "一条回复可能含多个工具请求。宿主逐项验证执行，然后按接口要求在同轮传回完整结果。若执行失败，应明确标记错误。对于服务端暂停或限额，应用按照相应停止原因决定续跑。缓存、大响应和工具选择配置会影响成本。"
+      },
+      {
+        "title": "把动作用可执行契约保护起来",
+        "body": "工具声明的形状方便模型生成参数，实际应用仍校验用户身份、资源范围、长度、枚举和不可逆影响。先接只读查询，检查工具 ID 对应、并行回传、异常分支。最后加入需要人工审批的写动作，与普通查数据分开测试。"
+      }
+    ],
+    "exercise": "用一个只读查询走通从 schema 到结果回填的过程，再模拟参数无效与无结果的响应。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Tool use with Claude",
+        "title": "与克劳德一起使用工具",
+        "paragraphs": [
+          {
+            "zh": "工具使用( 也叫函数调用) 允许 Claude 调用您定义的或Anthropic 提供的函数。 Clauda 确定何时根据用户的请求和工具描述调用工具，然后返回一个结构化的调用，您的应用程序运行( 客户端工具) 或 Anthrobic 运行( 服务器工具)。",
+            "en": "Tool use (also called function calling) lets Claude call functions that you define or that Anthropic provides. Claude determines when to call a tool based on the user’s request and the tool’s description. It then returns a structured call that your application runs (client tools) or that Anthropic runs (server tools)."
+          },
+          {
+            "zh": "Claude 运行在 Anthropic 的基础设施上的搜索，并在相同的响应中返回引用的结果。 要让 Clauda 调用您定义的函数，请通过一个输入_ schema 的工具，然后当 Claudo 返回一个工具_ 使用块时运行此调用。 客户端工具示例显示，往返结束。 更多关于定义工具和处理工具调用的信息。",
+            "en": "Claude runs the search on Anthropic’s infrastructure and returns the cited results in the same response. To have Claude call a function that you define, pass a tool with an input_schema, then run the call when Claude returns a tool_use block. The client tool example shows that round trip end to end. Learn more about defining tools and handling tool calls."
+          }
+        ]
+      },
+      {
+        "section": "How tool use works",
+        "title": "工具如何使用",
+        "paragraphs": [
+          {
+            "zh": "工具主要取决于代码运行地点。客户端工具(包括用户定义的工具和具有Anthropic定义的策略的工具，如bash和text_editor)运行在您的应用程序中。克劳德以 stop_reason: \"tool_use\" 和一个或多个工具_use块响应。您的代码运行操作并发送一个工具_result。服务器工具(如web_search,web_fetch,code_execution,以及工具_securch)运行在Anthopic的基础设施上：您不处理执行就直接看到结果，除非克劳德将同一组并行工具调用的工具作为您的客户端工具之一(参见停止原因和倒置)。",
+            "en": "Tools differ primarily by where the code runs. Client tools (including user-defined tools and tools with Anthropic-defined schemas, such as bash and text_editor) run in your application. Claude responds with stop_reason: \"tool_use\" and one or more tool_use blocks. Your code runs the operation and sends back a tool_result. Server tools (such as web_search, web_fetch, code_execution, and tool_search) run on Anthropic’s infrastructure: you see the results directly without handling execution, unless Claude calls the tool in the same group of parallel tool calls as one of your client tools (see Stop reasons and fallback)."
+          },
+          {
+            "zh": "以下是客户端工具的全程。 第一个请求定义了 get_weather 工具，Claude通过拨打它来回答问题：响应中包含一个工具_ 使用块，您的代码运行了搜索，第二个请求将结果发回到一个工具_ 结果块，这样Claude就可以用答案来回答。",
+            "en": "Here’s that round trip in full for a client tool. The first request defines a get_weather tool, and Claude answers the question by calling it: the response carries a tool_use block, your code runs the lookup, and a second request sends the result back in a tool_result block so Claude can reply with the answer."
+          }
+        ]
+      },
+      {
+        "section": "Claude uses the result to answer the original question.",
+        "title": "克劳德用结果来回答最初的问题。",
+        "paragraphs": [
+          {
+            "zh": "处理工具调用详细覆盖每个步骤，包括结果格式化和错误信号；并行工具使用覆盖一次性调用多个工具的响应。 要跳过此回程，请使用工具运行：SDK 运行您的工具并自动将结果发回。",
+            "en": "Handle tool calls covers each step in detail, including result formatting and error signaling; Parallel tool use covers responses that call several tools at once. To skip writing this round trip yourself, use the tool runner: the SDK runs your tools and sends the results back automatically."
+          },
+          {
+            "zh": "要连接到模型背景协议(MCP)服务器，请参见MCP连接器。要构建自己的MCP客户端，请参见模型背景协议构建 MCP客户端指南。",
+            "en": "To connect to Model Context Protocol (MCP) servers, see the MCP connector. To build your own MCP client, see the Model Context Protocol guide to building an MCP client."
+          }
+        ]
+      },
+      {
+        "section": "When Claude uses tools",
+        "title": "当克劳德使用工具时",
+        "paragraphs": [
+          {
+            "zh": "此边界可以通过您的系统快速引导。 如果您期望时克劳德没有调用工具，则“ 在回复前使用工具调查 ” 等光线指令会增加工具的使用量。 “ 在回复前总是先调用工具” 等更强大的形式将推进。 相反，“ 使用判断来调用工具还是直接回应 ” 继续使行为保守化。",
+            "en": "This boundary is steerable through your system prompt. If Claude isn’t calling tools when you expect, a light instruction such as \"Use the tools to investigate before responding.\" increases tool use. A stronger form such as \"Always call a tool first before responding.\" pushes further. Conversely, \"Use your judgment about whether to call a tool or respond directly.\" keeps triggering behavior conservative."
+          }
+        ]
+      },
+      {
+        "section": "When required parameters are missing",
+        "title": "缺少所需参数时____________________",
+        "paragraphs": [
+          {
+            "zh": "如果用户的提示没有包含足够的信息来填充工具所需的所有参数，Claude Opus更有可能识别缺少一个参数并请求它。 Claude Sonnet特可能会问，特别是当他在输出一个工具请求之前被提醒思考的时候。 但也可能推断出一个合理的值。",
+            "en": "If the user’s prompt doesn’t include enough information to fill all the required parameters for a tool, Claude Opus is much more likely to recognize that a parameter is missing and ask for it. Claude Sonnet might ask, especially when prompted to think before outputting a tool request. But it might also infer a reasonable value."
+          },
+          {
+            "zh": "例如，给一个需要位置参数的 get_weather 工具，如果你问克劳德“天气是什么？”而不指定位置，克劳德(特别是Claude Sonnet特)可能会猜测你没有提供的值：",
+            "en": "For example, given a get_weather tool that requires a location parameter, if you ask Claude “What’s the weather?” without specifying a location, Claude (particularly Claude Sonnet) might guess values you didn’t supply:"
+          }
+        ]
+      },
+      {
+        "section": "Server tools",
+        "title": "服务器工具",
+        "paragraphs": [
+          {
+            "zh": "服务器工具运行在 Anthropic 的基础设施上，应用程序中没有处理器代码。 请查看服务器工具用于共享的机械。",
+            "en": "Server tools run on Anthropic’s infrastructure, with no handler code in your application. See Server tools for the mechanics they share."
+          }
+        ]
+      },
+      {
+        "section": "Pricing",
+        "title": "定价",
+        "paragraphs": [
+          {
+            "zh": "客户端工具的定价与其它Claude API请求相同，尽管服务器端工具可能会根据其具体用途而引起额外费用。",
+            "en": "Client-side tools are priced the same as any other Claude API request, although server-side tools can incur additional charges based on their specific usage."
+          },
+          {
+            "zh": "当您使用工具时，API 也会自动包含一个特殊系统，用于允许工具使用的模型。 下表列出每个模型需要的工具使用符号的数量( 不包括前面列出的额外符号)。 该表假设您至少提供了一种工具。 如果您没有提供工具，无工具选择则使用 0 附加的系统提示。",
+            "en": "When you use tools, the API also automatically includes a special system prompt for the model that enables tool use. The following table lists the number of tool use tokens that each model requires (excluding the additional tokens listed earlier). The table assumes that you provide at least one tool. If you provide no tools, a tool choice of none uses 0 additional system prompt tokens."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "function-calling-openai-docs",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/function-calling-openai-docs.md",
+    "source_url": "https://platform.openai.com/docs/guides/function-calling",
+    "zh_title": "走通 OpenAI Function Calling 的五步协议",
+    "edited": "2026-12-18",
+    "opening": [
+      "客户端带工具定义发起请求，收到函数调用后解析并验证参数，运行应用代码，按调用 ID 回填工具输出，再接收最终回复或下一轮动作。",
+      "严格 schema 有助于约束参数结构。工具选择策略和并行调用行为应随模型及任务配置，权限和领域校验仍由应用负责。"
+    ],
+    "sections": [
+      {
+        "title": "函数调用是一次可持续的协议",
+        "body": "提交工具定义和输入，接收 function_call 项，解释并验证参数，执行自己的函数，然后发送 function_call_output，与调用 ID 匹配。服务返回下一轮调用或最终文本。运行时要保留所需项，不能只拿最后字符串替代完整对话。"
+      },
+      {
+        "title": "结构约束、选择策略和执行权限",
+        "body": "strict schema 可提高参数按定义输出的稳定性，工具名称、说明和常见例子降低选错概率。tool_choice 和并行配置影响模型是否选择工具、可以选哪些以及一次调用数量。真正的权限由业务代码执行。结构合法的请求仍可能访问未授权对象，务必在目标动作处判定。"
+      },
+      {
+        "title": "单轮调通以后测错误和重放",
+        "body": "创建具有正常输出、查询无数据、无效参数和执行超时的四条测试，验证每种返回如何回填。模型请求多个调用时测试 ID 不串位，重试不会重复做有副作用操作。另记录多个工具定义造成的输入开销，必要时缩小可选工具或按任务渐进披露。"
+      }
+    ],
+    "exercise": "为单调用、多调用和工具报错分别写契约测试，验证工具结果能回到对应请求。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Function calling",
+        "title": "函数调用",
+        "paragraphs": [
+          {
+            "zh": "函数调用(也称为工具调用)为OpenAI模型提供了一种强大和灵活的方式，可以与外部系统接口，并访问其培训数据以外的数据。该指南显示您如何将一个模型与应用程序提供的数据和行动连接起来。我们将显示如何使用功能工具(由 JSON schema 定义)和自定义工具，这些工具可与免费格式文本输入和输出工作。",
+            "en": "Function calling (also known as tool calling) provides a powerful and flexible way for OpenAI models to interface with external systems and access data outside their training data. This guide shows how you can connect a model to data and actions provided by your application. We’ll show how to use function tools (defined by a JSON schema) and custom tools which work with free form text inputs and outputs."
+          },
+          {
+            "zh": "对于代理 API 会话，请使用函数来注册函数并处理会话动作请求。本指南中的例子显示了响应 API 和 Chat 补全的集成。",
+            "en": "For Agents API sessions, use Functions to register functions and handle session action requests. The examples in this guide show the Responses API and Chat Completions integrations."
+          }
+        ]
+      },
+      {
+        "section": "How it works",
+        "title": "如何运作",
+        "paragraphs": [
+          {
+            "zh": "首先，让我们了解一些关于工具调用的关键术语。 在我们有通用工具调用词汇之后，我们将用一些实例向大家展示它是如何做到的。",
+            "en": "Let’s begin by understanding a few key terms about tool calling. After we have a shared vocabulary for tool calling, we’ll show you how it’s done with some practical examples."
+          },
+          {
+            "zh": "一个函数或工具抽象地指的是我们告诉它可以访问的模型的一个功能。当一个模型产生对一个提示的响应时，它可能会决定它需要一个工具提供的数据或功能来遵循该提示的指示。",
+            "en": "A function or tool refers in the abstract to a piece of functionality that we tell the model it has access to. As a model generates a response to a prompt, it may decide that it needs data or functionality provided by a tool to follow the prompt’s instructions."
+          }
+        ]
+      },
+      {
+        "section": "The tool calling flow",
+        "title": "调用流量的工具",
+        "paragraphs": [
+          {
+            "zh": "工具调用是通过OpenAI API在您的应用程序和一个模型之间进行的多步对话。工具调用流程有五个高阶步骤：",
+            "en": "Tool calling is a multi-step conversation between your application and a model via the OpenAI API. The tool calling flow has five high level steps:"
+          },
+          {
+            "zh": "设定整个任务的截止时间和函数的最大数量。 一个响应可以请求多个呼叫。 在运行之前计算每个呼叫。 为每个在剩余时间内匹配的呼叫设置超时。",
+            "en": "Set a deadline and a maximum number of function calls for the whole task. A single response can request several calls. Count each call before you run it. Set a timeout for each call that fits within the remaining time."
+          }
+        ]
+      },
+      {
+        "section": "Tool search",
+        "title": "工具搜索",
+        "paragraphs": [
+          {
+            "zh": "如果您需要让模型访问工具的大型生态系统，您可以推迟使用工具_ 搜索方式加载部分或全部工具。 工具_ 查找工具允许模型搜索相关的工具，将它们添加到模型上下文中，然后使用它们。 只有 gpt-5.4 和以后的模型支持它。 读取工具搜索指南以学习更多。",
+            "en": "If you need to give the model access to a large ecosystem of tools, you can defer loading some or all of those tools with tool_search. The tool_search tool lets the model search for relevant tools, add them to the model context, and then use them. Only gpt-5.4 and later models support it. Read the tool search guide to learn more."
+          },
+          {
+            "zh": "在可能时直接定义您的函数计划。 Python 和 TypeScript 客户端库也提供帮助将 pydantic 和 Zod 对象转换为计划，但这些帮助者并不支持每个特性。",
+            "en": "Define your function schemas directly when possible. The Python and TypeScript client libraries also provide helpers to convert pydantic and zod objects into schemas, but these helpers don’t support every feature."
+          }
+        ]
+      },
+      {
+        "section": "Best practices for defining functions",
+        "title": "界定职能的最佳做法",
+        "paragraphs": [
+          {
+            "zh": "包括实例和边缘案例，特别是纠正任何反复出现的失败。 (注：添加实例可能会损害推理模型的性能。 )",
+            "en": "Include examples and edge cases, especially to rectify any recurring failures. (Note: Adding examples may hurt performance for reasoning models.)"
+          },
+          {
+            "zh": "对于递延工具，请在函数描述中设置详细的指导，并保持命名空间描述的简洁。命名空间帮助模型选择加载什么；函数描述帮助它正确使用加载的工具。",
+            "en": "For deferred tools, put detailed guidance in the function description and keep the namespace description concise. The namespace helps the model choose what to load; the function description helps it use the loaded tool correctly."
+          }
+        ]
+      },
+      {
+        "section": "Handling function calls",
+        "title": "处理函数调用",
+        "paragraphs": [
+          {
+            "zh": "响应可以包括零，1, 或多个函数调用。 在运行每个函数前检查您的任务限制。 如果您继续对话，请返回每个调用的结果。",
+            "en": "A response can include zero, one, or multiple function calls. Check your task limits before running each function. If you continue the conversation, return a result for each call."
+          },
+          {
+            "zh": "响应输出阵列包含一个带有函数_call的值类型的条目。每个条目都有一个调用_id(后期用于提交函数结果)、名称和JSON-编码参数。",
+            "en": "The response output array contains an entry with the type having a value of function_call. Each entry with a call_id (used later to submit the function result), name, and JSON-encoded arguments."
+          }
+        ]
+      },
+      {
+        "section": "Key ideas and best practices",
+        "title": "主要想法和最佳做法",
+        "paragraphs": [
+          {
+            "zh": "终端在应用任何 CFG 规则逻辑之前由 Lexer (greedly / longer match wins) 来匹配。 如果您试图通过划分多个规则来“塑造”一个终端，则该终端不能以这些规则为指导。只能由 ternal regexes 来指导。",
+            "en": "Terminals are matched by the lexer (greedily / longest match wins) before any CFG rule logic is applied. If you try to “shape” a terminal by splitting it across several rules, the lexer cannot be guided by those rules—only by terminal regexes."
+          },
+          {
+            "zh": "如果您需要识别任意文本中嵌入的图案(例如，主播之间“任何东西”的自然语言),请将此表达为单一终端。 不要试图将自由文本终端与解析器规则交互；贪婪的Lexer不会尊重您想要的边界，而且该模型很可能会退出发行。",
+            "en": "If you need to recognize a pattern embedded in arbitrary text (for example, natural language with “anything” between anchors), express that as a single terminal. Do not try to interleave free‑text terminals with parser rules; the greedy lexer will not respect your intended boundaries and it is highly likely the model will go out of distribution."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tool-search-tool-claude-api-docs",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/tool-search-tool-claude-api-docs.md",
+    "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
+    "zh_title": "让 Claude 按需发现和加载工具定义",
+    "edited": "2026-12-18",
+    "opening": [
+      "为低频工具标记 defer_loading，模型可用 regex 或 BM25 搜索目录，由工具引用加载实际 schema。也可提供自建搜索并返回引用结果。",
+      "高频基础工具可提前暴露，延迟工具定义可以减少初始输入并保持缓存前缀稳定。错误分为声明配置与搜索执行两类。"
+    ],
+    "sections": [
+      {
+        "title": "将低频工具从初始上下文移到目录",
+        "body": "Claude Tool Search 可将可用工具标为 defer_loading。模型用 regex 或 BM25 找到候选，工具引用会加载相关定义，随后模型按加载的具体 schema 调用。常用基础工具继续提供在初始上下文，利于快速发现及稳定缓存前缀。"
+      },
+      {
+        "title": "题型、搜索方式和错误信号",
+        "body": "Regex 适合匹配清楚的名称与词形，BM25 便于相关性检索。应用可自建搜索并按要求返回引用。工具目录缺定义或推迟所有不可缺工具造成配置错误，没找到合适候选则属于运行问题。给工具写有区分度的名称和描述，避免一堆近义接口竞争。"
+      },
+      {
+        "title": "以任务质量和成本比较前置加载",
+        "body": "构造一组常用工具任务和少数需要长尾工具的任务，比较全部预载与递延搜索。记录首轮工具定义 token、搜索次数、命中目标工具和错误处理。还要查缓存读取量及工具升级后是否仍可被发现，不能仅根据 schema 大小选择。"
+      }
+    ],
+    "exercise": "对同一批复杂任务比较全部预载和按需查找的调用准确度、首轮 token 与失败重试，保持检索结果可追踪。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Tool search tool",
+        "title": "工具搜索工具",
+        "paragraphs": [
+          {
+            "zh": "工具搜索工具让克劳德通过发现或按要求加载这些工具来与上百或上千个工具一起工作。克劳德没有将所有工具定义加载到前方的上下文窗口，而是搜索您的工具目录(包括工具名称、描述、参数名称和参数描述),只加载它所需要的工具。",
+            "en": "The tool search tool lets Claude work with hundreds or thousands of tools by discovering and loading them on demand. Instead of loading all tool definitions into the context window up front, Claude searches your tool catalog (including tool names, descriptions, argument names, and argument descriptions) and loads only the tools it needs."
+          }
+        ]
+      },
+      {
+        "section": "How tool search works",
+        "title": "工具搜索工作方式",
+        "paragraphs": [
+          {
+            "zh": "您提供了工具阵列中的每个工具定义，并设置了延时加载：在不应该加载到前面的工具上是真实的。 至少有一个工具，通常是工具搜索工具本身，必须保持不延迟。",
+            "en": "You provide every tool definition in the tools array and set defer_loading: true on the tools that shouldn’t load up front. At least one tool, normally the tool search tool itself, must stay non-deferred."
+          },
+          {
+            "zh": "API运行搜索并返回匹配工具作为工具_引用块(默认最多5个，尽管克劳德可以在其搜索输入中设定一个限制).",
+            "en": "The API runs the search and returns the matching tools as tool_reference blocks (up to 5 by default, although Claude can set a limit in its search input)."
+          }
+        ]
+      },
+      {
+        "section": "Deferred tool loading",
+        "title": "递延工具加载",
+        "paragraphs": [
+          {
+            "zh": "您仍然会在每个请求，包括被推迟的请求中发送工具阵列中每个工具的全部定义。 API需要它们服务器侧来运行搜索并扩展工具_引用块。",
+            "en": "You still send every tool’s full definition in the tools array on every request, including the deferred ones. The API needs them server-side to run the search and expand tool_reference blocks."
+          },
+          {
+            "zh": "计算机使用和浏览器使用工具器(计算机_toolset_20260801和浏览器_toolseet_20260801)在条目配置对象内部为每个成员工具进行延迟加载，而不是在条目本身上；设置在条目级别上的请求被拒绝。由于一个工具器作为一个单元推迟和扩展，延迟-加载必须在每个被启用成员上确定相同的值，当克劳德通过搜索发现工具器时，每个被启用的成员即刻加载。请参见客户端工具器，用于配置格式。",
+            "en": "The computer use and browser use toolsets (computer_toolset_20260801 and browser_toolset_20260801) take defer_loading for each member tool inside the entry’s configs object, not on the entry itself; a request that sets it at the entry level is rejected. Because a toolset defers and expands as a unit, defer_loading must resolve to the same value on every enabled member, and when Claude discovers the toolset through search, every enabled member loads at once. See Client toolsets for the configs format."
+          }
+        ]
+      },
+      {
+        "section": "Understanding the response",
+        "title": "了解对策",
+        "paragraphs": [
+          {
+            "zh": "服务器_tool_us: Claude对工具搜索工具的调用。 搜索在 Anthropic 的服务器上运行。 永远不要返回一个工具_ result for its srvtoolu_... 输入会保存搜索( pattern for the regex 变体，查询 BM25) , 并可能包括一个可选限制，1 到 10,000 的整数，以限制搜索返回的匹配工具数量( 默认 5)。",
+            "en": "server_tool_use: Claude’s call to the tool search tool. The search runs on Anthropic’s servers. Never return a tool_result for its srvtoolu_... The input holds the search (pattern for the regex variant, query for BM25) and might include an optional limit, an integer from 1 to 10,000 that caps how many matching tools the search returns (default: 5)."
+          },
+          {
+            "zh": "工具_search_tool_results:搜索结果，在一个嵌入的工具_searge_tool _search-result 对象中。将其保留在信件历史中。",
+            "en": "tool_search_tool_result: the search results, in a nested tool_search_tool_search_result object. Keep it in the message history as is."
+          }
+        ]
+      },
+      {
+        "section": "Continuing the conversation",
+        "title": "继续谈话",
+        "paragraphs": [
+          {
+            "zh": "在下一个请求中，将助手的内容不改变，包括服务器_ 工具_ 使用和工具_ 搜索- 工具_ 结果块。 在用户信件中添加您的工具_ 结果，并发送相同的工具阵列：搜索工具加每个推迟定义。 不要返回 srvtoolu_... ID: API 拒绝请求。 API 在对话历史中扩展工具_ 引用块，这样克劳德可以在以后的回合中重新使用发现的工具，无需重新研究。 搜索时将不匹配工具_ search_ too_ Search_ result 和空工具_ 参考阵列，而不是错误。",
+            "en": "On the next request, pass the assistant’s content back unchanged, including the server_tool_use and tool_search_tool_result blocks. Add your tool_result for the discovered tool in a user message, and send the same tools array: the search tool plus every deferred definition. Don’t return a tool_result for the srvtoolu_... ID: the API rejects the request. The API expands tool_reference blocks throughout the conversation history, so Claude can reuse discovered tools in later turns without re-searching. A search that matches nothing returns a tool_search_tool_search_result with an empty tool_references array, not an error."
+          }
+        ]
+      },
+      {
+        "section": "Custom tool search implementation",
+        "title": "自定义工具搜索执行",
+        "paragraphs": [
+          {
+            "zh": "您可以通过自定义工具返回工具_引用块来应用自己的工具搜索逻辑(例如，使用嵌入或语义搜索)。当克劳德调用您的自定义搜索工具时，在内容阵列中返回一个标准工具_结果和工具_引用项：",
+            "en": "You can implement your own tool search logic (for example, using embeddings or semantic search) by returning tool_reference blocks from a custom tool. When Claude calls your custom search tool, return a standard tool_result with tool_reference blocks in the content array:"
+          },
+          {
+            "zh": "每个引用的工具都必须在顶级工具参数中有一个相应的工具定义，通常有延时加载：真。这样您就可以使用内置变体不提供的搜索方法，如嵌入式检索，API以同样的方式扩展返回的工具_引用块。",
+            "en": "Every tool referenced must have a corresponding tool definition in the top-level tools parameter, normally with defer_loading: true. This lets you use search methods the built-in variants don’t provide, such as embedding-based retrieval, and the API expands the returned tool_reference blocks the same way."
+          }
+        ]
+      },
+      {
+        "section": "Optimization tips",
+        "title": "优化提示",
+        "paragraphs": [
+          {
+            "zh": "在工具名中使用一致的命名间隔：按服务或资源排列的前缀(例如github_,lap_),所以一个搜索与整个组匹配。",
+            "en": "Use consistent namespacing in tool names: prefix by service or resource (for example, github_, slack_) so one search matches the whole group."
+          },
+          {
+            "zh": "添加一个系统提示部分，描述可用的工具类别：“ 您可以搜索与 Slack、 GitHub 和 Jira 交互的工具。”",
+            "en": "Add a system prompt section describing available tool categories: “You can search for tools to interact with Slack, GitHub, and Jira.”"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "model-context-protocol",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/model-context-protocol.md",
+    "source_url": "https://modelcontextprotocol.io/introduction",
+    "zh_title": "理解 MCP 的宿主、客户端与服务器角色",
+    "edited": "2026-12-18",
+    "opening": [
+      "MCP 统一 AI 应用连接外部数据与能力的方式。宿主可连接多个服务器，每个适配器提供可发现的工具、资源或提示等能力。",
+      "规范将接入接口与模型推理分开。实际许可、确认、传输和数据范围仍在相应的宿主与服务器规则里执行。"
+    ],
+    "sections": [
+      {
+        "title": "宿主、客户端和服务器怎样配合",
+        "body": "宿主应用负责模型、UI 和许可，并可与多台 MCP 服务器连接。每条连接由客户端管理，服务器声明可以发现的工具、资源和提示。使用者可在同一助理里访问不同应用的能力。协议让服务器与模型、编辑器及宿主实现解耦。"
+      },
+      {
+        "title": "工具、资源和提示解决不同问题",
+        "body": "工具执行查询或动作，资源暴露可读取内容，提示提供可复用的交互样式。主机决定何时将能力交给模型以及如何提示用户确认。MCP 中的传输、授权代码与模型调用分开，连接存在不能替代数据最小化和业务鉴权。"
+      },
+      {
+        "title": "用一个本地连接理解基本闭环",
+        "body": "选只读工具，检查初始化、能力发现、模型请求、宿主权限核对和结果回填。故意返回无数据与不可用，观察应用如何呈现；在接远端前核对协议版本、传输和 OAuth 适用范围。官方入门入口版本会更新，部署行为要看当前规范。"
+      }
+    ],
+    "exercise": "用本地演示服务梳理能力发现、调用和返回的顺序，再读同版本的权限与传输章节。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Why does MCP matter?",
+        "title": "为什么MCP很重要？",
+        "paragraphs": [
+          {
+            "zh": "AI应用或代理：MCP让他们能够进入数据源，工具和应用的生态系统，这可以增强他们的能力，改善最终用户的经验。",
+            "en": "AI applications or agents: MCP gives them access to an ecosystem of data sources, tools and apps, which enhances their capabilities and improves the end-user experience."
+          },
+          {
+            "zh": "终端用户：MCP导致更有能力的AI应用程序或代理，在必要时可以访问用户数据并代表用户采取行动。",
+            "en": "End-users: MCP results in more capable AI applications or agents that can access user data and take actions on the user’s behalf when necessary."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "announcing-the-agentic-resource-discovery-specification",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/announcing-the-agentic-resource-discovery-specification.md",
+    "source_url": "https://developers.googleblog.com/announcing-the-agentic-resource-discovery-specification/",
+    "zh_title": "通过 Agentic Resource Discovery 发现外部能力",
+    "edited": "2026-12-18",
+    "opening": [
+      "Google 介绍通过开放规范发布和发现工具、技能及代理，消费方可以在动态场景发现资源、解析元数据并执行验证。",
+      "发现层描述可复用资源与来源。后续的调用由对应的运行时、协议和认证策略完成。"
+    ],
+    "sections": [
+      {
+        "title": "动态环境欠缺的是能力的发现与验证",
+        "body": "Agentic Resource Discovery 计划覆盖跨团队发布的技能、代理、工具和其他资源。给发布方有结构的发布元数据，消费方按需发现和查证所找资源。发现有不同实现，目标是让同一组织之外的能力可在统一形状下找得到。"
+      },
+      {
+        "title": "把发现流程与执行策略连成两个步骤",
+        "body": "代理查目录可以得到资源位置、能力和来源。确认证书、发布者或资源元数据后，再通过各自的工具接口、MCP 或 A2A 与其交互。企业自治仍负责认证、授权、审计及数据限制。网络搜索到的能力不能自动升级为可执行权限。"
+      },
+      {
+        "title": "用私有小目录验证跨团队接入",
+        "body": "为一项工具和一项技能记录名称、谁发布、读取范围、版本和联系维护人的方法。消费方先读取并核对，再申请或执行有权限的调用。测当资源签名错误、版本替换或服务已撤销时能否拒绝，降低动态发现扩大误信的风险。"
+      }
+    ],
+    "exercise": "从小范围可信目录开始，记录来源、版本、负责人、允许的接入方式。将发现与授权分别测试。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "An open specification for finding and verifying tools, skills, and agents across the web.",
+        "title": "网络上寻找和核实工具、技能和代理的公开规格。",
+        "paragraphs": [
+          {
+            "zh": "代理正在成为一个更大的生态系统中的参与者。 他们越来越依赖各种工具、技能和其他代理，这些代理分布在团队、组织和平台之间。",
+            "en": "Agents are becoming participants in a much larger ecosystem. They increasingly rely on tools, skills, and other agents distributed across teams, organizations, and platforms."
+          },
+          {
+            "zh": "要使这个生态系统规模化，毒剂需要可靠地回答三个问题：正确的能力在哪里？我应该实际使用哪一种能力？我如何验证它的安全性？",
+            "en": "For this ecosystem to scale, agents need reliable answers to three questions: Where does the right capability live? Which capability should I actually use? And how do I verify it’s safe to connect to?"
+          }
+        ]
+      },
+      {
+        "section": "The missing layer of the agentic web",
+        "title": "代理网络缺失的层",
+        "paragraphs": [
+          {
+            "zh": "考虑由业务代理来调查现场生产事件。 为了解决这个问题，它可能需要查询可观察性系统、搜索工程文件、审查部署历史、开放支持票，甚至可能咨询专门的故障排除代理。",
+            "en": "Consider an operations agent investigating a live production incident. To resolve the issue, it might need to query observability systems, search engineering documentation, review deployment history, open support tickets, and maybe even consult specialized troubleshooting agents."
+          },
+          {
+            "zh": "尽管许多平台已经设置了管理这些能力的定制注册点，但它们仍然支离破碎，并被隔离在特定的生态系统中。 这种互操作性的缺失使得代理无法轻易地通过不同工具进行沟通。 缺少的是代理发现跨组织界限的能力和建立对所发现事物的信任的标准方法。",
+            "en": "While many platforms already feature custom registries to manage these capabilities, they remain fragmented and siloed within specific ecosystems. This lack of interoperability prevents agents from easily communicating across different tools. What’s missing is a standard way for agents to discover capabilities across organizational boundaries and establish trust in what they find."
+          }
+        ]
+      },
+      {
+        "section": "How ARD works",
+        "title": "ARD如何运作",
+        "paragraphs": [
+          {
+            "zh": "目录：为了让资源可以发现，一个组织会出版一个目录，描述其现有能力。 由于这些目录直接由该组织自己的域名托管，因此该域名的所有权成为身份和信任的密码基础。",
+            "en": "Catalogs: To make resources discoverable, an organization publishes a catalog describing its available capabilities. Because these catalogs are hosted directly under the organization’s own domain, ownership of that domain serves as the cryptographic foundation for identity and trust."
+          },
+          {
+            "zh": "注册：注册是代理网络的搜索引擎。 它们爬行已出版的目录，索引内容，并使其可以搜索。 当代理提交发现请求时，注册将返回匹配能力，以及验证发布者并在连接前建立信任所需的元数据。",
+            "en": "Registries: Registries act as search engines for the agentic web. They crawl published catalogs, index their contents, and make them searchable. When an agent submits a discovery request, a registry returns matching capabilities along with the metadata required to verify the publisher and establish trust before connecting."
+          }
+        ]
+      },
+      {
+        "section": "Bringing ARD to Gemini Enterprise Agent Platform",
+        "title": "将ARD带到双子企业代理平台",
+        "paragraphs": [
+          {
+            "zh": "正如开放的网络民主化信息一样，ARD民主化了AI资源发现。 Google Cloud在双子企业代理平台上与代理注册公司(Agent Register in Entertainment Agent Platform)一起支持这一点。即实现这一愿景的企业级产品，并构成这个全球联邦网络的一部分。",
+            "en": "Just as the open web democratized information, ARD democratizes AI resource discovery. Google Cloud supports this with Agent Registry in Gemini Enterprise Agent Platform – the enterprise-grade product that delivers on this vision and forms part of this global federated network."
+          },
+          {
+            "zh": "代理注册可以确保企业能够信任、管理和操作这一承诺。 它为搜索、发现和托管代理资源，包括代理、技能、MCP服务器和其他工具提供完全托管的支持。 此外，它允许用户直接在代理注册中登入这些能力，并且它很快会支持经认证的出版商登机。",
+            "en": "Agent Registry ensures enterprises can trust, govern, and operationalize that promise at scale. It provides fully hosted support for searching, discovering, and hosting agentic resources, including agents, skills, MCP servers and other tools. Additionally, it allows users to onboard these capabilities directly onto Agent Registry, and it will soon support authenticated publisher onboarding."
+          }
+        ]
+      },
+      {
+        "section": "Get started with ARD",
+        "title": "从ARD开始",
+        "paragraphs": [
+          {
+            "zh": "发布您的第一个目录：遵循快速启动指南，在您的域上托管 ai- catalog. json 文件，让您的服务在分钟内可以发现。",
+            "en": "Publish your first catalog: Follow the quickstart guide to host an ai-catalog.json file on your domain and make your services discoverable in minutes."
+          },
+          {
+            "zh": "阅读规格：检查规格，包括完整的计划，联邦模型，信托架构，以及参考执行。",
+            "en": "Read the specification: Check out the specification, including full schemas, federation model, trust architecture, and reference implementations."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "shell-skills-compaction-tips-for-long-running-agents",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/shell-skills-compaction-tips-for-long-running-agents.md",
+    "source_url": "https://developers.openai.com/blog/skills-shell-tips",
+    "zh_title": "组合技能、Shell 和压缩支持长程执行",
+    "edited": "2026-12-18",
+    "opening": [
+      "OpenAI 将技能定义为可按需加载的过程包，用托管 Shell 赋予执行和可检索文件，通过上下文压缩在接近预算时延续会话。",
+      "把有形输出保存在文件，用代表性例子和脚本提高可复现性。文中同时讨论环境复用、网络访问和长运行的边界。"
+    ],
+    "sections": [
+      {
+        "title": "三种能力在长任务中怎么配合",
+        "body": "Skill 是含 SKILL.md、脚本、模板和例子的技能包，按所需步骤加载。Shell 是实际运行与存取工作区文件的工具。服务端压缩负责缩短长会话的输入历史。输出写在文件里，关键决定和下一步写到可恢复状态，压缩后仍可以自己找回所需信息。"
+      },
+      {
+        "title": "写技能描述时像写分流条件",
+        "body": "清楚说明适用任务、触发词义、反例和边界，正文放操作步骤及验收。技能目录可存代表性实例，避免全部历史塞进系统提示。描述的目的是让模型在许多技能间合理选择。验证时跑确定应触发和确定不触发的提示，并检查任务证据。"
+      },
+      {
+        "title": "托管运行环境的三项真验收",
+        "body": "先确认允许目录、网络和预装依赖，长任务记录环境复用状态。完成后用户要能通过文件取得实际成果。通过一次超长会话观测压缩前后任务进度，以及需不需要再次执行昂贵动作。案例的工具调用协议与部署选项按对应 API 文档核对。"
+      }
+    ],
+    "exercise": "为一个重复任务编写 SKILL.md、简单脚本和可检查输出。用一次长会话观察技能触发、状态维持和恢复。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Shell + Skills + Compaction: Tips for long-running agents that do real work",
+        "title": "Shell + 技能 + 紧凑：为长期工作且能真正工作的代理提供提示",
+        "paragraphs": [
+          {
+            "zh": "我们正从单回合助理转向长期代理，处理真正的知识工作：读取大数据集、更新文件以及编写应用。",
+            "en": "We’re shifting from single-turn assistants to long-running agents that handle real knowledge work: reading large datasets, updating files, and writing apps."
+          },
+          {
+            "zh": "基于开发商的反馈 以及我们自身的经验 建立 Codex 和内部代理，我们正在释放 一套新的代理原始 使长视距工作更加实用：",
+            "en": "Based on developer feedback and our own experience building Codex and internal agents, we’re releasing a new set of agentic primitives that make long-horizon work more practical:"
+          }
+        ]
+      },
+      {
+        "section": "Skills: “Procedures” the model can load on demand",
+        "title": "技能：该模型可按要求装载“程序”",
+        "paragraphs": [
+          {
+            "zh": "技能是一捆文件加上包含前题和指令的 SKILL.md 清单。想想：当模型真正工作的时候，一个版本的游戏本可以参考。",
+            "en": "A skill is a bundle of files plus a SKILL.md manifest containing frontmatter and instructions. Think: a versioned playbook the model can consult when it’s time to do real work."
+          },
+          {
+            "zh": "当有技能时，该平台会暴露每个技能的名称、描述和通往模型的路径。 该模型使用该元数据来决定是否引用一个技能。如果使用，它会读取SKILL.md,用于整个工作流。",
+            "en": "When skills are available, the platform exposes each skill’s name, description, and path to the model. The model uses that metadata to decide whether to invoke a skill. If it does, it reads SKILL.md for the full workflow."
+          }
+        ]
+      },
+      {
+        "section": "Compaction: Keep long runs moving",
+        "title": "压缩：保持长行移动",
+        "paragraphs": [
+          {
+            "zh": "随着工作流变长，它们会运行到上下文窗口限制。 Server-side contaction通过管理上下文窗口和自动压缩对话历史来保持长跑运动。",
+            "en": "As workflows get longer, they run into context window limits. Server-side compaction keeps long runs moving by managing the context window and compressing conversation history automatically."
+          },
+          {
+            "zh": "服务器侧收缩(新):当上下文跨越阈值时，收缩自动在流中运行，所以没有单独的收缩调用。",
+            "en": "Server-side compaction (new): When context crosses the threshold, compaction runs automatically in-stream, so there’s no separate compaction call."
+          }
+        ]
+      },
+      {
+        "section": "2) Add negative examples and edge cases to reduce misfires",
+        "title": "2) 添加负面实例和边缘案例以减少误射",
+        "paragraphs": [
+          {
+            "zh": "一个令人惊讶的失败模式是，提供技能最初可以减少正确的触发因素。 我们所看到的一个问题就是负面的例子和边缘案例覆盖。",
+            "en": "A surprising failure mode is that making skills available can initially reduce correct triggering. One fix we’ve seen work is negative examples plus edge case coverage."
+          },
+          {
+            "zh": "在实践中，这意味着写一些明确的“当...时不要调用这种技能”案例(以及该做什么 )。 这更有助于模型路径的清洁性，特别是当你有多重技能看起来相似时。",
+            "en": "In practice, that means writing a few explicit “Don’t call this skill when…” cases (and what to do instead). This helps the model route more cleanly, especially when you have multiple skills that look similar at a glance."
+          }
+        ]
+      },
+      {
+        "section": "Pattern C (advanced): Skills as enterprise workflow carriers",
+        "title": "模式C(先进):作为企业工作流载体的技能",
+        "paragraphs": [
+          {
+            "zh": "我们所看到的早期模式是，单工具引用和多工具组合之间的差距丧失了准确性。 技能可以通过使工具推理更具程序性而无需膨胀系统提示来缩小这一差距。",
+            "en": "One early pattern we’ve seen is a loss of accuracy in the gap between single tool invocation and multi-tool orchestration. Skills can close that gap by making tool reasoning more procedural without bloating system prompts."
+          },
+          {
+            "zh": "Glean还使用技能编码企业工作流中反复出现的任务，包括账户规划，升级分解，以及品牌对应的内容生成。",
+            "en": "Glean also uses skills to encode recurring tasks within enterprise workflows, including account planning, escalation triage, and brand-aligned content generation."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mcp-streamable-http-transport",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/mcp-streamable-http-transport.md",
+    "source_url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports",
+    "zh_title": "核对旧版 MCP 的 Streamable HTTP 传输约定",
+    "edited": "2026-12-18",
+    "opening": [
+      "2025-11-25 版定义 stdin/stdout 的 stdio 传输和 HTTP POST、可选 GET 流。规范还讨论会话 ID、重连和协议版本。",
+      "HTTP 服务器需要校验 Origin 并配置认证。协议版本会改变会话与请求头语义。"
+    ],
+    "sections": [
+      {
+        "title": "按旧版 Streamable HTTP 读连接行为",
+        "body": "2025-11-25 版定义 stdio 使用输入输出 JSON-RPC，HTTP 使用 POST 提交消息，GET 可打开服务器事件流。根据响应类型客户端处理普通 JSON 或 SSE，并可按旧版会话标识保持上下文。服务器可从重连请求在适用情况下恢复事件。"
+      },
+      {
+        "title": "将网络来源和会话版本纳入兼容测试",
+        "body": "服务器验证 Origin，配置适当鉴权和连接生命周期。客户端遵循版本头及连接终止规则。初始化、可选会话、丢失连接及授权过期都需覆盖，把协议错误与业务调用错误分别报告。旧客户端兼容含历史 HTTP+SSE 设计。"
+      },
+      {
+        "title": "迁移前固定双方版本",
+        "body": "这个入口为版本化历史规范。现有服务先检查使用的 SDK、网关和反向代理，测试授权、SSE 重连以及处理非预期状态码。新版协议有不同会话语义，比较变更后逐步切换；不要把此页作为发布后所有版本统一说明。"
+      },
+      {
+        "title": "请求、通知和断线的结果对照",
+        "body": "对带 ID 的 JSON-RPC 请求，客户端支持 application/json 和 text/event-stream 两种响应。对服务端接受的通知或响应，HTTP 202 不带响应体。可选的 GET 用来开启服务器事件流，服务端若不提供则返回 405。断线本身不等于取消任务，需要显式发送协议取消通知。服务若支持重送，可按事件 ID 从已知位置恢复，应用仍要核对原事务的实际结果。"
+      },
+      {
+        "title": "把协议的小要求做成可测表格",
+        "body": "| 观察点 | 2025-11-25 版含义 |\n| --- | --- |\n| stdout | stdio 服务器只写有效 MCP 消息；日志写 stderr。 |\n| Accept | POST 声明支持 JSON 及 SSE，因为请求可能获得任一响应形态。 |\n| Origin | 若传入非法 Origin，服务端返回 403。 |\n| 会话 | 适用时保留服务器会话 ID 与协议版本头；收到会话失效信号按版本重新建立。 |\n| 恢复 | 始终区分重新监听、重新发业务请求和取消任务。 |"
+      }
+    ],
+    "exercise": "现有系统仍用该版本时按文档维护。新项目从当前版本规范核对兼容性，避免把旧会话语义带入新版。",
+    "edition_note": "2025-11-25 版 MCP 传输规范",
+    "examples": []
+  },
+  {
+    "id": "the-2026-mcp-roadmap",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/the-2026-mcp-roadmap.md",
+    "source_url": "https://blog.modelcontextprotocol.io/posts/2026-mcp-roadmap/",
+    "zh_title": "了解 MCP 2026 路线图的优先事项",
+    "edited": "2026-12-18",
+    "opening": [
+      "路线图从按发布版本排计划转向工作组推动，涵盖传输扩展、代理通信、项目治理与企业部署能力。",
+      "文章区分进行中的方向、标准化提案与未来考虑。路线图可以说明动机，正式规范决定当时可依赖的行为。"
+    ],
+    "sections": [
+      {
+        "title": "从按发布日期转向工作组推动",
+        "body": "MCP 路线图描述项目规模增长后，如何根据传输、规模、代理通信与企业要求组织改动。工作组研究相关项目，再通过提案和发布形成规范。其意图是降低单一版本发布需要同时解决所有问题的成本。"
+      },
+      {
+        "title": "四类重点关注什么",
+        "body": "传输方向解决生产环境规模与可移植性。代理通信关注任务或上下游交互。治理建设提升公开流程和贡献分工。企业就绪涉及身份、审计、安全及稳定部署。文章区分正在做的优先项与较远方向，适合读设计动机。"
+      },
+      {
+        "title": "把时间表和兼容矩阵分开",
+        "body": "从路线图提取自己需要的能力，查当前规范、提案和目标 SDK 是否已有实现。把依赖标记为现行、实验中和未发布，并用同一部署端到端验证。具体的产品承诺和接口不应仅以预测性路线图为据。"
+      }
+    ],
+    "exercise": "升级系统前根据已发布规范和客户端支持矩阵核对所需能力，将本页作为历史背景。",
+    "edition_note": "阶段性路线图",
+    "examples": [
+      {
+        "section": "The 2026 MCP Roadmap",
+        "title": "2026年MCP路线图",
+        "paragraphs": [
+          {
+            "zh": "MCP目前的光谱发布于2025年11月。 此后，我们没有削减过新版本，但项目并没有停滞不前。 在过去的一年里，MCP已经远走高飞，成为了连接本地工具的一种方式。 它现在在大小公司、权力代理工作流中运行，并且通过工作组、Spec增强建议(Spec Information Presidents)和正式治理进程来塑造一个不断增长的社区。 这一切都不是新闻，而是我们正在建立的基础。",
+            "en": "MCP’s current spec release came out in November 2025. We haven’t cut a new version since, but the project hasn’t stood still. Over the past year MCP has moved well past its origins as a way to wire up local tools. It now runs in production at companies large and small, powers agent workflows, and is shaped by a growing community through Working Groups, Spec Enhancement Proposals (SEPs), and a formal governance process. None of that is news, but it’s the foundation we’re building on."
+          },
+          {
+            "zh": "在过去几个月里，我们花了几个月的时间来研究一系列候选优先事项。 他们从生产经验、社区反馈和持续浮现的疼痛点中了解到情况。 我们把它们缩小到2026年最重要的地区。 结果产生了一份最新路线图文件，其中列出了我们的方向。",
+            "en": "We spent the last few months working through a long list of candidate priorities. They were informed by production experience, community feedback, and the pain points that keep surfacing. We narrowed them down to the areas that matter most for 2026. The result is an updated roadmap document that lays out where we’re headed."
+          }
+        ]
+      },
+      {
+        "section": "From Releases to Working Groups",
+        "title": "从发行到工作组",
+        "paragraphs": [
+          {
+            "zh": "之前的路线图版本是围绕发布里程碑编排的：下个版本的运输是什么以及随后将会发生什么。 当项目规模较小，大部分工作通过少数人进行时，这种框架就有意义了。",
+            "en": "Previous versions of the roadmap were organized around release milestones: what’s shipping in the next spec version and what comes after. That framing made sense when the project was smaller and most of the work flowed through a handful of people."
+          },
+          {
+            "zh": "工作和利益小组现在是制定协议的主要工具，需要用路线图来反映这一点。新文件是围绕优先领域而不是日期编排的。工作组推动其交付成果的时间表。路线图告诉你我们认为最重要的问题，并指示你从事这些工作的工作组。",
+            "en": "Working and Interest Groups are now the primary vehicle for protocol development, and the roadmap needed to reflect that. The new document is organized around priority areas, rather than around dates. Working Groups drive the timeline for their deliverables. The roadmap tells you which problems we consider most important and points you to the groups working on them."
+          }
+        ]
+      },
+      {
+        "section": "Transport Evolution and Scalability",
+        "title": "运输演变和可扩展性",
+        "paragraphs": [
+          {
+            "zh": "流化的HTTP是让MCP服务器作为远程服务而不是本地进程运行的传输。它解锁了生产部署的浪潮。但是，在规模上运行它却暴露了一套一致的漏洞：状态会话与负载平衡器对战，水平缩放需要工作变通，而注册或爬行器没有标准的方法来学习服务器不与之连接会做什么。",
+            "en": "Streamable HTTP is the transport that lets MCP servers run as remote services rather than local processes. It unlocked a wave of production deployments. But running it at scale has surfaced a consistent set of gaps: stateful sessions fight with load balancers, horizontal scaling requires workarounds, and there’s no standard way for a registry or crawler to learn what a server does without connecting to it."
+          },
+          {
+            "zh": "这里的工作分为两部分。 首先，正在发展传输和会话模型，这样服务器可以水平地缩放，而无需持有状态，以及清晰的处理会话的机制。 其次，一个标准的元数据格式，可以通过。 熟知，这样服务器的能力就可以在没有动态连接的情况下被发现。",
+            "en": "The work here falls into two parts. First, evolving the transport and session model so that servers can scale horizontally without having to hold state, as well as clear, explicit mechanisms to handle sessions. Second, a standard metadata format, that can be served via .well-known, so that server capabilities are discoverable without a live connection."
+          }
+        ]
+      },
+      {
+        "section": "Enterprise Readiness",
+        "title": "企业准备状态",
+        "paragraphs": [
+          {
+            "zh": "企业正在部署MCP,并遇到了一系列可预测的问题：审计线索、SSO-集成认证、网关行为和配置可移植性。",
+            "en": "Enterprises are deploying MCP and running into a predictable set of problems: audit trails, SSO-integrated auth, gateway behavior, and configuration portability."
+          },
+          {
+            "zh": "这也是四个重点中最没有定义的，也是有意的。 我们希望那些面临这些挑战的人们能够帮助我们确定工作。",
+            "en": "This is also the least defined of the four priorities, and that’s intentional. We want the people experiencing these challenges to help us define the work."
+          }
+        ]
+      },
+      {
+        "section": "On the Horizon",
+        "title": "在地平线上",
+        "paragraphs": [
+          {
+            "zh": "我们并非只关心前四名，我们也不希望这些区域从视野中消失。 我们专注于有限的一组项目，但我们仍希望协议探索能以良好的速度继续下去。 路线图现在包含了一个“地平线”部分，用于与真正的社区利益相关的工作，如触发器和事件驱动的更新、流化和基于参考的结果类型、更深入的安全和授权工作以及扩展生态系统的成熟。",
+            "en": "Not everything we care about made the top four, and we didn’t want those areas to disappear from view. We’re focused on a limited set of items, but we still want protocol exploration to continue at a good pace. The roadmap now includes an On the Horizon section for work with real community interest, such as triggers and event-driven updates, streamed and reference-based result types, deeper security and authorization work, and maturing the extensions ecosystem."
+          },
+          {
+            "zh": "这些不是从“我们不要它们”的意义上去优先考虑的。 它们是我们将欣然支持一个由社区组成的工作组，并在时间允许的情况下审查公共教育部的地区，但核心维护者并没有积极地把事情提上这个周期。",
+            "en": "These aren’t deprioritized in the sense of “We don’t want them.” They’re areas where we’ll happily support a community-formed WG and review SEPs as time permits, but where Core Maintainers aren’t actively standing things up this cycle."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "the-2026-07-28-mcp-specification-release-candidate",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/the-2026-07-28-mcp-specification-release-candidate.md",
+    "source_url": "https://blog.modelcontextprotocol.io/posts/2026-07-28-release-candidate/",
+    "zh_title": "追踪 MCP 2026-07-28 候选版的接口变迁",
+    "edited": "2026-12-18",
+    "opening": [
+      "候选版把协议层转向无状态设计，把版本及能力信息移到每次请求。服务端请求、可扩展能力与授权安排随之调整。",
+      "文章对照旧初始化及会话模式，提到 Apps、Tasks 扩展和完整 JSON Schema 2020-12，并解释部分旧特性的弃用。"
+    ],
+    "sections": [
+      {
+        "title": "候选版将协议从会话转向请求",
+        "body": "原文比较依赖 initialize 和会话 ID 的旧服务器，与每次请求携带版本和能力信息的候选设计。由此可减少按会话固定到某个副本的部署负担。业务应用仍可持有自己的状态，需要单独标识数据与权限。"
+      },
+      {
+        "title": "扩展、授权及 schema 哪些变化",
+        "body": "候选版介绍 MCP Apps、Tasks 扩展、新的授权约束和 JSON Schema 2020-12 支持。部分早期能力进入弃用路径，服务端对客户端的请求方式有变化。迁移时不能只升级语言库，还需影响反向代理、身份控制和工具目录形状。"
+      },
+      {
+        "title": "按迁移风险给接口加测试",
+        "body": "在旧客户端和新版服务器组合中检查版本报错，验证认证后的资源访问、取消和多路由行为。将正式发布文档的具体要求和此候选版比较。回归还需要关闭行为及原上传输出关联，以便定位环境变化。"
+      },
+      {
+        "title": "照旧版与候选版的意思作迁移对照",
+        "body": "旧版通常先握手初始化，使用会话 ID 在后续请求保持连接状态。候选版将版本、客户端信息与相关能力随每次请求发送，便于负载均衡和服务重启。该变化作用于协议层，应用里任务、用户身份和业务产物仍需要自己的标识和生命周期。透传代理不能随意删掉版本与能力信息。"
+      },
+      {
+        "title": "长任务进入 Tasks 扩展以后要做什么",
+        "body": "候选版为长期工具工作定义独立 Tasks 扩展。服务可给调用方一个任务句柄，客户端再查看、更新或取消。原文指出任务创建由服务端决定，旧版实验 API 的列表与轮询方式不能原样假定。工程上先用一项具有明确任务 ID 的测试核对成功、取消及权限范围，再检查升级时能否解释旧客户端的错误。"
+      },
+      {
+        "title": "用同一任务检查多条变更路径",
+        "body": "准备一个同步工具、一件需长时间完成的任务和一个界面扩展。对照旧版与候选版分别观察认证、状态、输出 schema 和断线。开发时用线上正式规范校验候选文字，明确团队所选协议版本和 SDK 支持。不要仅按照发布日期假设两个端点已经兼容。"
+      }
+    ],
+    "exercise": "为客户端列兼容矩阵，重点回归会话生命周期、请求头和授权。候选版提出的日期和行为应由正式规范确认。",
+    "edition_note": "候选版发布说明",
+    "examples": [
+      {
+        "section": "Roots, Sampling, and Logging Are Deprecated",
+        "title": "根、采样和采伐已贬值",
+        "paragraphs": [
+          {
+            "zh": "RootsToo 参数，资源URIS,或服务器配置 SamplingDirect 与 LLM 提供者 APISLoggingstderr 的集成，用于 stdio 运输；OpenTelemeter 用于结构化的可观察性。",
+            "en": "RootsTool parameters, resource URIs, or server configurationSamplingDirect integration with LLM provider APIsLoggingstderr for stdio transports; OpenTelemetry for structured observability"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "developer-s-guide-to-ai-agent-protocols",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/developer-s-guide-to-ai-agent-protocols.md",
+    "source_url": "https://developers.googleblog.com/en/developers-guide-to-ai-agent-protocols/",
+    "zh_title": "按交互边界选择 Agent 协议",
+    "edited": "2026-12-18",
+    "opening": [
+      "文章以采购和餐厅场景串联 MCP 的数据与工具访问、A2A 的跨代理委派、UCP 和 AP2 的商务和支付，以及 UI 协议。",
+      "协议之间可以组合。工具调用、异步协作和界面显示各自涉及不同身份、状态与验收信号。"
+    ],
+    "sections": [
+      {
+        "title": "MCP 与 A2A 跨越不同的连接边界",
+        "body": "文章用餐厅采购场景串起几个标准。MCP 将库存、内部手册和供货工具接给代理。A2A 可发现另一个代理能处理什么任务并交换任务状态。两者可以在同一工作流里同时出现，前者连接可调用能力，后者交给别的执行主体负责一段任务。"
+      },
+      {
+        "title": "商务、支付和前端通过各自的消息形状协作",
+        "body": "UCP 关心买卖过程的商品、购物车和结账。AP2 对支付授权和委托关系提供表达方式。A2UI、AG-UI 等围绕界面渲染或运行事件，让客户端知道该显示怎样的输入、进度、结果。按业务条件选择协议组合，无需为一个普通查询接入所有标准。"
+      },
+      {
+        "title": "画一张协议责任图做验收",
+        "body": "在采购案例里标清是谁提出请求、谁能操作外部数据、谁存任务状态、谁对付款授权以及谁展示确认状态。若协议只负责传输或描述能力，部署层仍要实施用户身份和可撤销授权。用一条异常链测试当下游拒绝时上层能否解释。"
+      }
+    ],
+    "exercise": "先明确谁发起交互、谁拥有状态、谁验证结果，再选择相应协议。避免由缩写决定架构。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Developer’s Guide to AI Agent Protocols",
+        "title": "开发者AI代理协议指南",
+        "paragraphs": [
+          {
+            "zh": "AI代理开发的日益壮大的景观充满了缩略语：MCP、A2A、UCP、AP2、A2UI和AG-UI,仅举几个例子。如果你看过这一系列协议，并觉得你正在盯着一堵相互竞争的标准墙，那你就不是孤独的。为了帮助你理解它们的价值，我们将展示每个工具，API和前端组件的自定义集成代码，以及每条工具的API和你的代理触碰。",
+            "en": "The growing landscape of AI agent development is overloaded with acronyms: MCP, A2A, UCP, AP2, A2UI, and AG-UI, just to name a few. If you’ve ever looked at this list of protocols and felt like you were staring at a wall of competing standards, you are not alone. To help you understand their value, we are going to demonstrate what each one does to save you from writing and maintaining custom integration code for every single tool, API, and frontend component your agent touches."
+          },
+          {
+            "zh": "我们将通过使用代理开发工具(Adgent Development Kit)为一家餐厅打造一个多步骤供应链代理，将这些协议付诸实践。 这个方案和试验案例都奏效，因为订购批发成份需要检查库存数据库，与远程供应商代理进行沟通，执行安全交易，并制作交互式仪表板。",
+            "en": "We will put these protocols into practice by using Agent Development Kit (ADK) to build a multi-step supply chain agent for a restaurant. This scenario works well as a test case because ordering wholesale ingredients requires checking inventory databases, communicating with remote supplier agents, executing secure transactions, and rendering interactive dashboards."
+          }
+        ]
+      },
+      {
+        "section": "1. Model Context Protocol (MCP)",
+        "title": "1. 示范背景议定书",
+        "paragraphs": [
+          {
+            "zh": "让我们看看您在构建代理时遇到的第一个障碍：将它与您的系统和数据连接起来。 如果您的厨房经理代理需要检查存货或电子邮件给供应商，那么您通常必须为特定的API写自定义的集成代码。 如果服务有十几个端点，您会为服务写并维护十几个自定义工具。",
+            "en": "Let’s look at the first hurdle you hit when building an agent: connecting it to your systems and your data. If your kitchen manager agent needs to check inventory or email a supplier, you would normally have to write custom integration code for that specific API. If a service has a dozen endpoints, you're writing and maintaining a dozen custom tools just for that service."
+          },
+          {
+            "zh": "模式背景协议(MCP)通过给您提供数百个服务器的单一标准连接模式来消除这一繁忙的工作。服务器广告他们的工具，而您的代理会自动发现它们。并且由于MCP服务器是由构建这些系统的团队维护的，您的代理总是获得最新的工具定义，而无需您编写或更新任何集成代码。",
+            "en": "The Model Context Protocol (MCP) eliminates this busywork by giving you a single standard connection pattern for hundreds of servers. Servers advertise their tools, and your agent discovers them automatically. And because the MCP servers are maintained by the teams who built those systems, your agent always gets the latest tool definitions without you writing or updating any integration code."
+          }
+        ]
+      },
+      {
+        "section": "2. Agent2Agent Protocol (A2A)",
+        "title": "2. 代理2 代理议定书(A2A)",
+        "paragraphs": [
+          {
+            "zh": "MCP 处理数据访问，下一个挑战是专业知识。 您的厨房管理者可以检查库存，但是它不知道今天的批发价格、 供应商质量等级或交付窗口。 该知识与不同的远程代理共存，这些代理可能由不同的团队构建，运行在不同的服务器上。 在某些情况下，原始数据可能永远不会被 API 曝光，但可以通过代理接口曝光。 如果没有标准协议，您必须为每个客户编写和维护定制集成代码，并且每次远程代理更改时都要重新部署。",
+            "en": "With MCP handling data access, the next challenge is expertise. Your kitchen manager can check inventory, but it doesn't know today's wholesale prices, supplier quality grades, or delivery windows. That knowledge lives with different remote agents, potentially built by different teams, on different frameworks, running on different servers. In some cases, the raw data might never be exposed by API but could be exposed via an agentic interface. Without a standard protocol, you'd have to write and maintain custom integration code for each one, and redeploy every time a remote agent changes."
+          },
+          {
+            "zh": "Agent2 Agent(A2A)协议规范了代理如何发现并相互沟通。 每个A2A代理在一个知名的URL(/. well-nowed/agent-card.json)发布一个代理卡，描述其名称，能力和终点。 请参见 A2A 协议文件的全部规格。",
+            "en": "The Agent2Agent (A2A) protocol standardizes how agents discover and communicate with each other. Each A2A agent publishes an Agent Card at a well-known URL (/.well-known/agent-card.json) that describes its name, capabilities, and endpoint. See the A2A protocol docs for the full specification."
+          }
+        ]
+      },
+      {
+        "section": "3. Universal Commerce Protocol (UCP)",
+        "title": "3. 《世界商业议定书》",
+        "paragraphs": [
+          {
+            "zh": "你的代理现在可以发现供应商并获得报价。但是当真正下订单的时候，每个供应商都有不同的API。如果你的代理需要从五个批发商那里源出配料，你正在整合五个不同的售出流量。",
+            "en": "Your agent can now discover suppliers and get quotes. But when it's time to actually place an order, every supplier has a different API. If your agent needs to source ingredients from five wholesale distributors, you're integrating five different checkout flows."
+          },
+          {
+            "zh": "《万国商务议定书》通过强烈的输入请求和反应计划，将购物生命周期标准化为模块化能力。您的代理不是为每个供应商建立自定义的集成，而是通过统一的模式与它们互动。无论连接是通过REST、模式背景协议(MCP)、Agent(A2A)或基于浏览器流动的嵌入协议(EP)建立。",
+            "en": "The Universal Commerce Protocol (UCP) standardizes the shopping lifecycle into modular capabilities through strongly typed request and response schemas that remain consistent across any underlying transport. Instead of building custom integrations for every supplier, your agent interacts with them through a unified pattern. This remains true whether the connection is established via REST, Model Context Protocol (MCP), Agent2Agent (A2A), or Embedded Protocols (EP) for browser-based flows."
+          }
+        ]
+      },
+      {
+        "section": "4. Agent Payments Protocol (AP2)",
+        "title": "4. 代理支付议定书(AP2)",
+        "paragraphs": [
+          {
+            "zh": "在前一节，我们的厨房经理获得了向供应商下订单的能力。但是谁授权了这笔开支？没有记录显示设定了什么限额，哪些商家被批准，或者授权到期时。",
+            "en": "In the previous section, our kitchen manager gained the ability to place orders with suppliers. But who authorized that spending? There's no record of what limits were set, which merchants are approved, or when the authorization expires."
+          },
+          {
+            "zh": "代理支付协议(AP2) 补充道，缺少一个带有打字授权的层次，提供不可重复的意向证明，并在每笔交易上执行可配置的护栏。 UCP 处理您订购的和您从谁订购的，而 AP2 处理批准购买和提供审计线索。 它们合作：AP2 作为UCP 的扩展，在检查流中添加加密的授权证明。",
+            "en": "The Agent Payments Protocol (AP2) adds that missing layer with typed mandates that provide non-repudiatable proof of intent and enforce configurable guardrails on every transaction. UCP handles what you order and who you order from, whereas AP2 handles who approved the purchase and provides the audit trail. They work together: AP2 plugs into UCP as an extension, adding cryptographic proof of authorization to the checkout flow."
+          }
+        ]
+      },
+      {
+        "section": "5. Agent-to-User Interface Protocol (A2UI)",
+        "title": "5. 代理对用户接口议定书(A2UI)",
+        "paragraphs": [
+          {
+            "zh": "此时，我们的厨房管理者可以检查存货，获取报价，下订单，并授权支付。但是每个结果都以纯文本的形式出现，有时文本还是不够的。当您的代理需要提交存货仪表板，订单表，或者供应商比较时，您通常必须为每个设备建立单独的前端组件。每一个新的UI要求意味着更多的前端代码来写和维护。",
+            "en": "At this point, our kitchen manager can check inventory, get quotes, place orders, and authorize payments. But every result comes back as plain text and sometimes text isn't enough. When your agent needs to present an inventory dashboard, an order form, or a supplier comparison, you'd normally have to build a separate frontend component for each one. Every new UI requirement means more frontend code to write and maintain."
+          },
+          {
+            "zh": "Agent-to-User 接口协议(A2UI)通过让代理从一个固定目录中动态地编译小说布局来解决了这个问题。它使用一种声明式的JSON格式，由只有18个安全的组件原始组成，例如行、列和文本字段。",
+            "en": "The Agent-to-User Interface Protocol (A2UI) solves this by letting the agent dynamically compose novel layouts from a fixed catalog. It uses a declarative JSON format made up of just 18 safe component primitives, such as rows, columns, and text fields."
+          }
+        ]
+      },
+      {
+        "section": "Tips for working with these protocols",
+        "title": "与这些协议合作的提示",
+        "paragraphs": [
+          {
+            "zh": "了解每个协议解决的问题：MCP 连接代理工具与数据。 A2A 连接代理设备与其他代理设备。 AP2 处理支付授权。 A2UI 定义了要渲染的内容。 AG-UI 界定了如何流化它。 了解这些边界可以保持您的架构清洁。",
+            "en": "Know what problem each protocol solves: MCP connects agents to tools and data. A2A connects agents to other agents. AP2 handles payment authorization. A2UI defines what to render. AG-UI defines how to stream it. Understanding these boundaries keeps your architecture clean."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "code-execution-with-mcp-building-more-efficient-agents",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/code-execution-with-mcp-building-more-efficient-agents.md",
+    "source_url": "https://www.anthropic.com/engineering/code-execution-with-mcp",
+    "zh_title": "在受限执行环境处理 MCP 的大批量数据",
+    "edited": "2026-12-18",
+    "opening": [
+      "将 MCP 工具映射为代码 API 和可按需查看的目录。模型用代码调用多个工具、过滤或聚合结果，只将必要字段返回模型。",
+      "执行环境可减少定义与中间结果所占 token，保留可复用流程和持久化状态。隐私过滤和沙箱权限要同时落实。"
+    ],
+    "sections": [
+      {
+        "title": "工具规模增长时上下文在哪里花掉",
+        "body": "原文指出全量预载工具定义和把多个工具中间结果逐次传回模型占据大部分输入。可将工具映射为代码调用接口，模型按需读取相关文件并在执行环境里处理连接、筛选、汇总等多步操作。最终仅回传够用结果和证据。"
+      },
+      {
+        "title": "把可重复执行与隔离结合",
+        "body": "文件系统便于按需披露工具，也可保存常用脚本和阶段状态。代码处理大量字段时可在运行环境屏蔽不该进入推理窗口的敏感数据，再返回最小结果。该实现需要独立的沙箱、网络政策、工具授权及代码执行成本控制。"
+      },
+      {
+        "title": "测一条真实大查询的往返次数",
+        "body": "对照将每次结果直接回填和让受控代码完成过滤聚合的路线，记录工具定义开销、数据规模、最终结果是否一致以及失败如何传递。若链路需要用户逐步确认，保留工具调用和副作用的记录，不牺牲审计来追求减少模型轮数。"
+      }
+    ],
+    "exercise": "把一条取回大量数据的查询改为受控聚合脚本，比对结果完整性、上下文用量和外部副作用。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Code execution with MCP: Building more efficient agents",
+        "title": "MCP 代码执行：构建更高效的代理",
+        "paragraphs": [
+          {
+            "zh": "模式背景协议(MCP)是连接AI代理与外部系统的一个开放标准。 将代理与传统工具和数据连接起来需要每次对接的定制集成，造成分裂和重复努力，使得真正连接的系统难以规模化。 MCP提供通用协议——开发者在代理中执行一次MCP,并且解锁了整个整合生态系统。",
+            "en": "The Model Context Protocol (MCP) is an open standard for connecting AI agents to external systems. Connecting agents to tools and data traditionally requires a custom integration for each pairing, creating fragmentation and duplicated effort that makes it difficult to scale truly connected systems. MCP provides a universal protocol—developers implement MCP once in their agent and it unlocks an entire ecosystem of integrations."
+          },
+          {
+            "zh": "自2024年11月推出MCP以来，采用速度很快：社区已经建造了数千台MCP服务器，SDK可供所有主要编程语言使用，业界也采用了MCP作为将代理机与工具和数据连接的事实上法克标准。",
+            "en": "Since launching MCP in November 2024, adoption has been rapid: the community has built thousands of MCP servers, SDKs are available for all major programming languages, and the industry has adopted MCP as the de-facto standard for connecting agents to tools and data."
+          }
+        ]
+      },
+      {
+        "section": "1. Tool definitions overload the context window",
+        "title": "1. 工具定义超载上下文窗口",
+        "paragraphs": [
+          {
+            "zh": "大多数 MCP 客户端直接将所有工具定义装入上下文，使用直接的工具调用语法将其暴露在模型中。这些工具定义可能看起来像：",
+            "en": "Most MCP clients load all tool definitions upfront directly into context, exposing them to the model using a direct tool-calling syntax. These tool definitions might look like:"
+          },
+          {
+            "zh": "工具描述占据了更多的上下文窗口空间，增加了响应时间和成本。 如果代理与数千个工具连接，在读取请求之前，他们需要处理数十万个令牌。",
+            "en": "Tool descriptions occupy more context window space, increasing response time and costs. In cases where agents are connected to thousands of tools, they’ll need to process hundreds of thousands of tokens before reading a request."
+          }
+        ]
+      },
+      {
+        "section": "2. Intermediate tool results consume additional tokens",
+        "title": "2. 中间工具结果消耗额外代币",
+        "paragraphs": [
+          {
+            "zh": "MCP客户端大多允许模型直接调用MCP工具。例如，你可能会问您的代理：\"从Google Drive下载我的会议记录稿，并附在销售力量的线索上\".",
+            "en": "Most MCP clients allow models to directly call MCP tools. For example, you might ask your agent: \"Download my meeting transcript from Google Drive and attach it to the Salesforce lead.\""
+          }
+        ]
+      },
+      {
+        "section": "Code execution with MCP improves context efficiency",
+        "title": "用 MCP 执行代码提高了上下文效率",
+        "paragraphs": [
+          {
+            "zh": "随着代码执行环境对代理越来越普遍，一个解决方案是将MCP服务器作为代码API而非直接工具调用，代理然后可以写入代码与MCP服务器进行交互。 这种方法可以解决两个挑战：代理只能在执行环境中加载他们需要的工具并处理数据，然后将结果递回模型。",
+            "en": "With code execution environments becoming more common for agents, a solution is to present MCP servers as code APIs rather than direct tool calls. The agent can then write code to interact with MCP servers. This approach addresses both challenges: agents can load only the tools they need and process data in the execution environment before passing results back to the model."
+          },
+          {
+            "zh": "有许多方法可以做到这一点。 一种方法是从连接的 MCP 服务器生成一个所有可用工具的文件树。 以下是使用 TypeScript 的操作：",
+            "en": "There are a number of ways to do this. One approach is to generate a file tree of all available tools from connected MCP servers. Here's an implementation using TypeScript:"
+          }
+        ]
+      },
+      {
+        "section": "More powerful and context-efficient control flow",
+        "title": "更强大和更符合环境效率的控制流量",
+        "paragraphs": [
+          {
+            "zh": "循环、条件和错误处理可以通过熟悉的代码模式进行，而不是将单个工具的调用链化。例如，如果在Slack中需要部署通知，代理可以写：",
+            "en": "Loops, conditionals, and error handling can be done with familiar code patterns rather than chaining individual tool calls. For example, if you need a deployment notification in Slack, the agent can write:"
+          },
+          {
+            "zh": "此外，如果能够写出一个被执行的有条件树，也省下“时间到第一标点”的空闲时间：代理可以让代码执行环境这样做，而不是需要等待模型来评估一个if-reports。",
+            "en": "Additionally, being able to write out a conditional tree that gets executed also saves on “time to first token” latency: rather than having to wait for a model to evaluate an if-statement, the agent can let the code execution environment do this."
+          }
+        ]
+      },
+      {
+        "section": "Privacy-preserving operations",
+        "title": "隐私保护业务",
+        "paragraphs": [
+          {
+            "zh": "当代理使用 MCP 代码执行时，中间结果默认会留在执行环境中。 这样，代理只能看到您明确记录或返回的内容，这意味着您不希望与模型共享的数据可以不进入模型的上下文而通过您的工作流流出。",
+            "en": "When agents use code execution with MCP, intermediate results stay in the execution environment by default. This way, the agent only sees what you explicitly log or return, meaning data you don’t wish to share with the model can flow through your workflow without ever entering the model's context."
+          },
+          {
+            "zh": "然后，当数据被共享到 MCP 工具调用中时，它通过MCP 客户端的查询被调用。真正的电子邮件地址、电话号码和名称从 Google 工作表流向 Salesforce , 但从未通过该模式。 这样可以防止代理员意外记录或处理敏感数据。您也可以使用此程序来定义决定性的安全规则，选择数据可以流向或来自何处。",
+            "en": "Then, when the data is shared in another MCP tool call, it is untokenized via a lookup in the MCP client. The real email addresses, phone numbers, and names flow from Google Sheets to Salesforce, but never through the model. This prevents the agent from accidentally logging or processing sensitive data. You can also use this to define deterministic security rules, choosing where data can flow to and from."
+          }
+        ]
+      },
+      {
+        "section": "State persistence and skills",
+        "title": "国家坚持不懈和技能",
+        "paragraphs": [
+          {
+            "zh": "带有文件系统访问的代码执行允许代理在整个操作中保持状态。 代理可以将中间结果写入文件，使其恢复工作并跟踪进度：",
+            "en": "Code execution with filesystem access allows agents to maintain state across operations. Agents can write intermediate results to files, enabling them to resume work and track progress:"
+          },
+          {
+            "zh": "代理也可以坚持自己的代码作为可重复使用的功能。一旦代理为某项任务开发了工作代码，它就可以保存该执行，供将来使用：",
+            "en": "Agents can also persist their own code as reusable functions. Once an agent develops working code for a task, it can save that implementation for future use:"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "google-developers-closing-the-knowledge-gap-with-agent-skills",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/google-developers-closing-the-knowledge-gap-with-agent-skills.md",
+    "source_url": "https://developers.googleblog.com/closing-the-knowledge-gap-with-agent-skills/",
+    "zh_title": "用按需加载的技能更新工具知识",
+    "edited": "2026-12-18",
+    "opening": [
+      "Google 把最新 API 规则、常用样例和参考文档组织为 Gemini 开发技能，帮助编码代理补足训练知识截止时的空缺。",
+      "技能提示何时查权威文档，贯通开发、测试和诊断。它可以随 API 更新独立发布。"
+    ],
+    "sections": [
+      {
+        "title": "补齐模型训练后变化的 API 知识",
+        "body": "Google 用 Gemini API 开发技能让代理根据任务按需读取最新示例和参考资料。技能告诉代理何时查官方文档、如何选择数据类型或接口而不仅是增加术语。入口可随服务版本升级，开发者可独立维护该知识包。"
+      },
+      {
+        "title": "技能效果与模型推理能力共同决定",
+        "body": "文章用 Skill tester 评估多种模型、知识域及技能启用时行为。技能提供新信息与步骤，基础模型仍需要择用、组合和调试。测试既包括对 API 知识的知晓，也含实际任务能否形成可运行结果。出现误触发时改善说明和用例。"
+      },
+      {
+        "title": "用一次常变接口做回归",
+        "body": "为一个新旧接口共存的任务写短技能，包含触发条件、权威链接、成功场景和负例。分别跑有技能与无技能的实验，验证代理是否选对版本和测试方法。更新技能后用真实运行证据和调用日志核对。"
+      }
+    ],
+    "exercise": "选一个经常变化的接口，给技能加入触发条件、参考入口和一条带预期结果的验证。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Closing the knowledge gap with agent skills",
+        "title": "缩小与代理技能之间的知识差距",
+        "paragraphs": [
+          {
+            "zh": "大型语言模型(LLMs)拥有固定的知识，在特定的时间点接受训练。 软件工程实践速度快，变化频繁，每天推出新图书馆，最佳做法迅速发展。",
+            "en": "Large language models (LLMs) have fixed knowledge, being trained at a specific point in time. Software engineering practices are fast paced and change often, where new libraries are launched every day and best practices evolve quickly."
+          },
+          {
+            "zh": "这留下了一个语言模型自己无法解决的知识空白。在Google DeepMind,我们从几个方面看到这一点：我们的模型在接受训练时并不知道自己的情况，他们不一定意识到最佳做法(如思想流传)或SDK变化的微妙变化。",
+            "en": "This leaves a knowledge gap that language models can't solve on their own. At Google DeepMind we see this in a few ways: our models don't know about themselves when they're trained, and they aren't necessarily aware of subtle changes in best practices (like thought circulation) or SDK changes."
+          }
+        ]
+      },
+      {
+        "section": "Skill tester",
+        "title": "技能测试器",
+        "paragraphs": [
+          {
+            "zh": "我们用117个提示创建了评估带，使用双子座SDK生成Python或TypeScript代码，用于评估技能性能。",
+            "en": "We created an evaluation harness with 117 prompts that generate Python or TypeScript code using the Gemini SDKs that are used to evaluate skill performance."
+          },
+          {
+            "zh": "提示评估跨越不同类别，包括代理编码任务，构建聊天器，文件处理，流线内容和一些特定的SDK特性。",
+            "en": "The prompts evaluate across different categories, including agentic coding tasks, building chatbots, document processing, streaming content and a number of specific SDK features."
+          }
+        ]
+      },
+      {
+        "section": "Skills work, but they need reasoning",
+        "title": "技能工作，但他们需要推理",
+        "paragraphs": [
+          {
+            "zh": "最新的双子座3系列模型获得了优异的成绩，增加了双子座-api-dev技能，特别是来自低基准，没有双子座(3.0 Pro和Flash均为6.8%,3.1 Pro为28%).",
+            "en": "The latest Gemini 3 series of models achieve excellent results with the addition of the gemini-api-dev skill, notably coming from a low baseline without it (6.8% for both 3.0 Pro and Flash, 28% for 3.1 Pro)."
+          },
+          {
+            "zh": "更古老的2.5系列模型也受益匪浅，但远非如此。 使用具有强大推理支持的现代模型可以有所作为。",
+            "en": "The older 2.5 series of models also benefit, but nowhere near as much. Using modern models with strong reasoning support makes a difference."
+          }
+        ]
+      },
+      {
+        "section": "All categories performed well",
+        "title": "所有类别都表现良好",
+        "paragraphs": [
+          {
+            "zh": "SDK Usage的通过率最低，为95%。没有站立的理由；失败的提示包括一系列任务，其中包括一些困难或不明确的请求，但显著的是它们包括明确要求双子座2.0模型的提示。",
+            "en": "SDK Usage had the lowest pass rate, at 95%. There is no stand-out reason for this; the failed prompts cover a range of tasks that include some difficult or unclear requests, but notably they include prompts that explicitly request Gemini 2.0 models."
+          },
+          {
+            "zh": "当我使用带有 Gemini 2.0 闪存模型的 Python api 时，当输出相当长时，返回的内容将会是一系列输出块而不是全部输出块。 我猜它正在做某种流动类型的输入。 如何关闭此选项并让整个输出一起得到。",
+            "en": "When I use the Python api with the gemini 2.0 flash model, and when the output is quite long, the returned content will be an array of output chunks instead of the whole thing. i guess it was doing some kind of streaming type of input. how to turn this off and get the whole output together"
+          }
+        ]
+      },
+      {
+        "section": "Skill issues",
+        "title": "技能问题",
+        "paragraphs": [
+          {
+            "zh": "这些初步结果相当令人鼓舞，但我们从Vercel的作品中知道，通过AGENTS.md直接指导比使用技能更有效，因此我们正在探索提供SDK的现场知识的其他方式，比如直接使用MCP来进行文献记录。",
+            "en": "These initial results are quite encouraging, but we know from Vercel's work that direct instruction through AGENTS.md can be more effective than using skills, so we are exploring other ways to supply live knowledge of SDKs, such as directly using MCPs for documentation."
+          },
+          {
+            "zh": "技能简便是一个巨大的好处，但是现在除了要求用户手动更新外，没有伟大的技能更新故事。从长远来看，这可能会把老技能信息留在用户的工作空间里，造成更多的伤害而不是好处。",
+            "en": "Skill simplicity is a huge benefit, but right now there isn't a great skill update story, other than requiring users to update manually. In the long term this could leave old skill information in user's workspaces, doing more harm than good."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "announcing-official-mcp-support-for-google-services",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/announcing-official-mcp-support-for-google-services.md",
+    "source_url": "https://cloud.google.com/blog/products/ai-machine-learning/announcing-official-mcp-support-for-google-services",
+    "zh_title": "给 Google 服务接入官方 MCP 接口",
+    "edited": "2026-12-18",
+    "opening": [
+      "Google Cloud 宣布通过托管 MCP 服务器让代理调用常用服务。管理者可在统一的产品治理下管理访问、监控和认证。",
+      "托管接口降低自建集成工作，权限和数据边界仍需配置，产品覆盖随发布阶段变化。"
+    ],
+    "sections": [
+      {
+        "title": "为云服务提供官方 MCP 入口",
+        "body": "Google Cloud 宣布用托管 MCP 服务器接入部分服务，方便宿主按照协议发现资源和工具。与团队各自维护集成端点相比，云平台可集中配置身份、访问、目录和监控。文章展示的覆盖领域基于发布时产品开放情况。"
+      },
+      {
+        "title": "平台治理如何进入工具流程",
+        "body": "宿主发起请求前要知道实际 tenant、项目和服务身份。托管服务仍按作用域判定资源访问，调用行为由云侧日志观察。只读能力、可能产生费用的查询以及会修改云状态的工具应有不同策略。供应商集成统一形式，部署职责保持可追踪。"
+      },
+      {
+        "title": "选择一个服务验证真实边界",
+        "body": "用最小权限身份读取测试资源，然后尝试访问未授权项目并检查拒绝。关联请求 ID 和日志，检查调用造成的成本与数据流。如果接入供应商可用性随区域、版本或认证变化，保留验证日期和官方入口。"
+      }
+    ],
+    "exercise": "用一个最小权限身份验证单个服务的查询和拒绝案例。把资源 ID、审计来源和项目边界记入上线检查。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Try Gemini today",
+        "title": "今天试试双子座",
+        "paragraphs": [
+          {
+            "zh": "随着最近双子座3的推出，我们有了最先进的推理来帮助你学习、建设和计划任何事情。 但是，为了让AI真正成为“代理 ” , 代表用户追求目标和解决现实世界的问题，它需要的不仅仅是智能；它需要可靠地使用工具和数据。",
+            "en": "With the recent launch of Gemini 3, we have the state-of-the-art reasoning to help you learn, build, and plan anything. But for AI to truly be an “agent”, to pursue goals and solve real-world problems on behalf of users, it needs more than just intelligence; it needs to reliably work with tools and data."
+          },
+          {
+            "zh": "Anthropic的模型背景协议(MCP)经常被比作\"USB-C for AI\",它很快成为将AI模型与数据和工具连接起来的通用标准。 MCP使得AI应用程序能够执行解决现实世界问题的复杂多步骤任务。 然而，实施Google现有的社区构建服务器往往需要开发者识别，安装和管理个人，本地的MCP服务器或部署开源解决方案。给开发者带来负担，并经常导致脆弱的执行。",
+            "en": "Anthropic’s Model Context Protocol (MCP), often likened to a \"USB-C for AI\", has quickly become a common standard to connect AI models with data and tools. MCP enables AI applications to execute the complex multi-step tasks it takes to solve real world problems. However, implementing Google’s existing community-built servers often requires developers to identify, install, and manage individual, local MCP servers or deploy open-source solutions–placing the burden on developers, and often leading to fragile implementations."
+          }
+        ]
+      },
+      {
+        "section": "Built-in security and observability",
+        "title": "内设的安保和可观察性",
+        "paragraphs": [
+          {
+            "zh": "我们正以统一的发现和治理方法给这一生态系统带来秩序。 有了新的Cloud API注册和Apigee API Hub,开发人员可以分别从Google和他们自己的组织中找到值得信赖的MCP工具。 我们把这种发现的便捷性与严格的控制结合起来：管理员可以通过Googley Cloud IAM来管理访问，依靠审计记录来观察，并利用Googlo Cloud模型装甲来防御诸如间接即时注射等先进的代理威胁。",
+            "en": "We are bringing order to this ecosystem with a unified approach to discovery and governance. With the new Cloud API Registry and Apigee API Hub, developers can find trusted MCP tools from Google and their own organizations, respectively. We pair this ease of discovery with rigorous control: administrators can manage access via Google Cloud IAM, rely on audit logging for observability, and utilize Google Cloud Model Armor to defend against advanced agentic threats such as indirect prompt injection."
+          },
+          {
+            "zh": "\"Google支持MCP跨过如此众多的产品，再加上他们在规格上的密切合作，将有助于更多的开发者建立代理AI应用程序。 随着主要平台的采用不断增长，它使我们更接近代理AI,在人们已经使用的工具和服务上无缝地工作.\" - David Soria Parra,MCP和技术人员成员，Anthropic公司的联合创建者。",
+            "en": "\"Google's support for MCP across such a diverse range of products, combined with their close collaboration on the specification, will help more developers build agentic AI applications. As adoption grows among leading platforms, it brings us closer to agentic AI that works seamlessly across the tools and services people already use.\"- David Soria Parra, Co-creator of MCP & Member of Technical Staff, Anthropic"
+          }
+        ]
+      },
+      {
+        "section": "The key to the agentic future",
+        "title": "代理未来的关键",
+        "paragraphs": [
+          {
+            "zh": "随着这些新的和扩展的MCP能力，我们正在确保开发者和代理者能够轻松地与数据互动并采取行动。 Google致力于领导AI革命，不仅通过建立最佳模型，而且通过建设这些模型和代理者的最佳生态系统来繁荣。 作为Agentic AI基金会的创始成员，我们将继续通过开放源码社区为MCP的发展做出贡献。 通过给代理者提供连接世界的最佳方法，我们正在释放开发者关注未来事物。",
+            "en": "With these new and extended MCP capabilities, we are ensuring developers and agents can easily interact with data and take actions too. Google is committed to leading the AI revolution not just by building the best models, but also by building the best ecosystem for those models and agents to thrive. As a founding member of Agentic AI Foundation, we will continue to contribute to the evolution of MCP through the open source community. By giving agents the best method to connect to the world, we are freeing developers to focus on what’s next."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dataverse-skills-your-coding-agent-now-speaks-dataverse",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/dataverse-skills-your-coding-agent-now-speaks-dataverse.md",
+    "source_url": "https://devblogs.microsoft.com/powerplatform/dataverse-skills-your-coding-agent-now-speaks-dataverse",
+    "zh_title": "将 Dataverse 领域操作写成可复用技能",
+    "edited": "2026-12-18",
+    "opening": [
+      "开源插件把 Dataverse 的环境、数据与扩展开发流程整理成代理可加载的技能，包括使用既有工具做查询和构建。",
+      "文档和操作例子把埋在平台知识中的约束显式化。企业环境还需要独立配置身份、数据范围和可执行变更。"
+    ],
+    "sections": [
+      {
+        "title": "把平台规则、命令和参考例子组合成技能",
+        "body": "Dataverse Skills 包含多项可触发的领域过程，例如认识现有表及环境、管理解决方案或扩展开发。技能复用已存在 CLI、连接器与原始平台文档，让编码代理不必猜测具体参数。插件包可跨多个代理客户端采用，覆盖取决于安装方式和相应宿主。"
+      },
+      {
+        "title": "接入以前先明确企业边界",
+        "body": "技能能引导选择工具，真实连接仍按租户、环境与用户身份授权。可先用不影响生产的环境读取 schema，再对写入配置和发布独立审批。可维护的例子要写清目标环境、实际命令效果及验收。"
+      },
+      {
+        "title": "试一次可复验的平台工作流",
+        "body": "为一个测试表查询准备已知数据，记录技能是否被选中、获取了什么设计约束和能否正确用命令。再模拟无权访问或更新要求，确认代理能停下并说明依据，避免把技能中出现的示例直接作用到错误环境。"
+      }
+    ],
+    "exercise": "从沙箱环境确认项目连接及读操作，再按组织审批逐步加入写操作。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Dataverse Skills: Your Coding Agent Now Speaks Dataverse",
+        "title": "数据向导技能：您的编码代理现在说数据向导",
+        "paragraphs": [
+          {
+            "zh": "构建企业解决方案正在从写作代码转向指导AI代理。 开发者不再将API、CLI和脚本拼接在一起，而是越来越多地描述意图和让代理执行。对Dataverse这样的企业平台来说，这就产生了一个新的要求：它们必须由代理操作，而不仅仅是人类操作。",
+            "en": "Building enterprise solutions is shifting from writing code to directing AI agents. Instead of stitching together APIs, CLIs, and scripts, developers are increasingly describing intent and letting agents execute. For enterprise platforms like Dataverse, this creates a new requirement: they must be operable by agents, not just by humans."
+          },
+          {
+            "zh": "如今，我们正在发布数据反常技能。GitHub Copilot 和 Claude Code 等编码代理的开源插件，该插件能让他们深入、实用地了解如何构建和管理数据反常解决方案以结束。 过去需要拼凑工具和文档的内容现在可以用单一的提示来表达，由代理处理跨环境的管弦、计划、数据和查询。 这缩小了思想与执行之间的差距，不仅让平台专家，而且让任何开发者能够访问数据反常信息，同时让所有与AI代理合作的开发者都能访问数据。",
+            "en": "Today we’re releasing Dataverse Skills — an open-source plugin for coding agents like GitHub Copilot and Claude Code that gives them deep, practical knowledge of how to build and manage Dataverse solutions end to end. What used to require juggling tools and documentation can now be expressed as a single prompt, with the agent handling orchestration across environments, schemas, data, and queries. This reduces the gap between idea and implementation, and makes Dataverse accessible not just to platform experts, but to any developer working with AI agents"
+          }
+        ]
+      },
+      {
+        "section": "🧠 What Are Dataverse Skills?",
+        "title": "数据反射技能是什么？",
+        "paragraphs": [
+          {
+            "zh": "Dataverse CLI(通过Power平台CLI)是用于认证，创建和管理解决方案，以及自动化Dataverse开发任务的指令行工具。",
+            "en": "The Dataverse CLI (via the Power Platform CLI) is a command-line tool for authenticating, creating and managing solutions, and automating Dataverse development tasks."
+          },
+          {
+            "zh": "关键的观点是，用户从不直接引用技能。您描述您的意图是“创建一个有五个表格、查询和样本数据的招聘系统”,而代理决定了哪些技能可以装入，按什么顺序，使用何种工具。技能是代理的知识。自然语言是界面。",
+            "en": "The key insight is that the user never invokes a skill directly. You describe your intent — “Create a recruiting system with five tables, lookups, and sample data” — and the agent determines which skills to load, in what order, using which tools. Skills are the agent’s knowledge. Natural language is the interface."
+          }
+        ]
+      },
+      {
+        "section": "📦 What’s Inside",
+        "title": "内部是什么？",
+        "paragraphs": [
+          {
+            "zh": "连接 — 代理发现您的环境，通过 PAC CLI 或 Azure CLI进行认证，注册 Dataverse MCP 服务器，并初始化一个一致的项目结构。 您不配置任何设备 — 代理代理处理发现和设置。",
+            "en": "Connect — The agent discovers your environments, authenticates via PAC CLI or Azure CLI, registers the Dataverse MCP server, and initializes a consistent project structure. You don’t configure anything — the agent handles discovery and setup."
+          },
+          {
+            "zh": "构建 —— 代理创建解决方案，表格，列，查询，多种关系，窗体和视图。 它知道每个任务正确的工具 —— MCP 用于快速读取，Python SDK 用于批量操作，以及所需的Web API , 并且自动添加到您的解决方案中。",
+            "en": "Build — The agent creates solutions, tables, columns, lookups, many-to-many relationships, forms, and views. It knows the right tool for each job — MCP for quick reads, Python SDK for bulk operations, and the Web API as needed — and adds every component to your solution automatically."
+          }
+        ]
+      },
+      {
+        "section": "⚡ How It Works in Practice",
+        "title": "实践如何运作",
+        "paragraphs": [
+          {
+            "zh": "“我在为扎瓦建筑公司建立一个招聘系统。 我需要职位、候选人、面试、面试和反馈的表格。包括望望表、候选人和职位之间的许多对联以及自我优惠的面试链。 用扎瓦招聘解决方案创造一切，加载样本数据，并告诉我哪些候选人目前正在面试。 ”",
+            "en": "“I’m building a recruiting system for Zava Construction. I need tables for Positions, Candidates, Interviewers, Interviews, and Feedback — with lookups, a many-to-many between Candidates and Positions, and a self-referential interview chain. Create everything in a ZavaRecruiting solution, load sample data, and show me which candidates are currently interviewing.”"
+          }
+        ]
+      },
+      {
+        "section": "2 comments",
+        "title": "2 条评论",
+        "paragraphs": [
+          {
+            "zh": "我能否用这个来问关于表格计划等的问题。 想象一下我想改变一个字段，然后它能给我一个影响分析吗？我能问一下一般问题吗，比如，告诉我哪些表格依赖于联系人的“名域 ”。",
+            "en": "Can I use this to ask questions about table schemas etc. imagine I want to make a change to a field, could it then give me an impact analysis? Could I just ask it general question like, tell me which tables has a dependency on the Contact’s First Name field?"
+          },
+          {
+            "zh": "插件允许代理访问完整的 Web API 和 Python SDK, 因此它通过这样的问题从第一个原理来解释原因。 请试一下，直接问！",
+            "en": "The plugin gives the agent access to the full Web API and Python SDK, so it reasons through questions like this from first principles. Please give this a try and just ask!"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "you-can-t-whisper-at-an-ai-agent",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/you-can-t-whisper-at-an-ai-agent.md",
+    "source_url": "https://stripe.dev/blog/ai-steering-experiments",
+    "zh_title": "用工具与验证影响代理的 Stripe 集成习惯",
+    "edited": "2026-12-18",
+    "opening": [
+      "Stripe 对代码代理使用 API 的方式做多组引导实验。远端文档、静态说明等被采用的程度因模型和工作流而异。",
+      "把最新知识送到代理实际访问的路径，并提供贴近任务的工具和校验，较易看到重复的行为变化。文章对失败做了拆解。"
+    ],
+    "sections": [
+      {
+        "title": "先定义 Stripe 集成何谓正确",
+        "body": "作者团队对编码代理使用支付 API 做多次引导实验，标准包括当时版本、既有安全与平台约定、错误处理等。远程文档、仓库入口和工具都影响模型能否发现信息。没有被打开的文档无法成为本次执行依据。不同模型和工作流的取材偏好也不同。"
+      },
+      {
+        "title": "哪些控制更接近执行",
+        "body": "更可能生效的是在代理真实使用的途径投放最新知识，并用工具约束和验证捕获生成结果。技能适合把重复流程和权威参考梳理成可加载单元。团队可检查实际调用前读了哪些内容、是否按规格选择接口。记录失败很重要，便于看是分发失败还是执行失败。"
+      },
+      {
+        "title": "为一条集成建三层证据",
+        "body": "给当期接口规则一个易发现入口，写与现有实现相符的测试，并把错误处理的接受条件带入评估。比较有无技能或入口可见性，同模型下记录代理走过的资料、对接口的选择和验收。支付等有副作用的场景先用测试环境。"
+      }
+    ],
+    "exercise": "给一条 API 集成设置正确版本、错误处理和验收检查。观察模型是否实际读取相关资料，再判断如何改善投放。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "You can't whisper at an AI agent",
+        "title": "你不能在人工智能代理面前低声说话",
+        "paragraphs": [
+          {
+            "zh": "我们许多人都带着一个令人安慰的心理模型进入AI代理时代，他们的行为就像勤奋的初级工程师。你要做的就是给他们一个密码库，指向文件，让他们阅读一切，遵循最佳做法，并在卡住时提出问题。然而，在过去几个月里在Strepe进行了一系列代理指导实验之后，现实既混乱又有趣。 代理正在与老的API融合，并且在没有用户知情的情况下积极做出违背Stree推荐的最佳做法的决定。",
+            "en": "There's a comforting mental model that many of us carried into the age of AI agents, that they'd behave like diligent junior engineers. All you have to do is hand them a codebase, point them at the docs, and they'd read everything, follow best practices, and ask clarifying questions when stuck. However, after running a series of agent steering experiments at Stripe over the past several months, the reality is both messier and more interesting. Agents were integrating with older APIs and were actively making decisions that were contrary to Stripe’s recommended best practices without the knowledge of the users."
+          },
+          {
+            "zh": "我们在 API 回复中添加了警告。 我们调整了技能文件。 在 CLI 登录屏幕和文档页面上设置了提示。 有些操作非常有效。 其他的失败使我们不得不重新思考关于代理处理背景的假设，更根本地说，“ 测试” 甚至当您的用户是一个语言模型时意味着什么。",
+            "en": "We added warnings to API responses. We restructured skill files. We placed install prompts on CLI login screens and docs pages. Some of these worked remarkably well. Others failed in ways that forced us to rethink our assumptions about how agents process context and, more fundamentally, about what \"steering\" even means when your user is a language model."
+          }
+        ]
+      },
+      {
+        "section": "The experiments",
+        "title": "实验",
+        "paragraphs": [
+          {
+            "zh": "我们的团队进行了大约十几个实验，目标只有一个问题：你如何让一个AI代理正确使用Frede? “ 更正” 这里的意思是使用当前API版本，遵循整合的最佳做法，并利用Frede 技能。 这是一套结构化的指令和参考文献，代理可以用来理解我们的平台。",
+            "en": "A quick sketch of the landscape. Our team ran roughly a dozen experiments aimed at a single question: how do you get an AI agent to use Stripe correctly? \"Correctly\" here means using current API versions, following integration best practices, and leveraging the Stripe skill. This is a structured set of instructions and references that agents can consume to understand our platform."
+          },
+          {
+            "zh": "我们尝试在代理可能有机地遇到的地方嵌入指导，在API响应中加入警告散列，在SDK源文件中加入引导提示，并在软件包目录中加入AGENTS.md文件。这个想法是，代理像好开发人员一样，会注意到这些信号并进行调整。",
+            "en": "We tried embedding guidance in places agents might encounter it organically, adding warning hashes in API responses, steering cues in SDK source files, and AGENTS.md files in package directories. The idea was that agents, like good developers, would notice these signals and adjust."
+          }
+        ]
+      },
+      {
+        "section": "What failed, and why it matters",
+        "title": "失败的是什么，为什么它很重要",
+        "paragraphs": [
+          {
+            "zh": "对于 SDK 方向盘，我们预留了 Friede SDK包并添加了方向提示：修改了 READMEs, AGENTS. md 文件在软件包根中，将在线评论向最佳做法淡化。 这个假设是合理的，即代理经常检查项目文件和依赖性以构建上下文。 但在实践中，代理几乎从未在依赖性目录中读取文件。 方向提示是隐形的，因此我们结束了实验。",
+            "en": "For SDK steering, we forked Stripe SDK packages and added steering cues: modified READMEs, AGENTS.md files in the package root, inline comments nudging toward best practices. The hypothesis was reasonable, namely that agents frequently inspect project files and dependencies to build context. But in practice, agents almost never read files inside dependency directories. The steering cues were invisible so we ended the experiment."
+          },
+          {
+            "zh": "对于API 警告，我们在 API 响应中添加了一个新的警告散列，一个软信号，表示代理正在做一些不理想的事情( 例如使用一个被贬值的参数 )。 我们还在兼容- 模式错误消息中嵌入了安装指令的技能。 同样，代理也没有响应。 他们解析了API 回复所需的数据，忽略了警告，继续前进。",
+            "en": "For API warnings, we added a new warn hash to API responses, a soft signal indicating that the agent was doing something suboptimal (using a deprecated parameter, for instance). We also embedded skill install instructions inside compatibility-mode error messages. Again, agents didn't respond. They parsed the API response for the data they needed, ignored the warning, and moved on."
+          }
+        ]
+      },
+      {
+        "section": "What worked",
+        "title": "成功了吗？",
+        "paragraphs": [
+          {
+            "zh": "在技能文件中逐步披露。 我们比较了斯德莱特技能的两种格式：包含所有内容的单一单体文件，和模块结构，其中顶级技能引用了可按需加载的子技能。 模块格式在我们的eval套件中比单体多约10%。 它还有意义的减少了象征性使用，因为代理只按他们需要的背景而不是消耗整个文件。",
+            "en": "Progressive disclosure in skill files. We compared two formats for the Stripe skill: a single monolithic file containing everything, versus a modular structure where the top-level skill referenced sub-skills that could be loaded on demand. The modular format outperformed the monolith by roughly 10% across our eval suite. It also reduced token usage meaningfully since agents pulled in only the context they needed instead of consuming the entire file."
+          }
+        ]
+      },
+      {
+        "section": "Two conclusions",
+        "title": "两项结论",
+        "paragraphs": [
+          {
+            "zh": "首先，代理软件开发者的经验是一个发行问题，而不是内容问题。Frede技术本身已经很稳固一段时间了。指令清晰，参考文献结构合理，覆盖范围广泛。约束从来不是“内容够好吗？”而是“代理设备真的装满了这个内容吗？”",
+            "en": "First, agent-facing developer experience is a distribution problem, not a content problem. The Stripe skill itself has been solid for a while. The instructions are clear, the references are well-structured, the coverage is broad. The constraint was never \"is the content good enough?\" It was \"does the agent actually have this content loaded?\""
+          },
+          {
+            "zh": "每一个成功的实验最终都是一个分布的赢家：在合适的时间安装技能，装上正确的子技能，在高意向的时刻让开发者面前安装命令。这与经典的移动应用程序分布挑战惊人地相似。你可以构建世界上最好的应用程序，但是如果没有人安装它，它就不存在。对于技能来说，漏斗是：意识 — 安装 — 负载 — 跟随。我们的大多数胜利来自前两个步骤的改进。",
+            "en": "Every experiment that succeeded was ultimately a distribution win: getting the skill installed, getting the right sub-skill loaded at the right time, getting the install command in front of developers at moments of high intent. This is surprisingly analogous to the classic mobile app distribution challenge. You can build the best app in the world, but if nobody installs it, it doesn't exist. For skills, the funnel is: awareness → install → load → follow. Most of our wins came from improving the first two steps."
+          }
+        ]
+      },
+      {
+        "section": "Where this goes",
+        "title": "哪里会这样？",
+        "paragraphs": [
+          {
+            "zh": "真正的机遇是完全代理化的登机：在代理不仅收到更好的指示，而且还积极推动设置过程的端到端的移动。 获取这些移动需要重新思考基于仪表板的部分流量，并做出UX修改，将代理作为一流的用户，而不仅仅是记忆更好的人类用户。",
+            "en": "The real opportunity is fully agentic onboarding: flows where the agent doesn't just receive better instructions but actively drives the setup process end-to-end. Getting there requires rethinking parts of our dashboard-based flows and making UX changes that treat agents as first-class users, not just human users with better memory."
+          },
+          {
+            "zh": "CLI DX评估浮现出我们仍在处理的问题。今年早些时候，我们发表了一篇关于代理基准的博客文章。我们正在继续扩大设置，以便能够持续评估和改善代理在各种真正整合任务方面的业绩。我们继续为正在我们文档中利用LLM建设的用户添加新的最佳做法。",
+            "en": "The CLI DX evaluation surfaced issues we're still working through. We published a blog post earlier this year on agent benchmarking. We are continuing to build on the setup to enable continuous evaluation and improvement of agent performance on a variety of real integration tasks. We continue to add new best practices for our users who are building with LLMs in our documentation."
+          }
+        ]
+      },
+      {
+        "section": "James Beswick",
+        "title": "詹姆斯·贝斯维克",
+        "paragraphs": [
+          {
+            "zh": "詹姆斯领导着史崔德开发者关系团队，帮助我们的开发者客户构建解决方案，并了解史崔德为他们的工作量提供的好处。他之前是AWS的开发者宣传领袖，并喜欢帮助创业者和企业团队利用技术来给客户带来惊艳，并发展自己的企业。",
+            "en": "James leads the Stripe Developer Relations team, helping our developer customers build solutions and learn about the benefits that Stripe offers for their workloads. He was previously a Developer Advocacy leader at AWS and loves helping startups and enterprise teams use technology to wow their customers and grow their businesses."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mods-overview-claude-code-docs",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/mods-overview-claude-code-docs.md",
+    "source_url": "https://code.claude.com/docs/en/plugins/mods/overview",
+    "zh_title": "使用 Claude Code Mods 扩展用户界面和工具规则",
+    "edited": "2026-12-18",
+    "opening": [
+      "Mods 可给客户端加入面板、命令和工具调用相关的交互，也可将规则与显式用户操作绑定。文档说明如何获取及使用可用 Mods。",
+      "UI 状态、工具规则和插件发行环境各有边界。安装前应明确用户何时触发，以及插件可见或可动的内容。"
+    ],
+    "sections": [
+      {
+        "title": "Mods 修改的是交互和局部执行规则",
+        "body": "Claude Code 的 Mods 可以添加面板、命令或与工具事件相连的逻辑。文档说明可声明的动作、触发时机和安装方式，也区分哪些内容由 UI 侧展示、哪些 hook 会影响调用。查看已加载的列表便于检查项目为何触发某插件。"
+      },
+      {
+        "title": "和技能、MCP 与通用 Hooks 各有什么职责",
+        "body": "技能交付按需的做法与知识，MCP 提供可发现的工具和资源，通用 Hook 接在既有运行事件。Mods 可把其中某些能力和交互式界面绑定，便于让用户明确动作。安装前查可访问状态和权限，而不是默认信任所有插件。"
+      },
+      {
+        "title": "用一项小 UI 焦点练完整生命周期",
+        "body": "在支持的客户端加载一个可撤销面板，观察用户触发、取消、关闭和重新进入时是否保留正确状态。检查它对工具输入、界面和外部行为的可达性。多环境部署记录版本、组织策略和禁停方法。"
+      },
+      {
+        "title": "模块从安装前审查到会话启用",
+        "body": "文档建议决定是否信任插件前查看它可访问的客户端状态、工具和事件。分清用户主动点击触发与每次操作自动触发。组织可配置适用范围。会话加载模块后在客户端查看已加载清单，再用同类型测试检查停用或更新之后还有哪些行为。"
+      }
+    ],
+    "exercise": "核对客户端及运行位置，以一个可撤销的小交互测试事件、界面和工具规则。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Mods overview",
+        "title": "模式概览",
+        "paragraphs": [
+          {
+            "zh": "向 Claude Code 添加窗体、命令和工具调用规则。看看一个模式能做什么，如何制造或安装一个，以及该模式运行在哪里。",
+            "en": "Add panes, commands, and tool call rules to Claude Code with a mod. See what a mod can do, how to make or install one, and where mods run."
+          }
+        ]
+      },
+      {
+        "section": "What a mod can do",
+        "title": "模具能怎么样？",
+        "paragraphs": [
+          {
+            "zh": "绘制一个您可以使用的界面：记录盘旁边的窗格或提示上方的带子，有标签、 按钮和文本字段。",
+            "en": "Draw an interface you can use: a pane beside the transcript or a band above the prompt, with tabs, buttons, and text fields."
+          },
+          {
+            "zh": "Redraw Claude Code 的接口：替换或重塑 Claudy Code 自己绘制的部分，如工具调用行或旋转器。 请查看更改 Claudi Code 已经绘制的内容。",
+            "en": "Redraw Claude Code’s interface: replace or restyle parts Claude Code draws itself, such as a tool call’s row or the spinner. See Change what Claude Code already draws."
+          }
+        ]
+      },
+      {
+        "section": "What a mod can reach",
+        "title": "一个模式能达到什么",
+        "paragraphs": [
+          {
+            "zh": "更改您的会话：重写一个提示或工具调用，提交一个提示，或者发送消息到您的另一会话中。",
+            "en": "Change your session: rewrite a prompt or a tool call, submit a prompt as if you had typed it, or send a message to another of your sessions"
+          }
+        ]
+      },
+      {
+        "section": "Turn mods on or off",
+        "title": "打开或关闭 Mods",
+        "paragraphs": [
+          {
+            "zh": "桌面应用程序：在代码标签中的本地会话中，输入/状态并读取克劳德代码行，该代码行显示一个版本，如2.1.286. 如果您的版本更老，请更新桌面应用程序。",
+            "en": "Desktop app: in a local session in the Code tab, enter /status and read the Claude Code row, which shows a version such as 2.1.286. If yours is older, update the Desktop app."
+          },
+          {
+            "zh": "您安装的每个模式，在每个会话中：设置“ 无法操作的 Hooks ” : 在 ~/. claude/ settings. json 中为真。 您的设置钩和自定义状态线也停止运行。 您的组织所管理的东西会持续运行。",
+            "en": "Every mod you installed, in every session: set \"disableAllHooks\": true in ~/.claude/settings.json. Your settings hooks and custom status line stop too. What your organization manages keeps running."
+          }
+        ]
+      },
+      {
+        "section": "How a mod works",
+        "title": "模具如何运作",
+        "paragraphs": [
+          {
+            "zh": "工具。 call chook每次Claude要使用工具时都会运行，它会给呼叫添加一个，要求Clauda Code再次绘制接口，让工具像往常一样运行。",
+            "en": "The tool.call hook runs each time Claude is about to use a tool. It adds one to calls, asks Claude Code to draw the interface again, and lets the tool run as usual."
+          },
+          {
+            "zh": "当克劳德代码绘制旋转器时，ui. resource 钩子会运行。 它会保留克劳德代码本身的旋转器，并在单词后面添加计数符。",
+            "en": "The ui.render hook runs each time Claude Code draws the spinner. It keeps Claude Code’s own spinner and adds the count after the word."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "mcp-servers-over-stdio-startup-time-call-latency-and-failures",
+    "module": "04-tools-skills-protocols",
+    "note": "04-tools-skills-protocols/mcp-servers-over-stdio-startup-time-call-latency-and-failures.md",
+    "source_url": "https://theagenticweekly.com/research/mcp-servers-latency-and-failures",
+    "zh_title": "拆开测量 MCP 初始化和调用延迟",
+    "edited": "2026-12-18",
+    "opening": [
+      "作者在单台机器上用官方 SDK 以 stdio 拉起 15 种服务器，分别记录初始化、一次工具调用和失败行为。不同语言运行时和外部依赖下数值差异明显。",
+      "冷启动、进程常驻成本和浏览器或远端工具调用走的是不同时间路径。文中测试是特定硬件与工具版本的快照。"
+    ],
+    "sections": [
+      {
+        "title": "测量本地服务器两种不同延迟",
+        "body": "作者以同一主机用官方 SDK 拉起十五种 MCP 服务器，计时为 stdio 初始化握手和一次简单工具调用。启动要拉起运行时及依赖，调用速度因工具内容变化。浏览器、远程 API 或检索请求的延迟，与进程内小函数大不相同。"
+      },
+      {
+        "title": "失败样本比单个排序更有用",
+        "body": "不同 Node 或 Python 运行环境、依赖配置、进程初始化方式会造成失败。根据启动、调用、外部服务三类定位，可分别优化预热、进程复用和服务时延。样本是作者的硬件与运行配置快照，数字适合帮助设计本地基线。"
+      },
+      {
+        "title": "部署前增加 p95 与生命周期测量",
+        "body": "在真实机器上重复测冷启动和热调用，区分并发请求以及服务器挂起时的数据。使用一条外部依赖不可用的测试观察超时发现和回收行为，避免只统计成功值。比较版本和部署方式时保留工具参数，能解释为什么两次计时不同。"
+      }
+    ],
+    "exercise": "在计划部署环境分别测冷启动、重复调用的中位数和尾延迟。把依赖不可用时的结果纳入同一报告。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "MCP servers over stdio: startup time, call latency and what broke when we ran 15 of them",
+        "title": "MCP服务器在Stdio上：启动时间，呼叫延迟以及当我们运行15个服务器时断裂的东西",
+        "paragraphs": [
+          {
+            "zh": "在一个8个核心盒子上，本地的MCP服务器在大约150至540 ms开始，并在中位数上回答一个0.4至3.2 ms的简单工具调用；浏览器驱动的服务器每通电话需要数十至数百毫秒，而Contex7的搜索则需要约1.2 s,因为它称它为主机API. 两个失败是具有启发性的：Feel服务器默认拒绝本地主机，2.x参考服务器需要节点24,并在节点20上静默地被1.x取代。",
+            "en": "Over stdio on one 8-core box, local MCP servers started in about 150 to 540 ms and answered a simple tool call in 0.4 to 3.2 ms at the median; browser-driven servers took tens to hundreds of milliseconds per call and the Context7 lookup took about 1.2 s because it calls a hosted API. Two failures were instructive: the Fetch server refuses localhost by default, and the 2.x reference servers need Node 24 and are silently replaced by 1.x on Node 20."
+          },
+          {
+            "zh": "由美国德克萨斯州独立运营的代理周刊发布 2026年10月25日 2026 年11月12日最新消息(美国/芝加哥) – 我们的工作方式。",
+            "en": "By Agentic Weekly, operated independently from Texas, US · Published Oct 25, 2026 · Last updated Nov 12, 2026 (America/Chicago) · How we work"
+          }
+        ]
+      },
+      {
+        "section": "How we measured",
+        "title": "我们如何衡量",
+        "paragraphs": [
+          {
+            "zh": "一个使用 MCP Python SDK (2.3. 0) 正式的客户端将每个服务器作为儿童进程在 stdio 上进行孵化。 它为初始化握手的时间( 冷启动：从产入进程到收到初始化结果) , 一个工具/列表请求，然后30个顺序工具/呼叫请求( 主机搜索3个，浏览器服务器10个) , 报告中位数和95 百分位数。 没有涉及语言模型。 输入是很小的，所以这些数字是协议和处理的，而不是吞吐量。",
+            "en": "A small client written with the official MCP Python SDK (2.3.0) spawns each server as a child process over stdio. It times the initialize handshake (cold start: from spawning the process to receiving the initialize result), one tools/list request, and then 30 sequential tools/call requests (3 for the hosted lookup and 10 for the browser servers), reporting the median and 95th percentile. No language model was involved. Inputs were tiny, so these numbers are protocol and process overhead, not throughput."
+          }
+        ]
+      },
+      {
+        "section": "Results",
+        "title": "结果",
+        "paragraphs": [
+          {
+            "zh": "行上的注释：获取默认行为服务器拒绝的调用( 中值是拒绝的时间); Chrome DevTools 行在较早的导航_ page尝试失败校验缺失的pageId( 测试日志中的 kept) 后为新页定时；上下文7 中值是一个网络环路，通过3个调用访问主机服务。",
+            "en": "Notes on rows: the Fetch default row timed a call that the server refused (the median is the time to refuse); the Chrome DevTools row timed new_page after an earlier navigate_page attempt failed validation for a missing pageId (kept in the test log); the Context7 median is a network round trip to a hosted service over 3 calls."
+          }
+        ]
+      },
+      {
+        "section": "What broke, and what held",
+        "title": "什么破碎，什么持有",
+        "paragraphs": [
+          {
+            "zh": "Chrome DevTools MCP 拒绝没有页面Id('expect number, received unfined')的导航_page,这是跳过新页的模型会击中的。",
+            "en": "Chrome DevTools MCP rejected navigate_page without a pageId ('expected number, received undefined'), which is what a model that skips new_page would hit."
+          }
+        ]
+      },
+      {
+        "section": "FAQ",
+        "title": "财务问题",
+        "paragraphs": [
+          {
+            "zh": "在我们的运行中，一个本地服务器在中位数大约0.4到3.2 ms的距离中响应了一个小工具调用，并花费了约150到540 ms开始和完成初始化握手。 浏览器服务器每次呼叫需要更长的时间，主机搜索大约需要一秒钟。",
+            "en": "In our runs a local server answered a trivial tool call in about 0.4 to 3.2 ms at the median and took about 150 to 540 ms to start and complete the initialize handshake. Browser servers took longer per call and hosted lookups took about a second."
+          },
+          {
+            "zh": "默认情况下，它会阻断回路、私人地址和链接本地地址，作为防止服务器侧请求伪造的警戒；-- allow-private-ips关闭用于本地测试。",
+            "en": "By default it blocks loopback, private and link-local addresses as a guard against server-side request forgery; --allow-private-ips turns that off for local testing."
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "id": "effective-context-engineering-for-ai-agents",
+  "source_id": "165",
+  "title": "Effective context engineering for AI agents",
+  "indexed_title": "Effective Context Engineering for AI Agents",
+  "source_url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+  "read_url": "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents",
+  "module": "03-context-and-memory",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2025-09-29",
+  "note": "03-context-and-memory/effective-context-engineering-for-ai-agents.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://assets.claude.com/40cb719b19a16e6b505519933a19250177f25bb8.png?w=2560&q=70&fm=webp&fit=max",
+      "alt": "从写提示到持续选择上下文",
+      "file": "542f42d81e5a1adea4.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 21027
+}

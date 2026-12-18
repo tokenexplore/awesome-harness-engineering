@@ -1,0 +1,24 @@
+{
+  "id": "introducing-dynamic-workflows-in-claude-code",
+  "source_id": "137",
+  "title": "Introducing dynamic workflows",
+  "indexed_title": "Introducing dynamic workflows in Claude Code",
+  "source_url": "https://claude.com/blog/introducing-dynamic-workflows-in-claude-code",
+  "read_url": "https://claude.com/resources/articles/introducing-dynamic-workflows-in-claude-code",
+  "module": "08-orchestration-and-recovery",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-05-28",
+  "note": "08-orchestration-and-recovery/introducing-dynamic-workflows-in-claude-code.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://assets.claude.com/60506cfb5eb2692bedfbf445234d3958787966e5.png",
+      "alt": "Claude Code 动态工作流",
+      "file": "927463ce0c95e61b72.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 7067
+}

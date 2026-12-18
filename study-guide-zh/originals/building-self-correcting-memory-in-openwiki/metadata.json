@@ -1,0 +1,24 @@
+{
+  "id": "building-self-correcting-memory-in-openwiki",
+  "source_id": "331",
+  "title": "Building Self-Correcting Memory in OpenWiki",
+  "indexed_title": "Building Self-Correcting Memory in OpenWiki",
+  "source_url": "https://www.langchain.com/blog/self-correcting-memory-openwiki",
+  "read_url": "https://www.langchain.com/blog/self-correcting-memory-openwiki",
+  "module": "03-context-and-memory",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "03-context-and-memory/building-self-correcting-memory-in-openwiki.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6a8d2673c6b2e1d98b95d5ac_openwiki-memory.png",
+      "alt": "OpenWiki 按证据更新记忆",
+      "file": "d47266d3518fe5f923.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 9396
+}

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Run long horizon tasks with Codex | OpenAI Developers · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/02-loop-and-planning/run-long-horizon-tasks-with-codex.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Run long horizon tasks with Codex | OpenAI Developers</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/02-loop-and-planning/run-long-horizon-tasks-with-codex.html" class="btn">返回中文详读</a><a href="https://developers.openai.com/blog/run-long-horizon-tasks-with-codex/">打开发布者页面</a><a href="https://developers.openai.com/blog/run-long-horizon-tasks-with-codex">当前发布页</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"> <div> <div> <div> <!--astro:end--> <div> <span> </span> <span> </span> <span>Copy Page</span> </div> </div> <div> <div> <div> <div> <span> </span> <span> </span> <span>Copy Page</span> </div> </div> </div> <div> <div> <div> <div> <div> <span>Feb 23, 2026</span> <span>Codex</span> </div> </div> </div> </div> <div> <div> <h1> Run long horizon tasks with Codex </h1> </div> </div> <div> <div> <p> <span>Author:</span>  Derrick Choi </p> </div> </div> <div> <img alt="Run long horizon tasks with Codex" loading="lazy" src="https://developers.openai.com/images/blog/run-long-horizon-tasks-with-codex.png"/> </div> </div> <article id="mainContent"> <p>In September 2025, OpenAI introduced GPT-5-Codex as the first version of GPT-5 optimized for agentic coding. In December 2025, we launched 5.2 which was the moment that people began to believe that using autonomous coding agents could be reliable. In particular, we saw a huge jump in how long the model could reliably follow instructions.</p>
+<p>I wanted to stress-test that threshold. So I gave Codex a blank repo, full access, and one job: build a design tool from scratch. Then I let it run with GPT-5.3-Codex at “Extra High” reasoning. Codex ran for about 25 hours uninterrupted, used about 13M tokens, and generated about 30k lines of code.</p>
+<p>This was an experiment, not a production rollout. But it performed well on the parts that matter for long-horizon work: following the spec, staying on task, running verification, and repairing failures as it went.</p>
+<p><img alt="Codex Design Desk UI" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-16.jpeg"/></p>
+<h2 id="what-a-long-run-codex-session-looks-like">What a long-run Codex session looks like</h2>
+<p>I asked Codex to generate a summary page for the session data:</p>
+<p><img alt="Codex session summary dashboard" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-1.jpeg"/></p>
+<p>And here is a view of the CLI session stats and token usage:</p>
+<p><img alt="Codex CLI session stats and token usage" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-2.jpeg"/></p>
+<p>These screenshots are useful because they make the core shift visible: agentic coding is increasingly about time horizon, not just one-shot intelligence.</p>
+<h2 id="the-real-shift-is-time-horizon">The real shift is time horizon</h2>
+<p>This is not only “models got smarter.” The practical change is that agents can stay coherent for longer, complete larger chunks of work end-to-end, and recover from errors without losing the thread.</p>
+<p>METR’s work on time-horizon benchmarks is a helpful framing for this trend: the length of software tasks frontier agents can complete with ~50% and 80% reliability has been climbing fast, with a rough ~7 month doubling time. Refer to <a href="https://metr.org/blog/2025-03-19-measuring-ai-ability-to-complete-long-tasks/">Measuring AI Ability to Complete Long Tasks (METR)</a>.</p>
+<p><img alt="METR chart measuring AI ability to complete long tasks" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-3.jpeg"/></p>
+<p>Our recent GPT-5.3-Codex <a href="https://openai.com/index/introducing-gpt-5-3-codex/">launch announcement</a> pushes this further for agent work in two practical ways:</p>
+<ol>
+<li>It’s better at multi-step execution (plan → implement → validate → repair).</li>
+<li>It’s easier to steer mid-flight without resetting the whole run (course corrections don’t wipe progress).</li>
+</ol>
+<p>I was also inspired by Cursor’s writing on long-running autonomous coding systems, including their browser-building experiment: <a href="https://cursor.com/blog/scaling-agents">How Cursor built a web browser (Scaling agents)</a>.</p>
+<p>The Cursor team wrote that OpenAI models are “much better at extended autonomous work: following instructions, keeping focus, avoiding drift, and implementing things precisely and completely.”</p>
+<h2 id="why-codex-can-stay-coherent-on-long-tasks">Why Codex can stay coherent on long tasks</h2>
+<p>Long-running work is less about one giant prompt and more about the agent loop the model operates inside.</p>
+<p>In Codex, the loop is roughly:</p>
+<ol>
+<li>Plan</li>
+<li>Edit code</li>
+<li>Run tools (tests/build/lint)</li>
+<li>Observe results</li>
+<li>Repair failures</li>
+<li>Update docs/status</li>
+<li>Repeat</li>
+</ol>
+<p>That loop matters because it gives the agent:</p>
+<ul>
+<li>Real feedback (errors, diffs, logs)</li>
+<li>Externalized state (repo, files, docs, worktrees, outputs)</li>
+<li>Steerability over time (you can course-correct based on outcomes)</li>
+</ul>
+<p>This is also why Codex models feel better on Codex surfaces than a generic chat window: the harness supplies structured context (repo metadata, file tree, diffs, command outputs) and enforces a disciplined “done when” routine.</p>
+<p>We recently published an <a href="https://openai.com/index/unrolling-the-codex-agent-loop/">article</a> about the Codex agent loop that has more details.</p>
+<p>To top this off, we also launched the Codex app that makes that loop usable day-to-day:</p>
+<ul>
+<li><a href="https://developers.openai.com/codex/projects">Parallel threads across projects</a> (long work doesn’t block your day job)</li>
+<li><a href="https://developers.openai.com/codex/build-skills">Skills</a> (standardize plan/implement/test/report)</li>
+<li><a href="https://developers.openai.com/codex/automations/">Automations</a> (routine work in the background)</li>
+<li><a href="https://developers.openai.com/codex/environments/git-worktrees/">Git worktrees</a> (isolate runs, keep diffs reviewable, reduce thrash)</li>
+</ul>
+<p><img alt="Codex app workspace with project thread" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-4.jpeg"/></p>
+<h2 id="my-setup-for-the-test">My setup for the test</h2>
+<p>I picked a design tool for this “experiment” because it’s an unforgiving test: UI + data model + editing operations + lots of edge cases. You can’t bluff it. If the architecture is wrong, it breaks quickly.</p>
+<p>I gave GPT-5.3-Codex a meaty spec, ran it at “Extra High” reasoning, and it ended up running uninterrupted for ~25 hours and was able to stay coherent and ship quality code. The model also ran verification steps (tests, lint, typecheck) for every milestone it completed.</p>
+<h2 id="the-key-idea-durable-project-memory">The key idea: durable project memory</h2>
+<p>The most important technique was durable project memory. I wrote the spec, plan, constraints, and status in markdown files that Codex could revisit repeatedly. That prevented drift and kept a stable definition of “done.”</p>
+<p>The repository is linked below and the file stack was as follows:</p>
+<h4 id="promptmd-spec--deliverables"><a href="https://github.com/derrickchoi-openai/design-desk/blob/main/docs/prompt.md">Prompt.md</a> (spec + deliverables)</h4>
+<p>Purpose: Freeze the target so the agent doesn’t “build something impressive but wrong.”</p>
+<p>Key sections in the file:</p>
+<ul>
+<li>Goals + non-goals</li>
+<li>Hard constraints (perf, determinism, UX, platform)</li>
+<li>Deliverables (what must exist when finished)</li>
+<li>“Done when” (checks + demo flow)</li>
+</ul>
+<p>The initial prompt told Codex to treat the prompt/spec file as the full project specification and generate a milestone-based plan:</p>
+<p><img alt="Prompt used to kickstart the Codex run" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-5.jpeg"/></p>
+<h4 id="planmd-milestones--validations"><a href="https://github.com/derrickchoi-openai/design-desk/blob/main/docs/plans.md">Plan.md</a> (milestones + validations)</h4>
+<p>Purpose: Turn open-ended work into a sequence of checkpoints the agent can finish and verify.</p>
+<p>Key sections in the file:</p>
+<ul>
+<li>Milestones small enough to complete in one loop</li>
+<li>Acceptance criteria + validation commands per milestone</li>
+<li>Stop-and-fix rule: if validation fails, repair before moving on</li>
+<li>Decision notes to avoid oscillation</li>
+<li>Intended architecture of the codebase</li>
+</ul>
+<p><img alt="Codex referring to the plans markdown file while working" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-6.jpeg"/></p>
+<p><em>Note that we recently added a native plan mode to the Codex app, CLI, and IDE extension. This helps break a larger task into a clear, reviewable sequence of steps before making changes, so you can align on approach upfront. If additional clarification is needed, Codex will ask follow up questions. To toggle it on, use the /plan slash command.</em></p>
+<h4 id="implementmd-execution-instructions-referencing-the-plan"><a href="https://github.com/derrickchoi-openai/design-desk/blob/main/docs/implement.md">Implement.md</a> (execution instructions referencing the plan)</h4>
+<p>Purpose: This is the runbook. It tells Codex exactly how to operate: follow the plan, keep diffs scoped, run validations, update docs.</p>
+<p>Key sections in the file:</p>
+<ul>
+<li>Plans markdown file is source of truth (milestone-by-milestone)</li>
+<li>Run validation after each milestone (fix failures immediately)</li>
+<li>Keep diffs scoped (don’t expand scope)</li>
+<li>Update documentation markdown file continuously</li>
+</ul>
+<p><img alt="Prompt instructing Codex to read implement.md as execution instructions" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-7.jpeg"/></p>
+<h4 id="documentationmd-status--decisions-as-it-shipped"><a href="https://github.com/derrickchoi-openai/design-desk/blob/main/docs/documentation.md">Documentation.md</a> (status + decisions as it shipped)</h4>
+<p>Purpose: This is the shared memory and audit log. It’s how I can step away for hours and still understand what happened.</p>
+<p>Key sections in the file:</p>
+<ul>
+<li>Current milestone status (what’s done, what’s next)</li>
+<li>Decisions made (and why)</li>
+<li>How to run + demo (commands + quick smoke tests)</li>
+<li>Known issues / follow-ups</li>
+</ul>
+<p><img alt="Documentation file showing milestone status updates" loading="lazy" src="../media/f13a4ef746081b4de6.jpg"/></p>
+<p>This is what milestone verification looked like in practice during the run:</p>
+<p><img alt="Commands Codex ran to verify quality during milestones" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-9.jpeg"/></p>
+<h3 id="verification-at-every-milestone">Verification at every milestone</h3>
+<p>Codex did not just write code and hope it worked. After milestones, it ran verification commands and repaired failures before continuing.</p>
+<p>Here are examples of the quality commands it was instructed to use:</p>
+<p><img alt="Quality commands for lint, typecheck, tests, build, and export" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-10.jpeg"/></p>
+<p>And an example of Codex fixing issues after a lint failure:</p>
+<p><img alt="Codex fixing issues after npm run lint" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-11.jpeg"/></p>
+<h2 id="what-the-agent-built">What the agent built</h2>
+<p>The result was not perfect or production-ready, but it was real and testable. The bar for this run was not “it compiles”; it was “does it follow the instructions, and does it actually work?”</p>
+<p>High-level capabilities implemented:</p>
+<ol>
+<li>Canvas editing (frames, groups, shapes, text, images/icons, buttons, charts)</li>
+<li>Live collaboration (presence, cursors, selections, edits sync across tabs)</li>
+<li>Inspector controls (geometry, styling, text)</li>
+<li>Layers management (search, rename, lock/hide, reorder)</li>
+<li>Guides/alignment/snapping</li>
+<li>History snapshots + restore</li>
+<li>Replay timeline + branch from a prior point</li>
+<li>Prototype mode (hotspots + flow navigation)</li>
+<li>Comments (pinned threads with resolve/reopen)</li>
+<li>Export (save/import/export + CLI export to JSON and React + Tailwind)</li>
+</ol>
+<h2 id="takeaways-for-long-horizon-codex-tasks">Takeaways for long-horizon Codex tasks</h2>
+<p>What made this run work was not a single clever prompt. It was the combination of:</p>
+<ul>
+<li>A clear target and constraints (spec file)</li>
+<li>Checkpointed milestones with acceptance criteria (<code>plans.md</code>)</li>
+<li>A runbook for how the agent should operate (<code>implement.md</code>)</li>
+<li>Continuous verification (tests/lint/typecheck/build)</li>
+<li>A live status/audit log (<code>documentation.md</code>) so the run stayed inspectable</li>
+</ul>
+<p>This is the direction long-horizon coding work is moving toward: less babysitting, more delegation with guardrails.</p>
+<h2 id="try-codex-on-your-own-long-running-task">Try Codex on your own long-running task</h2>
+<p>This 25-hour Codex run is a preview of where building with code is going. We’re moving beyond single-shot prompts and tight pair-programming loops toward long-running teammates that can take a real slice of work end to end, with you steering at milestones instead of micromanaging every line.</p>
+<p>Our direction with Codex is simple: stronger teammate behavior, tighter integration with your real context, and guardrails that keep work reliable, reviewable, and easy to ship. We’re already seeing developers move faster when the agent absorbs routine implementation and verification, freeing humans up for the parts that matter most: design, architecture, product decisions, and the novel problems that don’t have a template.</p>
+<p>And this won’t stop with developers. As Codex gets even better at capturing intent and providing safe scaffolding (plans, validations, previews, rollbacks), more non-developers will be able to build and iterate without living in an IDE. There’s more coming across Codex surfaces and models, but the north star stays the same: make the agent feel less like a tool you babysit and more like a teammate you can trust on long-horizon work.</p>
+<p>If you want to try this yourself, start with:</p>
+<ul>
+<li><a href="https://developers.openai.com/codex/">Codex overview</a></li>
+<li><a href="https://developers.openai.com/codex/quickstart/">Codex quickstart</a></li>
+<li><a href="https://developers.openai.com/codex/models/">Codex models</a></li>
+<li><a href="https://developers.openai.com/codex/features/">Codex features</a></li>
+</ul> </article> </div> </div> </div> <div> </div> </article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

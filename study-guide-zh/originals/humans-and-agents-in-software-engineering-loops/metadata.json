@@ -1,0 +1,24 @@
+{
+  "id": "humans-and-agents-in-software-engineering-loops",
+  "source_id": "506",
+  "title": "Humans and Agents in Software Engineering Loops",
+  "indexed_title": "Humans and Agents in Software Engineering Loops",
+  "source_url": "https://martinfowler.com/articles/exploring-gen-ai/humans-and-agents.html",
+  "read_url": "https://martinfowler.com/articles/exploring-gen-ai/humans-and-agents.html",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "05-permissions-and-oversight/humans-and-agents-in-software-engineering-loops.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://martinfowler.com/articles/exploring-gen-ai/humans-agents-image6.png",
+      "alt": "人与代理参与的交付反馈",
+      "file": "1e375be4a7a9d15497.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 10062
+}

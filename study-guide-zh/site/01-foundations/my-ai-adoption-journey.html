@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>从聊天窗口走向可执行代理 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">认识 Agent 与 Harness</p><h1>从聊天窗口走向可执行代理</h1><p lang="en" class="original-title">My AI Adoption Journey</p><dl class="meta"><div><dt>作者</dt><dd>Mitchell Hashimoto</dd></div><div><dt>发布</dt><dd>2026-02-05</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/my-ai-adoption-journey/source.html" class="btn">阅读本地原文</a><a href="https://mitchellh.com/writing/my-ai-adoption-journey">打开发布者原文</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">用熟悉的任务建立第一套判断基准</a></li><li><a href="#section-3">按风险和任务明确程度逐步扩大委派</a></li><li><a href="#section-4">给每次重复失败留下可验证的修复</a></li><li><a href="#section-5">六步采用路径怎样逐级减少不确定性</a></li><li><a href="#section-6">把短期收益和新维护成本一起记录</a></li><li><a href="#section-7">结论与取舍</a></li><li><a href="#section-8">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Hashimoto 把采用过程分成六步：换成能直接操作代码的代理，先复做自己的任务，试行下班前委派，逐步移交可预测的工作，为反复发生的错误补脚手架，再形成随时委派的习惯。</p></div>
+<section class="section"><h2 id="section-2">用熟悉的任务建立第一套判断基准</h2><p>作者最先调整的是代理接触环境的方式。在能读写代码并运行命令的终端里，任务、文件和反馈都可互相对应。接下来他让代理重做自己刚完成的工作，比较改动的位置、复杂度、可测试性和完成证据。熟悉的题目让他看见代理在哪些地方绕路、何种验收可被独立判断。对已有团队，可把近期一份简单补丁用作参照，先在独立工作目录复跑并核对具体偏差。</p>
+</section>
+<section class="section"><h2 id="section-3">按风险和任务明确程度逐步扩大委派</h2><p>下班前启动的任务给出了一个低打扰试验窗口，第二天审阅实际改动。经历多轮比较以后，他优先把已经熟悉、边界清楚的工作交给代理，自己专注难度较高的工作。文章最后的「让代理一直有活做」是建立在这个学习过程中。当一个问题需要边做边商量，或者什么算完成尚不能说清，保持交互更容易对齐。能从代码、测试或日志获取结果的任务适合无人值守试验。</p>
+</section>
+<section class="section"><h2 id="section-4">给每次重复失败留下可验证的修复</h2><p>文章第 5 步对 Harness 的贡献，来自把返工变成以后可复用的资产。代理不了解测试启动方式时，加一条能发现的仓库说明或脚本。只靠描述仍经常踩边界时，给工具提供限制或写能失败的检查。两种改动可分别用下一次同类任务验证。可建立「失败现象／缺少的能力／变更／复测结果」记录，看长期返工是否减少。个人采用过程的有效性取决于任务分布、工程环境和作者自己的审阅能力。</p>
+</section>
+<section class="section"><h2 id="section-5">六步采用路径怎样逐级减少不确定性</h2><p>放弃单纯问答界面，是为了让代理在真实仓库完成修改和验证。复做已经解决的问题，建立人和代理的对照。把探索放到下班前，第二天用证据审阅。识别「十有八九可以直接交出去」的工作后，再用 Harness 固化成功做法。最后尝试在日常任务中主动寻找可委派的部分。每一步要求上一阶段有足够的可核查经验，适合没有现成长程运行环境的团队逐级试用。</p>
+</section>
+<section class="section"><h2 id="section-6">把短期收益和新维护成本一起记录</h2><p>做一张账表记录原任务预估、代理完成时间、人类复核时间及补脚手架的耗时。观察第二次同类任务是否少了原来发现的返工，并核对后续规则是否产生无关限制。作者把 Harness 的提升理解为反复消除已知的错误类别，应用到团队时可在真实任务里逐步积累这些短反馈循环。</p>
+</section>
+<section class="section"><h2 id="section-7">结论与取舍</h2><p>Harness 的来源是实际失败。把反复漏做的检查写进仓库说明，给脆弱的操作补一条可调用命令，再观察同类失败是否减少。</p></section>
+<section class="exercise"><h2 id="section-8">动手练习</h2><p>先复做一项自己熟悉的工作。记录代理产生额外返工的具体环节，用这份记录决定下一次要补的约束。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

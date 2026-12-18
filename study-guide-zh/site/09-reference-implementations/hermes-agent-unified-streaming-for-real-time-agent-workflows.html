@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>让 Hermes 用户在运行中看见反馈 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">动手搭建与对照实现</p><h1>让 Hermes 用户在运行中看见反馈</h1><p lang="en" class="original-title">Hermes Agent Unified Streaming Makes Real Time Agent Workflows Possible – Julian Goldie</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/hermes-agent-unified-streaming-for-real-time-agent-workflows/source.html" class="btn">阅读本地原文</a><a href="https://juliangoldie.com/hermes-agent-unified-streaming/">打开发布者原文</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">统一按事件显示任务进展</a></li><li><a href="#section-3">讨论流式回复和会话时限的关系</a></li><li><a href="#section-4">用一个耗时工具检查进度交付</a></li><li><a href="#section-5">原文细读</a></li><li><a href="#section-6">Hermes代理 统一流线 使 CLI 互动感觉即时</a></li><li><a href="#section-7">Hermes 代理服务器内部的通讯平台支持</a></li><li><a href="#section-8">Hermes 代理 统一流线 改善感知性能而不改变硬件</a></li><li><a href="#section-9">Hermes 代理 统一串流连接与同步工具执行</a></li><li><a href="#section-10">经常被问到的关于Hermes代理统一流线的问题</a></li><li><a href="#section-11">原文图表</a></li><li><a href="#section-12">结论与取舍</a></li><li><a href="#section-13">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>第三方文章围绕统一流式事件讨论同步展示文字、工具进度和多种客户端的反馈。长任务可更早暴露等待和执行阶段。</p></div>
+<section class="section"><h2 id="section-2">统一按事件显示任务进展</h2><p>第三方资料讲 Hermes 将生成文本、工具状态与后台执行等反馈放进统一流。终端和消息客户端可在任务结束前显示它正在等待哪个步骤，用户可以较早发现耗时大的操作。事件需要与真实任务和运行标识关联。</p>
+</section>
+<section class="section"><h2 id="section-3">讨论流式回复和会话时限的关系</h2><p>实时展示会话可能因客户端断开、工具耗时或生命周期上限停止。断开可以发生在动作已经完成之后，界面仍需要通过状态检查显示真实结果。把任务状态保存在服务端，客户端能重新显示，避免重复触发真正的业务动作。</p>
+</section>
+<section class="section"><h2 id="section-4">用一个耗时工具检查进度交付</h2><p>设置读操作在几秒后返回，测试客户端能看见开始、执行、失败或完成。中途关闭客户端再连，确认结果不会串到其他请求。第三方博客中的功能版本和命令以项目发布记录核对。</p>
+</section>
+<section class="evidence"><h2 id="section-5">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
+<section class="section"><h3 id="section-6">Hermes代理 统一流线 使 CLI 互动感觉即时</h3><p>Hermes Agent 统一流化将命令行交互从延迟输出行为转变为持续的对话执行反馈。</p><p>这使得Hermes Agent统一流线对开发环境特别有用，大量依赖基于终端的工作流。</p><details class="quotation"><summary>核对原文 · Hermes Agent Unified Streaming Makes CLI Interaction Feel Instant</summary><blockquote lang="en"><p>Hermes Agent unified streaming transforms command line interaction from delayed output behavior into continuous conversational execution feedback.</p><p>That makes Hermes Agent unified streaming especially useful for development environments relying heavily on terminal based workflows.</p></blockquote></details></section>
+<section class="section"><h3 id="section-7">Hermes 代理服务器内部的通讯平台支持</h3><p>Hermes Agent统一流线工作跨越消息环境和终端会话，扩展了如何远程监测自动化工作流。</p><p>持续的流回反馈确保用户始终了解执行进展，即使工作流在设备之间同步运行。</p><details class="quotation"><summary>核对原文 · Messaging Platform Support Inside Hermes Agent Unified Streaming</summary><blockquote lang="en"><p>Hermes Agent unified streaming works across messaging environments as well as terminal sessions which expands how automation workflows can be monitored remotely.</p><p>Persistent streaming feedback ensures users remain aware of execution progress even when workflows operate asynchronously across devices.</p></blockquote></details></section>
+<section class="section"><h3 id="section-8">Hermes 代理 统一流线 改善感知性能而不改变硬件</h3><p>认为反应能力很重要，因为工作流的信心在很大程度上取决于反馈时间，而不是原始处理基准。</p><p>人们比较流线式的自动工作流，如Hermes Agent统一流线式不同代理堆栈，经常分享AI Profit Boardroom内部最明显的改善响应性的工作流。</p><details class="quotation"><summary>核对原文 · Hermes Agent Unified Streaming Improves Perceived Performance Without Changing Hardware</summary><blockquote lang="en"><p>Perceived responsiveness matters because workflow confidence depends heavily on feedback timing rather than raw processing benchmarks.</p><p>People comparing streaming enabled automation workflows like Hermes Agent unified streaming across different agent stacks often share what improves responsiveness most clearly inside the AI Profit Boardroom.</p></blockquote></details></section>
+<section class="section"><h3 id="section-9">Hermes 代理 统一串流连接与同步工具执行</h3><p>Hermes Agent 统一流线处理尤其与同一更新周期引入的并行工具执行功能配合良好。</p><p>这种组合加强了Hermes Agent统一流体，作为更广泛的工作流加速架构的一部分，而不是一个孤立的特性改进。</p><details class="quotation"><summary>核对原文 · Hermes Agent Unified Streaming Connects With Concurrent Tool Execution</summary><blockquote lang="en"><p>Hermes Agent unified streaming works particularly well alongside concurrent tool execution features introduced in the same update cycle.</p><p>That combination strengthens Hermes Agent unified streaming as part of a broader workflow acceleration architecture rather than an isolated feature improvement.</p></blockquote></details></section>
+<section class="section"><h3 id="section-10">经常被问到的关于Hermes代理统一流线的问题</h3><p>Hermes Agent 统一流派是一个实时响应交付系统，输出结果以象征性方式表示，而不是等待执行完成后再显示进展。</p><p>流程的流畅通过在处理过程中立即披露中间执行步骤，而不是在完成之前隐藏这些步骤，提高了人们的认知响应能力。</p><details class="quotation"><summary>核对原文 · Frequently Asked Questions About Hermes Agent Unified Streaming</summary><blockquote lang="en"><p>Hermes Agent unified streaming is a real time response delivery system that outputs results token by token instead of waiting until execution finishes before showing progress.</p><p>Streaming improves perceived responsiveness by exposing intermediate execution steps immediately during processing rather than hiding them until completion.</p></blockquote></details></section>
+</section>
+<section><h2 id="section-11">原文图表</h2>
+<figure><img loading="lazy" src="../../originals/media/31d357589aea887bf9.png" alt="工具反馈与会话时限示例"><figcaption><span>工具反馈与会话时限示例</span><a href="https://juliangoldie.com/wp-content/plugins/contextual-related-posts/default.png">查看发布者原图</a></figcaption></figure>
+</section>
+<section class="section"><h2 id="section-12">结论与取舍</h2><p>实现需要可靠关联输出与本次工具动作，并在连接不稳时标记状态。文中功能介绍的版本以项目发布记录为准。</p></section>
+<section class="exercise"><h2 id="section-13">动手练习</h2><p>为一次含耗时工具调用的对话绘制事件时间线，检查前端断线后仍能确定正在执行、失败或已完成。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

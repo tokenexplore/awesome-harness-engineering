@@ -1,0 +1,24 @@
+{
+  "id": "organizing-context-in-a-multi-agent-harness",
+  "source_id": "193",
+  "title": "Organizing Context in a Multi-Agent Harness",
+  "indexed_title": "Organizing Context in a Multi-Agent Harness",
+  "source_url": "https://www.langchain.com/blog/organizing-context-in-a-multi-agent-harness",
+  "read_url": "https://www.langchain.com/blog/organizing-context-in-a-multi-agent-harness",
+  "module": "03-context-and-memory",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "03-context-and-memory/organizing-context-in-a-multi-agent-harness.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6a9f9ebb18c02828b5e69194_image.png",
+      "alt": "子代理上下文的传递方式",
+      "file": "3193a099adc4940627.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 9151
+}

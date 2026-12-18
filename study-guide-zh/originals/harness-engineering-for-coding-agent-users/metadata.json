@@ -1,0 +1,24 @@
+{
+  "id": "harness-engineering-for-coding-agent-users",
+  "source_id": "90",
+  "title": "Harness engineering for coding agent users",
+  "indexed_title": "Harness engineering for coding agent users",
+  "source_url": "https://martinfowler.com/articles/harness-engineering.html",
+  "read_url": "https://martinfowler.com/articles/harness-engineering.html",
+  "module": "01-foundations",
+  "archive_date": "2026-12-18",
+  "author": "Birgitta Böckeler",
+  "published": null,
+  "note": "01-foundations/harness-engineering-for-coding-agent-users.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://martinfowler.com/articles/harness-engineering/harness-overview.png",
+      "alt": "前馈指引和反馈传感器",
+      "file": "fe904b68e3964de257.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 16869
+}

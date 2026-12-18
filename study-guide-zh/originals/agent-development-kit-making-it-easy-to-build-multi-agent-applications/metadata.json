@@ -1,0 +1,24 @@
+{
+  "id": "agent-development-kit-making-it-easy-to-build-multi-agent-applications",
+  "source_id": "79",
+  "title": "Agent Development Kit: Making it easy to build multi-agent applications- Google Developers Blog",
+  "indexed_title": "Agent Development Kit: Making it easy to build multi-agent applications",
+  "source_url": "https://developers.googleblog.com/en/agent-development-kit-easy-to-build-multi-agent-applications/",
+  "read_url": "https://developers.googleblog.com/en/agent-development-kit-easy-to-build-multi-agent-applications/",
+  "module": "08-orchestration-and-recovery",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "08-orchestration-and-recovery/agent-development-kit-making-it-easy-to-build-multi-agent-applications.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/ADK-architecture.original.png",
+      "alt": "ADK 的架构",
+      "file": "555cd9410abe5d2275.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 14289
+}

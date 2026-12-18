@@ -1,0 +1,24 @@
+{
+  "id": "one-brain-many-agents",
+  "source_id": "355",
+  "title": "One Brain, Many Agents: A Reviewed Memory Shared by Claude Code and Codex",
+  "indexed_title": "One Brain, Many Agents",
+  "source_url": "https://mm7382.github.io/pec-ai-agent-training/journal-one-brain-many-agents-deep-dive.html",
+  "read_url": "https://mm7382.github.io/pec-ai-agent-training/journal-one-brain-many-agents-deep-dive.html",
+  "module": "03-context-and-memory",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-12-01",
+  "note": "03-context-and-memory/one-brain-many-agents.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://mm7382.github.io/pec-ai-agent-training/assets/journal/one-brain-many-agents.webp",
+      "alt": "跨代理共用的经审核知识库",
+      "file": "b89f4c5ad1c382d0a8.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 9617
+}

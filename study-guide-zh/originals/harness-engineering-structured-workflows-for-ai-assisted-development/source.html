@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Harness engineering: Structured workflows for AI-assisted development | Red Hat Developer · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/02-loop-and-planning/harness-engineering-structured-workflows-for-ai-assisted-development.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Harness engineering: Structured workflows for AI-assisted development | Red Hat Developer</h1><dl class="meta"><div><dt>作者</dt><dd>Marco Rizzi</dd></div><div><dt>发布</dt><dd>2026-04-07</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/02-loop-and-planning/harness-engineering-structured-workflows-for-ai-assisted-development.html" class="btn">返回中文详读</a><a href="https://developers.redhat.com/articles/2026/04/07/harness-engineering-structured-workflows-ai-assisted-development">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<div>
+<div>
+<div></div>
+</div>
+<div>
+<div id="block-rhdp2-content--2">
+<div>
+<div id="rhd-article">
+<div>
+<div>
+<div>
+<h1 id="developer-materials"><span>Harness engineering: Structured workflows for AI-assisted development</span>
+</h1>
+<h3>Getting consistent results from AI-assisted coding starts before the first line of code</h3>
+<div>
+<div>
+<div>
+<div>April 7, 2026</div>
+</div>
+<div>
+<span></span>
+<div>
+<span>
+<span>
+<a href="https://developers.redhat.com/author/marco-rizzi-0">Marco Rizzi</a>
+</span>
+</span>
+</div>
+</div>
+</div>
+<dl>
+<dt>Related topics:</dt>
+<dd><a href="https://developers.redhat.com/topics/ai-ml">Artificial intelligence</a><a href="https://developers.redhat.com/topics/developer-productivity">Developer productivity</a></dd>
+</dl>
+<dl>
+<dt>Related products:</dt>
+<dd><a href="https://developers.redhat.com/taxonomy/term/37288">Red Hat AI</a></dd>
+</dl>
+</div>
+</div>
+<div>
+<div>
+<div>
+<span>
+
+                  Table of contents:
+                  <span id="toc-dropdown-active-section"></span>
+</span>
+<span>
+</span>
+<div>
+<ul></ul>
+</div>
+</div>
+</div>
+<div>
+<p><span>Building AI development workflows taught me a key lesson: the AI writes better code when you design the environment it works in, a practice some are calling </span><em>harness engineering</em><span>. The secret is structured context rather than free-form tickets. This is the journey that led me to this approach and the two techniques that worked.</span></p><h2><span>The problem: Vague in, vague out</span></h2><p><span>I was working on a multi-repository project that included a Rust backend, a TypeScript frontend, Helm charts, and performance tests. I wanted to use AI to accelerate the software development lifecycle (SDLC). The first attempts went like this: paste a Jira feature description into an AI coding tool, tell it to "implement this," and hope for the best.</span></p><p><span>The results were unpredictable. Sometimes the AI would succeed. Other times it would hallucinate file paths, invent APIs that didn't exist, or modify the wrong module entirely. The failure mode was always the same: the AI was guessing about the code base instead of looking at it.</span></p><p><span>The fundamental issue wasn't the AI's coding ability. Instead, it was the input I provided. A free-form Jira ticket like "add CSV export for SBOMs" leaves the solution space wide open. Which service handles software bill of materials (SBOMs)? What's the existing export pattern? Where do the tests go? Without answers to these questions, the AI fills in the blanks with suboptimal solutions.</span></p><h2><span>The fix: A two-phase workflow</span></h2><p><span>I split the problem into two distinct phases, planning and implementation, which each have their own constraints. Constraining the solution space at each phase made the output more consistent.</span></p><h3><span>Phase 1: The repository impact map</span></h3><p><span>Before any tasks are created, I have the AI scan the actual code base and produce a repository impact map. It's grounded in the repository as the single source of truth.</span></p><p><span>The AI uses Language Server Protocol (LSP) and Model Context Protocol (MCP) servers to inspect the repository structure: it finds symbols, traces references, and searches for patterns. Then it produces a map like this:</span></p><pre><code>trustify (backend):
+  changes:
+    - Add CSV serialization for SBOM query results
+    - Add GET /api/v2/sbom/export endpoint
+
+trustify-ui (frontend):
+  changes:
+    - Add "Export CSV" button to SBOM list toolbar</code></pre><p><span>The important step: </span><em>A human reviews this map before anything else happens</em>.<span> If the AI picked the wrong module, missed a repository, or invented a nonexistent endpoint pattern, I catch it here to prevent bad tasks and poor code.</span></p><p><span>This checkpoint catches a common class of errors early: structurally incorrect plans that produce code that compiles but solves the wrong problem.</span></p><h3><span>Phase 2: The structured task template</span></h3><p><span>Once the impact map is approved, each unit of work becomes a Jira task that follows a strict template:</span></p><pre><code>## Repository
+trustify
+
+## Description
+Add a CSV export endpoint for SBOM query results.
+
+## Files to Modify
+- `modules/sbom/src/service.rs`—add CSV serialization method
+- `modules/sbom/src/endpoints.rs`—add GET handler
+
+## Implementation Notes
+Follow the existing JSON export pattern in `SbomService::export_json()`.
+Reuse the `QueryResult` type from `modules/sbom/src/model.rs`.
+
+## Acceptance Criteria
+- [ ] GET /api/v2/sbom/export?format=csv returns valid CSV
+- [ ] Existing JSON export still works
+
+## Test Requirements
+- [ ] Integration test in `modules/sbom/tests/` following existing test patterns</code></pre><p><span>Every field is intentional:</span></p><ul><li><code><span>Repository</span></code><span> scopes the AI to a single repository to avoid cross-repo confusion.</span></li><li><code><span>Description</span></code><span> summarizes what this task refers to.</span></li><li><code><span>Files to Modify</span></code><span> lists real paths found during the analysis phase, not guesses.</span></li><li><code><span>Implementation Notes</span></code><span> reference actual symbol names and existing patterns. When the AI reads </span><code>Follow the existing JSON export pattern in `SbomService::export_json()`.</code><span>, it can look up that function and mimic its structure.</span></li><li><code><span>Acceptance Criteria</span></code><span> give the AI a concrete checklist to verify against.</span></li><li><code><span>Test Requirements</span></code><span> provides guidance on the test coverage required for this tasks.</span></li></ul><p><span>This template is the contract between planning and implementation. The AI implementing the task doesn't need to make architectural decisions. Those constraints are established in the impact map.</span></p><h2><span>Why this works</span></h2><p><span>The underlying principle is simple: The more you constrain the solution space, the more predictable the output becomes.</span></p><p><span>When the AI plans against real code, it produces grounded plans. When it implements against a structured spec with real file paths and symbol names, it produces targeted code changes.</span></p><p><span>I iterated on this, tightening the feedback loop each time. Early versions of the planning skill would dump a wall of analysis without a review checkpoint. As a result, the AI would rush from "here's what I found" straight to creating tasks. Adding the explicit pause for human review of the impact map was a small change that reduced errors noticeably.</span></p><p><span>Similarly, the task template evolved. The first version had a generic Notes field. Renaming it to Implementation Notes and requiring references to actual code symbols changed the results. —Vague descriptions signaled that the planning phase wasn't grounded in real analysis.</span></p><h2><span>The takeaway</span></h2><p><span>If you're building AI-assisted development workflows, don't start by writing code. Start with harness engineering by designing the environment:</span></p><ul><li>Make the AI look at real code before planning.<span> A repository impact map built from symbol analysis grounds every downstream task in real code.</span></li><li>Give the AI structured constraints to implement against.<span> File paths, symbol names, existing patterns to follow: the more specific the input, the more consistent the output.</span></li><li>Put a human review checkpoint between planning and implementation.<span> Catching a wrong assumption in a three-line impact map costs far less than catching it in a pull request.</span></li><li>Invest in the quality of your Jira features<span>. A well-written feature description with clear scope, concrete acceptance criteria, and relevant context directly improves the plans and code the AI produces. The same </span><em>structure in, structure out</em><span> principle applies to the requirements themselves.</span></li></ul><p><span>The shift from prompt engineering to harness engineering marks a change in how we treat AI in the development cycle. When you stop treating the AI as a magic box and start treating it as a component within a structured environment, your results become predictable and reproducible. By grounding the AI in your code base and providing clear implementation constraints, you turn a flighty assistant into a reliable contributor.</span></p><p><span>Structure in, structure out.</span></p><h3><span>Next steps</span></h3><ul><li>Make the repository the single source of truth, including conventions.<span> Move style guides, naming rules, and architectural decisions into the repo itself (for example, </span><code><span>CLAUDE.md</span></code><span> or </span><code><span>CONVENTIONS.md</span></code><span>). When the AI reads the code base, it picks up the rules automatically—no copy-pasting into prompts.</span></li><li>Treat the harness as software you maintain.<span> Skills, prompts, and MCP configurations are code. Version them, review them in PRs, and refactor them when they drift. A stale prompt rots just like a stale test.</span></li><li>Close the feedback loop with the agent.<span> When a generated plan or PR is wrong, trace the mistake back to the input: a missing constraint, a vague acceptance criterion, a symbol the AI couldn't see. Fix the harness, not just the output.</span></li><li>Expand the agent's toolbox through MCP.<span> Each new MCP integration (such as continuous integration (CI) status, deployment logs, and runtime metrics) gives the AI another source of real data.</span></li></ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

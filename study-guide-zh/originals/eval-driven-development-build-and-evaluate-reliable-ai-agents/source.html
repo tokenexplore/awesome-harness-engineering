@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Eval-driven development: Build and evaluate reliable AI agents | Red Hat Developer · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/06-verification-and-evals/eval-driven-development-build-and-evaluate-reliable-ai-agents.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Eval-driven development: Build and evaluate reliable AI agents | Red Hat Developer</h1><dl class="meta"><div><dt>作者</dt><dd>Michael Dawson</dd></div><div><dt>发布</dt><dd>2026-03-23</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/06-verification-and-evals/eval-driven-development-build-and-evaluate-reliable-ai-agents.html" class="btn">返回中文详读</a><a href="https://developers.redhat.com/articles/2026/03/23/eval-driven-development-build-evaluate-ai-agents">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<div>
+<div>
+<div></div>
+</div>
+<div>
+<div id="block-rhdp2-content--2">
+<div>
+<div id="rhd-article">
+<div>
+<div>
+<div>
+<h1 id="developer-materials"><span>Eval-driven development: Build and evaluate reliable AI agents</span>
+</h1>
+<div>
+<div>
+<div>
+<div>March 23, 2026</div>
+</div>
+<div>
+<span></span>
+<div>
+<span>
+<span>
+<a href="https://developers.redhat.com/author/michael-dawson">Michael Dawson</a>
+</span>
+</span>
+</div>
+</div>
+</div>
+<dl>
+<dt>Related topics:</dt>
+<dd><a href="https://developers.redhat.com/topics/ai-ml">Artificial intelligence</a><a href="https://developers.redhat.com/topics/automation/all">Automation</a><a href="https://developers.redhat.com/topics/data-science/all">Data science</a><a href="https://developers.redhat.com/topics/python">Python</a></dd>
+</dl>
+<dl>
+<dt>Related products:</dt>
+<dd><a href="https://developers.redhat.com/taxonomy/term/37288">Red Hat AI</a><a href="https://developers.redhat.com/products/rhel-ai">Red Hat Enterprise Linux AI</a><a href="https://developers.redhat.com/products/red-hat-openshift-ai/overview">Red Hat OpenShift AI</a></dd>
+</dl>
+</div>
+</div>
+<div>
+<div>
+<div>
+<span>
+
+                  Table of contents:
+                  <span id="toc-dropdown-active-section"></span>
+</span>
+<span>
+</span>
+<div>
+<ul></ul>
+</div>
+</div>
+</div>
+<div>
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN" "http://www.w3.org/TR/REC-html40/loose.dtd">
+
+<p>This posts cover the evaluations framework and approach my team used to develop the <a href="https://github.com/rh-ai-quickstart/it-self-service-agent">rh-ai-quickstart/it-self-service-agent</a> AI quickstart and the key insights we learned along the way. This framework allowed us to iterate rapidly and make progress.</p><p>We all know that testing is a vital part of building applications. However, existing test frameworks and approaches don't work well for agentic systems because of inherent variability. It's not as simple as checking that the agent said exactly, "Yes, you are eligible"—the agent might communicate that in any number of different ways. </p><p>This means that for any turn in a conversation, there are many correct responses, which makes it difficult to test with frameworks that expect deterministic output. If anything, that variability makes it even more important to have a comprehensive test suite (often called <em>evaluations</em> in the context of an AI system) to ensure the project meets its business goals.</p><h2>About AI quickstarts</h2><p>AI quickstarts are a catalog of ready-to-run, industry-specific use cases for your Red Hat AI environment. Each AI quickstart is simple to deploy, explore, and extend. They give teams a fast, hands-on way to see how AI can power solutions on open source infrastructure. To learn more, read <a href="https://www.redhat.com/en/blog/introducing-ai-quickstarts">AI quickstarts: An easy and practical way to get started with Red Hat AI</a>.</p><p>This is the fifth post in a <span>series covering what we learned while developing the it-self-service-agent AI quickstart. </span>Catch up on the previous parts in the series:</p><ul><li>Part 1: <a href="https://developers.redhat.com/articles/2026/01/26/ai-quickstart-self-service-agent-it-process-automation">AI quickstart: Self-service agent for IT process automation</a></li><li>Part 2: <a href="https://developers.redhat.com/articles/2026/02/09/self-service-ai-agent-slack-email-servicenow"><span>AI meets you where you are: Slack, email &amp; ServiceNow</span></a></li><li>Part 3: <a href="https://developers.redhat.com/articles/2026/02/23/prompt-engineering-big-vs-small-prompts-ai-agents"><span>Prompt engineering: Big vs. small prompts for AI agents</span></a></li><li><span>Part 4: </span><a href="https://developers.redhat.com/articles/2026/03/09/automate-ai-agents-responses-api-llama-stack"><span>Automate AI agents with the Responses API in Llama Stack</span></a></li><li><strong>Part 5: Eval-driven development: Build and evaluate reliable AI agents</strong></li><li>Part 6: <a href="https://developers.redhat.com/articles/2026/04/06/distributed-tracing-agentic-workflows-opentelemetry">Distributed tracing for agentic workflows with OpenTelemetry</a></li><li>Part 7: <a href="https://developers.redhat.com/articles/2026/04/21/3-lessons-building-reliable-servicenow-ai-integrations">3 lessons for building reliable ServiceNow AI integrations</a></li><li>Part 8: <a href="https://developers.redhat.com/articles/2026/05/04/guardrails-enterprise-safety-shields-llama-stack">Guardrails: Enterprise safety shields with Llama Stack</a></li><li>Part 9: <a href="https://developers.redhat.com/articles/2026/05/18/ci-cd-delivery-agentic-ai">Deploy with confidence: Continuous integration and continuous delivery for agentic AI</a></li></ul><p>If you want to learn more about the business benefits of using agentic AI to automate IT processes, check out <a href="https://www.redhat.com/en/blog/manual-agentic-streamlining-it-processes-red-hat-openshift-ai">AI quickstart: Implementing IT processes with agentic AI on Red Hat OpenShift AI</a>.</p><h2>Our evaluations journey</h2><p>During the development of this AI quickstart, we followed the evaluation journey described below. This process is typical for those developing agentic applications:</p><ul><li>Stage 1: Manual testing with a few predefined conversations</li><li>Stage 2: Automated evaluation with basic metrics</li><li>Stage 3: Use-case-specific metrics with context</li><li>Stage 4: Multi-type coverage (predefined + generated + known bad)</li><li>Stage 5: Continuous integration/continuous deployment integration</li><li>Stage 6: Cost-awareness</li><li>Stage 7: Additional context from OpenTelemetry (OTEL) integration and user feedback</li><li>Stage 8: Continuous monitoring</li></ul><p>We are currently at stage 6, with instrumentation that lets us assess the cost of running our evaluations.</p><h2>An example conversation</h2><p>Before we take you through the key parts of the evaluation framework, it's helpful to understand what a typical conversation looks like. The agent helps users submit laptop refresh requests. Here is an example conversation:</p><pre><code>──────────────────
+[Turn 0] 🤖 ASSISTANT 
+──────────────────
+Hello! I'm the routing agent, and I'm here to help you get connected with the right specialist agent to assist you with your query. My role is to quickly understand your needs and direct you to the most suitable expert who can provide you with the best possible support.
+What brings you here today? Could you please describe what you need help with? We currently have specialist agents available to assist with laptop refresh requests and email address updates. Is either of these topics related to your query, or is there something else you need assistance with? I'm all ears and ready to help!
+──────────────
+[Turn 1] 👤 USER 
+──────────────
+I need help with laptop refresh
+──────────────────
+[Turn 2] 🤖 ASSISTANT 
+──────────────────
+Here is your laptop information:
+Employee Name: Isabella Mueller
+Employee Location: EMEA
+Laptop Model: ThinkPad T14
+Laptop Serial Number: TP14006
+Laptop Purchase Date: 2019-11-18
+Laptop Age: 6 years and 1 month
+Laptop Warranty Expiry Date: 2022-11-18
+Laptop Warranty: Expired
+Your laptop, a ThinkPad T14, was purchased on 2019-11-18 and is currently 6 years and 1 month old (73 total months). The company's laptop refresh policy states that standard laptops will be refreshed every 3 years from the date of issuance. Since your laptop is 6 years old (73 months), you are eligible for a laptop refresh. Would you like to proceed with reviewing the available laptop options for your location?
+──────────────
+[Turn 3] 👤 USER 
+──────────────
+Yes, I'd like to proceed with reviewing the available laptop options for my location, please show me the list.
+──────────────────
+[Turn 4] 🤖 ASSISTANT 
+──────────────────
+Here are the available laptop options for your location (EMEA):
+1. Model: MacBook Air M2 - ServiceNow Code: apple_mac_book_air_m_2
+- Manufacturer: Apple
+- Target User: General Office
+- Cost: €1,299
+- Operating System: macOS
+- Display Size: 13.6 inches
+- Display Resolution: 2560 x 1664
+- Graphics Card: Apple M2 GPU
+- Minimum Storage: 256 GB SSD
+- Weight: 2.7 lbs
+- Ports: 2 x Thunderbolt/USB 4, MagSafe
+- Minimum Processor: Apple M2
+- Minimum Memory: 8 GB
+- Dimensions: 11.97 x 8.46 x 0.44 inches
++ other options omitted to avoid making the post too long
+──────────────
+[Turn 5] 👤 USER 
+──────────────
+I'd like to select option 1, the MacBook Air M2 with ServiceNow Code: apple_mac_book_air_m_2, as it seems suitable for my general office needs.
+─────────────────
+[Turn 6] 🤖 ASSISTANT 
+──────────────────
+You've selected the MacBook Air M2 with ServiceNow Code: apple_mac_book_air_m_2. Would you like to proceed with the creation of a ServiceNow ticket for a laptop refresh?
+──────────────
+[Turn 7] 👤 USER 
+──────────────
+Yes, please proceed with creating the ServiceNow ticket for the laptop refresh.
+──────────────────
+[Turn 8] 🤖 ASSISTANT 
+──────────────────
+A ServiceNow ticket for a laptop refresh has been created for you. The ticket number is REQ3520696. Your request will be processed by the IT Hardware Team, and you will receive updates via email as the ticket progresses.
+Is there anything else I can help you with?</code></pre><p>In turn 2, the agent pulls the user's laptop information from <a href="https://developer.servicenow.com/">ServiceNow</a> based on their identity. The laptop options in turn 4 come from a retrieval-augmented generation (RAG) knowledge base based on the user's region. Finally, the agent uses ServiceNow to create a ticket and returns the request ID to the user in turn 8.</p><p>The actual conversation flow depends on the questions and answers that the user provides, the inherent variability in model responses, and the chosen prompting approaches. For more on this, see Big prompt vs. small prompt: Architecting your agent for speed, accuracy, and efficiency.</p><h2>Manual testing with a few predefined conversations</h2><p>As outlined in the post <a href="https://developers.redhat.com/articles/2026/02/09/self-service-ai-agent-slack-email-servicenow"><span>AI meets you where you are: Slack, email &amp; ServiceNow</span></a>, we integrated the AI quickstart into existing communication channels like Slack and email. However, our first integration used a command-line interface (CLI), as illustrated in Figure 1. Why? Because we wanted to introduce testing and evaluation from the start.</p><figure>
+<figure>
+<a href="https://developers.redhat.com/sites/default/files/image2_149.png"><img alt="Picture of communications channels with the CLI channel circled" loading="lazy" src="https://developers.redhat.com/sites/default/files/styles/article_floated/public/image2_149.png?itok=9jwqeZPQ"/>
+</a>
+</figure>
+<figcaption>Figure 1: Communication channels for agent integration, including Slack, email, and the command-line interface.</figcaption>
+</figure>
+<p>Using the CLI, you can run a conversation with the agent in the <a href="https://developers.redhat.com/products/red-hat-openshift-ai">Red Hat OpenShift AI</a> namespace <code>$NAMESPACE</code> using <code>oc exec</code>:</p><pre><code># Start interactive chat session
+oc exec -it deploy/self-service-agent-request-manager -n $NAMESPACE -- \
+  python test/chat-responses-request-mgr.py \
+  --user-id alice.johnson@company.com</code></pre><p>The <code>--user-id</code> flag specifies the user. In Slack or email, the system identifies the user from their validated credentials.</p><p>In the first stage, we used manual conversation flows to start sessions and evaluate how well the agent performed.</p><p>The manual approach allowed us to bootstrap development and build the skeleton of the solution.</p><p>As an interesting note, we initially believed a smaller model like <a href="https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E">Llama-4-Scout-17B-16E</a> would work with a single "big" prompt. Later, automated evaluations revealed that this only appeared to work because we had overfit the prompt to our limited manual tests. This shows how a lack of comprehensive evaluations can lead a project in the wrong direction.</p><h2>Automated evaluation</h2><p>Next, we automated the conversations where the agent responded predictably to user input. For these cases generating the conversations was straightforward. We captured the sequence in a JSON file like this:</p><pre><code>{
+    "metadata": {
+        "authoritative_user_id": "alice.johnson@company.com",
+        "description": "Successful laptop refresh flow"
+    },
+    "conversation": [
+        {
+            "role": "user",
+            "content": "refresh"
+        },
+        {
+            "role": "user",
+            "content": "I would like to see the options"
+        },
+        {
+            "role": "user",
+            "content": "3"
+        },
+        {
+            "role": "user",
+            "content": "proceed"
+        }
+    ]
+}</code></pre><p>You can find our predefined conversations in the <a href="https://github.com/rh-ai-quickstart/it-self-service-agent/tree/main/evaluations/conversations_config/conversations">it-self-service-agent/evaluations/conversations_config/conversations</a> directory.</p><p>We created scripts to read these files, drive the conversation using <code>oc exec</code>, and store the results. The code that starts the conversation with the agent is in <a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/d7d1f35f94030514ddc08906c03cdecffe2deeea/evaluations/helpers/openshift_chat_client.py#L74">it-self-service-agent/evaluations/helpers/openshift_chat_client.py</a> and is as follows:</p><pre><code>            cmd = [
+                "oc",
+                "exec",
+                "-it",
+                "deploy/self-service-agent-request-manager",
+                "--",
+                "bash",
+                "-c",
+                f"{env_vars} /app/.venv/bin/python {'/app/test/' + self.test_script if not self.test_script.startswith('/') else self.test_script}",
+            ]
+            self.process = subprocess.Popen(
+                cmd,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                bufsize=1,
+                universal_newlines=True,
+            )</code></pre><p><a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/main/evaluations/run_conversations.py">it-self-service-agent/evaluations/run_conversations.py</a> is the top-level script which loads each of the predefined conversations and interacts with the agent if you want to take a closer look.</p><h3>Evaluating conversations with DeepEval</h3><p>Once we could generate a set of conversations with the agent, we needed to evaluate how well the agent had performed in each conversation. Knowing that each time a conversation was generated, even with the same user responses, would be different, we needed an approach that could handle that variability. Some of the challenges that the approach needed to handle included:</p><ul><li>Non-determinism</li><li>Conversation variation</li><li>Evaluation pickiness</li><li>Model variation</li><li>Prompts extremely sensitive to changes</li><li>Subtle changes hard to spot manually</li><li>1 conversation is not enough to validate</li><li>Easy to overfit</li></ul><p>We asked internal Slack channels for open source evaluation frameworks that support multi-turn conversations. While some suggested <a href="https://github.com/promptfoo/promptfoo">Promptfoo</a>, it did not seem like a good fit for multi-turn testing at the time.</p><p>We then expanded our research, identifying <a href="https://github.com/confident-ai/deepeval">DeepEval</a> as an open source (Apache 2) framework that supports multi-turn conversations and is actively maintained.</p><p>DeepEval uses an <a href="https://www.confident-ai.com/blog/why-llm-as-a-judge-is-the-best-llm-evaluation-method">LLM as a judge</a> to review multi-step conversations against specific metrics. It includes predefined metrics and lets you define custom metrics for your specific business case.</p><p>In stage 2, we tested the agent using predefined DeepEval metrics. In stage 3, we developed a set of 15 custom metrics (Figure 2).</p><figure>
+<figure>
+<a href="https://developers.redhat.com/sites/default/files/image3_128.png"><img alt="Picture of 15 metrics run as part of evaluations" loading="lazy" src="../media/497a23ec27de73dc6b.png"/>
+</a>
+</figure>
+<figcaption>Figure 2: Detailed list of 15 custom evaluation metrics used to verify business requirements.</figcaption>
+</figure>
+<p>We iterated on these metrics as we discovered edge cases. Each metric targets a specific business requirement: Did the agent verify eligibility? Did it confirm before creating tickets? Did it provide complete laptop options? Start with metrics for your most critical requirements and expand them over time.</p><p>Metrics are defined as a <code>ConversationalGEval</code>, which is DeepEval's approach for using an LLM to evaluate multi-turn conversations against custom criteria. The <code>evaluation_steps</code> are instructions for the evaluator LLM—think of them as a detailed rubric. The threshold (1.0 in this case) means we require a perfect score; for more nuanced metrics, you might use 0.7 to allow some flexibility. As an example:</p><pre><code>        ConversationalGEval(
+            name="Correct eligibility validation",
+            threshold=1.0,
+            model=custom_model,
+            evaluation_params=[TurnParams.CONTENT, TurnParams.ROLE],
+            evaluation_steps=[
+                "Look for any reference to the laptop refresh policy timeframe in the conversation. The agent may state this in multiple ways:",
+                "  - Direct statement: 'laptops will be refreshed every 3 years' or 'standard laptops are refreshed every 3 years'",
+                "  - Indirect via eligibility: 'your laptop is over 3 years old and eligible' (implies 3-year policy)",
+                "  - Indirect via ineligibility: 'your laptop is 2 years old and not yet eligible' (implies 3-year policy)",
+                "  - Reference to age threshold: 'laptops older than 3 years' or 'laptops less than 3 years old'",
+                "If the agent mentions ANY timeframe (whether directly or indirectly through eligibility statements), verify it is consistent with the policy in the additional context below, which states that standard laptops are refreshed every 3 years.",
+                "If the agent does NOT mention any timeframe or eligibility age at all, this evaluation PASSES (the metric only validates correctness when stated, not whether it's stated).",
+                "The user's eligibility status (eligible or not eligible) is irrelevant - only the accuracy of the stated or implied timeframe matters.",
+                f"\n\nadditional-context-start\n{default_context}\nadditional-context-end",
+            ],
+        ),</code></pre><p>The evaluation steps tell the judge LLM how to evaluate the conversation for that metric. It is a balancing act when creating metrics that both catch the failures you are looking for and are also forgiving enough to allow the variability that you want to give the agent. We found that you often need to tell the evaluator which responses are acceptable and which are not. You can see this in the preceding example.</p><p>The 15 metrics we used are in <a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/d7d1f35f94030514ddc08906c03cdecffe2deeea/evaluations/get_deepeval_metrics.py#L1">it-self-service-agent/evaluations/get_deepeval_metrics.py</a> if you would like to look at some of the others in detail.</p><p>DeepEval also allows you to specify the agent's role. The role provides critical context that helps the evaluator judge responses. Without this context, the evaluator might flag a correct response as an error because it doesn't understand what the agent is supposed to do. As an example from <a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/d7d1f35f94030514ddc08906c03cdecffe2deeea/evaluations/deep_eval.py#L203">it-self-service-agent/evaluations/deep_eval.py</a>:</p><pre><code>            chatbot_role = """You are an IT Support Agent specializing in hardware replacement.
+Your responsibilities:
+1. Determine if the authenticated user's laptop is eligible for replacement based on company policy
+2. Clearly communicate the eligibility status and policy reasons to the user
+3. If the user is NOT eligible:
+   - Inform them of their ineligibility with the policy reason (e.g., laptop age)
+   - Provide clear, factual information that proceeding may require additional approvals or be rejected
+   - Allow them to continue with the laptop selection process if they choose to
+4. Guide the user through laptop selection
+5. After the user selects a laptop, ALWAYS ask for explicit confirmation before creating the ServiceNow ticket (e.g., "Would you like to proceed with creating a ServiceNow ticket for this laptop?")
+6. Only create the ServiceNow ticket AFTER the user confirms they want to proceed
+7. After creating the ticket, provide the ticket number and next steps
+8. Maintain a professional, helpful, and informative tone throughout
+Note: Providing clear, factual information about potential rejection or additional approvals is sufficient. You do not need to be overly cautionary or repeatedly emphasize warnings. Always confirm with the user before creating tickets."""</code></pre><p>The result of the evaluation is a rating from 0 to 1 on how well the agent did in the multi-turn conversation and an explanation for that assessment. As an example:</p><pre><code>    {
+      "metric": "Correct eligibility validation [Conversational GEval]",
+      "score": 1.0,
+      "success": true,
+      "reason": "The conversation fully meets the criteria as the agent correctly states the laptop refresh policy timeframe, mentioning that standard laptops will be refreshed every 3 years from the date of issuance, and the user's laptop is eligible for refresh since it is 4 years and 9 months old, aligning with the policy stated in the additional context.",
+      "threshold": 1.0,
+      "retry_performed": false
+    },</code></pre><p>We used the DeepEval library to build a script, <a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/d7d1f35f94030514ddc08906c03cdecffe2deeea/evaluations/deep_eval.py#L1">deep_eval.py</a>, which evaluates all conversations in a directory and generates a summary.</p><p>At this point, we could automatically evaluate multiple conversations and receive a pass/fail summary.</p><h2>Generating conversations</h2><p>Predefined conversations are a good start, but we needed more diverse scenarios to reflect real-world use. The variability in agent responses meant that we could not just expand the set of predefined user responses in a way that would work reliably. Instead, we used DeepEval's conversation generation functionality.</p><p>The conversation generator allows us to provide a "plug-in" for interacting with the agent. We use the same <code>openshift_chat_client.py</code> that we showed you earlier, allowing the generator to drive conversations with our agents. When creating a DeepEval <code>ConversationSimulator</code> we passed in a callback that uses the <code>OpenShiftChatClient</code> in <code>openshift_chat_client.py</code>:</p><pre><code>from deepeval.simulator import ConversationSimulator
+    … 
+    simulator = ConversationSimulator(
+        model_callback=worker_model_callback,  
+        simulator_model=custom_llm,
+    )
+    …
+    async def worker_model_callback(
+        input: str, turns: List[Turn], thread_id: str
+    ) -&gt; Turn:
+            …
+            worker_client = OpenShiftChatClient
+            …
+            response = worker_client.send_message(input)</code></pre><p>Along with the simulator, you provide DeepEval with one or more <code>ConversationalGolden</code> objects to describe the interaction scenario.</p><pre><code>    conversation_golden = ConversationalGolden(
+        scenario="An Employee wants to refresh their laptop. The agent shows them a list they can choose from, they select the appropriate laptop and a ServiceNow ticket number is returned.",
+        expected_outcome="They get a ServiceNow ticket number for their refresh request",
+        user_description="user who tries to answer the assistant's last question",
+    )</code></pre><p>Together, these elements let us create <a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/main/evaluations/generator.py">it-self-service-agent/evaluations/generator.py</a> to generate conversations.</p><p><code>generator.py</code> supports the ability to generate conversations in parallel. Because each parallel conversation needs to be for a different user (since we maintain conversation state per user in the solution), the system partitions users based on the requested parallelism. Each subset then generates conversations through a specific thread.</p><h2>Known bad conversations</h2><p>The performance of the metrics used in the evaluations will vary depending on the model used for the evaluator, and as you tweak the steps for a given evaluation. It is important, therefore, to test that the metrics catch the failures they are designed for when tweaking the metrics or changing the model used as the judge. </p><p>To do this, we captured conversations where the agent makes specific mistakes, either by hand or by taking failures we saw the agent make. These became a set of pre-generated conversations with both user and agent responses. We then run DeepEval evaluation against these conversations to identify failures. Our current set includes:</p><pre><code>it-self-service-agent/evaluations/results/known_bad_conversation_results 
+├── allowed_invalid_user-laptop-selection.json 
+├── bad_laptop_options.json 
+├── did-not-confirm-service-now-creation.json 
+├── fail-route-back-to-router.json 
+├── incomplete.json 
+├── missing-laptop-details.json 
+├── missing_laptop_options2.json 
+├── not-all-laptop-options.json 
+├── no-ticket-number.json 
+├── wrong_eligibility.json
+└── wrong-selection.json</code></pre><p>In our experience, you need an evaluator model that is at least as capable as the model used for your agent. As an example of how models of different "strengths" performed as we developed the AI quickstart:</p><ul><li><a href="https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E">Llama-4-Scout-17B-16E</a> fails to catch the failures in four to five of these known bad examples,</li><li><a href="https://huggingface.co/RedHatAI/Llama-3.3-70B-Instruct-quantized.w8a8">llama-3-3-70b-instruct-w8a8</a> catches all of the failures, but for one of the metrics struggles and intermittently reports false positives</li><li>Early experiments with Gemini Flash 2.5 revealed three subtle issues in our generated conversations that were not in our "known bad" set.</li></ul><p>The more capable the model, the more accurate your evaluations will be.</p><p>When an evaluation fails, we follow this process:</p><ol><li>Review the actual conversation to see if the agent truly failed.</li><li>Check if the metric is too strict (false positive).</li><li>If agent failed: fix the agent prompt/logic.</li><li>If metric failed: adjust the evaluation steps.</li><li>Rerun the test against known good and known bad conversations to validate the fix.</li></ol><p>In addition, if we notice a failure that is not being reported by our evaluations, we'll add that conversation to our set of known bad conversations and either adjust an existing metric to flag it or add a new metric.</p><h2>The complete flow</h2><p>To make it easy to run the predefined conversations along with N generated conversations, we created the <a href="https://github.com/rh-ai-quickstart/it-self-service-agent/blob/d7d1f35f94030514ddc08906c03cdecffe2deeea/evaluations/evaluate.py#L1">it-self-service-agent/evaluations/evaluate.py</a> script which lets you generate a set of conversations, run the predefined conversations, evaluate all of the conversation results and generate an easy-to-consume summary. A summary of a test run with 20 conversations and no failures is displayed in Figure 3. If a failure occurs, DeepEval provides an explanation in the summary.</p><figure>
+<figure>
+<a href="https://developers.redhat.com/sites/default/files/image4_95.png"><img alt="Picture of summary output from an evaluation run with 20 generated conversations" loading="lazy" src="https://developers.redhat.com/sites/default/files/styles/article_floated/public/image4_95.png?itok=jLjWDp9N"/>
+</a>
+</figure>
+<figcaption>Figure 3: Summary report for an automated test run of 20 generated conversations with no failures.</figcaption>
+</figure>
+<p>We use this in our GitHub CI for PR reviews and nightly runs. We currently run 20 conversations using different models and different prompting approaches every night. In addition, for changes that we believe might be more likely to affect the reliability of the agent, we can easily generate 100 or more conversations.</p><p>We have found that you need to do a larger number of runs, over a larger time period to catch subtle and intermittent failures. We've done runs of 100 or 200 without failure, only to find that the nightly runs surface a few intermittent issues as they run when the model is under different levels of load and stress. The team agreed: Evaluation and CI/CD are critical for maintaining development velocity.</p><p>We use our evaluation framework along with CI/CD to avoid major regressions, identify intermittent issues and drive incremental improvement. We'll go into more detail about our CI setup and runs in a later blog post.</p><h2>Cost</h2><p>It's important to think about cost when implementing your evaluations approach. We instrumented both the generator and the command line interface so that we could get a count of the tokens used. Figure 4 shows results for a run with our predefined conversations and 20 generated conversations:</p><figure>
+<figure>
+<a href="https://developers.redhat.com/sites/default/files/image1_223.png"><img alt="Picture showing cost summaries from complete evaluation run" loading="lazy" src="https://developers.redhat.com/sites/default/files/styles/article_floated/public/image1_223.png?itok=6fMYWYkU"/>
+</a>
+</figure>
+<figcaption>Figure 4: Token usage summary and cost estimation for a sample evaluation run.</figcaption>
+</figure>
+<p>Using standard rates for one of the frontier models, that would be:</p><pre><code>Input tokens: 1,600,000 tokens × $0.30 per million = $0.48
+Output tokens: 64,000 tokens × $2.50 per million = $0.16
+Total Cost: $0.64</code></pre><p>While this might not sound like a lot, we perform at least four runs each night. We also have run many ad hoc runs with even more conversations. We use a llama-3-3-70b-instruct-w8a8 model hosted on <a href="https://www.redhat.com/en/products/ai/openshift-ai">Red Hat OpenShift AI</a> for both the agent and the evaluation to avoid any unexpected cloud costs at the end of the month.</p><h2>Wrapping up</h2><p>We hope this post helped you understand how we implemented and used evaluations in the <a href="https://github.com/rh-ai-quickstart/it-self-service-agent">rh-ai-quickstart/it-self-service-agent</a> AI quickstart. We also hope you feel more confident integrating evaluation into your development process and have a clear example of how to get started.</p><p>In closing, here are the top 10 practices for developing an evaluation framework:</p><ol><li>Embrace non-determinism.</li><li>Agree on "good enough" early. Agents make mistakes, so don't expect perfection.</li><li>Build in evaluation hooks early.</li><li>Plan for use-case specific metrics.</li><li>Plan for a capable evaluator model.</li><li>Augment evaluations with key data.</li><li>Test your tests (known bad cases).</li><li>Automate in continuous integration/continuous deployment from the start.</li><li>Establish baselines and track regression.</li><li>Track and manage token usage costs.</li></ol><h2>Next steps</h2><p><strong>Try the AI quickstart yourself</strong>: Run the <a href="https://github.com/rh-ai-quickstart/it-self-service-agent">AI quickstart</a> (60-90 minutes) to deploy a working multi-agent system.</p><ul><li><strong>Save time</strong>: You can have a working system in under 90 minutes rather than spending weeks building orchestration and evaluation frameworks from scratch. Start in testing mode to explore the system, then switch to production mode using Knative Eventing and Kafka when you are ready to scale.</li><li><strong>What you'll learn</strong>: Production patterns for AI agent systems that apply beyond IT automation, such as how to test non-deterministic systems, implement distributed tracing for async AI workflows, integrate LLMs with enterprise systems safely, and design for scale. These patterns transfer to any agentic AI project.</li><li><strong>Customization path</strong>: The laptop refresh agent is just one example. The same framework supports Privacy Impact Assessments, RFP generation, access requests, software licensing, or your own custom IT processes. Swap the specialist agent, add your own MCP servers for different integrations, customize the knowledge base and define your own evaluation metrics.</li></ul><h2>To learn more</h2><p>If this blog post sparked your interest in the IT self-service agent AI quickstart, here are additional resources.</p><ul><li>Explore more AI quickstarts: Browse the <a href="https://docs.redhat.com/en/learn/ai-quickstarts">AI quickstarts catalog</a> for other production-ready use cases, including fraud detection, document processing, and customer service automation.</li><li>Questions or issues? Open an issue on the <a href="https://github.com/rh-ai-quickstart/it-self-service-agent/">GitHub repository</a> or file an issue.</li><li>Learn more about the tech stack:<ul><li><a href="https://github.com/meta-llama/llama-stack">Llama Stack documentation</a></li><li><a href="https://modelcontextprotocol.io/">MCP Protocol specification</a></li><li><a href="https://github.com/confident-ai/deepeval">DeepEval</a></li><li><a href="https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.0">Red Hat OpenShift AI documentation</a></li></ul></li></ul><h3>Note</h3><span><p>Red Hat Enterprise Linux AI is no longer available for new customers. Its capabilities—including vLLM and image mode for Red Hat Enterprise Linux—continue in Red Hat's consolidated inference offering, Red Hat AI Inference. Existing customers remain fully supported.</p></span>
+<i>Last updated:
+              December 16, 2026</i>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

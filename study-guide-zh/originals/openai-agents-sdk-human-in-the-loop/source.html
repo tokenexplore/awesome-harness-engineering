@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Human-in-the-loop - OpenAI Agents SDK · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/05-permissions-and-oversight/openai-agents-sdk-human-in-the-loop.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Human-in-the-loop - OpenAI Agents SDK</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/05-permissions-and-oversight/openai-agents-sdk-human-in-the-loop.html" class="btn">返回中文详读</a><a href="https://openai.github.io/openai-agents-python/human_in_the_loop/">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<div>
+<div>
+<div>
+<div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+</div>
+</div>
+</div>
+<div>
+<article>
+<h1 id="human-in-the-loop">Human-in-the-loop</h1>
+<p>Use the human-in-the-loop (HITL) flow to pause agent execution until a person approves or rejects sensitive tool calls. Tools declare when they need approval, run results surface pending approvals as interruptions, and <code>RunState</code> lets you serialize paused runs and resume them after decisions are made.</p>
+<p>That approval surface is run-wide, not limited to the current top-level agent. The same pattern applies when the tool belongs to the current agent, to an agent reached through a handoff, or to a nested <a href="https://openai.github.io/openai-agents-python/ref/agent/#agents.agent.Agent.as_tool" title="as_tool"><code>Agent.as_tool()</code></a> execution. In the nested <code>Agent.as_tool()</code> case, the interruption still surfaces on the outer run, so you approve or reject it on the outer <code>RunState</code> and resume the original top-level run.</p>
+<p>With <code>Agent.as_tool()</code>, approvals can happen at two different layers: the agent tool itself can require approval via <code>Agent.as_tool(..., needs_approval=...)</code>, and tools inside the nested agent can later raise their own approvals after the nested run starts. Both are handled through the same outer-run interruption flow.</p>
+<p>This page focuses on the manual approval flow via <code>interruptions</code>. If your app can decide in code, some tool types also support programmatic approval callbacks so the run can continue without pausing.</p>
+<h2 id="marking-tools-that-need-approval">Marking tools that need approval</h2>
+<p>Set <code>needs_approval</code> to <code>True</code> to always require approval or provide an async function that decides per call. The callable receives the run context, parsed tool parameters, and the tool call ID.</p>
+<p>Callable approval rules fail closed when the SDK cannot safely inspect the arguments. If the arguments are missing, empty, contain only whitespace, are malformed JSON, are valid JSON but not an object (for example, <code>null</code> or a list), or contain non-standard constants such as <code>NaN</code>, <code>Infinity</code>, or <code>-Infinity</code>, the callable is not invoked and the call requires manual approval. This behavior is the same for Runner and Realtime tool calls.</p>
+<div><pre><span></span><code><span id="__span-0-1"><a href="#__codelineno-0-1" id="__codelineno-0-1"></a><span>from</span><span> </span><span>agents</span><span> </span><span>import</span> <span>Agent</span>
+</span><span id="__span-0-2"><a href="#__codelineno-0-2" id="__codelineno-0-2"></a><span>from</span><span> </span><span>agents.decorators</span><span> </span><span>import</span> <span>tool</span>
+</span><span id="__span-0-3"><a href="#__codelineno-0-3" id="__codelineno-0-3"></a>
+</span><span id="__span-0-4"><a href="#__codelineno-0-4" id="__codelineno-0-4"></a>
+</span><span id="__span-0-5"><a href="#__codelineno-0-5" id="__codelineno-0-5"></a><span>@tool</span><span>(</span><span>needs_approval</span><span>=</span><span>True</span><span>)</span>
+</span><span id="__span-0-6"><a href="#__codelineno-0-6" id="__codelineno-0-6"></a><span>async</span> <span>def</span><span> </span><span>cancel_order</span><span>(</span><span>order_id</span><span>:</span> <span>int</span><span>)</span> <span>-&gt;</span> <span>str</span><span>:</span>
+</span><span id="__span-0-7"><a href="#__codelineno-0-7" id="__codelineno-0-7"></a>    <span>return</span> <span>f</span><span>"Cancelled order </span><span>{</span><span>order_id</span><span>}</span><span>"</span>
+</span><span id="__span-0-8"><a href="#__codelineno-0-8" id="__codelineno-0-8"></a>
+</span><span id="__span-0-9"><a href="#__codelineno-0-9" id="__codelineno-0-9"></a>
+</span><span id="__span-0-10"><a href="#__codelineno-0-10" id="__codelineno-0-10"></a><span>async</span> <span>def</span><span> </span><span>requires_review</span><span>(</span><span>_ctx</span><span>,</span> <span>params</span><span>,</span> <span>_call_id</span><span>)</span> <span>-&gt;</span> <span>bool</span><span>:</span>
+</span><span id="__span-0-11"><a href="#__codelineno-0-11" id="__codelineno-0-11"></a>    <span>return</span> <span>"refund"</span> <span>in</span> <span>params</span><span>.</span><span>get</span><span>(</span><span>"subject"</span><span>,</span> <span>""</span><span>)</span><span>.</span><span>lower</span><span>()</span>
+</span><span id="__span-0-12"><a href="#__codelineno-0-12" id="__codelineno-0-12"></a>
+</span><span id="__span-0-13"><a href="#__codelineno-0-13" id="__codelineno-0-13"></a>
+</span><span id="__span-0-14"><a href="#__codelineno-0-14" id="__codelineno-0-14"></a><span>@tool</span><span>(</span><span>needs_approval</span><span>=</span><span>requires_review</span><span>)</span>
+</span><span id="__span-0-15"><a href="#__codelineno-0-15" id="__codelineno-0-15"></a><span>async</span> <span>def</span><span> </span><span>send_email</span><span>(</span><span>subject</span><span>:</span> <span>str</span><span>,</span> <span>body</span><span>:</span> <span>str</span><span>)</span> <span>-&gt;</span> <span>str</span><span>:</span>
+</span><span id="__span-0-16"><a href="#__codelineno-0-16" id="__codelineno-0-16"></a>    <span>return</span> <span>f</span><span>"Sent '</span><span>{</span><span>subject</span><span>}</span><span>'"</span>
+</span><span id="__span-0-17"><a href="#__codelineno-0-17" id="__codelineno-0-17"></a>
+</span><span id="__span-0-18"><a href="#__codelineno-0-18" id="__codelineno-0-18"></a>
+</span><span id="__span-0-19"><a href="#__codelineno-0-19" id="__codelineno-0-19"></a><span>agent</span> <span>=</span> <span>Agent</span><span>(</span>
+</span><span id="__span-0-20"><a href="#__codelineno-0-20" id="__codelineno-0-20"></a>    <span>name</span><span>=</span><span>"Support agent"</span><span>,</span>
+</span><span id="__span-0-21"><a href="#__codelineno-0-21" id="__codelineno-0-21"></a>    <span>instructions</span><span>=</span><span>"Handle tickets and ask for approval when needed."</span><span>,</span>
+</span><span id="__span-0-22"><a href="#__codelineno-0-22" id="__codelineno-0-22"></a>    <span>tools</span><span>=</span><span>[</span><span>cancel_order</span><span>,</span> <span>send_email</span><span>],</span>
+</span><span id="__span-0-23"><a href="#__codelineno-0-23" id="__codelineno-0-23"></a><span>)</span>
+</span></code></pre></div>
+<p><code>needs_approval</code> is available on <a href="https://openai.github.io/openai-agents-python/ref/tool/#agents.tool.function_tool" title="function_tool"><code>function_tool</code></a>, <a href="https://openai.github.io/openai-agents-python/ref/agent/#agents.agent.Agent.as_tool" title="as_tool"><code>Agent.as_tool</code></a>, <a href="https://openai.github.io/openai-agents-python/ref/tool/#agents.tool.ShellTool" title="ShellTool
+
+
+  
+      dataclass
+  "><code>ShellTool</code></a>, and <a href="https://openai.github.io/openai-agents-python/ref/tool/#agents.tool.ApplyPatchTool" title="ApplyPatchTool
+
+
+  
+      dataclass
+  "><code>ApplyPatchTool</code></a>. Local MCP servers also support approvals through <code>require_approval</code> on <a href="https://openai.github.io/openai-agents-python/ref/mcp/server/#agents.mcp.server.MCPServerStdio" title="MCPServerStdio"><code>MCPServerStdio</code></a>, <a href="https://openai.github.io/openai-agents-python/ref/mcp/server/#agents.mcp.server.MCPServerSse" title="MCPServerSse"><code>MCPServerSse</code></a>, and <a href="https://openai.github.io/openai-agents-python/ref/mcp/server/#agents.mcp.server.MCPServerStreamableHttp" title="MCPServerStreamableHttp"><code>MCPServerStreamableHttp</code></a>. Hosted MCP servers support approvals via <a href="https://openai.github.io/openai-agents-python/ref/tool/#agents.tool.HostedMCPTool" title="HostedMCPTool
+
+
+  
+      dataclass
+  "><code>HostedMCPTool</code></a> with <code>tool_config={"require_approval": "always"}</code> and an optional <code>on_approval_request</code> callback. Shell and apply_patch tools accept an <code>on_approval</code> callback if you want to auto-approve or auto-reject without surfacing an interruption.</p>
+<p>For local <code>ShellTool</code> and <code>ApplyPatchTool</code>, approval is opt-in: <code>needs_approval</code> defaults to <code>False</code>. An <code>on_approval</code> callback alone does not enable approval. Set <code>needs_approval=True</code> or a callable approval policy as well; the SDK invokes the callback only for calls that require approval and have no existing approval decision. See <a href="https://openai.github.io/openai-agents-python/tools/#approval-for-local-shell-and-file-edits">approval for local shell and file edits</a> for execution responsibilities and example configurations.</p>
+<p>For <code>ComputerTool</code>, use <code>on_safety_check</code> to accept or reject safety checks returned by the Responses API. This callback runs only for computer calls with pending checks and does not use the pause-and-resume approval flow described on this page. See <a href="https://openai.github.io/openai-agents-python/tools/#pending-computer-safety-checks">computer safety checks</a> for details and an example.</p>
+<h2 id="how-the-approval-flow-works">How the approval flow works</h2>
+<ol>
+<li>When the model emits a tool call, the runner evaluates its approval rule (<code>needs_approval</code>, <code>require_approval</code>, or the hosted MCP equivalent).</li>
+<li>If an approval decision for that tool call is already stored in the <a href="https://openai.github.io/openai-agents-python/ref/run_context/#agents.run_context.RunContextWrapper" title="RunContextWrapper
+
+
+  
+      dataclass
+  "><code>RunContextWrapper</code></a>, the runner proceeds without prompting. Per-call approvals are scoped to the specific call ID; pass <code>always_approve=True</code> or <code>always_reject=True</code> to persist the same decision for future calls to the same tool identity.</li>
+<li>If the approval rule requires approval and no decision for that tool call is stored, execution pauses, and <code>RunResult.interruptions</code> (or <code>RunResultStreaming.interruptions</code>) contains <a href="https://openai.github.io/openai-agents-python/ref/items/#agents.items.ToolApprovalItem" title="ToolApprovalItem
+
+
+  
+      dataclass
+  "><code>ToolApprovalItem</code></a> entries with details such as <code>agent.name</code>, <code>tool_name</code>, and <code>arguments</code>. This includes approvals raised after a handoff or inside nested <code>Agent.as_tool()</code> executions.</li>
+<li>Convert the result to a <code>RunState</code> with <code>result.to_state()</code>, call <code>state.approve(...)</code> or <code>state.reject(...)</code>, and then resume with <code>Runner.run(agent, state)</code> or <code>Runner.run_streamed(agent, state)</code>, where <code>agent</code> is the original top-level agent for the run.</li>
+<li>The resumed run continues where it left off and will re-enter this flow if new approvals are needed.</li>
+</ol>
+<p>For a runnable test of both decisions with <code>ScriptedModel</code>, see <a href="https://openai.github.io/openai-agents-python/testing/#test-tool-approval-and-rejection">Test tool approval and rejection</a>.</p>
+<p>Sticky decisions created with <code>always_approve=True</code> or <code>always_reject=True</code> remain active while the approval-bearing <code>RunContextWrapper</code> is reused, including across separate <code>Runner.run(...)</code> or <code>Runner.run_streamed(...)</code> calls. Passing a plain application context object to a new run creates a fresh wrapper; reusing that object alone does not carry approvals forward. <code>RunState</code> also stores sticky decisions, so they survive <code>state.to_string()</code> / <code>RunState.from_string(...)</code> and <code>state.to_json()</code> / <code>RunState.from_json(...)</code> when you resume the paused run later.</p>
+<p>An explicit decision for a call ID takes precedence over the tool's default. For example, if you reject call A and then approve call B of the same tool with <code>always_approve=True</code>, call A stays rejected. Changing the default again leaves both decisions in place.</p>
+<p>For function tools, sticky decisions are scoped to the agent that requested approval. A different agent's function tool does not inherit a decision merely because the tool has the same name.</p>
+<div>
+<p>Persistent shell and file-edit decisions are not agent-scoped</p>
+<p>For local <a href="https://openai.github.io/openai-agents-python/ref/tool/#agents.tool.ShellTool" title="ShellTool
+
+
+  
+      dataclass
+  "><code>ShellTool</code></a> and <a href="https://openai.github.io/openai-agents-python/ref/tool/#agents.tool.ApplyPatchTool" title="ApplyPatchTool
+
+
+  
+      dataclass
+  "><code>ApplyPatchTool</code></a>, sticky decisions match the tool type and name, not the owning agent, executor, or editor. When agents share approval state, an <code>always_approve=True</code> decision can apply to another agent's tool of the same type and name after a handoff, even when the executors or editors have different permissions. The default names are <code>shell</code> and <code>apply_patch</code>, respectively. The SDK does not prompt again or re-evaluate the destination tool's <code>needs_approval</code> policy or <code>on_approval</code> callback when that sticky approval applies. <code>always_reject=True</code> decisions are shared in the same way.</p>
+<p>When executors or editors have different permissions, use per-call decisions: call <code>state.approve(interruption)</code> or <code>state.reject(interruption)</code>, leaving <code>always_approve</code> and <code>always_reject</code> at their default <code>False</code> values. To require a human decision for every new shell or file-edit call, also set <code>needs_approval=True</code> and omit <code>on_approval</code>. A per-call decision does not clear an existing sticky decision.</p>
+<p>When starting a new run with different execution permissions, use a fresh <code>RunContextWrapper</code> rather than reusing a wrapper that holds approvals. Resuming an existing <code>RunState</code> preserves its approvals, even if you pass a new context object or wrapper; a context override does not reset approval state.</p>
+</div>
+<p>For approval requests from <a href="https://openai.github.io/openai-agents-python/ref/tool/#agents.tool.HostedMCPTool" title="HostedMCPTool
+
+
+  
+      dataclass
+  "><code>HostedMCPTool</code></a>, the Agents SDK identifies a sticky tool decision by the combination of <code>server_label</code> and tool name. An always-approve decision for <code>lookup_account</code> on one hosted MCP server does not approve a tool with the same name on another server. The Agents SDK persists an always-approve or always-reject decision only when the hosted MCP approval request includes both non-empty identity fields.</p>
+<p>You do not need to resolve every pending approval in the same pass. <code>interruptions</code> can contain a mix of regular function tools, hosted MCP approvals, and nested <code>Agent.as_tool()</code> approvals. If you rerun after approving or rejecting only some items, those resolved calls can continue while unresolved ones remain in <code>interruptions</code> and pause the run again.</p>
+<h2 id="custom-rejection-messages">Custom rejection messages</h2>
+<p>By default, a rejected tool call returns the SDK's standard rejection text back into the run. You can customize that message in two layers:</p>
+<ul>
+<li>Run-wide fallback: set <a href="https://openai.github.io/openai-agents-python/ref/run/#agents.run.RunConfig.tool_error_formatter" title="tool_error_formatter
+
+
+  
+      class-attribute
+      instance-attribute
+  "><code>RunConfig.tool_error_formatter</code></a> to control the default model-visible message for approval rejections across the whole run.</li>
+<li>Per-call override: pass <code>rejection_message=...</code> to <code>state.reject(...)</code> when you want one specific rejected tool call to surface a different message.</li>
+</ul>
+<p>If both are provided, the per-call <code>rejection_message</code> takes precedence over the run-wide formatter.</p>
+<div><pre><span></span><code><span id="__span-1-1"><a href="#__codelineno-1-1" id="__codelineno-1-1"></a><span>from</span><span> </span><span>agents</span><span> </span><span>import</span> <span>RunConfig</span><span>,</span> <span>ToolErrorFormatterArgs</span>
+</span><span id="__span-1-2"><a href="#__codelineno-1-2" id="__codelineno-1-2"></a>
+</span><span id="__span-1-3"><a href="#__codelineno-1-3" id="__codelineno-1-3"></a>
+</span><span id="__span-1-4"><a href="#__codelineno-1-4" id="__codelineno-1-4"></a><span>def</span><span> </span><span>format_rejection</span><span>(</span><span>args</span><span>:</span> <span>ToolErrorFormatterArgs</span><span>[</span><span>None</span><span>])</span> <span>-&gt;</span> <span>str</span> <span>|</span> <span>None</span><span>:</span>
+</span><span id="__span-1-5"><a href="#__codelineno-1-5" id="__codelineno-1-5"></a>    <span>if</span> <span>args</span><span>.</span><span>kind</span> <span>!=</span> <span>"approval_rejected"</span><span>:</span>
+</span><span id="__span-1-6"><a href="#__codelineno-1-6" id="__codelineno-1-6"></a>        <span>return</span> <span>None</span>
+</span><span id="__span-1-7"><a href="#__codelineno-1-7" id="__codelineno-1-7"></a>    <span>return</span> <span>"Publish action was canceled because approval was rejected."</span>
+</span><span id="__span-1-8"><a href="#__codelineno-1-8" id="__codelineno-1-8"></a>
+</span><span id="__span-1-9"><a href="#__codelineno-1-9" id="__codelineno-1-9"></a>
+</span><span id="__span-1-10"><a href="#__codelineno-1-10" id="__codelineno-1-10"></a><span>run_config</span> <span>=</span> <span>RunConfig</span><span>(</span><span>tool_error_formatter</span><span>=</span><span>format_rejection</span><span>)</span>
+</span><span id="__span-1-11"><a href="#__codelineno-1-11" id="__codelineno-1-11"></a>
+</span><span id="__span-1-12"><a href="#__codelineno-1-12" id="__codelineno-1-12"></a><span># Later, while resolving a specific interruption:</span>
+</span><span id="__span-1-13"><a href="#__codelineno-1-13" id="__codelineno-1-13"></a><span>state</span><span>.</span><span>reject</span><span>(</span>
+</span><span id="__span-1-14"><a href="#__codelineno-1-14" id="__codelineno-1-14"></a>    <span>interruption</span><span>,</span>
+</span><span id="__span-1-15"><a href="#__codelineno-1-15" id="__codelineno-1-15"></a>    <span>rejection_message</span><span>=</span><span>"Publish action was canceled because the reviewer denied approval."</span><span>,</span>
+</span><span id="__span-1-16"><a href="#__codelineno-1-16" id="__codelineno-1-16"></a><span>)</span>
+</span></code></pre></div>
+<p>See <a href="https://github.com/openai/openai-agents-python/tree/main/examples/agent_patterns/human_in_the_loop_custom_rejection.py"><code>examples/agent_patterns/human_in_the_loop_custom_rejection.py</code></a> for a complete example that shows both layers together.</p>
+<h2 id="automatic-approval-decisions">Automatic approval decisions</h2>
+<p>Manual <code>interruptions</code> are the most general pattern, but they are not the only one:</p>
+<ul>
+<li>Local <a href="https://openai.github.io/openai-agents-python/ref/tool/#agents.tool.ShellTool" title="ShellTool
+
+
+  
+      dataclass
+  "><code>ShellTool</code></a> and <a href="https://openai.github.io/openai-agents-python/ref/tool/#agents.tool.ApplyPatchTool" title="ApplyPatchTool
+
+
+  
+      dataclass
+  "><code>ApplyPatchTool</code></a> can use <code>on_approval</code> to approve or reject immediately in code.</li>
+<li><a href="https://openai.github.io/openai-agents-python/ref/tool/#agents.tool.HostedMCPTool" title="HostedMCPTool
+
+
+  
+      dataclass
+  "><code>HostedMCPTool</code></a> can use <code>tool_config={"require_approval": "always"}</code> together with <code>on_approval_request</code> for the same kind of programmatic decision.</li>
+<li>Plain <a href="https://openai.github.io/openai-agents-python/ref/tool/#agents.tool.function_tool" title="function_tool"><code>function_tool</code></a> tools and <a href="https://openai.github.io/openai-agents-python/ref/agent/#agents.agent.Agent.as_tool" title="as_tool"><code>Agent.as_tool()</code></a> use the manual interruption flow on this page.</li>
+</ul>
+<p>When these callbacks return a decision, the run continues without pausing for a human response. For Realtime and voice session APIs, see the approval flow in the <a href="https://openai.github.io/openai-agents-python/realtime/guide/">Realtime guide</a>.</p>
+<h2 id="streaming-and-sessions">Streaming and sessions</h2>
+<p>The same interruption flow works in streaming runs. After a streamed run pauses, keep consuming <a href="https://openai.github.io/openai-agents-python/ref/result/#agents.result.RunResultStreaming.stream_events" title="stream_events
+
+
+  
+      async
+  "><code>RunResultStreaming.stream_events()</code></a> until the iterator finishes, inspect <a href="https://openai.github.io/openai-agents-python/ref/result/#agents.result.RunResultStreaming.interruptions" title="interruptions
+
+
+  
+      class-attribute
+      instance-attribute
+  "><code>RunResultStreaming.interruptions</code></a>, resolve them, and resume with <a href="https://openai.github.io/openai-agents-python/ref/run/#agents.run.Runner.run_streamed" title="run_streamed
+
+
+  
+      classmethod
+  "><code>Runner.run_streamed(...)</code></a> if you want the resumed output to keep streaming. See <a href="https://openai.github.io/openai-agents-python/streaming/">Streaming</a> for the streamed version of this pattern.</p>
+<p>If you are also using a session, keep passing the same session instance when you resume from <code>RunState</code>, or pass another session object configured for the same session ID and backing store. The resumed turn is then appended to the same stored conversation history. See <a href="https://openai.github.io/openai-agents-python/sessions/">Sessions</a> for the session lifecycle details.</p>
+<h2 id="example-pause-approve-resume">Example: pause, approve, resume</h2>
+<p>The snippet below mirrors the JavaScript HITL guide: it pauses when a tool needs approval, persists state to disk, reloads it, and resumes after collecting a decision.</p>
+<div><pre><span></span><code><span id="__span-2-1"><a href="#__codelineno-2-1" id="__codelineno-2-1"></a><span>import</span><span> </span><span>asyncio</span>
+</span><span id="__span-2-2"><a href="#__codelineno-2-2" id="__codelineno-2-2"></a><span>import</span><span> </span><span>json</span>
+</span><span id="__span-2-3"><a href="#__codelineno-2-3" id="__codelineno-2-3"></a><span>from</span><span> </span><span>pathlib</span><span> </span><span>import</span> <span>Path</span>
+</span><span id="__span-2-4"><a href="#__codelineno-2-4" id="__codelineno-2-4"></a>
+</span><span id="__span-2-5"><a href="#__codelineno-2-5" id="__codelineno-2-5"></a><span>from</span><span> </span><span>agents</span><span> </span><span>import</span> <span>Agent</span><span>,</span> <span>Runner</span><span>,</span> <span>RunState</span>
+</span><span id="__span-2-6"><a href="#__codelineno-2-6" id="__codelineno-2-6"></a><span>from</span><span> </span><span>agents.decorators</span><span> </span><span>import</span> <span>tool</span>
+</span><span id="__span-2-7"><a href="#__codelineno-2-7" id="__codelineno-2-7"></a>
+</span><span id="__span-2-8"><a href="#__codelineno-2-8" id="__codelineno-2-8"></a>
+</span><span id="__span-2-9"><a href="#__codelineno-2-9" id="__codelineno-2-9"></a><span>async</span> <span>def</span><span> </span><span>needs_oakland_approval</span><span>(</span><span>_ctx</span><span>,</span> <span>params</span><span>,</span> <span>_call_id</span><span>)</span> <span>-&gt;</span> <span>bool</span><span>:</span>
+</span><span id="__span-2-10"><a href="#__codelineno-2-10" id="__codelineno-2-10"></a>    <span>return</span> <span>"Oakland"</span> <span>in</span> <span>params</span><span>.</span><span>get</span><span>(</span><span>"city"</span><span>,</span> <span>""</span><span>)</span>
+</span><span id="__span-2-11"><a href="#__codelineno-2-11" id="__codelineno-2-11"></a>
+</span><span id="__span-2-12"><a href="#__codelineno-2-12" id="__codelineno-2-12"></a>
+</span><span id="__span-2-13"><a href="#__codelineno-2-13" id="__codelineno-2-13"></a><span>@tool</span><span>(</span><span>needs_approval</span><span>=</span><span>needs_oakland_approval</span><span>)</span>
+</span><span id="__span-2-14"><a href="#__codelineno-2-14" id="__codelineno-2-14"></a><span>async</span> <span>def</span><span> </span><span>get_temperature</span><span>(</span><span>city</span><span>:</span> <span>str</span><span>)</span> <span>-&gt;</span> <span>str</span><span>:</span>
+</span><span id="__span-2-15"><a href="#__codelineno-2-15" id="__codelineno-2-15"></a>    <span>return</span> <span>f</span><span>"The temperature in </span><span>{</span><span>city</span><span>}</span><span> is 20° Celsius"</span>
+</span><span id="__span-2-16"><a href="#__codelineno-2-16" id="__codelineno-2-16"></a>
+</span><span id="__span-2-17"><a href="#__codelineno-2-17" id="__codelineno-2-17"></a>
+</span><span id="__span-2-18"><a href="#__codelineno-2-18" id="__codelineno-2-18"></a><span>agent</span> <span>=</span> <span>Agent</span><span>(</span>
+</span><span id="__span-2-19"><a href="#__codelineno-2-19" id="__codelineno-2-19"></a>    <span>name</span><span>=</span><span>"Weather assistant"</span><span>,</span>
+</span><span id="__span-2-20"><a href="#__codelineno-2-20" id="__codelineno-2-20"></a>    <span>instructions</span><span>=</span><span>"Answer weather questions with the provided tools."</span><span>,</span>
+</span><span id="__span-2-21"><a href="#__codelineno-2-21" id="__codelineno-2-21"></a>    <span>tools</span><span>=</span><span>[</span><span>get_temperature</span><span>],</span>
+</span><span id="__span-2-22"><a href="#__codelineno-2-22" id="__codelineno-2-22"></a><span>)</span>
+</span><span id="__span-2-23"><a href="#__codelineno-2-23" id="__codelineno-2-23"></a>
+</span><span id="__span-2-24"><a href="#__codelineno-2-24" id="__codelineno-2-24"></a><span>STATE_PATH</span> <span>=</span> <span>Path</span><span>(</span><span>".cache/hitl_state.json"</span><span>)</span>
+</span><span id="__span-2-25"><a href="#__codelineno-2-25" id="__codelineno-2-25"></a>
+</span><span id="__span-2-26"><a href="#__codelineno-2-26" id="__codelineno-2-26"></a>
+</span><span id="__span-2-27"><a href="#__codelineno-2-27" id="__codelineno-2-27"></a><span>def</span><span> </span><span>prompt_approval</span><span>(</span><span>tool_name</span><span>:</span> <span>str</span><span>,</span> <span>arguments</span><span>:</span> <span>str</span> <span>|</span> <span>None</span><span>)</span> <span>-&gt;</span> <span>bool</span><span>:</span>
+</span><span id="__span-2-28"><a href="#__codelineno-2-28" id="__codelineno-2-28"></a>    <span>answer</span> <span>=</span> <span>input</span><span>(</span><span>f</span><span>"Approve </span><span>{</span><span>tool_name</span><span>}</span><span> with </span><span>{</span><span>arguments</span><span>}</span><span>? [y/N]: "</span><span>)</span><span>.</span><span>strip</span><span>()</span><span>.</span><span>lower</span><span>()</span>
+</span><span id="__span-2-29"><a href="#__codelineno-2-29" id="__codelineno-2-29"></a>    <span>return</span> <span>answer</span> <span>in</span> <span>{</span><span>"y"</span><span>,</span> <span>"yes"</span><span>}</span>
+</span><span id="__span-2-30"><a href="#__codelineno-2-30" id="__codelineno-2-30"></a>
+</span><span id="__span-2-31"><a href="#__codelineno-2-31" id="__codelineno-2-31"></a>
+</span><span id="__span-2-32"><a href="#__codelineno-2-32" id="__codelineno-2-32"></a><span>async</span> <span>def</span><span> </span><span>main</span><span>()</span> <span>-&gt;</span> <span>None</span><span>:</span>
+</span><span id="__span-2-33"><a href="#__codelineno-2-33" id="__codelineno-2-33"></a>    <span>result</span> <span>=</span> <span>await</span> <span>Runner</span><span>.</span><span>run</span><span>(</span><span>agent</span><span>,</span> <span>"What is the temperature in Oakland?"</span><span>)</span>
+</span><span id="__span-2-34"><a href="#__codelineno-2-34" id="__codelineno-2-34"></a>
+</span><span id="__span-2-35"><a href="#__codelineno-2-35" id="__codelineno-2-35"></a>    <span>while</span> <span>result</span><span>.</span><span>interruptions</span><span>:</span>
+</span><span id="__span-2-36"><a href="#__codelineno-2-36" id="__codelineno-2-36"></a>        <span># Persist the paused state.</span>
+</span><span id="__span-2-37"><a href="#__codelineno-2-37" id="__codelineno-2-37"></a>        <span>state</span> <span>=</span> <span>result</span><span>.</span><span>to_state</span><span>()</span>
+</span><span id="__span-2-38"><a href="#__codelineno-2-38" id="__codelineno-2-38"></a>        <span>STATE_PATH</span><span>.</span><span>parent</span><span>.</span><span>mkdir</span><span>(</span><span>parents</span><span>=</span><span>True</span><span>,</span> <span>exist_ok</span><span>=</span><span>True</span><span>)</span>
+</span><span id="__span-2-39"><a href="#__codelineno-2-39" id="__codelineno-2-39"></a>        <span>STATE_PATH</span><span>.</span><span>write_text</span><span>(</span><span>state</span><span>.</span><span>to_string</span><span>())</span>
+</span><span id="__span-2-40"><a href="#__codelineno-2-40" id="__codelineno-2-40"></a>
+</span><span id="__span-2-41"><a href="#__codelineno-2-41" id="__codelineno-2-41"></a>        <span># Load the state later (could be a different process).</span>
+</span><span id="__span-2-42"><a href="#__codelineno-2-42" id="__codelineno-2-42"></a>        <span>stored</span> <span>=</span> <span>json</span><span>.</span><span>loads</span><span>(</span><span>STATE_PATH</span><span>.</span><span>read_text</span><span>())</span>
+</span><span id="__span-2-43"><a href="#__codelineno-2-43" id="__codelineno-2-43"></a>        <span>state</span> <span>=</span> <span>await</span> <span>RunState</span><span>.</span><span>from_json</span><span>(</span><span>agent</span><span>,</span> <span>stored</span><span>)</span>
+</span><span id="__span-2-44"><a href="#__codelineno-2-44" id="__codelineno-2-44"></a>
+</span><span id="__span-2-45"><a href="#__codelineno-2-45" id="__codelineno-2-45"></a>        <span>for</span> <span>interruption</span> <span>in</span> <span>result</span><span>.</span><span>interruptions</span><span>:</span>
+</span><span id="__span-2-46"><a href="#__codelineno-2-46" id="__codelineno-2-46"></a>            <span>approved</span> <span>=</span> <span>await</span> <span>asyncio</span><span>.</span><span>get_running_loop</span><span>()</span><span>.</span><span>run_in_executor</span><span>(</span>
+</span><span id="__span-2-47"><a href="#__codelineno-2-47" id="__codelineno-2-47"></a>                <span>None</span><span>,</span> <span>prompt_approval</span><span>,</span> <span>interruption</span><span>.</span><span>name</span> <span>or</span> <span>"unknown_tool"</span><span>,</span> <span>interruption</span><span>.</span><span>arguments</span>
+</span><span id="__span-2-48"><a href="#__codelineno-2-48" id="__codelineno-2-48"></a>            <span>)</span>
+</span><span id="__span-2-49"><a href="#__codelineno-2-49" id="__codelineno-2-49"></a>            <span>if</span> <span>approved</span><span>:</span>
+</span><span id="__span-2-50"><a href="#__codelineno-2-50" id="__codelineno-2-50"></a>                <span>state</span><span>.</span><span>approve</span><span>(</span><span>interruption</span><span>,</span> <span>always_approve</span><span>=</span><span>False</span><span>)</span>
+</span><span id="__span-2-51"><a href="#__codelineno-2-51" id="__codelineno-2-51"></a>            <span>else</span><span>:</span>
+</span><span id="__span-2-52"><a href="#__codelineno-2-52" id="__codelineno-2-52"></a>                <span>state</span><span>.</span><span>reject</span><span>(</span><span>interruption</span><span>)</span>
+</span><span id="__span-2-53"><a href="#__codelineno-2-53" id="__codelineno-2-53"></a>
+</span><span id="__span-2-54"><a href="#__codelineno-2-54" id="__codelineno-2-54"></a>        <span>result</span> <span>=</span> <span>await</span> <span>Runner</span><span>.</span><span>run</span><span>(</span><span>agent</span><span>,</span> <span>state</span><span>)</span>
+</span><span id="__span-2-55"><a href="#__codelineno-2-55" id="__codelineno-2-55"></a>
+</span><span id="__span-2-56"><a href="#__codelineno-2-56" id="__codelineno-2-56"></a>    <span>print</span><span>(</span><span>result</span><span>.</span><span>final_output</span><span>)</span>
+</span><span id="__span-2-57"><a href="#__codelineno-2-57" id="__codelineno-2-57"></a>
+</span><span id="__span-2-58"><a href="#__codelineno-2-58" id="__codelineno-2-58"></a>
+</span><span id="__span-2-59"><a href="#__codelineno-2-59" id="__codelineno-2-59"></a><span>if</span> <span>__name__</span> <span>==</span> <span>"__main__"</span><span>:</span>
+</span><span id="__span-2-60"><a href="#__codelineno-2-60" id="__codelineno-2-60"></a>    <span>asyncio</span><span>.</span><span>run</span><span>(</span><span>main</span><span>())</span>
+</span></code></pre></div>
+<p>In this example, <code>prompt_approval</code> is synchronous because it uses <code>input()</code> and is executed with <code>run_in_executor(...)</code>. If your approval source is already asynchronous (for example, an HTTP request or async database query), you can use an <code>async def</code> function and <code>await</code> it directly instead.</p>
+<p>To use streaming in a run that may pause for approvals, call <code>Runner.run_streamed</code>, consume <code>result.stream_events()</code> until it completes, and then follow the same <code>result.to_state()</code> and resume steps shown above.</p>
+<h2 id="repository-patterns-and-examples">Repository patterns and examples</h2>
+<ul>
+<li><strong>Streaming approvals</strong>: <code>examples/agent_patterns/human_in_the_loop_stream.py</code> shows how to drain <code>stream_events()</code> and then approve pending tool calls before resuming with <code>Runner.run_streamed(agent, state)</code>.</li>
+<li><strong>Custom rejection text</strong>: <code>examples/agent_patterns/human_in_the_loop_custom_rejection.py</code> shows how to combine run-level <code>tool_error_formatter</code> with per-call <code>rejection_message</code> overrides when approvals are rejected.</li>
+<li><strong>Agent as tool approvals</strong>: <code>Agent.as_tool(..., needs_approval=...)</code> applies the same interruption flow when delegated agent tasks need review. Nested interruptions still surface on the outer run, so resume the original top-level agent rather than the nested one.</li>
+<li><strong>Local shell and apply_patch tools</strong>: <code>ShellTool</code> and <code>ApplyPatchTool</code> also support <code>needs_approval</code>. Use <code>state.approve(interruption)</code> or <code>state.reject(interruption)</code> for per-call decisions. The <code>always_approve=True</code> and <code>always_reject=True</code> options persist decisions in the <code>RunContextWrapper</code> and <code>RunState</code>; review the <a href="#how-the-approval-flow-works">approval scope warning</a> before using these options. To resolve approval inside a callback, provide <code>on_approval</code>; <code>examples/tools/shell.py</code> demonstrates an interactive callback that prompts the operator by default. To automatically reject shell calls that have no existing approval decision, set <code>needs_approval=True</code> and <code>on_approval=lambda _context, _item: {"approve": False, "reason": "Disabled by policy"}</code> on <code>ShellTool</code>. To let the application review a paused run instead, handle interruptions (see <code>examples/tools/shell_human_in_the_loop.py</code>). Hosted shell environments do not support <code>needs_approval</code> or <code>on_approval</code>; see the <a href="https://openai.github.io/openai-agents-python/tools/">tools guide</a>.</li>
+<li><strong>Local MCP servers</strong>: Use <code>require_approval</code> on <code>MCPServerStdio</code> / <code>MCPServerSse</code> / <code>MCPServerStreamableHttp</code> to gate MCP tool calls (see <code>examples/mcp/get_all_mcp_tools_example/main.py</code> and <code>examples/mcp/tool_filter_example/main.py</code>).</li>
+<li><strong>Hosted MCP servers</strong>: Set <code>tool_config={"require_approval": "always"}</code> on <code>HostedMCPTool</code> to force HITL, optionally providing <code>on_approval_request</code> to auto-approve or reject (see <code>examples/hosted_mcp/human_in_the_loop.py</code> and <code>examples/hosted_mcp/on_approval.py</code>). Use <code>"never"</code> for trusted servers (<code>examples/hosted_mcp/simple.py</code>).</li>
+<li><strong>Sessions and memory</strong>: Pass a session to <code>Runner.run</code> to preserve conversation history across turns, and use <code>RunState</code> to preserve approval decisions when resuming a paused run. SQLite and OpenAI Conversations session variants are in <code>examples/memory/memory_session_hitl_example.py</code> and <code>examples/memory/openai_session_hitl_example.py</code>.</li>
+<li><strong>Realtime agents</strong>: The realtime demo exposes WebSocket messages that approve or reject tool calls via <code>approve_tool_call</code> / <code>reject_tool_call</code> on the <code>RealtimeSession</code> (see <code>examples/realtime/app/server.py</code> for the server-side handlers and <a href="https://openai.github.io/openai-agents-python/realtime/guide/#tool-approvals">Realtime guide</a> for the API surface).</li>
+</ul>
+<h2 id="long-running-approvals">Long-running approvals</h2>
+<p><code>RunState</code> is designed to be durable. Use <code>state.to_json()</code> or <code>state.to_string()</code> to store pending work in a database or queue and recreate it later with <code>RunState.from_json(...)</code> or <code>RunState.from_string(...)</code>.</p>
+<h3 id="keep-approval-state-on-the-server">Keep approval state on the server</h3>
+<p>Serialized <code>RunState</code> contains execution state, including approval decisions, pending tool calls, and tool arguments. The SDK restores this state; <code>RunState.from_json()</code> and <code>RunState.from_string()</code> do not authenticate the snapshot or the person submitting it. Only deserialize snapshots from trusted storage, or snapshots whose complete integrity and ownership the application has verified. A schema check or a tool-call fingerprint does not authenticate a snapshot.</p>
+<p>For browser or mobile approval interfaces, keep the complete snapshot in application-controlled server storage. Send the reviewer only the tool details that the reviewer is authorized to see and opaque identifiers for the pending decisions. Treat tool names and arguments as untrusted display content and escape them when rendering HTML.</p>
+<p>When a decision arrives, the server must:</p>
+<ol>
+<li>Authenticate the reviewer using the application's session or authentication middleware. Do not take the reviewer's identity from the approval request body.</li>
+<li>Authorize that reviewer to act on the stored run and the selected pending calls. Possession of a run ID or decision ID is not authorization.</li>
+<li>Validate the submitted decision identifiers and boolean decisions against the pending requests stored on the server. Load the server-owned snapshot and obtain the pending items with <code>state.get_interruptions()</code>; do not accept replacement tool calls, arguments, approval records, or serialized state from the client.</li>
+<li>Apply <code>state.approve(...)</code> or <code>state.reject(...)</code> to those server-owned items, then resume the run. Coordinate consumption of each pending request with storage so concurrent or replayed submissions cannot resume the same snapshot twice. In shared storage, use an atomic owner-checked transition before starting resumed execution.</li>
+</ol>
+<p>The <a href="https://github.com/openai/openai-agents-python/blob/main/examples/agent_patterns/human_in_the_loop_server.py">server-side approval example</a> demonstrates this pattern with a CLI client simulation and a store confined to one event loop in one process. It requires one decision for every pending call in a batch. The example consumes a request before deserialization and resumed execution, so failures and cancellations also consume the request. A production application must provide authentication, request protections, storage retention, and recovery that reconciles tool side effects before retrying; this example is not a deployable HTTP service.</p>
+<p>Replacing <code>context</code> with <code>context_override</code>, setting <code>strict_context=True</code>, or removing only the serialized approval records does not make an untrusted snapshot safe. Other fields still control resumed execution. If an application transports the complete snapshot through a client, the application must verify its integrity, bind it to the authorized user and run, and prevent replay before deserialization. Such verification does not encrypt the snapshot or hide its contents from the client.</p>
+<h3 id="recovering-after-a-crash">Recovering after a crash</h3>
+<p>Approval permits a tool call to execute; it does not guarantee exactly-once execution. If a tool performs an external action and the process stops before the application stores the updated run state, resuming from the older approved snapshot can execute the tool again. For example, a payment can complete even though the saved snapshot has no record of the payment result.</p>
+<p>For tools with consequential side effects, the application should assign a stable idempotency key to each logical action and pass that key to a destination that atomically prevents duplicate effects. Reuse the same key and action parameters across retries, and respect the destination's key retention period and retry rules. An approval decision or a local completion flag alone cannot make the external action and the saved run state one atomic operation.</p>
+<p>If destination-enforced idempotency is unavailable or no longer valid, reconcile the outcome with the destination before retrying. A missing result in an ordinary lookup is not proof that retrying is safe: reads can lag, and an earlier request can still complete. Retry only after authoritative reconciliation establishes that no earlier attempt performed the action or can still perform it. If the outcome remains uncertain, the application should record it as unknown and avoid automatic replay.</p>
+<h3 id="serialization-options">Serialization options</h3>
+<p>Useful serialization options:</p>
+<ul>
+<li><code>context_serializer</code>: Customize how non-mapping context objects are serialized.</li>
+<li><code>context_deserializer</code>: Rebuild non-mapping context objects when loading state with <code>RunState.from_json(...)</code> or <code>RunState.from_string(...)</code>.</li>
+<li><code>strict_context=True</code>: Fail serialization unless the context is already a mapping or you provide <code>context_serializer</code>; fail deserialization unless the context is already a mapping or you provide <code>context_deserializer</code>.</li>
+<li><code>context_override</code>: Replace the serialized context when loading state. This is useful when you do not want to restore the original context object, but it does not remove that context from an already serialized payload.</li>
+<li><code>include_tracing_api_key=True</code>: Include the tracing API key in the serialized trace payload when you need resumed work to keep exporting traces with the same credentials.</li>
+</ul>
+<p>Serialized run state includes your app context plus SDK-managed runtime metadata such as approvals, usage, serialized <code>tool_input</code>, nested agent-as-tool resumptions, trace metadata, and server-managed conversation settings. If you plan to store or transmit serialized state, treat <code>RunContextWrapper.context</code> as persisted data and avoid placing secrets there unless you intentionally want them to travel with the state.</p>
+<h2 id="versioning-pending-tasks">Versioning pending tasks</h2>
+<p>If approvals may sit for a while, store a version marker for your agent definitions or SDK alongside the serialized state. You can then route deserialization to the matching code path to avoid incompatibilities when models, prompts, or tool definitions change.</p>
+<p>During a rolling upgrade, update the workers that read checkpoints before enabling new writers, or route checkpoints to compatible workers. For example, SDK <code>0.26.2</code> can read schema <code>1.22</code> from <code>0.26.1</code>, but every save with <code>0.26.2</code> writes schema <code>1.26</code>, even when you load and save an older checkpoint without changing any approvals. If you roll back to <code>0.26.1</code>, those workers cannot resume the newly saved checkpoints.</p>
+</article>
+</div>
+</div>
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

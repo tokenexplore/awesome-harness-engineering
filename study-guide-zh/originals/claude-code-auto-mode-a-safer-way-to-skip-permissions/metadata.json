@@ -1,0 +1,24 @@
+{
+  "id": "claude-code-auto-mode-a-safer-way-to-skip-permissions",
+  "source_id": "298",
+  "title": "How we built Claude Code auto mode",
+  "indexed_title": "Claude Code Auto Mode: A Safer Way to Skip Permissions",
+  "source_url": "https://www.anthropic.com/engineering/claude-code-auto-mode",
+  "read_url": "https://www.anthropic.com/research/claude-code-auto-mode",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-03-25",
+  "note": "05-permissions-and-oversight/claude-code-auto-mode-a-safer-way-to-skip-permissions.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://assets.claude.com/d6b34bdb92808fd5739e4d14340a1752d5607dda.png?w=2560&q=70&fm=webp&fit=max",
+      "alt": "权限模式和代理自主性",
+      "file": "578b35df6b6b495afc.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 22436
+}

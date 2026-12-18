@@ -1,0 +1,18 @@
+{
+  "id": "a-failed-network-check-is-a-finding-not-a-tool-crash",
+  "source_id": "210",
+  "title": "A failed network check is a finding, not a tool crash: a tested Kilobat CLI adapter pattern",
+  "indexed_title": "A failed network check is a finding, not a tool crash",
+  "source_url": "https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6#file-readme-md",
+  "read_url": "https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6#file-readme-md",
+  "module": "04-tools-skills-protocols",
+  "archive_date": "2026-12-18",
+  "author": "262588213843476",
+  "published": null,
+  "note": "04-tools-skills-protocols/a-failed-network-check-is-a-finding-not-a-tool-crash.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [],
+  "status": "archived",
+  "chars": 10418
+}

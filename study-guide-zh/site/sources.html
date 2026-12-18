@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>来源与访问状态 · Harness Engineering</title>
+  <link rel="stylesheet" href="assets/library.css">
+  
+  <script defer src="assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">本地原文归档</p><h1>来源与访问状态</h1><p class="intro">覆盖 628 个主条目和 23 个关联来源。175 篇详读对应本地原文；论文和仓库按来源摘要与项目简介索引。</p></header><article class="prose"><p><a href="index.html">返回学习索引</a></p>
+<h2>原文 HTML 资料库进度</h2>
+<p>当前生成器扫描到 175 篇带明确 <code>- 原文 [标题](URL)</code> 的文章整理稿。原文归档目录和站点生成流程已经建立，但当前没有任何逐篇原文 HTML 归档；因此生成站点将这 175 篇全部标记为待取得/核验，不会把中文整理稿伪装成原文阅读页。逐篇取得正文后，按 <a href="../originals/README.md">归档说明</a> 写入来源元信息并重新生成。下方历史来源核验记录不代表已完成 HTML 归档。</p>
+<p>核验时间 2026-12-18。每个下列失败条目均记录了三次请求结果。</p>
+<h2>三次未取到内容</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>原条目</th>
+<th>请求记录</th>
+<th>所在模块</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://eivindkjosbakken.substack.com/p/how-to-effectively-verify-claude">How I Verify Claude Code Output Without Reading Every Line</a></td>
+<td>TLS 连接中断 × 3</td>
+<td><a href="06-verification-and-evals/index.html">验收、评估与回归</a></td>
+</tr>
+<tr>
+<td><a href="https://www.biorxiv.org/content/10.64898/2026.02.23.707551v1">The Virtual Biotech: Multi-Agent AI Framework for Drug Discovery</a></td>
+<td>HTTP 403 × 3</td>
+<td><a href="09-reference-implementations/index.html">动手搭建与对照实现</a></td>
+</tr>
+<tr>
+<td><a href="https://tonylixu.medium.com/openclaw-journey-six-core-retry-loop-and-seven-layer-fault-tolerance-7a9ce03147e2">Fault Tolerance Patterns: OpenClaw Journey Six—Core Retry Loop and Seven-Layer Fault-Tolerance</a></td>
+<td>HTTP 403 × 3</td>
+<td><a href="08-orchestration-and-recovery/index.html">编排、并行与耐久执行</a></td>
+</tr>
+<tr>
+<td><a href="https://machinelearningmastery.com/5-production-scaling-challenges-for-agentic-ai-in-2026/">5 Production Scaling Challenges for Agentic AI in 2026</a></td>
+<td>HTTP 403 × 3</td>
+<td><a href="10-production-and-operations/index.html">生产落地、运营与成本</a></td>
+</tr>
+<tr>
+<td><a href="https://doi.org/10.5281/zenodo.21292799">Agent Skills Hub — Zenodo record</a></td>
+<td>HTTP 403 × 3</td>
+<td><a href="05-permissions-and-oversight/index.html">权限、隔离与人工审批</a></td>
+</tr>
+<tr>
+<td><a href="https://www.letta.com/blog/letta-v1-agent">Letta V1 agent loop</a></td>
+<td>HTTP 403 × 3</td>
+<td><a href="03-context-and-memory/index.html">上下文、压缩与持久记忆</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2>迁移、同源和版本说明</h2>
+<ul>
+<li><a href="https://langchain-ai.github.io/langgraph/concepts/low_level/">LangGraph — Low Level Concepts</a> · 原站跳转至官方新版页面，见<a href="02-loop-and-planning/langgraph-low-level-concepts.html">中文笔记</a>。</li>
+<li><a href="https://langchain-ai.github.io/langgraph/concepts/human_in_the_loop/">LangGraph — Human-in-the-Loop Concepts</a> · 原站跳转至官方新版页面，见<a href="05-permissions-and-oversight/langgraph-human-in-the-loop-concepts.html">中文笔记</a>。</li>
+<li><a href="https://senrelay.com/en/hosts.html">Senrelay Agent Host Reference</a> · 原站跳转至官方新版页面，见<a href="03-context-and-memory/senrelay-agent-host-reference.html">中文笔记</a>。</li>
+<li><a href="https://datatracker.ietf.org/doc/draft-klrc-aiagent-auth/">IETF draft-klrc-aiagent-auth: AI Agent Authentication and Authorization</a> · 尝试用 WIMSE 和 OAuth 2.0 为代理身份与授权建立通用实践。该草案已归档并由工作组版本替代。 <a href="https://datatracker.ietf.org/doc/draft-ietf-wimse-aims/">当前维护入口</a></li>
+<li><a href="https://galileo.ai/blog/agent-evaluation-framework-metrics-rubrics-benchmarks">Agent Evaluation Framework 2026: Metrics, Rubrics &amp; Benchmarks</a> · 原链接当前落到 Splunk Agent Observability 产品页，原指标与 rubric 指南在该页面已不可见。</li>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">OTel GenAI Semantic Conventions</a> · OpenTelemetry 将生成式 AI 的事件、指标及模型调用追踪约定迁移到独立仓库。 <a href="https://github.com/open-telemetry/semantic-conventions-genai">当前维护入口</a></li>
+<li><a href="https://martinfowler.com/articles/exploring-gen-ai/harness-engineering.html">Harness Engineering</a> · 跳转到 Birgitta Böckeler 的同一篇文章，见<a href="01-foundations/harness-engineering-for-coding-agent-users.html">中文笔记</a>。</li>
+<li><a href="https://www.ycombinator.com/library/UN-boris-cherny-building-claude-code">Boris Cherny: Building Claude Code (YC Startup School, July 2026)</a> · 原站当前标题为 <em>Boris Cherny: We Cut 80% of Claude Code’s Prompt</em>，笔记依据原站发布的逐字稿。</li>
+<li><a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/transports">MCP Streamable HTTP Transport</a> · 2025-11-25 版传输规范。<a href="04-tools-skills-protocols/mcp-streamable-http-transport.html">中文笔记</a></li>
+<li><a href="https://blog.modelcontextprotocol.io/posts/2026-07-28-release-candidate/">The 2026-07-28 MCP Specification Release Candidate</a> · 候选版发布记录。<a href="04-tools-skills-protocols/the-2026-07-28-mcp-specification-release-candidate.html">中文笔记</a></li>
+<li><a href="https://microsoft.github.io/autogen/0.2/docs/tutorial/human-in-the-loop/">AutoGen — Human-in-the-Loop</a> · AutoGen 0.2 接口。<a href="05-permissions-and-oversight/autogen-human-in-the-loop.html">中文笔记</a></li>
+<li><a href="https://github.blog/changelog/2026-02-13-github-agentic-workflows-are-now-in-technical-preview/">GitHub Agentic Workflows</a> · 技术预览期公告。<a href="09-reference-implementations/github-agentic-workflows.html">中文笔记</a></li>
+<li><a href="https://www.langchain.com/state-of-agent-engineering">State of Agent Engineering 2026</a> · 入口现已更新至 2027 版。<a href="10-production-and-operations/state-of-agent-engineering-2026.html">中文笔记</a></li>
+</ul>
+<h2>核对口径</h2>
+<p>正文由发布页、官方替代页面或原站逐字稿提取。论文采用摘要页，仓库采用项目简介与 README 开头。产品、活动、资料专题和历史版本按原站入口收录。报告与基准里出现的数值保留在原有样本与条件下。</p>
+</article><section class="prose"><h2>保留概述与防护段落的报道</h2><ul><li><a href="../originals/red-teaming-anthropic-s-internal-agent-monitoring-systems-metr/source.html">Red-Teaming Anthropic&#x27;s Internal Agent Monitoring Systems — METR</a> · <a href="05-permissions-and-oversight/red-teaming-anthropic-s-internal-agent-monitoring-systems-metr.html">中文详读</a></li><li><a href="../originals/community-powered-security-with-ai-an-open-source-framework-for-security-research/source.html">Community-Powered Security with AI: An Open Source Framework for Security Research</a> · <a href="05-permissions-and-oversight/community-powered-security-with-ai-an-open-source-framework-for-security-research.html">中文详读</a></li><li><a href="../originals/investigating-unintended-model-actions-in-our-evaluations-and-internal-use/source.html">Investigating unintended model actions in our evaluations and internal use</a> · <a href="06-verification-and-evals/investigating-unintended-model-actions-in-our-evaluations-and-internal-use.html">中文详读</a></li></ul></section>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

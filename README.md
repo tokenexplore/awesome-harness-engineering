@@ -24,7 +24,7 @@
   </p>
 </div>
 
-- [Chinese Learning Guide](study-guide-zh/README.md) — Follow an eleven-module reading path from agent loops to production operations, with source-based notes, practical exercises, and offline HTML review cards.
+- [Chinese Learning Guide](study-guide-zh/site/index.html) — Follow an eleven-module HTML reading path with detailed Chinese articles, local source archives, practical exercises, and offline review cards.
 
 Claude Code skills for many of the problems below are on [agentcraft.dev](https://agentcraft.dev/en/skills/), by category, with a preview of what each does and its install command.
 

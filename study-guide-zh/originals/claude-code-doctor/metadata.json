@@ -1,0 +1,18 @@
+{
+  "id": "claude-code-doctor",
+  "source_id": "479",
+  "title": "Commands - Claude Code Docs",
+  "indexed_title": "Claude Code `/doctor`",
+  "source_url": "https://code.claude.com/docs/en/commands",
+  "read_url": "https://code.claude.com/docs/en/commands",
+  "module": "07-tracing-and-debugging",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "07-tracing-and-debugging/claude-code-doctor.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [],
+  "status": "archived",
+  "chars": 43053
+}

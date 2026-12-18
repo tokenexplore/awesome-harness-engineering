@@ -1,0 +1,18 @@
+{
+  "id": "claude-agent-sdk-handle-approvals-and-user-input",
+  "source_id": "503",
+  "title": "Handle approvals and user input - Claude Code Docs",
+  "indexed_title": "Claude Agent SDK — Handle Approvals and User Input",
+  "source_url": "https://platform.claude.com/docs/en/agent-sdk/user-input",
+  "read_url": "https://code.claude.com/docs/en/agent-sdk/user-input",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "05-permissions-and-oversight/claude-agent-sdk-handle-approvals-and-user-input.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [],
+  "status": "archived",
+  "chars": 30550
+}

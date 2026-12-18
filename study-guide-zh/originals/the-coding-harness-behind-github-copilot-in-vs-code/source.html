@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Coding Harness Behind GitHub Copilot in VS Code · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/02-loop-and-planning/the-coding-harness-behind-github-copilot-in-vs-code.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>The Coding Harness Behind GitHub Copilot in VS Code</h1><dl class="meta"><div><dt>发布</dt><dd>2026-10-28</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/02-loop-and-planning/the-coding-harness-behind-github-copilot-in-vs-code.html" class="btn">返回中文详读</a><a href="https://code.visualstudio.com/blogs/2026/05/15/agent-harnesses-github-copilot-vscode">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<div>
+<div>
+<div>
+<article>
+<h1>The Coding Harness Behind GitHub Copilot in VS Code</h1>
+<div>
+<p>May 15, 2026 by <a href="https://github.com/jukasper">Julia Kasper</a>, <a href="https://github.com/meganrogge">Megan Rogge</a> and <a href="https://github.com/amunger">Aaron Munger</a></p>
+<span>12 min read</span>
+</div>
+<div>
+<span id="blog-tags-label">Tags:</span>
+<ul>
+<li><a href="https://code.visualstudio.com/blogs/archive?tag=agents">Agents</a></li>
+<li><a href="https://code.visualstudio.com/blogs/archive?tag=github+copilot">GitHub Copilot</a></li>
+<li><a href="https://code.visualstudio.com/blogs/archive?tag=models">Models</a></li>
+</ul>
+</div>
+<div>
+<details>
+<summary>On this page</summary>
+</details>
+</div>
+<div>
+<p>With each new model release, the same conversation is reignited. Which model is the smartest? Which one is fastest? Which one should we use? Those are useful questions, but for a product like Visual Studio Code the model is only one part of the agentic coding experience. What developers actually interact with is the coding harness: the layer that assembles context, exposes tools, runs the agent loop, interprets tool calls, and turns a model's output into something useful inside the editor. In this post, we'll look at what that harness does, why it matters, and how we evaluate it as models and developer workflows evolve.</p>
+<p><img alt="Diagram showing that an agent is made up of a model plus a harness. The harness includes the agent loop, tools, context management, and system prompt." loading="lazy" src="https://code.visualstudio.com/assets/blogs/2026/05/15/agent.webp"/></p>
+<h2 id="_what-is-the-coding-harness">What is the coding harness?</h2>
+<p>Language models do not edit files, execute commands, or run tests by themselves. They can only produce text. The coding harness is the system that acts as a bridge between the code editor and the language model. It turns that text into action and feeds the results back so the model can decide what to do next.</p>
+<p>In VS Code, the coding harness has three main responsibilities:</p>
+<ol>
+<li>
+<p><strong>Context assembly</strong>: Before any request reaches the model, the harness builds a prompt. That prompt includes a system message with behavioral instructions, the user's query, workspace structure (languages, frameworks, open editors), conversation history from prior turns, tool results, custom instructions, and memory from earlier sessions. The harness decides what the model sees, and those decisions directly affect quality.</p>
+</li>
+<li>
+<p><strong>Tool exposure</strong>: The harness declares the tools the model is allowed to call: reading files (<code>read_file</code>), editing code (<code>replace_string_in_file</code> or <code>apply_patch</code>), running terminal commands (<code>run_in_terminal</code>), searching the codebase (<code>semantic_search</code>), and many more. Each tool has a JSON schema the model must follow and a description the model uses to decide when to invoke it. The set of available tools can change per request. Some tools are only enabled for certain models, some require user confirmation before execution, users can toggle tools on and off in the tool picker, MCP servers and extensions can contribute entirely new tools that slot into the same loop, and custom agents (<code>.agent.md</code>) can restrict their tool set to a specific subset.</p>
+</li>
+<li>
+<p><strong>Tool execution</strong>: When the model requests a tool to be run (using JSON like <code>{"name": "run_in_terminal", "arguments": {"command": "npm test"}}</code>), the harness is the one that validates the arguments, runs the tool, handles errors, formats the result, and feeds it back in the next iteration. For example, if the model asks to edit a file, the harness writes the diff. If the model asks to run a shell command, the harness is what spawns the process, captures output, and relays it.</p>
+</li>
+</ol>
+<p>None of these tasks can be directly achieved by the language model. However, this input determines the behavior and outcome of the model and what you experience in the code editor.</p>
+<p>The logic that orchestrates these tasks, deciding when to continue or stop iterating and how to keep the conversation coherent across many rounds, is the <strong>agent loop</strong>.</p>
+<h2 id="_the-agent-loop">The agent loop</h2>
+<p>At its core, when you use an agent in VS Code, a tool-calling loop happens: a <strong>"think → act → observe → think again"</strong> cycle. On each iteration, the agent harness builds the prompt (system instructions + context + history + all tool results so far), sends it to the model, and checks the response. If the response includes tool calls, the harness executes those tools, captures their results, and loops back. If there are no tool calls, the loop can finish and the assistant’s text becomes the final response.</p>
+<p><img alt="Simplified diagram of the VS Code agent loop: the user sends a chat message, the tool-calling loop builds a prompt, sends it to the model, executes requested tools, records results, checks loop-control conditions, and either continues or finalizes the chat result." loading="lazy" src="https://code.visualstudio.com/assets/blogs/2026/05/15/agent-loop.webp"/></p>
+<p>A <strong>turn</strong> is the user-visible chat exchange: you send one message, and the agent eventually produces a response. During that turn, the agent loop may perform many <strong>rounds</strong>. A round is one pass through the loop: build the prompt, call the model, receive text and/or tool calls, execute any tools, record the results, and decide whether to continue. The full execution of all those rounds is the loop’s <strong>run</strong>. A single user turn might trigger many rounds as the model searches files, reads code, edits files, runs tests, reads the output, and iterates on failures.</p>
+<p>The tool-calling loop is bounded by loop-control checks. We enforce a tool-call limit, check for cancellation between rounds, and run stop hooks. Stop hooks are extension points that can inspect the agent state and either allow it to finish or push it to keep working. Within the loop, the prompt is rebuilt on every iteration. That means the model always sees the latest state of the workspace: if it edited a file three rounds ago, the current prompt reflects that edit. The harness also manages conversation summarization. When the accumulated history grows too large, it compresses earlier rounds into a summary so the model can keep working without hitting the context window ceiling.</p>
+<blockquote><p><strong>Note:</strong>
+Want to see the harness in action? You can <a href="https://github.com/microsoft/vscode">explore the VS Code source code</a>, use the Tools UI in Chat to review the tools available for a request, and open the <a href="https://code.visualstudio.com/docs/chat/chat-debug-view">Chat Debug View</a> to inspect the prompts, tool calls, and results.</p>
+</blockquote><h2 id="_the-harness-is-the-product">The harness is the product</h2>
+<p>When a new model ships, it needs to fit into an existing harness. The system prompt, the tool definitions, the loop logic, the context assembly, all of it was built and tuned over many months of real-world use. The model gets better at filling in the blanks, but the harness defines what the blanks are.</p>
+<p>This matters even more because GitHub Copilot lets you use models from multiple model providers. And GitHub Copilot in VS Code supports a growing model ecosystem. Developers can switch between models, use auto-selection, bring their own keys, or install extra providers via extensions. This means that VS Code has to deal with a broad and continuously evolving ecosystem, not a single stable API.</p>
+<p>The harness is what enables VS Code to handle this model flexibility without forcing developers to relearn the product every time. You should be able to switch models or try a new provider while keeping the core experience familiar: chat, sessions, tools, terminal output, debugging, and source control.</p>
+<p>But integrating a new model is rarely just adding an extra option to the model picker. Providers differ in how they expose tool calling, structured outputs, reasoning controls, prompt caching, context limits, and error behavior. Some models are better at long planning. Some are better at terse edits. Each model has different strengths, and we work closely with model providers before each release to adapt the system prompt, tool descriptions, and loop behavior accordingly. Providers often grant us early access to new model checkpoints, which are pre-release snapshots of upcoming models, so we can start tuning the harness before the model is generally available.</p>
+<p><img alt="Flow diagram showing VS Code and model providers iterating from an upcoming model release through Copilot API onboarding, harness optimization, evaluation, provider feedback, and launch." loading="lazy" src="https://code.visualstudio.com/assets/blogs/2026/05/15/model_provider_loop.webp"/></p>
+<p>Different models need different harness behavior. Claude models use <code>replace_string_in_file</code> for edits; GPT models use <code>apply_patch</code>. Gemini needs reminders to use tool-calling instead of narrating it, and breaks on orphaned tool calls in history. Some models support extended thinking and need reasoning-effort controls. Some work best with a concise system prompt; others need verbose, structured instructions to stay on track. The harness selects different system prompts per model - Claude Sonnet 4 gets a different prompt than Claude 4.5, which gets a different one than Opus.</p>
+<p>All these per-model differences aren't trivial. They translate into per-model system prompts, per-model tool sets, and per-model conversation management. This means that when a new model ships, we can't just flip a switch but we need to validate its behavior. We validate tool schemas, retune defaults, and re-run full agent sessions before anything ships. Beyond the model functioning correctly, the harder question is how can we verify that a new model actually gives better results.</p>
+<h2 id="_evaluation-keeps-the-harness-honest">Evaluation keeps the harness honest</h2>
+<p>Just like you need to test a new feature before you ship it, models also need to be tested. That's where model evaluation comes in. Before a model ships in VS Code, we evaluate it from multiple angles. We run offline benchmarks, test it internally, and compare it against the models already available in the product. After the model is live, we keep measuring: A/B tests, aggregate usage signals, and weekly reporting help us understand how the model behaves in real developer workflows.</p>
+<p><img alt="Diagram showing an overview of the VS Code evaluation pipeline." loading="lazy" src="../media/b949384d7416d9b27e.webp"/></p>
+<p>There are multiple public model benchmarks, which are useful as a shared reference point. We use these benchmarks to compare against the broader model ecosystem and to catch obvious regressions. But at frontier levels, they are no longer sufficient as a quality indicator. OpenAI <a href="https://openai.com/index/why-we-no-longer-evaluate-swe-bench-verified/">stopped reporting SWE-bench Verified results</a> after finding that frontier models could sometimes reproduce gold patches from memory, making contamination harder to ignore.</p>
+<p>Coverage is another limitation. <a href="https://www.swebench.com/">SWE-bench</a> is valuable, but it is still centered on public bug-fixing tasks. <a href="https://www.tbench.ai/">Terminal-Bench</a> is useful for measuring command-line competence, but many tasks look more like isolated terminal puzzles than the kinds of workflows developers actually bring to an editor. Real-world coding agents need to do more than patch a known bug or solve a shell challenge. They need to scaffold projects, migrate codebases, refactor across files, follow instructions, and handle terminals and browsers.</p>
+<p>We still run these benchmarks, but they are only a starting point. To decide which models are ready to ship in VS Code, we need something closer to the product we are actually building.</p>
+<h2 id="_building-vsc-bench">Building VSC-Bench</h2>
+<p>That's why we built VSC-Bench, our offline evaluation suite for VS Code agent behavior. VSC-Bench focuses on VS Code-specific developer tasks that public benchmarks do not cover well: custom agent modes, extension workflows, MCP and tool use, terminal and browser interaction, multi-turn conversations, and multi-language coding tasks across TypeScript, Python, C++, and others.</p>
+<p>We use VSC-Bench to measure model behavior across solution correctness, agent effort, token efficiency, and latency. The chart below focuses on resolution rate and token usage, but before a model becomes part of the VS Code experience, we evaluate the full set of dimensions. That trade-off matters before a model or reasoning setting becomes a default in the editor.</p>
+<p><img alt="Scatter chart comparing VSC-Bench model resolution rate against median total tokens for different models and reasoning settings." loading="lazy" src="https://code.visualstudio.com/assets/blogs/2026/05/15/vscbench-plot.webp"/>
+<em>This chart summarizes 40 VSC-Bench runs across eight model-effort configurations. Each point represents one model-effort configuration, with higher points resolving more tasks and points farther to the right using more tokens. For these set of VSC-benchmark tasks, xhigh uses more tokens than high but resolves slightly fewer, which may indicate that it is past the useful effort sweet spot where extra thinking no longer converts into better outcomes.</em></p>
+<p>Each VSC-Bench task runs in a reproducible, containerized workspace. The harness launches VS Code, opens the workspace, sends one or more user prompts to the agent, lets the agent respond with text and tool calls, and then evaluates what happened. That gives us a more realistic view of the full agent loop: not just whether the final code looks right, but whether the agent used the editor, terminal, language services, browser, and tools in ways that match the VS Code experience.</p>
+<p>Together with public benchmarks, VSC-Bench gives us a more balanced signal: public evals tell us how a model compares to the field, while product-specific evals tell us whether it is ready for the experience developers expect inside VS Code.</p>
+<h2 id="_how-we-benchmark-agent-changes-before-they-merge">How we benchmark agent changes before they merge</h2>
+<p>Benchmarks aren't just for shipping models. They're also how we vet harness changes before they land. If a PR touches a core tool, a system prompt, or anything else that could move agent behavior, we want benchmark numbers before it merges.</p>
+<p>For <a href="https://github.com/microsoft/vscode/pull/312854">those PRs</a>, the VS Code team uses an automated eval assessment flow. Adding the <em>~requires-eval-assessment</em> label to a PR kicks off the process: the PR is built, shipped as an eval agent, benchmarked, and the results are posted back on the PR:</p>
+<ol>
+<li>
+<p><strong>Build the PR.</strong> A webhook routes the label event into a workflow in <code>vscode-engineering</code>, which kicks off an Azure DevOps build against the PR's merge ref. One automatic retry on failure; the PR gets a "queued 1 of 2" comment so reviewers can follow along.</p>
+</li>
+<li>
+<p><strong>Publish an eval agent.</strong> On a successful build, a publish pipeline ships a versioned agent (<code>0.0.0-dev.&lt;sha&gt;</code>) to the <code>vscode-evals</code> npm feed on the <code>dev</code> tag. The PR comment flips to "queued 2 of 2".</p>
+</li>
+<li>
+<p><strong>File an evald issue.</strong> The publish pipeline fires a <code>repository_dispatch</code> back at <code>vscode-engineering</code>, which opens a model-evaluation issue on <code>github/evald</code> pinned to that exact published agent.</p>
+</li>
+<li>
+<p><strong>Report back.</strong> evald runs the benchmark, monitors it, and produces an analysis comment. An Azure Logic App forwards just the <strong>comment URLs</strong> (not the analysis body — that stays private on evald) back as another <code>repository_dispatch</code>, which posts a link on the original VS Code PR.</p>
+</li>
+</ol>
+<p><img alt="Screenshot of an eval assessment report showing eval evidence with terminal logs, a task comparison table, and the proposed fix." loading="lazy" src="https://code.visualstudio.com/assets/blogs/2026/05/15/eval-assessment.webp"/></p>
+<h2 id="_the-model-is-the-engine-the-harness-is-the-car">The model is the engine. The harness is the car.</h2>
+<p>We started with a question developers ask every few months: which model is best? But for a coding agent, that question is a little like asking: which engine is best? The engine matters, but it's not enough on its own. It's the context the model sees, the tools it can reach, the loop that keeps it going, and the evaluation that makes sure it all works. That's the harness, and it's what we spend most of our engineering time on.</p>
+<p>As models gain new capabilities like longer context, better planning, and native tool use, the harness evolves to take advantage of them. And as developers push agent mode into new workflows, we feed what we learn back into the loop, the tools, and the evaluations. Every VS Code release ships harness improvements alongside model updates.</p>
+<p>If you're curious about how the harness works, you can get hands-on with it today. Explore the <a href="https://github.com/microsoft/vscode">VS Code source code</a>, use the Tools UI in Chat to see which tools are available for a request, and open the <a href="https://code.visualstudio.com/docs/chat/chat-debug-view">Chat Debug View</a> to inspect the prompts, tool calls, and results behind an agent run. Try switching models, add your own tools, and let us know what works — share your feedback in <a href="https://github.com/microsoft/vscode">our GitHub repo</a>.</p>
+<p>Happy coding! 💙</p>
+</div>
+</article>
+<section>
+<h2 id="blog-related-heading">Related posts</h2>
+<div>
+<article>
+<h3><a href="https://code.visualstudio.com/blogs/2026/10/28/vscode-wrapped">VS Code Wrapped: GitHub Universe 2026</a></h3>
+<p>Explore how VS Code evolved between GitHub Universe 2025 and 2026, with new ways to code, collaborate with agents, and manage work across tools and environments.</p>
+<p>
+October 28, 2026
+<span>8 min read</span>
+</p>
+</article>
+<article>
+<h3><a href="https://code.visualstudio.com/blogs/2026/12/01/technical-report-building-unified-inline-code-editing-model">Technical report on the unified GitHub Copilot inline suggestions model</a></h3>
+<p>Explore the full technical report on training, evaluation, and editor design behind GitHub Copilot's new unified inline code editing model.</p>
+<p>
+December 1, 2026
+<span>3 min read</span>
+</p>
+</article>
+<article>
+<h3><a href="https://code.visualstudio.com/blogs/2026/11/18/copilot-harness">The Copilot harness: Building on a shared foundation</a></h3>
+<p>Learn why VS Code is moving from the Local harness to the Copilot harness, guided by data and user feedback.</p>
+<p>
+November 18, 2026
+<span>10 min read</span>
+</p>
+</article>
+</div>
+</section>
+</div>
+</div>
+</div>
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

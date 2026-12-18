@@ -1,0 +1,24 @@
+{
+  "id": "the-coding-harness-behind-github-copilot-in-vs-code",
+  "source_id": "135",
+  "title": "The Coding Harness Behind GitHub Copilot in VS Code",
+  "indexed_title": "The Coding Harness Behind GitHub Copilot in VS Code",
+  "source_url": "https://code.visualstudio.com/blogs/2026/05/15/agent-harnesses-github-copilot-vscode",
+  "read_url": "https://code.visualstudio.com/blogs/2026/05/15/agent-harnesses-github-copilot-vscode",
+  "module": "02-loop-and-planning",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-10-28",
+  "note": "02-loop-and-planning/the-coding-harness-behind-github-copilot-in-vs-code.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://code.visualstudio.com/assets/blogs/2026/05/15/evaluations.webp",
+      "alt": "VS Code 的评估管道",
+      "file": "b949384d7416d9b27e.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 14958
+}

@@ -1,0 +1,18 @@
+{
+  "id": "langgraph-human-in-the-loop-concepts",
+  "source_id": "500",
+  "title": "Interrupts - Docs by LangChain",
+  "indexed_title": "LangGraph — Human-in-the-Loop Concepts",
+  "source_url": "https://langchain-ai.github.io/langgraph/concepts/human_in_the_loop/",
+  "read_url": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "05-permissions-and-oversight/langgraph-human-in-the-loop-concepts.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [],
+  "status": "archived",
+  "chars": 38281
+}

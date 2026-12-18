@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Introducing BigQuery Agent Analytics | Google Cloud Blog · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/07-tracing-and-debugging/introducing-bigquery-agent-analytics.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Introducing BigQuery Agent Analytics | Google Cloud Blog</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/07-tracing-and-debugging/introducing-bigquery-agent-analytics.html" class="btn">返回中文详读</a><a href="https://cloud.google.com/blog/products/data-analytics/introducing-bigquery-agent-analytics/">打开发布者页面</a><a href="https://cloud.google.com/blog/products/data-analytics/introducing-bigquery-agent-analytics">当前发布页</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><section><div><div>Data Analytics</div><div><div></div><div><h1><div><span></span>From interaction to insight: Announcing BigQuery Agent Analytics for the Google ADK</div></h1></div></div><div>November 21, 2025</div></div></section><div><div><div><div><div><div><ul><li><a href="https://x.com/intent/tweet?text=From%20interaction%20to%20insight:%20Announcing%20BigQuery%20Agent%20Analytics%20for%20the%20Google%20ADK%20@googlecloud&amp;url=https://cloud.google.com/blog/products/data-analytics/introducing-bigquery-agent-analytics"></a></li><li><a href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https://cloud.google.com/blog/products/data-analytics/introducing-bigquery-agent-analytics&amp;title=From%20interaction%20to%20insight:%20Announcing%20BigQuery%20Agent%20Analytics%20for%20the%20Google%20ADK"></a></li><li><a href="https://www.facebook.com/sharer/sharer.php?caption=From%20interaction%20to%20insight:%20Announcing%20BigQuery%20Agent%20Analytics%20for%20the%20Google%20ADK&amp;u=https://cloud.google.com/blog/products/data-analytics/introducing-bigquery-agent-analytics"></a></li><li></li></ul></div></div></div></div></div><div><section><div><section><div></div><div><h5>Ganesh Kumar Gella</h5><p>Sr. Director of Engineering, Data Agents</p></div><div><h5>Sandeep Karmarkar</h5><p>Group Product Manager</p></div></section></div></section><div><div><div><div><h5>Try Gemini today</h5><p>The front door to AI in the workplace</p><a href="https://business.gemini.google/?utm_source=cloud.google.com/blog&amp;utm_medium=et&amp;utm_campaign=FY26-Q2-GLOBAL-GLO27877-physicalevent-er-next26-mc-105752">Try now </a></div></div><div><section><div><p><span>In a world of agentic AI, building an agent is only half the battle. The other half is understanding how users are interacting with it. What are their most common requests? Where do they get stuck? What paths lead to successful outcomes? Answering these questions is the key to refining your agent and delivering a better user experience. These insights are also super critical for optimizing agent performance. </span></p>
+<p><span>Today, we're making it easier for agent developers in Google’s </span><a href="https://google.github.io/adk-docs/"><span>Agent Development Kit</span></a><span> (ADK) to answer these questions. With a single line of code, ADK developers can stream agent interaction data directly to BigQuery and get insights into their agent activity in a scalable manner. To do so, we are introducing</span><span> </span><a href="https://google.github.io/adk-docs/tools/google-cloud/bigquery-agent-analytics/"><strong>BigQuery Agent Analytics</strong></a><span>, a new plugin for ADK that exports your agent's interaction data directly into BigQuery to capture, analyze, and visualize agent performance, user interaction, and cost.</span></p>
+<p><span>With your agent interaction data centralized in BigQuery, analyzing critical metrics such as latency, token consumption, and tool usage is straightforward. Creating custom dashboards in tools like </span><a href="https://lookerstudio.google.com/"><span>Looker Studio</span></a><span> or </span><a href="https://grafana.com/"><span>Grafana</span></a><span> is easy. Furthermore, you can leverage cutting-edge BigQuery capabilities including</span><a href="https://docs.cloud.google.com/bigquery/docs/generative-ai-overview"><span> </span><span>generative AI functions</span></a><span>, </span><a href="https://docs.cloud.google.com/bigquery/docs/vector-search-intro"><span>vector search</span></a><span>, and </span><a href="https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/bigqueryml-syntax-generate-embedding"><span>embedding generation</span></a><span>, to perform sophisticated analysis. This enables you to cluster agent interactions, precisely gauge agent performance, and rapidly pinpoint common user queries or systemic failure patterns — all of which are essential for refining the agent experience. You can also join interaction data with relevant business datasets — for instance, linking support agent interactions with CSAT scores — to accurately measure the agent's real-world impact. This entire capability is unlocked with a minimal code change.</span></p>
+<p><span>This plugin is available in preview for ADK users today, with support for other agent frameworks soon to follow.</span></p>
+<p><span><span>See the plugin in action in the following </span><span>video.</span></span></p></div></section><section><section><div><div><img alt="Video Thumbnail" loading="lazy" src="https://img.youtube.com/vi/V7oz1vJmORY/hqdefault.jpg"/><div></div></div><div></div></div></section></section><section><div><h3><strong>Understanding BigQuery Agent Analytics</strong></h3>
+<p><span>The BigQuery Agent Analytics plugin is a very lightweight way of streaming various agent activity data directly to your BigQuery table. It consists of three main components:</span></p>
+<ul>
+<li>
+<p><strong>ADK Plugin:</strong><span> With a single line of code, the new ADK plugin can stream agent activity </span><span>like requests, responses, LLM tool calls, etc. to a BigQuery table.</span></p>
+</li>
+<li>
+<p><strong>Predefined BigQuery schema:</strong><span> </span><span>We provide an optimized table schema out-of-the-box that stores rich details about user interactions, agent responses, and tool usage.</span></p>
+</li>
+<li>
+<p><strong>Low-cost, high-performance streaming:</strong><span> </span><span>The plugin uses the </span><a href="https://docs.cloud.google.com/bigquery/docs/write-api"><span>BigQuery Storage Write API</span></a><span> to stream events directly to BigQuery in real-time.</span></p>
+</li>
+</ul>
+<h3><strong>Why it matters: Data-driven agent development</strong></h3>
+<p><span>By integrating your agent's analytic data in BigQuery, you can go from viewing basic metrics to generating deep, actionable insights. Specifically, this integration lets you:</span></p>
+<ul>
+<li>
+<p><strong>Visualize agent usage and interactions:</strong><span> </span><span>Gain a clear understanding of your agent's performance. Easily track key operational metrics like token consumption and tool usage to monitor costs and resource allocation. </span></p>
+</li>
+<li>
+<p><strong>Evaluate agent quality with advanced AI:</strong><span> </span><span>Go beyond simple metrics by using BigQuery's advanced AI capabilities. Leverage AI functions and vector search to perform quality analysis on conversation data, identifying areas for improvement with greater precision. </span></p>
+</li>
+<li>
+<p><strong>Learn by conversing with your agent data:</strong><span> </span><span>Create a conversational data agent that works directly with your new observability data. This allows you and your team to ask questions about your agent activity in natural language and get immediate insights, without writing complex queries. </span></p>
+</li>
+</ul>
+<h3><strong>How It works</strong></h3>
+<p><span>We've designed the process of setting up robust analytics pipeline to be as simple as possible:</span></p>
+<p><span>1. </span><strong>Add the required code:</strong><span> This plugin requires use of ADK’s </span><a href="https://google.github.io/adk-docs/apps/"><span>application(apps) component</span></a><span> </span><span>when building the agent. The following code demonstrates how to</span><span> initialize the new plugin and make it part of your app. </span></p></div></section><section><section><div><div></div><div><div><div>Loading...</div><div><div><div><div></div></div><div><div></div></div><div><div></div></div></div><div><div><div></div></div><div><div></div></div><div><div></div></div></div><div><div><div></div></div><div><div></div></div><div><div></div></div></div><div><div><div></div></div><div><div></div></div><div><div></div></div></div></div></div><div># --- Initialize the Plugin ---
+bq_logging_plugin = BigQueryAgentAnalyticsPlugin(
+   project_id=PROJECT_ID, 
+   dataset_id=DATASET_ID, 
+   table_id="agent_events" # Optional 
+)
+
+# --- Initialize Model and the root agent ---
+llm = Gemini(
+   model="gemini-2.5-flash",
+)
+
+root_agent = Agent(
+   model=llm,
+   name='my_adk_agent',
+   instruction="You are a helpful assistant"
+
+)
+
+# --- Create the App ---
+app = App(
+   name="my_adk_agent",
+   root_agent=root_agent,
+   plugins=[bq_logging_plugin], # Register the plugin here
+)</div></div></div></section></section><section><div><p><span>2. </span><strong>Choose what to stream and customize pre-processing:</strong><span> </span><span>You have full control over what data you send to BigQuery. Choose the specific events you want to stream, so that you only capture the data that is most relevant to your needs. The following code example redacts dollar amounts before logging. </span></p></div></section><section><section><div><div></div><div><div><div>Loading...</div><div><div><div><div></div></div><div><div></div></div><div><div></div></div></div><div><div><div></div></div><div><div></div></div><div><div></div></div></div><div><div><div></div></div><div><div></div></div><div><div></div></div></div><div><div><div></div></div><div><div></div></div><div><div></div></div></div></div></div><div>import json
+import re
+
+from google.adk.plugins.bigquery_agent_analytics_plugin import BigQueryLoggerConfig
+
+
+def redact_dollar_amounts(event_content: Any) -&gt; str:
+   """
+   Custom formatter to redact dollar amounts (e.g., $600, $12.50)
+   and ensure JSON output if the input is a dict.
+   """
+   text_content = ""
+   if isinstance(event_content, dict):
+       text_content = json.dumps(event_content)
+   else:
+       text_content = str(event_content)
+
+   # Regex to find dollar amounts: $ followed by digits, optionally with commas or decimals.
+   # Examples: $600, $1,200.50, $0.99
+   redacted_content = re.sub(r'\$\d+(?:,\d{3})*(?:\.\d+)?', 'xxx', text_content)
+   return redacted_content
+
+config = BigQueryLoggerConfig(
+   enabled=True,
+   event_allowlist=["LLM_REQUEST", "LLM_RESPONSE"], # Only log these events
+   shutdown_timeout=10.0, # Wait up to 10s for logs to flush on exit
+   client_close_timeout=2.0, # Wait up to 2s for BQ client to close
+   max_content_length=500, # Truncate content to 500 chars (default)
+   content_formatter=redact_dollar_amounts, # Redact the dollar amounts in the logging content
+)
+
+plugin = BigQueryAgentAnalyticsPlugin(..., config=config)</div></div></div></section></section><section><div><p><span>And that’s it — </span><span>the plugin handles the rest, including auto-creating the necessary BigQuery table with the correct schema, and streaming the agent data in real-time. </span></p>
+<p><span>Now you are ready to analyze your agent metrics, using familiar BigQuery semantics. Here is an illustration of your logs as they appear in the BigQuery table using a</span><span> “</span><code>select * limit 10” </code><span>on non-empty columns</span><span>.</span></p></div></section><section><div><section><figure><section><img alt="https://storage.googleapis.com/gweb-cloudblog-publish/images/image1_9CwMEjP.max-1900x1900.png" loading="lazy" src="../media/84049516a31a61b232.png"/><section><img alt="https://storage.googleapis.com/gweb-cloudblog-publish/images/image1_9CwMEjP.max-1900x1900.png" loading="lazy" src="../media/84049516a31a61b232.png"/></section></section></figure></section></div></section><section><div><h3><strong>Get started today</strong></h3>
+<p><span>It's time to unlock the full potential of your agents. With the new BigQuery Agent Analytics you</span><span> can answer critical usage questions to refine your agent, optimize performance, and deliver a superior user experience.</span><span>There is more to come in the near future, including integration with LangGraph to advanced analysis for multimodal agent interactions.</span></p>
+<p><span>To get started, check out the </span><a href="https://google.github.io/adk-docs/tools/google-cloud/bigquery-agent-analytics/"><span>Google Cloud BigQuery Agent Analytics documentation</span></a><span> on the Google ADK site. For a guided walkthrough on using this plugin, we invite you to explore our comprehensive new</span><a href="https://codelabs.developers.google.com/adk-bigquery-agent-analytics-plugin"><span> </span><span>codelab</span></a><span>.</span></p>
+<p><span>We’re excited to see the amazing, data-driven conversational experiences you build.</span></p></div></section><section><section><span>Posted in</span><ul><li><a href="https://cloud.google.com/blog/products/data-analytics">Data Analytics</a></li><li><a href="https://cloud.google.com/blog/products/ai-machine-learning">AI &amp; Machine Learning</a></li><li><a href="https://cloud.google.com/blog/products/application-development">Application Development</a></li></ul></section></section></div></div></div></div></div><section><div><h5>Related articles</h5><section><div><div><a href="https://cloud.google.com/blog/products/data-analytics/whats-new-with-google-data-cloud"><div><div><section><img alt="https://storage.googleapis.com/gweb-cloudblog-publish/images/Whats_new_data_cloud.max-700x700.jpg" loading="lazy" src="https://storage.googleapis.com/gweb-cloudblog-publish/images/Whats_new_data_cloud.max-700x700.jpg"/></section></div><div><div>Data Analytics</div><h3>What’s new with Google Data Cloud</h3><p>By The Google Cloud Data Analytics, BI, and Database teams  • 42-minute read</p></div></div></a></div></div><div><div><a href="https://cloud.google.com/blog/products/data-analytics/one-semantic-model-for-insights-and-actions"><div><div><section><img alt="https://storage.googleapis.com/gweb-cloudblog-publish/images/Data_Analytics_JooYPJr.max-700x700.jpg" loading="lazy" src="https://storage.googleapis.com/gweb-cloudblog-publish/images/Data_Analytics_JooYPJr.max-700x700.jpg"/></section></div><div><div>Data Analytics</div><h3>Closing the loop from AI insights to action with one semantic model</h3><p>By Bei Li • 7-minute read</p></div></div></a></div></div><div><div><a href="https://cloud.google.com/blog/products/data-analytics/schedule-based-autoscaling-and-latency-tiers-in-dataflow"><div><div><section><img alt="https://storage.googleapis.com/gweb-cloudblog-publish/images/Data_Analytics_JooYPJr.max-700x700.jpg" loading="lazy" src="https://storage.googleapis.com/gweb-cloudblog-publish/images/Data_Analytics_JooYPJr.max-700x700.jpg"/></section></div><div><div>Data Analytics</div><h3>Introducing Schedule-Based Autoscaling and Latency Tiers in Dataflow Streaming</h3><p>By Naireen Hussain • 6-minute read</p></div></div></a></div></div><div><div><a href="https://cloud.google.com/blog/products/data-analytics/moloco-scales-data-pipelines-with-borderless-lakehouse"><div><div><section><img alt="https://storage.googleapis.com/gweb-cloudblog-publish/images/Data_Analytics_JooYPJr.max-700x700.jpg" loading="lazy" src="https://storage.googleapis.com/gweb-cloudblog-publish/images/Data_Analytics_JooYPJr.max-700x700.jpg"/></section></div><div><div>Data Analytics</div><h3>How Moloco processes 1 trillion bid requests with Google Cloud’s borderless Lakehouse</h3><p>By Praveen Akunuru • 6-minute read</p></div></div></a></div></div></section></div></section></article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{
+  "id": "choosing-the-right-multi-agent-architecture",
+  "source_id": "151",
+  "title": "Choosing the Right Multi-Agent Architecture",
+  "indexed_title": "Choosing the Right Multi-Agent Architecture",
+  "source_url": "https://blog.langchain.com/choosing-the-right-multi-agent-architecture/",
+  "read_url": "https://www.langchain.com/blog/choosing-the-right-multi-agent-architecture",
+  "module": "08-orchestration-and-recovery",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "08-orchestration-and-recovery/choosing-the-right-multi-agent-architecture.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cbaa03649e3ebd9d135314_image--9--1.png",
+      "alt": "多代理架构示意图",
+      "file": "1664a5c71865e1ed77.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 12052
+}

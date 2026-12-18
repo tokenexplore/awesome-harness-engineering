@@ -1,0 +1,24 @@
+{
+  "id": "continual-learning-for-ai-agents",
+  "source_id": "340",
+  "title": "Continual learning for AI agents",
+  "indexed_title": "Continual learning for AI agents",
+  "source_url": "https://blog.langchain.com/continual-learning-for-ai-agents/",
+  "read_url": "https://www.langchain.com/blog/continual-learning-for-ai-agents",
+  "module": "11-evolution-and-research",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "11-evolution-and-research/continual-learning-for-ai-agents.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69d77b4358ecc5d5d95367ce_Screenshot-2026-04-04-at-8.22.30---AM.png",
+      "alt": "持续学习分层示意图",
+      "file": "6c2ef3f8c512fb18b2.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 6083
+}

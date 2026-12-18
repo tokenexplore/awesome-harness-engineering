@@ -1,0 +1,24 @@
+{
+  "id": "harness-engineering-for-self-improvement",
+  "source_id": "102",
+  "title": "Harness Engineering for Self-Improvement",
+  "indexed_title": "Harness Engineering for Self-Improvement",
+  "source_url": "https://lilianweng.github.io/posts/2026-07-04-harness/",
+  "read_url": "https://lilianweng.github.io/posts/2026-07-04-harness/",
+  "module": "11-evolution-and-research",
+  "archive_date": "2026-12-18",
+  "author": "Lilian Weng",
+  "published": "2026-07-04",
+  "note": "11-evolution-and-research/harness-engineering-for-self-improvement.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://lilianweng.github.io/posts/2026-07-04-harness/self-harness.png",
+      "alt": "Self-Harness 的候选和验证闭环",
+      "file": "3aaa720fb4eac68df6.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 45168
+}

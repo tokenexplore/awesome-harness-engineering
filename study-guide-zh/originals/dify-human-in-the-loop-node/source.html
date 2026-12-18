@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>1.13.0 - Human-in-the-Loop and Workflow Execution Upgrades · langgenius/dify · Discussion #32245 · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/05-permissions-and-oversight/dify-human-in-the-loop-node.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>1.13.0 - Human-in-the-Loop and Workflow Execution Upgrades · langgenius/dify · Discussion #32245</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/05-permissions-and-oversight/dify-human-in-the-loop-node.html" class="btn">返回中文详读</a><a href="https://github.com/langgenius/dify/discussions/32245">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<div><div><div><span></span></div><div></div></div><h2>Repository navigation</h2><div></div></div>
+<div id="repo-content-pjax-container">
+<div id="sticky-header-backdrop"></div>
+<div>
+<div id="discussion_bucket">
+<div id="discussions-header-wrapper">
+<div>
+<div id="partial-discussion-header">
+<div>
+<div>
+<div>
+<div>
+<h1>
+<span>
+                1.13.0 - Human-in-the-Loop and Workflow Execution Upgrades
+              </span>
+<span>#32245</span>
+</h1>
+<div>
+<div>
+<a href="https://github.com/QuantumGhost">
+<span>
+                      QuantumGhost
+                    </span>
+</a>
+                
+                  announced in
+                <a href="https://github.com/langgenius/dify/discussions/categories/releases">Releases</a>
+</div>
+</div>
+</div>
+</div>
+<div>
+</div>
+</div>
+</div>
+</div>
+<div></div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<a href="https://github.com/langgenius/dify/discussions/32245#top">
+              1.13.0 - Human-in-the-Loop and Workflow Execution Upgrades
+            </a>
+<span>#32245</span>
+</div>
+<div>
+<div>
+<div>
+<a href="https://github.com/QuantumGhost">
+<span>
+          QuantumGhost
+        </span>
+</a>
+</div>
+<div>
+Feb 11, 2026
+<span>·</span>
+    2 comments
+      <span>·</span>
+      1 reply
+  </div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<a href="https://github.com/langgenius/dify/discussions/32245#top">Return to top</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div id="js-discussions-timeline-anchor-loader">
+<div>
+<div>
+<div id="discussion-9458660">
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+
+
+ 
+Discussion options
+<div>
+<div>
+<div>
+<ul id="Discussion-actions-9458660-list">
+<li>
+<span>
+</span>
+</li>
+<div>
+<div>
+<div>
+<div>
+<h3>        Uh oh!
+</h3>
+<p> <p>There was an error while loading. Please reload this page.</p>
+</p>
+</div> </div>
+</div> </div>
+</ul>
+</div>
+</div>
+</div>
+<div></div>
+<div>
+<span>
+<span>Quote reply</span>
+</span>
+</div>
+</div>
+</div>
+<div>
+<span>
+</span>
+</div>
+<h2>
+<div>
+<a href="https://github.com/QuantumGhost">
+<div>
+<span>QuantumGhost</span>
+</div></a>
+<a href="#discussion-9458660" id="discussion-9458660-permalink">
+Feb 11, 2026
+</a>
+<div>
+<span title="This user is a maintainer on this repository.">
+  Maintainer
+</span>
+</div>
+</div>
+</h2> </div>
+</div>
+<div>
+<div>
+<div class="table-wrap"><table>
+<tbody>
+<tr>
+<td>
+<h2>🚀 New Features</h2>
+<h3>Human-in-the-Loop (HITL)</h3>
+<p>We are introducing the <strong>Human Input</strong> node, a major update that transforms how AI and humans<br/>
+collaborate within Dify workflows.</p>
+<p><strong>Background</strong></p>
+<p>Previously, workflows were binary: either fully automated or fully manual. This created a "trust gap" in<br/>
+high-stakes scenarios where AI speed is needed but human judgment is essential. With HITL, we are making h<br/>
+uman oversight a native part of the workflow architecture, allowing you to embed<br/>
+review steps directly into the execution graph.</p>
+<p><strong>Key Capabilities</strong></p>
+<ul>
+<li><strong>Native Workflow Pausing:</strong> Insert a "Human Input" node to suspend workflow execution at critical decision points.</li>
+<li><strong>Review &amp; Edit:</strong> The node generates a UI where humans can review AI outputs and modify variables (e.g., editing a draft or correcting data) before the process continues.</li>
+<li><strong>Action-Based Routing:</strong> Configure custom buttons (like "Approve," "Reject," or "Escalate") that determine<br/>
+the subsequent path of the workflow.</li>
+<li><strong>Flexible Delivery Methods:</strong> Human input forms can be delivered via <strong>Webapp</strong> or <strong>Email</strong>. In cloud environments, Email delivery availability may depend on plan/feature settings.</li>
+</ul>
+<h2>🛠 Architecture Updates</h2>
+<p>To support the stateful pause/resume mechanism required by HITL and provide event‑subscription APIs, we refactored the execution engine: <strong>Workflow‑based streaming executions and Advanced Chat executions now run in Celery workers</strong>, while non‑streaming <strong>WORKFLOW</strong> runs still execute in the API process.<br/>
+All pause/resume paths (e.g., HITL) are resumed via Celery, and events are streamed back through Redis Pub/Sub.</p>
+<p><strong>For Large Deployments &amp; Self-Hosted Users:</strong></p>
+<p>We have introduced a new Celery queue named <code>workflow_based_app_execution</code>. While standard setups will work out of the box, high-throughput environments should consider the following optimizations to ensure stability and performance:</p>
+<ol>
+<li><strong>Scale Workers:</strong> Adjust the number of workers consuming the <code>workflow_based_app_execution</code> queue based on your specific workload.</li>
+<li><strong>Dedicated Redis (Optional):</strong> For large-scale deployments, we recommend configuring the new <code>PUBSUB_REDIS_URL</code> environment variable to point to a dedicated Redis instance. Using <strong>Redis Cluster mode with Sharded PubSub</strong> is strongly advised to ensure horizontal scalability.</li>
+</ol>
+<h2>⚠️ Important Upgrade Note</h2>
+<p><strong>New Celery Queue Required: <code>workflow_based_app_execution</code></strong></p>
+<p>Please ensure your deployment configuration (Docker Compose, Helm Chart, etc.) includes workers listening to the new <strong><code>workflow_based_app_execution</code></strong> queue.<br/>
+This queue is required for workflow‑based streaming executions and all resume flows (e.g., HITL); otherwise, streaming executions and resume tasks will not be processed.</p>
+<h2>🔧 Operational Note</h2>
+<p><strong>Additional Celery Queue: <code>api_token</code></strong></p>
+<p>If <code>ENABLE_API_TOKEN_LAST_USED_UPDATE_TASK=true</code>, ensure your deployment also has workers listening to <strong><code>api_token</code></strong>.<br/>
+This queue is used by the scheduled batch update task for API token <code>last_used_at</code> timestamps.</p>
+<h2>⚙️ Configuration Changes</h2>
+<p>We have introduced several new environment variables to support the architectural changes. <strong>Large deployments should pay special attention to the PubSub Redis configurations</strong> to ensure scalability.</p>
+<ul>
+<li><strong><code>PUBSUB_REDIS_URL</code></strong> (Critical): Specifies the Redis URL used for PubSub communication between the API and Celery workers. If left empty, it defaults to the standard <code>REDIS_*</code> configuration.</li>
+<li><strong><code>PUBSUB_REDIS_CHANNEL_TYPE</code></strong> (Critical): Defines the channel type for streaming events. Options are <code>pubsub</code> (default) or <code>sharded</code>. <strong>We highly recommend using <code>sharded</code> for high-throughput environments.</strong></li>
+<li><strong><code>PUBSUB_REDIS_USE_CLUSTERS</code></strong> (Critical): Set to <code>true</code> to enable Redis cluster mode for PubSub. Combined with sharded PubSub, this is essential for horizontal scaling.</li>
+</ul>
+<p><strong>Other Additions:</strong></p>
+<ul>
+<li><code>WEB_FORM_SUBMIT_RATE_LIMIT_MAX_ATTEMPTS</code>: Maximum number of web form submissions allowed per IP within the rate limit window (Default: <code>30</code>).</li>
+<li><code>WEB_FORM_SUBMIT_RATE_LIMIT_WINDOW_SECONDS</code>: Time window in seconds for web form submission rate limiting (Default: <code>60</code>).</li>
+<li><code>HUMAN_INPUT_GLOBAL_TIMEOUT_SECONDS</code>: Maximum seconds a workflow run can stay paused waiting for human input before global timeout (Default: <code>604800</code>, 7 days).</li>
+<li><code>ENABLE_HUMAN_INPUT_TIMEOUT_TASK</code>: Enables the background task that checks for expired human input requests (Default: <code>true</code>).</li>
+<li><code>HUMAN_INPUT_TIMEOUT_TASK_INTERVAL</code>: Sets the interval (in minutes) for the timeout check task (Default: <code>1</code>).</li>
+<li><code>ENABLE_API_TOKEN_LAST_USED_UPDATE_TASK</code>: Enables the periodic background task that batch-updates API token <code>last_used_at</code> timestamps (Default: <code>true</code>).</li>
+<li><code>API_TOKEN_LAST_USED_UPDATE_INTERVAL</code>: Sets the interval (in minutes) for batch-updating API token <code>last_used_at</code> timestamps (Default: <code>30</code>).</li>
+<li><code>SANDBOX_EXPIRED_RECORDS_CLEAN_BATCH_MAX_INTERVAL</code>: Maximum random delay (in milliseconds) between retention cleanup batches to reduce DB pressure spikes (Default: <code>200</code>).</li>
+</ul>
+<h2>📌 Additional Changelog Highlights</h2>
+<h3>Reliability &amp; Correctness</h3>
+<ul>
+<li>Added migration-time deduplication and a unique constraint for tenant default models to prevent duplicate default model records.</li>
+<li>Fixed a tools-deletion edge case caused by provider ID type mismatch.</li>
+<li>Fixed a FastOpenAPI integration regression where authenticated users could be resolved as anonymous in remote file APIs.</li>
+<li>Fixed message event type detection for file-related responses, and hid the workspace invite action for non-manager users.</li>
+</ul>
+<h3>Performance &amp; Scalability</h3>
+<ul>
+<li>Reduced backend load and console latency with plugin manifest pre-caching and <code>AppListApi</code> query optimizations.</li>
+<li>Improved large-data task stability with split DB sessions, batched cleanup execution, index tuning, and configurable inter-batch throttling for retention cleanup jobs.</li>
+</ul>
+<h3>API &amp; Platform Capabilities</h3>
+<ul>
+<li>Added a Service API endpoint for end-user lookup with tenant/app scope enforcement.</li>
+<li>Improved workflow run history refresh behavior during run state transitions.</li>
+<li>Enhanced MCP Tool integration by extracting and reporting usage metadata (for example, token/cost fields) from MCP responses.</li>
+</ul>
+<h3>Security</h3>
+<ul>
+<li>Removed dynamic <code>new Function</code> evaluation from ECharts parsing and now return explicit parsing errors for unsupported chart code.</li>
+</ul>
+<h3>Localization</h3>
+<ul>
+<li>Added Dutch (<code>nl-NL</code>) language support across backend language mapping and web localization resources.</li>
+</ul>
+<hr/>
+<h2>Upgrade Guide</h2>
+<div><p>Important</p><p>If you use custom <code>CELERY_QUEUES</code>, make sure <code>workflow_based_app_execution</code> is included.<br/>
+If <code>ENABLE_API_TOKEN_LAST_USED_UPDATE_TASK=true</code>, also include <code>api_token</code>.</p>
+<p>For background and details, see <strong>⚠️ Important Upgrade Note</strong> and <strong>🔧 Operational Note</strong> above.</p>
+</div>
+<h3>Docker Compose Deployments</h3>
+<ol>
+<li>
+<p>Back up your customized docker-compose YAML file (optional)</p>
+<div><pre><span>cd</span> docker
+cp docker-compose.yaml docker-compose.yaml.<span><span>$(</span>date +%s<span>)</span></span>.bak</pre></div>
+</li>
+<li>
+<p>Get the latest code from the main branch</p>
+<div><pre>git checkout main
+git pull origin main</pre></div>
+</li>
+<li>
+<p>Stop the service. Please execute in the docker directory</p>
+<div><pre>docker compose down</pre></div>
+</li>
+<li>
+<p>Back up data</p>
+<div><pre>tar -cvf volumes-<span><span>$(</span>date +%s<span>)</span></span>.tgz volumes</pre></div>
+</li>
+<li>
+<p>Upgrade services</p>
+<div><pre>docker compose up -d</pre></div>
+</li>
+</ol>
+<div><p>Note</p>
+<p>If you encounter errors like below</p>
+<div><pre>2025/11/26 11:37:57 /app/internal/db/pg/pg.go:30
+[error] failed to initialize database, got error failed to connect to <span><span>`</span>host=db_postgres user=postgres database=dify_plugin<span>`</span></span>: hostname resolving error (lookup db_postgres on 127.0.0.11:53: server misbehaving)
+
+2025/11/26 11:37:57 /app/internal/db/pg/pg.go:34
+[error] failed to initialize database, got error failed to connect to <span><span>`</span>host=db_postgres user=postgres database=postgres<span>`</span></span>: hostname <span>&gt;</span> resolving error (lookup db_postgres on 127.0.0.11:53: server misbehaving)
+2025/11/26 11:37:57 init.go:99: [PANIC]failed to init dify plugin db: failed to connect to <span><span>`</span>host=db_postgres user=postgres database=postgres<span>`</span></span>: hostname resolving error (lookup db_postgres on 127.0.0.11:53: server misbehaving)
+panic: [PANIC]failed to init dify plugin db: failed to connect to <span><span>`</span>host=db_postgres user=postgres database=postgres<span>`</span></span>: hostname resolving error (lookup db_postgres on 127.0.0.11:53: server misbehaving)</pre></div>
+<p>Please use the following command instead. For details, please read this <a href="https://github.com/langgenius/dify/issues/28706">#28706</a></p>
+<div><pre>docker compose --profile postgresql up -d</pre></div>
+</div>
+<h3>Source Code Deployments</h3>
+<ol>
+<li>
+<p>Stop the API server, Worker, and Web frontend Server.</p>
+</li>
+<li>
+<p>Get the latest code from the release branch:</p>
+<div><pre>git checkout 1.13.0</pre></div>
+</li>
+<li>
+<p>Update Python dependencies:</p>
+<div><pre><span>cd</span> api
+uv sync</pre></div>
+</li>
+<li>
+<p>Then, let's run the migration script:</p>
+<div><pre>uv run flask db upgrade</pre></div>
+</li>
+<li>
+<p>Finally, run the API server, Worker, and Web frontend Server again.</p>
+</li>
+</ol>
+<hr/>
+<h2>What's Changed</h2>
+<ul>
+<li>refactor(api): replace reqparse with Pydantic models in trial.py by <a href="https://github.com/Sean-Kenneth-Doherty">@Sean-Kenneth-Doherty</a> in <span><a href="https://github.com/langgenius/dify/pull/31789">refactor(api): replace reqparse with Pydantic models in trial.py<span> #31789</span></a></span></li>
+<li>refactor: plugin detail panel components for better maintainability and code organization. by <a href="https://github.com/CodingOnStar">@CodingOnStar</a> in <span><a href="https://github.com/langgenius/dify/pull/31870">refactor: plugin detail panel components for better maintainability and code organization.<span> #31870</span></a></span></li>
+<li>fix: remove api reference doc link en prefix by <a href="https://github.com/hyoban">@hyoban</a> in <span><a href="https://github.com/langgenius/dify/pull/31910">fix: remove api reference doc link en prefix<span> #31910</span></a></span></li>
+<li>fix: missing import console_ns by <a href="https://github.com/hjlarry">@hjlarry</a> in <span><a href="https://github.com/langgenius/dify/pull/31916">fix: missing import console_ns<span> #31916</span></a></span></li>
+<li>fix: fix mcp server status is not right by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/31826">fix: fix mcp server status is not right<span> #31826</span></a></span></li>
+<li>test: try fix test, clear test log in CI by <a href="https://github.com/hyoban">@hyoban</a> in <span><a href="https://github.com/langgenius/dify/pull/31912">test: try fix test, clear test log in CI<span> #31912</span></a></span></li>
+<li>fix: fix mcp output schema is union type frontend crash by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/31779">fix: fix mcp output schema is union type frontend crash<span> #31779</span></a></span></li>
+<li>fix: auto summary env by <a href="https://github.com/zxhlyh">@zxhlyh</a> in <span><a href="https://github.com/langgenius/dify/pull/31930">fix: auto summary env<span> #31930</span></a></span></li>
+<li>refactor(datasets): extract hooks and components with comprehensive tests by <a href="https://github.com/CodingOnStar">@CodingOnStar</a> in <span><a href="https://github.com/langgenius/dify/pull/31707">refactor(datasets): extract hooks and components with comprehensive tests<span> #31707</span></a></span></li>
+<li>fix: include locale in appList query key for localization support inuseExploreAppList by <a href="https://github.com/CodingOnStar">@CodingOnStar</a> in <span><a href="https://github.com/langgenius/dify/pull/31921">fix: include locale in appList query key for localization support inuseExploreAppList<span> #31921</span></a></span></li>
+<li>chore: assign code owners for test directories by <a href="https://github.com/laipz8200">@laipz8200</a> in <span><a href="https://github.com/langgenius/dify/pull/31940">chore: assign code owners for test directories<span> #31940</span></a></span></li>
+<li>refactor(web): extract complex components into modular structure with comprehensive tests by <a href="https://github.com/CodingOnStar">@CodingOnStar</a> in <span><a href="https://github.com/langgenius/dify/pull/31729">refactor(web): extract complex components into modular structure with comprehensive tests<span> #31729</span></a></span></li>
+<li>fix: fix delete_draft_variables_batch cycle forever by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/31934">fix: fix delete_draft_variables_batch cycle forever<span> #31934</span></a></span></li>
+<li>chore: bump version in docker-compose and package manager to 1.12.1 by <a href="https://github.com/QuantumGhost">@QuantumGhost</a> in <span><a href="https://github.com/langgenius/dify/pull/31947">chore: bump version in docker-compose and package manager to 1.12.1<span> #31947</span></a></span></li>
+<li>chore: update CODEOWNERS to specify test file patterns for base components by <a href="https://github.com/CodingOnStar">@CodingOnStar</a> in <span><a href="https://github.com/langgenius/dify/pull/31941">chore: update CODEOWNERS to specify test file patterns for base components<span> #31941</span></a></span></li>
+<li>feat: use latest hash to sync draft by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/31924">feat: use latest hash to sync draft<span> #31924</span></a></span></li>
+<li>fix: remove staleTime/gcTime overrides from trigger query hooks and use orpc contract by <a href="https://github.com/lyzno1">@lyzno1</a> in <span><a href="https://github.com/langgenius/dify/pull/31863">fix: remove staleTime/gcTime overrides from trigger query hooks and use orpc contract<span> #31863</span></a></span></li>
+<li>feat: account delete cleanup by <a href="https://github.com/GareArc">@GareArc</a> in <span><a href="https://github.com/langgenius/dify/pull/31519">feat: account delete cleanup<span> #31519</span></a></span></li>
+<li>test: fix test by <a href="https://github.com/hyoban">@hyoban</a> in <span><a href="https://github.com/langgenius/dify/pull/31975">test: fix test<span> #31975</span></a></span></li>
+<li>fix: fix miss use db.session by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/31971">fix: fix miss use db.session<span> #31971</span></a></span></li>
+<li>chore: sticky the applist header in explore page by <a href="https://github.com/iamjoel">@iamjoel</a> in <span><a href="https://github.com/langgenius/dify/pull/31967">chore: sticky the applist header in explore page<span> #31967</span></a></span></li>
+<li>fix(web): add rewrite rule to fix Serwist precaching 404 errors by <a href="https://github.com/majiayu000">@majiayu000</a> in <span><a href="https://github.com/langgenius/dify/pull/31770">fix(web): add rewrite rule to fix Serwist precaching 404 errors<span> #31770</span></a></span></li>
+<li>fix: fix uuid_generate_v4 only used in postgresql by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/31304">fix: fix uuid_generate_v4 only used in postgresql<span> #31304</span></a></span></li>
+<li>chore: migrate to eslint-better-tailwind by <a href="https://github.com/hyoban">@hyoban</a> in <span><a href="https://github.com/langgenius/dify/pull/31969">chore: migrate to eslint-better-tailwind<span> #31969</span></a></span></li>
+<li>feat: pre-cache all the plugin manifests before checking updates by <a href="https://github.com/Stream29">@Stream29</a> in <span><a href="https://github.com/langgenius/dify/pull/31942">feat: pre-cache all the plugin manifests before checking updates<span> #31942</span></a></span></li>
+<li>perf(api): Optimize the response time of AppListApi endpoint by <a href="https://github.com/QuantumGhost">@QuantumGhost</a> in <span><a href="https://github.com/langgenius/dify/pull/31999">perf(api): Optimize the response time of AppListApi endpoint<span> #31999</span></a></span></li>
+<li>chore: Remove redundant double space in variable type description (core/variables/variables.py) by <a href="https://github.com/WH-2099">@WH-2099</a> in <span><a href="https://github.com/langgenius/dify/pull/32002">chore: Remove redundant double space in variable type description (core/variables/variables.py)<span> #32002</span></a></span></li>
+<li>refactor: strip external imports in workflow template transform by <a href="https://github.com/WH-2099">@WH-2099</a> in <span><a href="https://github.com/langgenius/dify/pull/32017">refactor: strip external imports in workflow template transform<span> #32017</span></a></span></li>
+<li>chore: remove .codex/skills directory by <a href="https://github.com/longway-code">@longway-code</a> in <span><a href="https://github.com/langgenius/dify/pull/32022">chore: remove .codex/skills directory<span> #32022</span></a></span></li>
+<li>fix: fix agent node tool type is not right by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/32008">fix: fix agent node tool type is not right<span> #32008</span></a></span></li>
+<li>fix: make <code>flask upgrade-db</code> fail on error by <a href="https://github.com/longbingljw">@longbingljw</a> in <span><a href="https://github.com/langgenius/dify/pull/32024">fix: make <code>flask upgrade-db</code> fail on error<span> #32024</span></a></span></li>
+<li>chore: update HITL auto deploy workflow by <a href="https://github.com/QuantumGhost">@QuantumGhost</a> in <span><a href="https://github.com/langgenius/dify/pull/32040">chore: update HITL auto deploy workflow<span> #32040</span></a></span></li>
+<li>fix: fix tool type is miss by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/32042">fix: fix tool type is miss<span> #32042</span></a></span></li>
+<li>perf: use batch delete method instead of single delete by <a href="https://github.com/QuantumGhost">@QuantumGhost</a> in <span><a href="https://github.com/langgenius/dify/pull/32036">perf: use batch delete method instead of single delete<span> #32036</span></a></span></li>
+<li>fix(api): return proper HTTP 204 status code in DELETE endpoints by <a href="https://github.com/NeatGuyCoding">@NeatGuyCoding</a> in <span><a href="https://github.com/langgenius/dify/pull/32012">fix(api): return proper HTTP 204 status code in DELETE endpoints<span> #32012</span></a></span></li>
+<li>test: only remove text coverage in CI by <a href="https://github.com/hyoban">@hyoban</a> in <span><a href="https://github.com/langgenius/dify/pull/32043">test: only remove text coverage in CI<span> #32043</span></a></span></li>
+<li>chore: update deploy branches for deploy-hitl.yaml by <a href="https://github.com/QuantumGhost">@QuantumGhost</a> in <span><a href="https://github.com/langgenius/dify/pull/32051">chore: update deploy branches for deploy-hitl.yaml<span> #32051</span></a></span></li>
+<li>fix: redis for api token by <a href="https://github.com/zyssyz123">@zyssyz123</a> in <span><a href="https://github.com/langgenius/dify/pull/31861">fix: redis for api token<span> #31861</span></a></span></li>
+<li>fix: batch delete document db session block by <a href="https://github.com/JohnJyong">@JohnJyong</a> in <span><a href="https://github.com/langgenius/dify/pull/32062">fix: batch delete document db session block<span> #32062</span></a></span></li>
+<li>fix: remove unexpected scrollbar in KB Retrieval settings by <a href="https://github.com/crazywoola">@crazywoola</a> in <span><a href="https://github.com/langgenius/dify/pull/32082">fix: remove unexpected scrollbar in KB Retrieval settings<span> #32082</span></a></span></li>
+<li>refactor: remove unnecessary type: async_workflow_service.py by <a href="https://github.com/kongdayan">@kongdayan</a> in <span><a href="https://github.com/langgenius/dify/pull/32081">refactor: remove unnecessary type: async_workflow_service.py<span> #32081</span></a></span></li>
+<li>refactor: partition Celery task sessions into smaller, discrete execu… by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/32085">refactor: partition Celery task sessions into smaller, discrete execu…<span> #32085</span></a></span></li>
+<li>feat: extract mcp tool usage by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/31802">feat: extract mcp tool usage<span> #31802</span></a></span></li>
+<li>fix: search model provider list by <a href="https://github.com/zxhlyh">@zxhlyh</a> in <span><a href="https://github.com/langgenius/dify/pull/32106">fix: search model provider list<span> #32106</span></a></span></li>
+<li>refactor: document_indexing_update_task split database session by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/32105">refactor: document_indexing_update_task split database session<span> #32105</span></a></span></li>
+<li>test: stable test by <a href="https://github.com/hyoban">@hyoban</a> in <span><a href="https://github.com/langgenius/dify/pull/32108">test: stable test<span> #32108</span></a></span></li>
+<li>refactor: decouple database operations from knowledge retrieval nodes by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/31981">refactor: decouple database operations from knowledge retrieval nodes<span> #31981</span></a></span></li>
+<li>feat: Service API - add end-user lookup endpoint by <a href="https://github.com/BeautyyuYanli">@BeautyyuYanli</a> in <span><a href="https://github.com/langgenius/dify/pull/32015">feat: Service API - add end-user lookup endpoint<span> #32015</span></a></span></li>
+<li>fix: pass user timezone from app context to the date picker component. by <a href="https://github.com/ZeroZ-lab">@ZeroZ-lab</a> in <span><a href="https://github.com/langgenius/dify/pull/31831">fix: pass user timezone from app context to the date picker component.<span> #31831</span></a></span></li>
+<li>fix: fix trigger output schema miss by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/32116">fix: fix trigger output schema miss<span> #32116</span></a></span></li>
+<li>feat: Human Input Node by <a href="https://github.com/QuantumGhost">@QuantumGhost</a> in <span><a href="https://github.com/langgenius/dify/pull/32060">feat: Human Input Node<span> #32060</span></a></span></li>
+<li>chore(api): update launch.json.template by <a href="https://github.com/QuantumGhost">@QuantumGhost</a> in <span><a href="https://github.com/langgenius/dify/pull/32124">chore(api): update launch.json.template<span> #32124</span></a></span></li>
+<li>style: update banner item styles and enhance dark/light theme variables by <a href="https://github.com/Yessenia-d">@Yessenia-d</a> in <span><a href="https://github.com/langgenius/dify/pull/32111">style: update banner item styles and enhance dark/light theme variables<span> #32111</span></a></span></li>
+<li>chore: fix type for useTranslation in <code>#i18n</code> by <a href="https://github.com/hyoban">@hyoban</a> in <span><a href="https://github.com/langgenius/dify/pull/32134">chore: fix type for useTranslation in <code>#i18n</code><span> #32134</span></a></span></li>
+<li>refactor: document_indexing_sync_task split db session by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/32129">refactor: document_indexing_sync_task split db session<span> #32129</span></a></span></li>
+<li>fix(api): register knowledge pipeline service API routes by <a href="https://github.com/tokezooo">@tokezooo</a> in <span><a href="https://github.com/langgenius/dify/pull/32097">fix(api): register knowledge pipeline service API routes<span> #32097</span></a></span></li>
+<li>fix(api): serialize pipeline file-upload created_at by <a href="https://github.com/tokezooo">@tokezooo</a> in <span><a href="https://github.com/langgenius/dify/pull/32098">fix(api): serialize pipeline file-upload created_at<span> #32098</span></a></span></li>
+<li>chore: detect utilities in css by <a href="https://github.com/hyoban">@hyoban</a> in <span><a href="https://github.com/langgenius/dify/pull/32143">chore: detect utilities in css<span> #32143</span></a></span></li>
+<li>chore: introduce css icons by <a href="https://github.com/hyoban">@hyoban</a> in <span><a href="https://github.com/langgenius/dify/pull/32004">chore: introduce css icons<span> #32004</span></a></span></li>
+<li>refactor(api): tighten OTel decorator typing by <a href="https://github.com/shuv-amp">@shuv-amp</a> in <span><a href="https://github.com/langgenius/dify/pull/32163">refactor(api): tighten OTel decorator typing<span> #32163</span></a></span></li>
+<li>fix(api): clean up orphaned pending accounts on member removal by @eureka928 in <span><a href="https://github.com/langgenius/dify/pull/32151">fix(api): clean up orphaned pending accounts on member removal<span> #32151</span></a></span></li>
+<li>fix: When the user is a non-sandbox user and has a paid balance, the … by <a href="https://github.com/zyssyz123">@zyssyz123</a> in <span><a href="https://github.com/langgenius/dify/pull/32173">fix: When the user is a non-sandbox user and has a paid balance, the …<span> #32173</span></a></span></li>
+<li>refactor: import component css in globals.css by <a href="https://github.com/hyoban">@hyoban</a> in <span><a href="https://github.com/langgenius/dify/pull/32180">refactor: import component css in globals.css<span> #32180</span></a></span></li>
+<li>fix(api): include file marker for workflow tool file outputs by @OiPunk in <span><a href="https://github.com/langgenius/dify/pull/32114">fix(api): include file marker for workflow tool file outputs<span> #32114</span></a></span></li>
+<li>fix(web): fill workflow tool output descriptions from schema by @OiPunk in <span><a href="https://github.com/langgenius/dify/pull/32117">fix(web): fill workflow tool output descriptions from schema<span> #32117</span></a></span></li>
+<li>fix: replace sendBeacon with fetch keepalive for autosave on page close by <a href="https://github.com/veeceey">@veeceey</a> in <span><a href="https://github.com/langgenius/dify/pull/32088">fix: replace sendBeacon with fetch keepalive for autosave on page close<span> #32088</span></a></span></li>
+<li>test: add comprehensive tests for Human Input Node functionality by <a href="https://github.com/WTW0313">@WTW0313</a> in <span><a href="https://github.com/langgenius/dify/pull/32191">test: add comprehensive tests for Human Input Node functionality<span> #32191</span></a></span></li>
+<li>chore(api): update launch.json.example to include new workflow_based_app_execution. by <a href="https://github.com/Nov1c444">@Nov1c444</a> in <span><a href="https://github.com/langgenius/dify/pull/32184">chore(api): update launch.json.example to include new workflow_based_app_execution.<span> #32184</span></a></span></li>
+<li>refactor: extract sub-components and custom hooks from UpdateDSLModal and Metadata components by <a href="https://github.com/CodingOnStar">@CodingOnStar</a> in <span><a href="https://github.com/langgenius/dify/pull/32045">refactor: extract sub-components and custom hooks from UpdateDSLModal and Metadata components<span> #32045</span></a></span></li>
+<li>fix: fix no dify home directory lead permission error by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/32169">fix: fix no dify home directory lead permission error<span> #32169</span></a></span></li>
+<li>refactor: type safe env, update to zod v4 by <a href="https://github.com/hyoban">@hyoban</a> in <span><a href="https://github.com/langgenius/dify/pull/32035">refactor: type safe env, update to zod v4<span> #32035</span></a></span></li>
+<li>feat: enhancement celery configuration by <a href="https://github.com/ruanimal">@ruanimal</a> in <span><a href="https://github.com/langgenius/dify/pull/32145">feat: enhancement celery configuration<span> #32145</span></a></span></li>
+<li>fix(console): keep conversation updated_at unchanged when marking read by @OiPunk in <span><a href="https://github.com/langgenius/dify/pull/32133">fix(console): keep conversation updated_at unchanged when marking read<span> #32133</span></a></span></li>
+<li>chore: allow draft run single node without connect to other node by <a href="https://github.com/hjlarry">@hjlarry</a> in <span><a href="https://github.com/langgenius/dify/pull/31977">chore: allow draft run single node without connect to other node<span> #31977</span></a></span></li>
+<li>chore(deps): bump axios from 1.13.2 to 1.13.5 in /sdks/nodejs-client by <a href="https://github.com/dependabot">@dependabot</a>[bot] in <span><a href="https://github.com/langgenius/dify/pull/32199">chore(deps): bump axios from 1.13.2 to 1.13.5 in /sdks/nodejs-client<span> #32199</span></a></span></li>
+<li>fix: Fix the display of state icon of base node by <a href="https://github.com/WTW0313">@WTW0313</a> in <span><a href="https://github.com/langgenius/dify/pull/32208">fix: Fix the display of state icon of base node<span> #32208</span></a></span></li>
+<li>chore(api): consume tasks in <code>workflow_based_app_execution</code> queue in start-worker script by <a href="https://github.com/QuantumGhost">@QuantumGhost</a> in <span><a href="https://github.com/langgenius/dify/pull/32214">chore(api): consume tasks in <code>workflow_based_app_execution</code> queue in start-worker script<span> #32214</span></a></span></li>
+<li>fix(api): excessive high CPU usage caused by RedisClientWrapper by <a href="https://github.com/QuantumGhost">@QuantumGhost</a> in <span><a href="https://github.com/langgenius/dify/pull/32212">fix(api): excessive high CPU usage caused by RedisClientWrapper<span> #32212</span></a></span></li>
+<li>fix: fix all tools is deleted by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/32207">fix: fix all tools is deleted<span> #32207</span></a></span></li>
+<li>fix: add unique constraint to tenant_default_models to prevent duplic… by <a href="https://github.com/qiaofenlin">@qiaofenlin</a> in <span><a href="https://github.com/langgenius/dify/pull/31221">fix: add unique constraint to tenant_default_models to prevent duplic…<span> #31221</span></a></span></li>
+<li>feat: support nl-NL language by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/32216">feat: support nl-NL language<span> #32216</span></a></span></li>
+<li>fix: fix get_message_event_type return wrong message type by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/32019">fix: fix get_message_event_type return wrong message type<span> #32019</span></a></span></li>
+<li>docs(api): mark SetupApi as unauthenticated by design by <a href="https://github.com/41tair">@41tair</a> in <span><a href="https://github.com/langgenius/dify/pull/32224">docs(api): mark SetupApi as unauthenticated by design<span> #32224</span></a></span></li>
+<li>feat(workflow): enhance workflow run history management and UI updates by <a href="https://github.com/WTW0313">@WTW0313</a> in <span><a href="https://github.com/langgenius/dify/pull/32230">feat(workflow): enhance workflow run history management and UI updates<span> #32230</span></a></span></li>
+<li>chore(deps): bump cryptography from 46.0.3 to 46.0.5 in /api by <a href="https://github.com/dependabot">@dependabot</a>[bot] in <span><a href="https://github.com/langgenius/dify/pull/32218">chore(deps): bump cryptography from 46.0.3 to 46.0.5 in /api<span> #32218</span></a></span></li>
+<li>chore(deps): bump google-api-python-client from 2.90.0 to 2.189.0 in /api by <a href="https://github.com/dependabot">@dependabot</a>[bot] in <span><a href="https://github.com/langgenius/dify/pull/32102">chore(deps): bump google-api-python-client from 2.90.0 to 2.189.0 in /api<span> #32102</span></a></span></li>
+<li>feat(tests): add mock for useInvalidateWorkflowRunHistory in pipeline run tests by <a href="https://github.com/WTW0313">@WTW0313</a> in <span><a href="https://github.com/langgenius/dify/pull/32234">feat(tests): add mock for useInvalidateWorkflowRunHistory in pipeline run tests<span> #32234</span></a></span></li>
+<li>fix: fix use fastopenapi lead user is anonymouse by <a href="https://github.com/fatelei">@fatelei</a> in <span><a href="https://github.com/langgenius/dify/pull/32236">fix: fix use fastopenapi lead user is anonymouse<span> #32236</span></a></span></li>
+<li>fix: update index to optimize message clean performance by <a href="https://github.com/hj24">@hj24</a> in <span><a href="https://github.com/langgenius/dify/pull/32238">fix: update index to optimize message clean performance<span> #32238</span></a></span></li>
+<li>fix: hide invite button if current user is not workspace manager by <a href="https://github.com/douxc">@douxc</a> in <span><a href="https://github.com/langgenius/dify/pull/31744">fix: hide invite button if current user is not workspace manager<span> #31744</span></a></span></li>
+<li>chore: bump version to 1.13.0 by <a href="https://github.com/QuantumGhost">@QuantumGhost</a> in <span><a href="https://github.com/langgenius/dify/pull/32147">chore: bump version to 1.13.0<span> #32147</span></a></span></li>
+</ul>
+<h2>New Contributors</h2>
+<ul>
+<li><a href="https://github.com/Sean-Kenneth-Doherty">@Sean-Kenneth-Doherty</a> made their first contribution in <span><a href="https://github.com/langgenius/dify/pull/31789">refactor(api): replace reqparse with Pydantic models in trial.py<span> #31789</span></a></span></li>
+<li><a href="https://github.com/WH-2099">@WH-2099</a> made their first contribution in <span><a href="https://github.com/langgenius/dify/pull/32002">chore: Remove redundant double space in variable type description (core/variables/variables.py)<span> #32002</span></a></span></li>
+<li><a href="https://github.com/longway-code">@longway-code</a> made their first contribution in <span><a href="https://github.com/langgenius/dify/pull/32022">chore: remove .codex/skills directory<span> #32022</span></a></span></li>
+<li><a href="https://github.com/kongdayan">@kongdayan</a> made their first contribution in <span><a href="https://github.com/langgenius/dify/pull/32081">refactor: remove unnecessary type: async_workflow_service.py<span> #32081</span></a></span></li>
+<li><a href="https://github.com/tokezooo">@tokezooo</a> made their first contribution in <span><a href="https://github.com/langgenius/dify/pull/32097">fix(api): register knowledge pipeline service API routes<span> #32097</span></a></span></li>
+<li><a href="https://github.com/shuv-amp">@shuv-amp</a> made their first contribution in <span><a href="https://github.com/langgenius/dify/pull/32163">refactor(api): tighten OTel decorator typing<span> #32163</span></a></span></li>
+<li>@OiPunk made their first contribution in <span><a href="https://github.com/langgenius/dify/pull/32114">fix(api): include file marker for workflow tool file outputs<span> #32114</span></a></span></li>
+<li><a href="https://github.com/veeceey">@veeceey</a> made their first contribution in <span><a href="https://github.com/langgenius/dify/pull/32088">fix: replace sendBeacon with fetch keepalive for autosave on page close<span> #32088</span></a></span></li>
+</ul>
+<p><strong>Full Changelog</strong>: <a href="https://github.com/langgenius/dify/compare/1.12.1...1.13.0">1.12.1...1.13.0</a></p>
+<hr/><em>This discussion was created from the release <a href="https://github.com/langgenius/dify/releases/tag/1.13.0">1.13.0 - Human-in-the-Loop and Workflow Execution Upgrades</a>.</em>
+</td>
+</tr>
+</tbody>
+</table></div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<span>3</span>
+ You must be logged in to vote
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+ 🚀
+<span>8</span>
+</div>
+<details>
+<summary> <span>
+<span>All reactions</span>
+</span>
+</summary>
+<ul>
+<li>
+
+🚀
+<span>8</span>
+</li>
+</ul>
+</details>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<h2 id="discussion-comment-count">
+<span>Replies: </span>
+<span>
+      2 comments
+    </span>
+<span>·</span>
+<span>
+        1 reply
+      </span>
+</h2></div>
+</div>
+<div>
+<div>
+<div id="discussioncomment-15789842">
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+
+
+ 
+Comment options
+<div>
+<div>
+<div>
+<ul id="Comment-actions-15789842-list">
+<li>
+<span>
+</span>
+</li>
+<div>
+<div>
+<div>
+<div>
+<h3>        Uh oh!
+</h3>
+<p> <p>There was an error while loading. Please reload this page.</p>
+</p>
+</div> </div>
+</div> </div>
+</ul>
+</div>
+</div>
+</div>
+<div></div>
+<div>
+<span>
+<span>Quote reply</span>
+</span>
+</div>
+</div>
+</div>
+<div>
+<span>
+</span>
+</div>
+<h3>
+<div>
+<a href="https://github.com/hmy11002">
+<div>
+<span>hmy11002</span>
+</div></a>
+<a href="#discussioncomment-15789842" id="discussioncomment-15789842-permalink">
+Feb 13, 2026
+</a>
+<div>
+</div>
+</div>
+</h3> </div>
+</div>
+<div>
+<div>
+<div class="table-wrap"><table>
+<tbody>
+<tr>
+<td>
+<p>weaviate always none</p>
+</td>
+</tr>
+</tbody>
+</table></div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<span>1</span>
+ You must be logged in to vote
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+</div>
+<details>
+<summary> <span>
+<span>All reactions</span>
+</span>
+</summary>
+<ul>
+</ul>
+</details>
+</div>
+</div>
+</div>
+<div>
+<span>
+                    1 reply
+                  </span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="child-comments-discussioncomment-15789842">
+<div>
+<div><a href="https://github.com/amirreza-noori"></a></div>
+<div id="discussioncomment-15902279">
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+
+
+ 
+Comment options
+<div>
+<div>
+<div>
+<ul id="Comment-actions-15902279-list">
+<li>
+<span>
+</span>
+</li>
+<div>
+<div>
+<div>
+<div>
+<h3>        Uh oh!
+</h3>
+<p> <p>There was an error while loading. Please reload this page.</p>
+</p>
+</div> </div>
+</div> </div>
+</ul>
+</div>
+</div>
+</div>
+<div></div>
+<div>
+<span>
+<span>Quote reply</span>
+</span>
+</div>
+</div>
+</div>
+<div>
+<span>
+</span>
+</div>
+<h4>
+<div>
+<a href="https://github.com/amirreza-noori">amirreza-noori</a>
+<a href="#discussioncomment-15902279" id="discussioncomment-15902279-permalink">
+Feb 23, 2026
+</a>
+<div>
+</div>
+</div>
+</h4> </div>
+</div>
+<div>
+<div>
+<div class="table-wrap"><table>
+<tbody>
+<tr>
+<td>
+<p>It's kind of funny — the feature is called Human-in-the-Loop, but users can't actually add a Human Input node inside the Loop node.</p>
+</td>
+</tr>
+</tbody>
+</table></div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+</div>
+<details>
+<summary> <span>
+<span>All reactions</span>
+</span>
+</summary>
+<ul>
+</ul>
+</details>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div id="discussioncomment-15905576">
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+
+
+ 
+Comment options
+<div>
+<div>
+<div>
+<ul id="Comment-actions-15905576-list">
+<li>
+<span>
+</span>
+</li>
+<div>
+<div>
+<div>
+<div>
+<h3>        Uh oh!
+</h3>
+<p> <p>There was an error while loading. Please reload this page.</p>
+</p>
+</div> </div>
+</div> </div>
+</ul>
+</div>
+</div>
+</div>
+<div></div>
+<div>
+<span>
+<span>Quote reply</span>
+</span>
+</div>
+</div>
+</div>
+<div>
+<span>
+</span>
+</div>
+<h3>
+<div>
+<a href="https://github.com/veeceey">
+<div>
+<span>veeceey</span>
+</div></a>
+<a href="#discussioncomment-15905576" id="discussioncomment-15905576-permalink">
+Feb 24, 2026
+</a>
+<div>
+</div>
+</div>
+</h3> </div>
+</div>
+<div>
+<div>
+<div class="table-wrap"><table>
+<tbody>
+<tr>
+<td>
+<p>Great release — the Human Input node is a meaningful addition that addresses a real gap in workflow design. The ability to pause execution at decision points and route based on human actions (approve/reject/escalate) makes workflows viable for use cases that previously required external orchestration or manual workarounds.</p>
+<p><strong>Architecture / Deployment:</strong></p>
+<ul>
+<li>The move to Celery workers for streaming workflow executions is a significant change. For anyone running self-hosted with custom <code>CELERY_QUEUES</code>, the requirement to add <code>workflow_based_app_execution</code> is easy to miss — glad it's called out prominently. It would be helpful if the application logged a warning at startup when streaming workflow tasks are enqueued but no worker is consuming that queue.</li>
+<li>The <code>PUBSUB_REDIS_CHANNEL_TYPE=sharded</code> recommendation for high-throughput environments is solid advice. Worth noting for others: if you're already running Redis Cluster, switching to sharded PubSub avoids the broadcast overhead of standard PubSub across cluster nodes.</li>
+</ul>
+<p><strong>HITL Design:</strong></p>
+<ul>
+<li>The 7-day default timeout (<code>HUMAN_INPUT_GLOBAL_TIMEOUT_SECONDS=604800</code>) seems reasonable for most approval workflows. For teams with strict SLA requirements, it would be useful to have per-node timeout configuration in addition to the global default — is that on the roadmap?</li>
+<li>Email delivery for human input forms is a strong choice for async review workflows. Are there plans to support webhook-based delivery (e.g., Slack, Teams) as additional channels?</li>
+</ul>
+<p><strong>Reliability fixes worth highlighting:</strong></p>
+<ul>
+<li>The migration-time deduplication + unique constraint for tenant default models (<span><a href="https://github.com/langgenius/dify/pull/31221">fix: add unique constraint to tenant_default_models to prevent duplic…<span> #31221</span></a></span>) is the kind of defensive data integrity fix that prevents hard-to-debug issues down the line.</li>
+<li>The <code>RedisClientWrapper</code> CPU fix (<span><a href="https://github.com/langgenius/dify/pull/32212">fix(api): excessive high CPU usage caused by RedisClientWrapper<span> #32212</span></a></span>) is important for anyone who noticed elevated CPU after upgrading — worth checking if you're seeing unexplained load.</li>
+</ul>
+<p>Solid work from the team and the new contributors. Looking forward to seeing how the HITL pattern evolves in future releases.</p>
+</td>
+</tr>
+</tbody>
+</table></div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<span>1</span>
+ You must be logged in to vote
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+</div>
+<details>
+<summary> <span>
+<span>All reactions</span>
+</span>
+</summary>
+<ul>
+</ul>
+</details>
+</div>
+</div>
+</div>
+<div>
+<span>
+                    0 replies
+                  </span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="child-comments-discussioncomment-15905576">
+</div>
+</div>
+</div></div>
+</div>
+</div>
+</div>
+</div>
+<div>
+</div>
+<!-- '"` --><!-- </textarea></xmp> --></div>
+</div>
+<span id="issue-comment-box"></span>
+<div>
+<div>
+<a href="https://github.com/join?source=comment-repo">Sign up for free</a>
+<strong>to join this conversation on GitHub</strong>.
+    Already have an account?
+    <a href="https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Flanggenius%2Fdify%2Fdiscussions%2F32245">Sign in to comment</a>
+</div>
+</div>
+</div>
+</div>
+<div id="partial-discussion-sidebar">
+<div>
+<div>
+<div>
+<div>
+      Category
+    </div>
+<a href="https://github.com/langgenius/dify/discussions/categories/releases">
+<div>
+🚢
+</div>
+      Releases
+    </a>
+</div>
+</div>
+</div>
+<div>
+<div>
+        Labels
+      </div>
+<div>
+        None yet
+    </div>
+</div>
+<div id="partial-users-participants">
+<div>
+<div>
+      4 participants
+    </div>
+<div>
+<a href="https://github.com/QuantumGhost">
+</a> <a href="https://github.com/veeceey">
+</a> <a href="https://github.com/amirreza-noori">
+</a> <a href="https://github.com/hmy11002">
+</a> </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

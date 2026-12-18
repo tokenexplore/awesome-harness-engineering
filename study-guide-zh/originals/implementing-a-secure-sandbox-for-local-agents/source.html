@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Implementing a secure sandbox for local agents · Cursor · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/05-permissions-and-oversight/implementing-a-secure-sandbox-for-local-agents.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Implementing a secure sandbox for local agents · Cursor</h1><dl class="meta"><div><dt>作者</dt><dd>Ani Betts</dd></div><div><dt>发布</dt><dd>2026-02-18</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/05-permissions-and-oversight/implementing-a-secure-sandbox-for-local-agents.html" class="btn">返回中文详读</a><a href="https://cursor.com/blog/agent-sandboxing">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><section><article><div><div><div><a href="https://cursor.com/blog">Blog</a> <span>/</span> <a href="https://cursor.com/blog/topic/research">research</a></div></div></div><div><div><div>Feb 18, 2026<span>·</span><a href="https://cursor.com/blog/topic/research">research</a></div><h1>Implementing a secure sandbox for local agents</h1><div><div><div><div></div></div><div><div></div></div><div><div></div></div></div><div><span>Ani Betts, Yash Gaitonde &amp; Alex Haugland</span><span><span> · </span><span>6 min read</span></span></div></div></div><div><figure><div><img alt="Implementing a secure sandbox for local agents" loading="lazy" src="https://cursor.com/marketing-static/_next/image?url=https%3A%2F%2Fptht05hbb1ssoooe.public.blob.vercel-storage.com%2Fassets%2Fblog%2Fog%2Fblog-sandboxing-og-r1.png&amp;w=1920&amp;q=70"/></div></figure></div></div><div><div><div><div><p>Coding agents are getting much better at running terminal commands to explore the environment and make changes. Users who auto-approve these commands unlock significantly more powerful agents, but at the cost of increased risk. A mistaken agent can delete databases, ship broken code, or leak secrets.</p>
+<p>Requiring human approval for every command mitigates that risk, but often only temporarily. As approvals accumulate, users stop inspecting them carefully. This gets worse when engineers run multiple agents in parallel and have to context-switch between approval prompts. The result is approval fatigue, which undermines the point of approvals in the first place.</p>
+<p>Over the last three months we've addressed this by rolling out agent sandboxing on macOS, Linux, and Windows. Sandboxed agents run freely inside a controlled environment and only request approval when they need to step outside it, most often to access the internet.</p>
+<p>This reduces interruptions dramatically. Sandboxed agents stop 40% less often than unsandboxed ones, saving users hours of manual review and approval.</p>
+<figure><div><img alt="Sandboxed agents stop 40% less often than unsandboxed ones" loading="lazy" src="../media/7532c5f92458488a34.png"/><img alt="Sandboxed agents stop 40% less often than unsandboxed ones" loading="lazy" src="https://cursor.com/marketing-static/_next/image?url=https%3A%2F%2Fptht05hbb1ssoooe.public.blob.vercel-storage.com%2Fassets%2Fblog%2Fsandboxing-chart-r2-dark.png&amp;w=3840&amp;q=70"/></div></figure>
+<h3 id="our-sandbox-goals"><a href="#our-sandbox-goals"><span>#</span></a>Our sandbox goals</h3>
+<p>We began our sandboxing work with the goal of eliminating interruptions while improving security. We wanted to provide agents with enough latitude to be effective, while denying them permissions that create risk.</p>
+<p>Striking this balance is harder than it appears. Many terminal commands require unexpected privileges, even for basic test or build steps. A naive sandbox would block these and break the agent's workflow. Designing a usable sandbox is an exercise in navigating tradeoffs between security and usability, while working within the parameters set by each operating system.</p>
+<h3 id="implementation"><a href="#implementation"><span>#</span></a>Implementation</h3>
+<p>We expose a uniform sandbox API, implemented differently on each platform. macOS, Linux, and Windows offer distinct sandboxing primitives which drove the underlying design choices.</p>
+<h4 id="macos"><a href="#macos"><span>#</span></a>macOS</h4>
+<p>We evaluated four sandboxing approaches on macOS: <a href="https://developer.apple.com/documentation/xcode/configuring-the-macos-app-sandbox">App Sandbox</a>, containers, virtual machines, and <a href="https://reverse.put.as/wp-content/uploads/2011/09/Apple-Sandbox-Guide-v1.0.pdf">Seatbelt</a>. App Sandbox is designed for the Mac App Store and would require Cursor to sign every binary an agent might execute. This would have added significant complexity and opened up new abuse vectors by allowing agent-generated or modified binaries to inherit Cursor's trust. Containers would limit us to Linux binaries, and virtual machines impose unacceptable startup latency and memory overhead.</p>
+<p>This left Seatbelt, accessed via sandbox-exec. It was introduced in 2007 and deprecated in 2016, but is still used by critical third-party applications like Chrome. It allows a command to run under a sandbox profile that constrains the behavior of an entire subprocess tree.</p>
+<p>The profile defines permissions with fine granularity, restricting syscalls and reads or writes to specific files and directories through an idiosyncratic policy language. We generate this policy dynamically at runtime based on workspace-level and admin-level settings, along with the user's .cursorignore.</p>
+<div><pre><code>(deny file-write* (regex "^.*\/\\\.vscode($|\/.*)")
+)
+(deny file-write* (require-all
+    (regex "^.*\/\\\.cursor($|\/.*)")
+    (require-not (regex "^.*\/\\\.cursor/(rules|commands|worktrees|skills|agents)($|\/.*)")))
+)
+(deny file-write* (regex "^.*\\\.code-workspace$"))
+(deny file-write* (regex "^.*\/\\\.cursorignore$"))
+(deny file-write* (regex "^.*\/\\\.git/config$"))
+(deny file-write* (regex "^.*\/\\\.git/hooks($|\/.*)")
+)
+(deny file-write* (regex "^(/private)?/var/folders/.*-cursor(-[a-z]+)?-zsh($|\/.*)")
+)
+</code></pre></div>
+<h4 id="linux"><a href="#linux"><span>#</span></a>Linux</h4>
+<p>Linux is both easier and harder than macOS. The kernel exposes the required primitives via <a href="https://docs.kernel.org/userspace-api/landlock.html">Landlock</a> and <a href="https://man7.org/linux/man-pages/man2/seccomp.2.html">seccomp</a>, but userspace is responsible for composing them into a usable sandbox. While several open-source projects combine these mechanisms effectively, none support features such as .cursorignore.</p>
+<p>We decided to use Landlock and seccomp directly. Seccomp blocks unsafe syscalls, while Landlock enforces filesystem restrictions, letting us make ignored files completely inaccessible to the sandboxed process. We map user workspaces into an overlay filesystem and overwrite ignored files with Landlocked copies that can't be read or modified.</p>
+<p>Finding and remounting these files is the slowest part of Linux sandboxing. It would be easier to lazily filter filesystem operations the way macOS does, but Linux doesn't provide easy access to the file path in a seccomp-bpf context.</p>
+<h4 id="windows"><a href="#windows"><span>#</span></a>Windows</h4>
+<p>On Windows, we run our Linux sandbox inside <a href="https://learn.microsoft.com/en-us/windows/wsl/about">WSL2</a>. Building an equivalent native Windows sandbox is significantly harder because most existing sandboxing primitives are tailored to browsers and do not support general-purpose developer tools. We're working with Microsoft to ensure the necessary primitives become available.</p>
+<h3 id="teaching-agents-how-to-use-the-sandbox"><a href="#teaching-agents-how-to-use-the-sandbox"><span>#</span></a>Teaching agents how to use the sandbox</h3>
+<p>A sandbox is only effective if agents can anticipate which commands will succeed inside the sandbox and recognize when escalation is required. Making models sandbox-aware required changes to the agent harness.</p>
+<p>We began by updating the Shell tool descriptions to explain sandbox constraints: whether commands run with filesystem, git, or network access based on user settings, and how the agent can request elevated permissions when needed. Getting a baseline harness change we were satisfied with required a lot of manual testing, where we would execute a few common rollouts, notice where things went different than expected, tweak the prompt, and run the rollouts again.</p>
+<p>We then evaluated the impact of these changes using our internal benchmark, Cursor Bench, comparing agents with and without sandboxing enabled. We quickly noticed a common failure mode: the agent would repeatedly retry the same terminal command without changing permissions.</p>
+<p>To address this, we updated how Shell tool results are rendered, explicitly surfacing the sandbox constraint responsible for a failure and, in certain cases, recommending that the agent escalate permissions. After shipping these reminders agents recovered far more gracefully from sandbox-related failures and offline eval performance improved significantly.</p>
+<p>Offline evals only paint a small part of the picture, though. To gain additional assurance that sandboxing would not degrade user experience, we slowly rolled out the sandbox in production. The feedback we received both internally and externally gave us the confidence to ship the feature. We now see a third of requests on supported platforms running with the sandbox, and have onboarded many enterprise customers such as <a href="https://cursor.com/blog/nvidia">NVIDIA</a>.</p>
+<p>As agents cross from generating code to operating production systems, providing execution boundaries is paramount. Our current implementation is a step in that direction. Going forward, we're especially excited about sandbox-native agents trained on the constraints of their environment. These agents can be given the freedom to write scripts and programs directly, rather than being limited to tool-calling.</p>
+<p>If you're interested in working on deep technical problems related to the future of coding, reach out at hiring@cursor.com.</p></div></div></div></div></article><div><div><section><div><div><h2>Related posts</h2></div><div><div><div><article><a href="https://cursor.com/blog/real-time-rl-for-composer"><div><div>Mar 26, 2026<span>·</span><span>Research</span></div><div><p>Improving Composer through real-time RL</p></div><div><div><div><div></div></div><div><div></div></div><div><div></div></div><div><div></div></div></div><div><span>Jacob, Ben, Nathan &amp; Wanqi</span><span><span> · </span><span>7 min read</span></span></div></div></div></a></article></div><div><article><a href="https://cursor.com/blog/fast-regex-search"><div><div>Mar 23, 2026<span>·</span><span>Research</span></div><div><p>Fast regex search: indexing text for agent tools</p></div><div><div><div><div></div></div></div><div><span>Vicent Marti</span><span><span> · </span><span>21 min read</span></span></div></div></div></a></article></div><div><article><a href="https://cursor.com/blog/grok-4-6"><div><div>Aug 12, 2026<span>·</span><span>Research</span></div><div><p>Introducing Grok 4.6</p></div><div><div><div><div></div></div></div><div><span>Cursor Team</span><span><span> · </span><span>3 min read</span></span></div></div></div></a></article></div><a href="https://cursor.com/blog">View more posts<!-- --> →</a></div></div></div></section></div></div></section></article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

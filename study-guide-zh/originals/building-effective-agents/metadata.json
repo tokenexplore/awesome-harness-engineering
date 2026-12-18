@@ -1,0 +1,29 @@
+{
+  "id": "building-effective-agents",
+  "source_id": "73",
+  "title": "Building effective AI agents",
+  "indexed_title": "Building Effective Agents",
+  "source_url": "https://www.anthropic.com/research/building-effective-agents",
+  "read_url": "https://www.anthropic.com/research/building-effective-agents",
+  "module": "01-foundations",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2024-12-19",
+  "note": "01-foundations/building-effective-agents.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://assets.claude.com/bba3d0e7336751fea8440726d52709047334962d.png?w=2560&q=70&fm=webp&fit=max",
+      "alt": "可调用工具和检索的增强模型",
+      "file": "10a7371913a7ca983b.webp"
+    },
+    {
+      "url": "https://assets.claude.com/c8fc5373e187c2e37ab755fac1cf82b3bf366718.png?w=2560&q=70&fm=webp&fit=max",
+      "alt": "编排器与工作代理",
+      "file": "47717c7aa1ab91ef5c.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 18208
+}

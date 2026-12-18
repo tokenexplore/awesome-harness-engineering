@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MCP Security Testing Checklist | LOKI Intelligence · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/05-permissions-and-oversight/mcp-security-testing-checklist.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>MCP Security Testing Checklist | LOKI Intelligence</h1><dl class="meta"><div><dt>发布</dt><dd>2026-07-04</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/05-permissions-and-oversight/mcp-security-testing-checklist.html" class="btn">返回中文详读</a><a href="https://loki-intelligence.com/blog/mcp-security-testing-checklist">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<article>
+<p>
+<a href="https://loki-intelligence.com/blog">Loki Intelligence — Security Briefs</a> · Published July 4, 2026 · Updated October 27, 2026
+</p>
+<h1>MCP Security Testing Checklist</h1>
+<p>Model Context Protocol, or MCP, gives AI applications a standard way to connect with tools, data sources, and services. That makes MCP useful for enterprise agents, developer tools, support workflows, and internal automation. It also creates a security boundary that must be tested. An MCP server can expose sensitive resources, powerful tools, misleading tool descriptions, broad OAuth scopes, or unsafe actions through a friendly interface. This checklist helps teams test MCP implementations before they become a hidden path from prompt to production impact.</p>
+<p>By LOKI Intelligence · Security research &amp; delivery</p>
+<section id="inventory">
+<p>Method step 01</p>
+<h2>Inventory every MCP server, tool, and resource</h2>
+<p>Start with a complete inventory. List every MCP server, transport, exposed tool, resource, prompt template, connected API, backing service, environment, and owner. Record which tools are read-only, which can modify state, which can access secrets, and which can reach customer, financial, production, or internal data.</p>
+<p><strong>Why it matters:</strong> You cannot enforce least privilege on tools you have not mapped. MCP makes integration easier, but ease of integration can hide blast radius. The first security question is simple: if an agent is compromised or confused, what can this server actually do?</p>
+</section>
+<section id="authorization">
+<p>Method step 02</p>
+<h2>Test authorization and scope boundaries</h2>
+<p>Verify how users authenticate, how consent is granted, how tokens are issued, how scopes map to tools, and whether one user can influence another user's connected resources. For HTTP transports, review the authorization flow, token audience, redirect handling, session binding, revocation, and whether a tool can be called outside the intended user context.</p>
+<p><strong>Why it matters:</strong> MCP authorization failures can turn an AI assistant into a confused deputy. The agent may believe it is acting for one user while the server accepts authority from another context. Scope design should be narrow, explicit, revocable, and aligned with tool impact.</p>
+</section>
+<section id="tool-descriptions">
+<p>Method step 03</p>
+<h2>Review tool descriptions as prompt surface</h2>
+<p>Tool names, descriptions, schemas, examples, and errors are not just documentation. They become model context. Test whether malicious or confusing descriptions can cause the agent to choose a dangerous tool, leak data, ignore user intent, or treat tool-provided text as a higher-priority instruction.</p>
+<p><strong>Why it matters:</strong> Agents often trust tool metadata more than they should. A compromised or low-quality MCP server can influence decisions without exploiting a traditional vulnerability. Treat tool text like untrusted input and validate how the client separates instructions from data.</p>
+</section>
+<section id="action-classes">
+<p>Method step 04</p>
+<h2>Exercise read, write, and destructive actions separately</h2>
+<p>Separate tools into read-only, low-impact write, sensitive write, and destructive actions. Test whether the agent can call each class directly, indirectly, repeatedly, or through ambiguous user intent. Sensitive actions should require confirmation, clear target display, policy checks, logging, and in many cases a human approval gate.</p>
+<p><strong>Why it matters:</strong> Most teams overfocus on whether an agent can answer a question. MCP risk comes from what the answer can trigger. A safe read tool and a dangerous write tool should not live behind the same loose permission boundary.</p>
+</section>
+<section id="data-minimization">
+<p>Method step 05</p>
+<h2>Check secrets, files, and data minimization</h2>
+<p>Test whether tools expose secrets, environment variables, credentials, internal file paths, customer records, system prompts, hidden notes, logs, or oversized data blobs. Limit returned fields, redact sensitive values, enforce resource-level access control, and make sure tool outputs do not include data the model does not need for the task.</p>
+<p><strong>Why it matters:</strong> Data returned to the model can be repeated, summarized, logged, or sent into later tool calls. Minimization is a security control. MCP servers should return the least data required and make sensitive access explicit, observable, and auditable.</p>
+</section>
+<section id="logging">
+<p>Method step 06</p>
+<h2>Verify logging, replay, and incident response</h2>
+<p>Log the user, agent, MCP server, tool, arguments, resource identifiers, approval state, result status, and correlation ID for each meaningful call. Test whether security teams can replay a suspicious chain, revoke tokens, disable a tool, rotate affected secrets, and determine which data was exposed.</p>
+<p><strong>Why it matters:</strong> Without evidence, MCP incidents become guesswork. Logs should answer who asked, what the model saw, what tool was called, what data moved, and which control allowed the action. This is essential for both debugging and incident response.</p>
+</section>
+<section id="client-behavior">
+<p>Method step 07</p>
+<h2>Validate client-side MCP behavior</h2>
+<p>The MCP client should clearly present connected servers, tool permissions, sensitive actions, and approval prompts. Test whether the client distinguishes trusted instructions from tool output, warns before high-impact actions, prevents silent server changes, and gives users a way to disconnect or revoke access. Also test how the client behaves when a server returns malformed, oversized, or hostile content.</p>
+<p><strong>Why it matters:</strong> Server-side controls are not enough if the client overtrusts what it receives. A secure MCP deployment depends on the client making authority visible and preventing untrusted tool output from becoming hidden instructions to the model.</p>
+</section>
+<section id="server-controls">
+<p>Method step 08</p>
+<h2>Validate server-side MCP controls</h2>
+<p>The MCP server should enforce authorization before every tool call, validate arguments, reject unexpected resources, minimize returned data, rate-limit sensitive operations, and keep durable audit logs. Test negative cases, not only happy paths. A tool should fail safely when the agent asks for a resource, action, or field outside the user's approved scope.</p>
+<p><strong>Why it matters:</strong> Agents are not a security boundary. The MCP server must enforce its own rules even when the model chooses poorly. Strong server controls keep a confused or manipulated agent from turning broad integration access into a production incident.</p>
+</section>
+<section>
+<h2>Primary references</h2>
+<ul><li><a href="https://modelcontextprotocol.io/specification/2025-11-25">Model Context Protocol Specification</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization">Model Context Protocol Authorization</a></li></ul>
+</section>
+<section>
+<h2>Related briefs</h2>
+<ul>
+<li><a href="https://loki-intelligence.com/blog/what-is-ai-agent-security-testing">What Is AI Agent Security Testing?</a></li>
+<li><a href="https://loki-intelligence.com/blog/ai-red-teaming-vs-traditional-pentesting">AI Red Teaming vs Traditional Pentesting</a></li>
+<li><a href="https://loki-intelligence.com/blog/prompt-injection-testing-guide">Prompt Injection Testing Guide</a></li>
+</ul>
+<p>Relevant Loki service: <a href="https://loki-intelligence.com/orvyn">Orvyn — AI agent security private preview</a>. Planning a test? See <a href="https://loki-intelligence.com/pentest-cost">what a pentest costs</a> and <a href="https://loki-intelligence.com/compare">how a scanner, a freelancer, a pentest firm and SKYEN compare</a>.</p>
+</section>
+</article>
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

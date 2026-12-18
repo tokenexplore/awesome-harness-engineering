@@ -1,0 +1,24 @@
+{
+  "id": "model-context-protocol",
+  "source_id": "235",
+  "title": "What is the Model Context Protocol (MCP)? - Model Context Protocol",
+  "indexed_title": "Model Context Protocol",
+  "source_url": "https://modelcontextprotocol.io/introduction",
+  "read_url": "https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro",
+  "module": "04-tools-skills-protocols",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "04-tools-skills-protocols/model-context-protocol.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://mintcdn.com/mcp/bEUxYpZqie0DsluH/images/mcp-simple-diagram.png?fit=max&auto=format&n=bEUxYpZqie0DsluH&q=85&s=35268aa0ad50b8c385913810e7604550",
+      "alt": "AI 应用通过 MCP 连接外部能力",
+      "file": "365089a029640729dd.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 2327
+}

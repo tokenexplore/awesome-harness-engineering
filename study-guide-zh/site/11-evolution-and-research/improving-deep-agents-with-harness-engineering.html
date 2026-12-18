@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>用轨迹定位 Deep Agents 的可改进环节 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">跟进研究与 Harness 演进</p><h1>用轨迹定位 Deep Agents 的可改进环节</h1><p lang="en" class="original-title">Improving Deep Agents with harness engineering</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/improving-deep-agents-with-harness-engineering/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/improving-deep-agents-with-harness-engineering/">打开发布者原文</a><a href="https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">先读失败轨迹判断问题在哪一层</a></li><li><a href="#section-3">环境说明、自验证和重审各自施力</a></li><li><a href="#section-4">用分组结果复查新增规则</a></li><li><a href="#section-5">原文细读</a></li><li><a href="#section-6">和谐工程的目标</a></li><li><a href="#section-7">追踪分析器技能</a></li><li><a href="#section-8">建立自我验证( S)</a></li><li><a href="#section-9">向代理介绍其环境</a></li><li><a href="#section-10">建筑代理的实用外卖</a></li><li><a href="#section-11">原文图表</a></li><li><a href="#section-12">结论与取舍</a></li><li><a href="#section-13">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>团队固定模型与评估任务，在环境提示、自我验证、停下来重审计划和推理预算上迭代。轨迹分析技能帮助归类实际失败。</p></div>
+<section class="section"><h2 id="section-2">先读失败轨迹判断问题在哪一层</h2><p>Deep Agents 的改进实验保持模型固定，利用 trace analyzer 技能给失败标注，观察是否缺工具说明、错误环境假设、未验收或计划固化。找到可改的运行特性后再进行较小、有控制变量的干预。</p>
+</section>
+<section class="section"><h2 id="section-3">环境说明、自验证和重审各自施力</h2><p>提供相关环境信息可减少代理猜测。要求用真实运行和测试自验证，可发现仅看补丁不明显的错误。鼓励在重复失败时重新审视原方案，防止在错误路径消耗。推理预算是否增加需以验收和成本为据。</p>
+</section>
+<section class="section"><h2 id="section-4">用分组结果复查新增规则</h2><p>选有类似失败的任务和保持稳定的已通过任务，测同一模型闭环。分开记录是否意识到失败、是否正确修复和是否满足业务结果。文中排名提升来自特定 Terminal-Bench 2.0 设置，对新系统用自身任务评估。</p>
+</section>
+<section class="evidence"><h2 id="section-5">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
+<section class="section"><h3 id="section-6">和谐工程的目标</h3><p>利用这个工具的目的是塑造我们所关心的任务模型的内在的尖端智能。 利用工程是系统，你正在围绕模型构建工具，以优化任务性能、象征性效率、耐久性等目标。 设计决定包括系统即时性、工具选择和执行流程。</p><p>在朗钱，我们用 Traces 来大规模理解代理故障模式。今天的模型主要是黑盒，它们的内在机制很难解释。但我们可以看到它们在文字空间中的输入和输出，然后我们在改进的循环中使用。</p><details class="quotation"><summary>核对原文 · The Goal of Harness Engineering</summary><blockquote lang="en"><p>The goal of a harness is to mold the inherently spiky intelligence of a model for tasks we care about. Harness Engineering is about systems, you’re building tooling around the model to optimize goals like task performance, token efficiency, latency, etc. Design decisions include the system prompt, tool choice, and execution flow.</p><p>At LangChain, we use Traces to understand agent failure modes at scale. Models today are largely black-boxes, their inner mechanisms are hard to interpret. But we can see their inputs and outputs in text space which we then use in our improvement loops.</p></blockquote></details></section>
+<section class="section"><h3 id="section-7">追踪分析器技能</h3><p>我们希望追踪分析可以重复，所以我们把它变成一个Skill特工。 这可以作为我们分析整个运行错误和改进控制的方法。</p><p>这同样也有利于推动关注以往运行中的错误。 一个人在步骤3(虽然不需要)中可以相当的帮助来验证和讨论拟议的修改。 过于适合某项任务的改变不利于概括，并可能导致其他任务倒退。</p><details class="quotation"><summary>核对原文 · The Trace Analyzer Skill</summary><blockquote lang="en"><p>We wanted trace analysis to be repeatable so we made it into an Agent Skill. This serves as our recipe to analyze errors across runs and make improvements to the harness.</p><p>This works similarly to boosting which focuses on mistakes from previous runs. A human can be pretty helpful in Step 3 (though not required) to verify and discuss proposed changes. Changes that overfit to a task are bad for generalization and can lead to regressions in other Tasks.</p></blockquote></details></section>
+<section class="section"><h3 id="section-8">建立自我验证( S)</h3><p>自我核查可以让代理在运行中通过反馈进行自我改进。 但是，他们并没有自然的趋势进入这种构建验证循环。</p><p>最常见的失败模式是，代理写了一个解决方案，重新读取了自己的代码，确认它看起来还行，并停止了测试。测试是自主代理编码的关键部分。它有助于测试整体正确性，同时给代理信号，使其能对山丘滑坡进行反射。</p><details class="quotation"><summary>核对原文 · Build &amp; Self-Verify</summary><blockquote lang="en"><p>Self-verification allows agents to self-improve via feedback within a run. However, they don’t have a natural tendency to enter this build-verify loop.</p><p>The most common failure pattern was that the agent wrote a solution, re-read its own code, confirmed it looks ok, and stopped. Testing is a key part of autonomous agentic coding. It helps test for overall correctness and simultaneously gives agents signal to hill-climb against.</p></blockquote></details></section>
+<section class="section"><h3 id="section-9">向代理介绍其环境</h3><p>牵引工程的一部分是构建一个良好的环境工程交付机制。终端座椅的任务包括目录结构、内置工具以及严格的超时。</p><p>目录背景和工具：一个本地ContextMiddleware运行在代理服务器上，开始映射 cwd 和其他父子目录。 我们运行 bash命令来寻找 Python 安装等工具。 背景发现和搜索容易出错，因此插入上下文会减少这个错误表面，并帮助代理服务器进入其环境。</p><details class="quotation"><summary>核对原文 · Giving Agents Context about their Environment</summary><blockquote lang="en"><p>Part of harness engineering is building a good delivery mechanism for context engineering. Terminal Bench tasks come with directory structures, built-in tooling, and strict timeouts.</p><p>Directory Context &amp; Tooling: A LocalContextMiddleware runs on agent start to map the cwd and other parent+children directories. We run bash commands to find tools like Python installations. Context discovery and search are error prone, so injecting context reduces this error surface and helps onboard the agent into its environment.</p></blockquote></details></section>
+<section class="section"><h3 id="section-10">建筑代理的实用外卖</h3><p>代理上下文工程。 今天，代理上下文组装仍然很困难，特别是在看不见的环境中。 包含目录结构、可用工具、编码最佳做法和解决问题策略等上下文的登机模型有助于减少错误表面，以免在规划中出现搜索不善和可避免的错误。</p><p>帮助代理自我验证其工作。 模型偏向于第一个可行的解决方案。 通过测试和完善解决方案，促使他们积极核查自己的工作。 这在没有人类参与的自主编码系统中尤为重要。</p><details class="quotation"><summary>核对原文 · Practical Takeaways for Building Agent Harnesses</summary><blockquote lang="en"><p>Context Engineering on Behalf of Agents. Context assembly is still difficult for agents today, especially in unseen environments. Onboarding models with context like directory structures, available tools, coding best practices, and problem solving strategies helps reduce the error surface for poor search and avoidable errors in planning.</p><p>Help agents self-verify their work. Models are biased towards their first plausible solution. Prompt them aggressively to verify their work by running tests and refining solutions. This is especially important in autonomous coding systems that don’t have humans in the loop.</p></blockquote></details></section>
+</section>
+<section><h2 id="section-11">原文图表</h2>
+<figure><img loading="lazy" src="../../originals/media/cc951e7b74b53e3a15.png" alt="将自我验证加入运行循环"><figcaption><span>将自我验证加入运行循环</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cba9e9e691fa7cd1fac8c3_self-verification-loop.png">查看发布者原图</a></figcaption></figure>
+</section>
+<section class="section"><h2 id="section-12">结论与取舍</h2><p>构建后进行测试，以及让代理了解运行环境，比普遍增加提示更有针对性。榜单变化对应原文的 Terminal-Bench 2.0 实验条件。</p></section>
+<section class="exercise"><h2 id="section-13">动手练习</h2><p>先看失败轨迹中代理在哪一步失去了证据，再针对那个阶段加反馈或减少信息噪声。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

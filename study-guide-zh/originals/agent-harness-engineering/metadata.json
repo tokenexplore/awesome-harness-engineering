@@ -1,0 +1,24 @@
+{
+  "id": "agent-harness-engineering",
+  "source_id": "105",
+  "title": "Agent Harness Engineering | AddyOsmani.com",
+  "indexed_title": "Agent Harness Engineering",
+  "source_url": "https://addyosmani.com/blog/agent-harness-engineering/",
+  "read_url": "https://addyosmani.com/blog/agent-harness-engineering/",
+  "module": "01-foundations",
+  "archive_date": "2026-12-18",
+  "author": "Addy Osmani",
+  "published": "2026-04-19",
+  "note": "01-foundations/agent-harness-engineering.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://addyosmani.com/assets/images/harness-anatomy.jpeg",
+      "alt": "模型及周围 Harness 构件",
+      "file": "e28e4698be73d7cccb.jpg"
+    }
+  ],
+  "status": "archived",
+  "chars": 20019
+}

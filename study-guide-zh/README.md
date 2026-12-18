@@ -1,5 +1,7 @@
 # Harness Engineering 中文学习路线
 
+[进入 HTML 学习网站](site/index.html) · [HTML 来源与归档状态](site/sources.html)
+
 [打开 HTML 速记卡片](cards.html) · [查阅来源状态](source-status.md) · [返回英文资源清单](../README.md)
 
 原文学习站生成入口：运行 `python3 study-guide-zh/scripts/build_site.py`，再打开 [原文路线图与全文搜索](site/index.html)。该站只把状态为 `archived` 且来源 URL 匹配的原文列为可读页面；其余文章显示待归档状态。

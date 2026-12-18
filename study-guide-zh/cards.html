@@ -365,7 +365,7 @@ button { font: inherit; cursor: pointer; }
 <div class="shell">
   <aside class="sidebar">
     <div class="brand">
-      <a href="README.md"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering</a>
+      <a href="site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering</a>
       <button class="menu" type="button" aria-controls="contents" aria-expanded="false">目录</button>
     </div>
     <nav class="contents" id="contents" aria-label="卡片目录">
@@ -383,10 +383,10 @@ button { font: inherit; cursor: pointer; }
       <a href="#production-and-operations"><span class="nav-index" aria-hidden="true">12</span>生产运营与成本</a>
       <a href="#evolution-and-research"><span class="nav-index" aria-hidden="true">13</span>持续改进与研究</a>
     </nav>
-    <div class="sidebar-foot"><a href="source-status.md">来源状态</a></div>
+    <div class="sidebar-foot"><a href="site/sources.html">来源状态</a></div>
   </aside>
   <main class="workspace">
-    <header class="workspace-header"><span>中文速记卡片</span><a href="README.md">学习索引 <span aria-hidden="true">↗</span></a></header>
+    <header class="workspace-header"><span>中文速记卡片</span><a href="site/index.html">学习索引 <span aria-hidden="true">↗</span></a></header>
     <div id="slides">
     <article class="slide cover" id="start" aria-labelledby="heading-start">
       <div>
@@ -415,7 +415,7 @@ button { font: inherit; cursor: pointer; }
         <li><time>2026 上半年</time><h3>Harness 工程化</h3><p>仓库规则、验证门禁和架构约束开始成为独立的工程改动。</p></li>
         <li><time>2026 下半年</time><h3>可靠性与运营</h3><p>手工调校走向可重复评估。长程、成本、并行和改进治理进入同一视野。</p></li>
       </ol>
-      <div class="reading"><strong>原文与笔记</strong><ul><li><a href="https://arxiv.org/abs/2210.03629">ReAct 论文摘要</a></li><li><a href="01-foundations/building-effective-agents.md">典型 Agent 设计模式</a></li><li><a href="01-foundations/harness-engineering.md">OpenAI Harness 工程案例</a></li><li><a href="06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.md">生产评估中的三类失误</a></li></ul></div>
+      <div class="reading"><strong>原文与笔记</strong><ul><li><a href="https://arxiv.org/abs/2210.03629">ReAct 论文摘要</a></li><li><a href="site/01-foundations/building-effective-agents.html">典型 Agent 设计模式</a></li><li><a href="site/01-foundations/harness-engineering.html">OpenAI Harness 工程案例</a></li><li><a href="site/06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.html">生产评估中的三类失误</a></li></ul></div>
     </article>
     <article class="slide" id="foundations" aria-labelledby="heading-foundations">
       <p class="kicker">模块 01</p>
@@ -427,7 +427,7 @@ button { font: inherit; cursor: pointer; }
         <li><h3>工作流</h3><p>步骤清楚时把路由写进程序。只有任务路径难以预知时才增加自治。</p></li>
       </ul>
       <div class="practice"><strong>练习</strong><p>挑一个任务，画出模型、工具、外部状态和验收人。</p></div>
-      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="01-foundations/building-effective-agents.md">从增强模型到工作流和自主代理</a></li><li><a href="01-foundations/harness-engineering.md">把仓库建成 Codex 能理解并验证的工作环境</a></li></ul></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="site/01-foundations/building-effective-agents.html">从增强模型到工作流和自主代理</a></li><li><a href="site/01-foundations/harness-engineering.html">把仓库建成 Codex 能理解并验证的工作环境</a></li></ul></div>
     </article>
     <article class="slide" id="loop-and-planning" aria-labelledby="heading-loop-and-planning">
       <p class="kicker">模块 02</p>
@@ -439,7 +439,7 @@ button { font: inherit; cursor: pointer; }
         <li><h3>退出</h3><p>实现成功、无法推进、超预算和需人工介入时走不同出口。</p></li>
       </ul>
       <div class="practice"><strong>练习</strong><p>让新会话仅读计划和进度文件，继续一段中断的任务。</p></div>
-      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="02-loop-and-planning/unrolling-the-codex-agent-loop.md">用 Codex 看清一次 Agent 循环</a></li><li><a href="02-loop-and-planning/effective-harnesses-for-long-running-agents.md">通过初始化器和进度产物保持跨会话开发</a></li></ul></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="site/02-loop-and-planning/unrolling-the-codex-agent-loop.html">用 Codex 看清一次 Agent 循环</a></li><li><a href="site/02-loop-and-planning/effective-harnesses-for-long-running-agents.html">通过初始化器和进度产物保持跨会话开发</a></li></ul></div>
     </article>
     <article class="slide" id="context-and-memory" aria-labelledby="heading-context-and-memory">
       <p class="kicker">模块 03</p>
@@ -451,7 +451,7 @@ button { font: inherit; cursor: pointer; }
         <li><h3>持久记忆</h3><p>保存事实、来源与有效性，用前查证，更新时能追溯。</p></li>
       </ul>
       <div class="practice"><strong>练习</strong><p>工具返回大文件时，先送摘要和定位路径。压缩后核对尚未完成的步骤。</p></div>
-      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="03-context-and-memory/effective-context-engineering-for-ai-agents.md">把上下文当作有限的工作记忆</a></li><li><a href="03-context-and-memory/building-an-agentic-memory-system-for-github-copilot.md">用代码证据验证跨代理记忆</a></li><li><a href="03-context-and-memory/context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context.md">用实际教学任务比较缓存和压缩</a></li></ul></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="site/03-context-and-memory/effective-context-engineering-for-ai-agents.html">把上下文当作有限的工作记忆</a></li><li><a href="site/03-context-and-memory/building-an-agentic-memory-system-for-github-copilot.html">用代码证据验证跨代理记忆</a></li><li><a href="site/03-context-and-memory/context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context.html">用实际教学任务比较缓存和压缩</a></li></ul></div>
     </article>
     <article class="slide" id="tools-skills-protocols" aria-labelledby="heading-tools-skills-protocols">
       <p class="kicker">模块 04</p>
@@ -463,7 +463,7 @@ button { font: inherit; cursor: pointer; }
         <li><h3>协议</h3><p>MCP 连接工具与资源，A2A 用于跨代理协作。宿主继续执行身份与政策。</p></li>
       </ul>
       <div class="practice"><strong>练习</strong><p>为一个查询工具明确成功、无结果和调用失败的不同返回。</p></div>
-      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="04-tools-skills-protocols/writing-effective-tools-for-agents.md">把工具当作面向代理的交互接口</a></li><li><a href="04-tools-skills-protocols/shell-skills-compaction-tips-for-long-running-agents.md">组合技能、Shell 和压缩支持长程执行</a></li><li><a href="04-tools-skills-protocols/developer-s-guide-to-ai-agent-protocols.md">按交互边界选择 Agent 协议</a></li></ul></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="site/04-tools-skills-protocols/writing-effective-tools-for-agents.html">把工具当作面向代理的交互接口</a></li><li><a href="site/04-tools-skills-protocols/shell-skills-compaction-tips-for-long-running-agents.html">组合技能、Shell 和压缩支持长程执行</a></li><li><a href="site/04-tools-skills-protocols/developer-s-guide-to-ai-agent-protocols.html">按交互边界选择 Agent 协议</a></li></ul></div>
     </article>
     <article class="slide" id="permissions-and-oversight" aria-labelledby="heading-permissions-and-oversight">
       <p class="kicker">模块 05</p>
@@ -475,7 +475,7 @@ button { font: inherit; cursor: pointer; }
         <li><h3>人工审批</h3><p>暂停并预览实际对象、参数和后果，将决定绑定到原动作。</p></li>
       </ul>
       <div class="practice"><strong>练习</strong><p>分别演练合法操作、越界拒绝与批准超时，核对真实状态和审计记录。</p></div>
-      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="05-permissions-and-oversight/beyond-permission-prompts.md">用文件与网络隔离减少重复审批</a></li><li><a href="05-permissions-and-oversight/owasp-llm06-2025-excessive-agency.md">防止代理获得超出任务需要的行动能力</a></li><li><a href="05-permissions-and-oversight/human-in-the-loop-approval-llm-ux-patterns.md">让人工确认界面显示将发生的具体影响</a></li></ul></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="site/05-permissions-and-oversight/beyond-permission-prompts.html">用文件与网络隔离减少重复审批</a></li><li><a href="site/05-permissions-and-oversight/owasp-llm06-2025-excessive-agency.html">防止代理获得超出任务需要的行动能力</a></li><li><a href="site/05-permissions-and-oversight/human-in-the-loop-approval-llm-ux-patterns.html">让人工确认界面显示将发生的具体影响</a></li></ul></div>
     </article>
     <article class="slide" id="verification-and-evals" aria-labelledby="heading-verification-and-evals">
       <p class="kicker">模块 06</p>
@@ -487,7 +487,7 @@ button { font: inherit; cursor: pointer; }
         <li><h3>评分器</h3><p>优先能脚本判定的条件。主观要求用 rubrics，并用专家样本校准。</p></li>
       </ul>
       <div class="practice"><strong>练习</strong><p>先用一份故意做错的产物验证评分器会拒绝，再增加样本。</p></div>
-      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="06-verification-and-evals/demystifying-evals-for-ai-agents.md">为会调用工具的代理建立评估体系</a></li><li><a href="06-verification-and-evals/agent-evaluation-readiness-checklist.md">在投资评估基础设施前校准成功标准</a></li><li><a href="06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.md">用失败样本校准评估集与模型评分器</a></li></ul></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="site/06-verification-and-evals/demystifying-evals-for-ai-agents.html">为会调用工具的代理建立评估体系</a></li><li><a href="site/06-verification-and-evals/agent-evaluation-readiness-checklist.html">在投资评估基础设施前校准成功标准</a></li><li><a href="site/06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.html">用失败样本校准评估集与模型评分器</a></li></ul></div>
     </article>
     <article class="slide" id="tracing-and-debugging" aria-labelledby="heading-tracing-and-debugging">
       <p class="kicker">模块 07</p>
@@ -499,7 +499,7 @@ button { font: inherit; cursor: pointer; }
         <li><h3>复测</h3><p>锁定模型、输入和环境，单独改变一项配置，复跑同一个失败样本。</p></li>
       </ul>
       <div class="practice"><strong>练习</strong><p>让工具超时，检查记录是否能解释首次失败、重试和最后一个真实状态。</p></div>
-      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="07-tracing-and-debugging/distributed-tracing-for-agentic-workflows-with-opentelemetry.md">在代理、检索与工具之间传递 Trace Context</a></li><li><a href="07-tracing-and-debugging/agentrx-systematic-debugging-for-ai-agents.md">从长轨迹定位第一处关键错误</a></li><li><a href="07-tracing-and-debugging/an-update-on-recent-claude-code-quality-reports.md">Claude Code 质量下降的三条因果链</a></li></ul></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="site/07-tracing-and-debugging/distributed-tracing-for-agentic-workflows-with-opentelemetry.html">在代理、检索与工具之间传递 Trace Context</a></li><li><a href="site/07-tracing-and-debugging/agentrx-systematic-debugging-for-ai-agents.html">从长轨迹定位第一处关键错误</a></li><li><a href="site/07-tracing-and-debugging/an-update-on-recent-claude-code-quality-reports.html">Claude Code 质量下降的三条因果链</a></li></ul></div>
     </article>
     <article class="slide" id="orchestration-and-recovery" aria-labelledby="heading-orchestration-and-recovery">
       <p class="kicker">模块 08</p>
@@ -511,7 +511,7 @@ button { font: inherit; cursor: pointer; }
         <li><h3>恢复</h3><p>持久化阶段和外部操作 ID，区分可安全重试与需要核验的动作。</p></li>
       </ul>
       <div class="practice"><strong>练习</strong><p>模拟进程在写出产物之后中断，确认恢复只完成一次写入。</p></div>
-      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="08-orchestration-and-recovery/choosing-the-right-multi-agent-architecture.md">从协调方式选择多代理结构</a></li><li><a href="08-orchestration-and-recovery/build-long-running-ai-agents-that-pause-resume-and-never-lose-context-with.md">把可暂停的入职流程建成耐久状态机</a></li><li><a href="08-orchestration-and-recovery/lightdag-lightagent.md">用 SQLite 保持动态任务图和可验收产物</a></li></ul></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="site/08-orchestration-and-recovery/choosing-the-right-multi-agent-architecture.html">从协调方式选择多代理结构</a></li><li><a href="site/08-orchestration-and-recovery/build-long-running-ai-agents-that-pause-resume-and-never-lose-context-with.html">把可暂停的入职流程建成耐久状态机</a></li><li><a href="site/08-orchestration-and-recovery/lightdag-lightagent.html">用 SQLite 保持动态任务图和可验收产物</a></li></ul></div>
     </article>
     <article class="slide" id="reference-implementations" aria-labelledby="heading-reference-implementations">
       <p class="kicker">模块 09</p>
@@ -523,7 +523,7 @@ button { font: inherit; cursor: pointer; }
         <li><h3>接一次</h3><p>根据事件、持久化和审批需求选择 CLI、SDK 或 App Server。</p></li>
       </ul>
       <div class="practice"><strong>练习</strong><p>给同一任务跑两个版本，用输出和轨迹比较差异。</p></div>
-      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="01-foundations/ai-agent-guide-xyutil.md">通过交互式指南串起从模型到代理</a></li><li><a href="02-loop-and-planning/the-coding-harness-behind-github-copilot-in-vs-code.md">把 Copilot 的产品行为作为可持续评估的编辑面</a></li><li><a href="09-reference-implementations/codex-as-a-platform-build-on-the-open-agent-harness.md">选择集成 Codex 的运行时接口</a></li></ul></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="site/01-foundations/ai-agent-guide-xyutil.html">通过交互式指南串起从模型到代理</a></li><li><a href="site/02-loop-and-planning/the-coding-harness-behind-github-copilot-in-vs-code.html">把 Copilot 的产品行为作为可持续评估的编辑面</a></li><li><a href="site/09-reference-implementations/codex-as-a-platform-build-on-the-open-agent-harness.html">选择集成 Codex 的运行时接口</a></li></ul></div>
     </article>
     <article class="slide" id="production-and-operations" aria-labelledby="heading-production-and-operations">
       <p class="kicker">模块 10</p>
@@ -535,7 +535,7 @@ button { font: inherit; cursor: pointer; }
         <li><h3>预算</h3><p>记录 token、工具和重试开销。为循环、等待与单次任务设上限。</p></li>
       </ul>
       <div class="practice"><strong>练习</strong><p>复放一次真实失败，核对诊断、恢复、成本和维护责任。</p></div>
-      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="10-production-and-operations/scaling-managed-agents-decoupling-the-brain-from-the-hands.md">把会话、推理循环与沙箱拆成独立服务</a></li><li><a href="10-production-and-operations/minions-stripe-s-one-shot-end-to-end-coding-agents-part-2.md">用 Stripe Minions 看稳定的大规模后台编码</a></li><li><a href="10-production-and-operations/finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics.md">把调用预算映射到每次成功交付的成本</a></li></ul></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="site/10-production-and-operations/scaling-managed-agents-decoupling-the-brain-from-the-hands.html">把会话、推理循环与沙箱拆成独立服务</a></li><li><a href="site/10-production-and-operations/minions-stripe-s-one-shot-end-to-end-coding-agents-part-2.html">用 Stripe Minions 看稳定的大规模后台编码</a></li><li><a href="site/10-production-and-operations/finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics.html">把调用预算映射到每次成功交付的成本</a></li></ul></div>
     </article>
     <article class="slide" id="evolution-and-research" aria-labelledby="heading-evolution-and-research">
       <p class="kicker">模块 11</p>
@@ -547,7 +547,7 @@ button { font: inherit; cursor: pointer; }
         <li><h3>保留集</h3><p>验证泛化与回归后再发布，保留旧版本以便恢复。</p></li>
       </ul>
       <div class="practice"><strong>练习</strong><p>为一条旧规则记录原始假设，再用新模型同题复测。</p></div>
-      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="11-evolution-and-research/harness-engineering-for-self-improvement.md">从手工改进走向可复测的自改进 Harness</a></li><li><a href="11-evolution-and-research/boris-cherny-building-claude-code-yc-startup-school-july-2026.md">模型更新时重新验证 Claude Code 的脚手架</a></li><li><a href="11-evolution-and-research/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook.md">用评估集调校开源模型所用 Harness</a></li></ul></div>
+      <div class="reading"><strong>对应中文笔记</strong><ul><li><a href="site/11-evolution-and-research/harness-engineering-for-self-improvement.html">从手工改进走向可复测的自改进 Harness</a></li><li><a href="site/11-evolution-and-research/boris-cherny-building-claude-code-yc-startup-school-july-2026.html">模型更新时重新验证 Claude Code 的脚手架</a></li><li><a href="site/11-evolution-and-research/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook.html">用评估集调校开源模型所用 Harness</a></li></ul></div>
     </article>
     </div>
     <nav class="controls" aria-label="翻页">

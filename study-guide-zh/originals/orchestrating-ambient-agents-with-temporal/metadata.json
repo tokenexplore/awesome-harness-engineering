@@ -1,0 +1,24 @@
+{
+  "id": "orchestrating-ambient-agents-with-temporal",
+  "source_id": "388",
+  "title": "Orchestrating ambient agents with Temporal",
+  "indexed_title": "Orchestrating Ambient Agents with Temporal",
+  "source_url": "https://temporal.io/blog/orchestrating-ambient-agents-with-temporal",
+  "read_url": "https://temporal.io/blog/orchestrating-ambient-agents-with-temporal",
+  "module": "08-orchestration-and-recovery",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "08-orchestration-and-recovery/orchestrating-ambient-agents-with-temporal.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://images.ctfassets.net/0uuz8ydxyd9p/7ytPvbWiNfUyO1Mew6im1R/e924f13a5673a5fb85a3e8b6af3ae1bd/Screenshot_2025-09-17_at_12.01.37%C3%A2__PM.png",
+      "alt": "Temporal 的主动代理工作流",
+      "file": "f97616c9dd6713b621.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 19345
+}

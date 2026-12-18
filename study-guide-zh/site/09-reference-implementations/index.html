@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>动手搭建与对照实现 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../cards.html">速记卡片</a><a href="../sources.html">来源状态</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">模块 09</p><h1>动手搭建与对照实现</h1><p class="intro">把前八个模块的概念映射到可运行项目，读出实现里的循环、状态、工具、隔离和交付边界。</p></header><div class="reading-grid"><details class="toc" open><summary>模块目录</summary><nav aria-label="模块目录"><ul><li><a href="#section-1">按顺序读</a></li><li><a href="#section-2">练习与验收</a></li><li><a href="#section-3">资源索引</a></li><li><a href="#section-4">读源码并做第一个可执行版本</a></li><li><a href="#section-5">终端代理与编码环境的实现</a></li><li><a href="#section-6">浏览器、屏幕、语音和多模态执行</a></li><li><a href="#section-7">面向工作场景的专用代理</a></li><li><a href="#section-8">将现成代理嵌入应用与工程习惯</a></li></ul></nav></details><article class="prose catalog"><p><a href="../index.html">学习索引</a> · <a href="../../cards.html">速记卡片</a></p>
+<p>把前八个模块的概念映射到可运行项目，读出实现里的循环、状态、工具、隔离和交付边界。</p>
+<h2 id="section-1">按顺序读</h2>
+<ol>
+<li><a href="../01-foundations/ai-agent-guide-xyutil.html">通过交互式指南串起从模型到代理</a></li>
+<li><a href="../02-loop-and-planning/the-coding-harness-behind-github-copilot-in-vs-code.html">把 Copilot 的产品行为作为可持续评估的编辑面</a></li>
+<li><a href="codex-as-a-platform-build-on-the-open-agent-harness.html">选择集成 Codex 的运行时接口</a></li>
+<li><a href="the-next-evolution-of-the-agents-sdk.html">在新版 OpenAI Agents SDK 中运行受控的长任务</a></li>
+</ol>
+<h2 id="section-2">练习与验收</h2>
+<p>选 mini-coding-agent、Pi 或 Codex CLI 的一个入口，追一次任务到最终产物，与你的最小版本对照责任边界。</p>
+<p><strong>验收</strong>　能指到源码或文档中处理上下文、调用工具、记录反馈和退出的位置。</p>
+<h2 id="section-3">资源索引</h2>
+<ul>
+<li><a href="#minimal-builds">读源码并做第一个可执行版本</a></li>
+<li><a href="#language-and-cli">终端代理与编码环境的实现</a></li>
+<li><a href="#browser-and-voice">浏览器、屏幕、语音和多模态执行</a></li>
+<li><a href="#domain-harnesses">面向工作场景的专用代理</a></li>
+<li><a href="#integration">将现成代理嵌入应用与工程习惯</a></li>
+</ul>
+<p><a id="minimal-builds"></a></p>
+<h3 id="section-4">读源码并做第一个可执行版本</h3>
+<ul>
+<li><a href="https://github.com/anthropics/claude-cookbooks">anthropics/claude-cookbooks</a> · 仓库。A collection of notebooks/recipes showcasing some fun and effective ways of using Claude.</li>
+<li><a href="https://github.com/huggingface/smolagents">huggingface/smolagents</a> · 仓库。🤗 smolagents: a barebones library for agents that think in code.</li>
+<li><a href="https://github.com/rasbt/mini-coding-agent">rasbt/mini-coding-agent</a> · 仓库。Minimal and readable coding agent harness implementation in Python to explain the core components of coding agents.</li>
+<li><a href="https://github.com/shareAI-lab/learn-claude-code">shareAI-lab/learn-claude-code</a> · 仓库。Bash is all you need - A nano claude code–like 「agent harness」, built from 0 to 1</li>
+<li><a href="https://github.com/awslabs/agentcore-samples">awslabs/agentcore-samples</a> · 仓库。Amazon Bedrock Agentcore accelerates AI agents into production with the scale, reliability, and security, critical to real-world deployment.</li>
+<li><a href="https://github.com/DenisSergeevitch/agents-best-practices">agents-best-practices</a> · 仓库。Provider-neutral Agent Skill for Codex, Claude Code, and agentic harness design.</li>
+<li><a href="https://github.com/MohitGoyal09/AgentForge">AgentForge</a> · 仓库。Open-source terminal AI coding-agent harness for studying agent loops, tools, MCP, skills, safety, and persistence.</li>
+<li><a href="https://github.com/coleam00/your-claude-engineer">coleam00/your-claude-engineer</a> · 仓库。Demonstration of an agent harness with access to tools like Slack, GitHub, and Linear so it can act as your own complete software engineer.</li>
+<li><a href="https://github.com/earendil-works/pi">Pi</a> · 仓库。AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI</li>
+<li><a href="https://github.com/ApodexAI/FrontierAgent">FrontierAgent</a> · 仓库。🧩 FrontierAgent, our agent framework, open-sourced alongside it — native command-line TUI, ReAct and Agent Team modes, one command on macOS and Linux, no preinstall, no hard Docker dependency.</li>
+<li><a href="https://github.com/qybaihe/mu">mu</a> · 仓库。mu (μ): most of what a coding agent decides isn't code. mu hands 40 kinds of yes/no calls to a small model: fewer wasted tokens, fewer approvals on autopilot, fewer runs that stop halfway.…</li>
+<li><a href="https://github.com/Makson179/Bello">Bello</a> · 仓库。3x more usage on your coding agent, same quality. Have a multi-agent setup in mind? Bello already supports it. Mix models, run agents in parallel, have them check each other’s work, and…</li>
+</ul>
+<p><a id="language-and-cli"></a></p>
+<h3 id="section-5">终端代理与编码环境的实现</h3>
+<ul>
+<li><a href="https://github.com/openai/codex">Codex CLI</a> · 仓库。Coding agent that runs in your terminal</li>
+<li><a href="https://github.com/OpenHands/OpenHands">OpenHands</a> · 仓库。🙌 OpenHands: AI-Driven Development</li>
+<li><a href="https://github.com/aaif-goose/goose">Goose</a> · 仓库。an open source, extensible AI agent that goes beyond code suggestions - install, execute, edit, and test with any LLM</li>
+<li><a href="https://github.com/SWE-agent/SWE-agent">SWE-agent</a> · 仓库。SWE-agent takes a GitHub issue and tries to automatically fix it, using your LM of choice. It can also be employed for offensive cybersecurity or competitive coding challenges. [NeurIPS…</li>
+<li><a href="https://github.com/Aider-AI/aider">Aider</a> · 仓库。aider is AI pair programming in your terminal</li>
+<li><a href="https://github.com/anomalyco/opencode">OpenCode</a> · 仓库。The open source coding agent</li>
+<li><a href="https://github.com/esengine/DeepSeek-Reasonix">DeepSeek-Reasonix</a> · 仓库。A reliable coding agent for complex software engineering tasks.</li>
+<li><a href="https://github.com/tigicion/dao-code">dao-code</a> · 仓库。Open-source TypeScript terminal coding agent for DeepSeek-V4 — builds on DeepSeek's strong price-performance and ultra-cheap cache pricing, engineering byte-stable prefixes and…</li>
+<li><a href="https://github.com/Doorman11991/smallcode">SmallCode</a> · 仓库。AI coding agent optimized for small LLMs. 87% benchmark with 4B-active model.</li>
+<li><a href="https://github.com/xai-org/grok-build">grok-build</a> · 仓库。SpaceXAI's coding agent harness and TUI. Fullscreen, mouse interactive, extensible.</li>
+<li><a href="https://github.com/Hmbown/CodeWhale">CodeWhale</a> · 仓库。Open-source Rust coding agent for terminal, web, and desktop. Any model, multi-agent fleets, MCP &amp; plugins, OS sandboxing, and session receipts.</li>
+<li><a href="https://github.com/deepseek-ai/deepseek-harness">DeepSeek Harness (dsh)</a> · 仓库。DeepSeek Harness: Everything is a Plugin</li>
+<li><a href="https://github.com/zai-org/ZCode">ZCode</a> · 仓库。Z.ai's coding agent harness. Powerful, intelligent, extensible.</li>
+<li><a href="https://github.com/MoonshotAI/kimi-code">Kimi Code CLI</a> · 仓库。Kimi Code CLI — The Starting Point for Next-Gen Agents</li>
+<li><a href="https://github.com/Whq02/MercuryCLI">Mercury CLI</a> · 仓库。An autonomous agent loyal to you</li>
+<li><a href="https://github.com/thoufeeque22/zeroburn">ZeroBurn</a> · 仓库。Zero-waste AI coding-agent orchestrator for Claude, Gemini, OpenAI &amp; Cursor. Cut multi-file ticket tokens 31–46% via code-graph digests, 0-token AST checks, local Ollama diff audits &amp;…</li>
+</ul>
+<p><a id="browser-and-voice"></a></p>
+<h3 id="section-6">浏览器、屏幕、语音和多模态执行</h3>
+<ul>
+<li><a href="https://github.com/anthropics/anthropic-quickstarts/tree/main/computer-use-demo">Anthropic Computer Use Demo</a> · 仓库。A collection of projects designed to help developers quickly get started with building deployable applications using the Claude API - claude-quickstarts/computer-use-demo at main ·…</li>
+<li><a href="https://github.com/browser-use/browser-use">browser-use</a> · 仓库。Stealth browser infrastructure for AI agents. 90.5% through bot walls on Stealth Bench V2, #1 of 7.</li>
+<li><a href="https://github.com/browser-use/browser-harness">browser-harness</a> · 仓库。Let Claude Code, Codex or Cursor use your real Chrome, logged in as you. One prompt to set up. Open source, MIT.</li>
+<li><a href="https://github.com/browser-use/bux">bux</a> · 仓库。Browser Use Box: a 24/7 Claude Code agent for Playwright-style browser automation with Browser Use Cloud, Telegram, and a real browser on any box you own.</li>
+<li><a href="https://github.com/pipecat-ai/pipecat">Pipecat: Python Framework for Real-Time Voice Agent Pipelines</a> · 仓库。Open Source framework for voice agents, multimodal apps, and realtime AI. Maintained by Daily and the community.</li>
+<li><a href="https://github.com/QwenAudio/qwen-audio-agent">Qwen Audio Agent</a> · 仓库。A realtime voice runtime that keeps Agents talking, working, and present. Real-time Voice Runtime for AI Agents</li>
+<li><a href="building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety.html">将多模态、语音和安全能力分配给不同组件</a> · 中文笔记</li>
+<li><a href="https://github.com/trycua/cua">cua</a> · 仓库。Scale computer-use 2.0 with open-source drivers, cross-OS sandboxes, and benchmarks for training, evaluation, and data generation.</li>
+<li><a href="https://github.com/ZJU-REAL/ClawGUI">ClawGUI</a> · 仓库。Build, Evaluate, and Deploy GUI Agents — online RL training, standardized benchmarks, and real-device deployment in one framework.</li>
+<li><a href="https://github.com/unreallabsai/unreal-agent">unreal-agent</a> · 仓库。Async-first agent harness</li>
+<li><a href="https://github.com/tmlr-group/Spatial-Harness">Spatial Harness</a> · 仓库。[NeurIPS 2026] "Spatial Harness: Grounding Spatial Reasoning in Executable World States with Physics Engines"</li>
+<li><a href="aws-bedrock-agentcore-with-webrtc-support.html">用 WebRTC 支撑语音代理的双向流</a> · 中文笔记</li>
+<li><a href="hermes-agent-unified-streaming-for-real-time-agent-workflows.html">让 Hermes 用户在运行中看见反馈</a> · 中文笔记</li>
+</ul>
+<p><a id="domain-harnesses"></a></p>
+<h3 id="section-7">面向工作场景的专用代理</h3>
+<ul>
+<li><a href="what-s-new-with-github-copilot-coding-agent.html">了解 Copilot 在后台编码任务里的质量措施</a> · 中文笔记</li>
+<li><a href="https://github.com/Tracer-Cloud/opensre">OpenSRE</a> · 仓库。The open-source agent for CI/CD reliability</li>
+<li><a href="https://www.biorxiv.org/content/10.64898/2026.02.23.707551v1">The Virtual Biotech: Multi-Agent AI Framework for Drug Discovery</a> · <strong>三次未取到论文摘要</strong>（HTTP 403 × 3）。</li>
+<li><a href="github-agentic-workflows.html">在 GitHub Actions 中用受约束的代理工作流</a> · 历史资料，技术预览期公告</li>
+<li><a href="https://github.com/langchain-ai/deepagents">langchain-ai/deepagents</a> · 仓库。The batteries-included agent harness</li>
+<li><a href="https://github.com/HKUDS/OpenHarness">HKUDS/OpenHarness</a> · 仓库。"OpenHarness: Open Agent Harness with a Built-in Personal Agent--Ohmo!"</li>
+<li><a href="https://github.com/HKUDS/nanobot">nanobot</a> · 仓库。Your lightweight open-source personal agent</li>
+<li><a href="https://github.com/yc-software/qm">qm</a> · 仓库。Multiplayer agent harness for teams</li>
+<li><a href="https://github.com/bradygaster/squad">Squad</a> · 仓库。Squad: AI agent teams for any project</li>
+<li><a href="https://github.com/aohp-os/aohp">AOHP</a> · 仓库。An OS-level agent harness for personalized, efficient and secure interaction</li>
+<li><a href="https://github.com/bytedance/deer-flow">DeerFlow</a> · 仓库。An open-source long-horizon SuperAgent harness that researches, codes, and creates. With the help of sandboxes, memories, tools, skill, subagents and message gateway, it handles different…</li>
+<li><a href="https://github.com/HKUDS/DeepCode">DeepCode</a> · 仓库。"DeepCode: Open Agentic Coding (Agent Harness &amp; Loop Engineering &amp; Multi-Agent Orchestration)"</li>
+<li><a href="https://github.com/dmae97/omk">OMK</a> · 仓库。Fail-closed CLI harness for coding agents: OS sandboxing, locked test verification gates, and git worktree isolation.</li>
+</ul>
+<p><a id="integration"></a></p>
+<h3 id="section-8">将现成代理嵌入应用与工程习惯</h3>
+<ul>
+<li><a href="codex-sdk.html">将本地 Codex 会话嵌入应用</a> · 中文笔记</li>
+<li><a href="codex-as-a-platform-build-on-the-open-agent-harness.html">选择集成 Codex 的运行时接口</a> · 中文笔记</li>
+<li><a href="claude-agent-sdk.html">把 Claude Code 的执行能力嵌入自己的应用</a> · 中文笔记</li>
+<li><a href="the-next-evolution-of-the-agents-sdk.html">在新版 OpenAI Agents SDK 中运行受控的长任务</a> · 中文笔记</li>
+<li><a href="microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more.html">了解 Microsoft Agent Framework 在 Build 2026 的运行时构件</a> · 中文笔记</li>
+<li><a href="microsoft-agent-framework-1-0.html">了解 Microsoft Agent Framework 1.0 的稳定接口</a> · 中文笔记</li>
+<li><a href="openai-agents-api.html">按运行控制权选择 OpenAI Agents 入口</a> · 中文笔记</li>
+<li><a href="https://github.com/omnigent-ai/omnigent">Omnigent</a> · 仓库。Omnigent is an open-source AI agent framework and meta-harness: orchestrate Claude Code, Codex, Cursor, Pi, and custom agents — swap harnesses without rewriting, enforce policies and…</li>
+<li><a href="https://github.com/Yeachan-Heo/oh-my-claudecode">oh-my-claudecode</a> · 仓库。Teams-first Multi-agent orchestration for Claude Code</li>
+<li><a href="https://github.com/exoharness/exo">Exo</a> · 仓库。Exo is an agent + harness architecture that is fully recursive, able to safely edit all aspects of itself at runtime to get better at your tasks.</li>
+<li><a href="https://github.com/ModelEngine-Group/nexent">Nexent</a> · 仓库。Nexent is a zero-code platform for auto-generating production-grade AI agents using Harness Engineering principles — unified tools, skills, memory, and orchestration with built-in…</li>
+<li><a href="https://github.com/ZHangZHengEric/Sage">Sage</a> · 仓库。An RSI Agent Harness for running, evaluating, and evolving agents—with tools, skills, MCP, stateful execution, and multi-agent workflows.</li>
+<li><a href="https://github.com/fainir/most-capable-agent-system-prompt">Most Capable Agent System Prompt</a> · 仓库。A copy-paste system prompt that has your coding agent (Claude Code, Codex, Cursor) build a self-improving agent system for any computer work. Try the lead follow-up demo at the website link.</li>
+<li><a href="https://github.com/rocketride-org/rocketride-server">RocketRide</a> · 仓库。RocketRide is an open source AI meta-harness with the only enterprise-grade runtime built on C++. Build, test and publish durable agents that scale in production.</li>
+<li><a href="https://github.com/bradAGI/awesome-cli-coding-agents">bradAGI/awesome-cli-coding-agents</a> · 仓库。Curated directory of terminal-native AI coding agents and the harnesses that orchestrate them. Covers open-source tools (Pi, OpenCode, Aider, Goose), platform agents (Claude Code, Codex,…</li>
+<li><a href="https://github.com/hesreallyhim/awesome-claude-code">awesome-claude-code</a> · 仓库。A hand-picked collection of the finest of resources for the most awesome of agents, Claude Code, the undisputed champion of coding companions, from the unstoppable team at Anthropic PBC (no…</li>
+</ul>
+<p><a href="../index.html">返回学习索引</a></p>
+</article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

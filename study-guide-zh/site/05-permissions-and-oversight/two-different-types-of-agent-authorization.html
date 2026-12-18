@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>区分代理自身和代表用户的两种身份 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>区分代理自身和代表用户的两种身份</h1><p lang="en" class="original-title">Two different types of agent authorization</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/two-different-types-of-agent-authorization/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/two-different-types-of-agent-authorization/">打开发布者原文</a><a href="https://www.langchain.com/blog/two-different-types-of-agent-authorization">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">授权类型先由业务角色决定</a></li><li><a href="#section-3">同一个代理可同时拥有两类连接</a></li><li><a href="#section-4">用两个用户验证真正的隔离</a></li><li><a href="#section-5">原文细读</a></li><li><a href="#section-6">两种不同类型的代理授权</a></li><li><a href="#section-7">半场</a></li><li><a href="#section-8">然后来了OpenClaw</a></li><li><a href="#section-9">兰史密斯舰队</a></li><li><a href="#section-10">实例</a></li><li><a href="#section-11">原文图表</a></li><li><a href="#section-12">结论与取舍</a></li><li><a href="#section-13">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>文章区分使用代理自己的凭据完成后台职责，以及代表发起者执行并沿用其资源权限。二者适合不同工作流和撤销方式。</p></div>
+<section class="section"><h2 id="section-2">授权类型先由业务角色决定</h2><p>代表用户的动作继承该用户的访问权，例如查询他的私人项目。代理使用自身身份适合共享后台任务，例如读取公开服务状态或处理另有授权的队列。文章以 OpenClaw 等日常代理说明不同场景会催生独立策略。身份不同，审批、撤销和归责也不同。</p>
+</section>
+<section class="section"><h2 id="section-3">同一个代理可同时拥有两类连接</h2><p>应用需要把调用者授权绑在某次请求，把独立服务能力绑在代理负责的任务。不要用共享高权限凭据代替每位用户的连接，否则个人资源可能串用。应保留连接所有者、使用的凭据类型、作用范围和运行标识。</p>
+</section>
+<section class="section"><h2 id="section-4">用两个用户验证真正的隔离</h2><p>让用户甲乙分别用同一个代理读取自己的测试数据，再撤销甲的一项授权。检查乙是否正常、甲是否收到明确拒绝以及系统对共享工具使用什么身份。测试多个租户并发时不能靠会话文本推定实际主体。</p>
+</section>
+<section class="evidence"><h2 id="section-5">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
+<section class="section"><h3 id="section-6">两种不同类型的代理授权</h3><p>我们上周启动了LangSmith Fleet,作为建造、使用和管理特工的一种方式。 这次发射的一个关键部分是引入了两种不同类型的特工授权。</p><p>代理授权是指代理被授权做的事情，当代理呼叫Slack工具时——它像在调取数据之前那样认证谁？</p><details class="quotation"><summary>核对原文 · Two different types of agent authorization</summary><blockquote lang="en"><p>We launched LangSmith Fleet last week as a way to build, use, and manage agents. A key part of this launch was the introduction of two different types of agent authorization.</p><p>Agent authorization refers to what the agent is authorized to do. When an agent calls a Slack tool - who does it authenticate as before pulling the data?</p></blockquote></details></section>
+<section class="section"><h3 id="section-7">半场</h3><p>让我们想象一个登机代理可以访问Notion和Rippling。 当Alice与它互动时，它应该能够查看Alice在Ripplring中的信息，并看到Alice在Notion中可以访问的所有页面。 Alice不应该使用这个登机代理来查看任何关于Bob在Ripling中的私人信息，或者看到任何私人的Notion网页。 当Bob使用登机代理时，他应该能够访问所有在Ripppling中的信息和他在Notion上的所有私人页面，而不是Alice的。</p><p>要实施此操作，您需要一些东西。 您需要一个方法来知道是谁在使用代理 - 是爱丽丝 还是鲍勃？然后您需要将用户身份映射到一些在运行时传递到工具的认证证书上。</p><details class="quotation"><summary>核对原文 · On-behalf-of</summary><blockquote lang="en"><p>Let’s imagine an onboarding agent with access to Notion and Rippling. When Alice interacts with it, it should be able to look up information about Alice in Rippling and see all pages in Notion that Alice has access to. Alice should not be able to use this onboarding agent to look up any private information about Bob in Rippling, or see any private Notion pages Bob might have. When Bob uses the onboarding agent, he should be able to access all his information in Rippling and all his private pages in Notion, but not Alice’s.</p><p>In order to implement this, you need a few things. You need a way to know who is using the agent - is it Alice or is it Bob? You then need to map those user IDs to some auth credentials that are passed into tools at runtime.</p></blockquote></details></section>
+<section class="section"><h3 id="section-8">然后来了OpenClaw</h3><p>在OpenClaw出现之前，人们主要想到代理。 在OpanClaw之后，爱丽丝会创建代理。 也许她是唯一使用代理的人(在这种情况下，这种认证区分并不重要 )。 但也许她会通过不同渠道(比如文本、电子邮件或Twitter)向他人曝光。</p><p>当其他人与那个代理互动时，它没有使用最终用户的证书—— 它使用了爱丽丝给予的授权。</p><details class="quotation"><summary>核对原文 · Then came OpenClaw</summary><blockquote lang="en"><p>On-behalf-of was the primary way that people thought of agents until OpenClaw came around. With OpenClaw, Alice would create an agent. Maybe she would be the only one to use that agent (in which case this auth distinction would not matter much). But maybe she would expose to others, through different channels (like text or email or Twitter).</p><p>When others interacted with that agent, it didn’t use the credentials of the end user - it used the authorization that Alice had given it.</p></blockquote></details></section>
+<section class="section"><h3 id="section-9">兰史密斯舰队</h3><p>在发射LangSmith Fleet时，我们看到人们想要两种类型的代理。有时他们想建立一个代理，让其他人用它来拥有自己的证书，有时他们希望这个代理拥有自己的固定的证书。我们增加了两种不同类型的代理，这两类授权都包含：</p><p>我们还加入了频道(Slack, Gmail, Outlook, and Teams to start)和共享代理的概念。 助理和Claws支持不同的频道。 为了共享助理，我们必须在LangSmith ID中绘制该频道的最终用户(例如他们的Slack用户ID)的映射图。 因此，现在助理只能出现在我们支持该映射的频道的子集中。</p><details class="quotation"><summary>核对原文 · LangSmith Fleet</summary><blockquote lang="en"><p>When launching LangSmith Fleet, we saw that people wanted both types of agents. Sometimes they wanted to create an agent and let others use it with their own credentials, other times they would want that agent to have its own fixed set of credentials. We added two different types of agents, which mapped to these two types of authorization:</p><p>We also added the concept of channels (Slack, Gmail, Outlook, and Teams to start) and sharing of agents. Assistants and Claws support different channels. In order for Assistants to be shared, we have to have a mapping of an end user in that channel (e.g. their Slack user ID) to their LangSmith ID. So right now Assistants are only available in a subset of channels where we support that mapping.</p></blockquote></details></section>
+<section class="section"><h3 id="section-10">实例</h3><p>登机代理：助手。 访问 Slack和Notion, 并在 Slack 中曝光。 使用终端用户的 Slack 與Notion 证书。</p><p>这个代理对收到的邮件作出回应。 不管是谁在发邮件，这个代理将查看我的日历以确定会议是否可用，并试图代表我回复。 发送电子邮件和日历邀请函的门口是位于一个人行的守护栏后。</p><details class="quotation"><summary>核对原文 · Examples</summary><blockquote lang="en"><p>Onboarding Agent: Assistant. Has access to Slack and Notion, and is exposed in Slack. Uses the end user’s Slack and Notion credentials.</p><p>This agent responds to incoming emails. Regardless of who is emailing, this agent will look at my calendar to determine meeting availability and attempt to respond on my behalf. Sending emails and calendar invites is gated behind a human-in-the-loop guardrail.</p></blockquote></details></section>
+</section>
+<section><h2 id="section-11">原文图表</h2>
+<figure><img loading="lazy" src="../../originals/media/680056b4984a121d07.png" alt="使用代理或用户身份的方式"><figcaption><span>使用代理或用户身份的方式</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cb92bfcc1b0764b5d20114_Fleet-agent-identity.png">查看发布者原图</a></figcaption></figure>
+</section>
+<section class="section"><h2 id="section-12">结论与取舍</h2><p>共享服务工具与用户私有数据可以共存，关键是每次调用都能还原实际使用的身份、数据范围和责任。</p></section>
+<section class="exercise"><h2 id="section-13">动手练习</h2><p>为各工具标记主体、账户归属、访问范围和审计对象。用两个用户验证同一代理不会交叉使用凭据。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

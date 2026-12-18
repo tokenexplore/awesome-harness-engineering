@@ -1,0 +1,24 @@
+{
+  "id": "announcing-the-agentic-resource-discovery-specification",
+  "source_id": "241",
+  "title": "Announcing the Agentic Resource Discovery specification- Google Developers Blog",
+  "indexed_title": "Announcing the Agentic Resource Discovery specification",
+  "source_url": "https://developers.googleblog.com/announcing-the-agentic-resource-discovery-specification/",
+  "read_url": "https://developers.googleblog.com/announcing-the-agentic-resource-discovery-specification/",
+  "module": "04-tools-skills-protocols",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "04-tools-skills-protocols/announcing-the-agentic-resource-discovery-specification.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/ard-infographics.original.png",
+      "alt": "Agentic Resource Discovery 流程图",
+      "file": "da6a77fb10b43fd5f1.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 6705
+}

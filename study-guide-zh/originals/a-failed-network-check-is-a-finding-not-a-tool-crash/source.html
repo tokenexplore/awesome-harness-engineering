@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>A failed network check is a finding, not a tool crash: a tested Kilobat CLI adapter pattern · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/04-tools-skills-protocols/a-failed-network-check-is-a-finding-not-a-tool-crash.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>A failed network check is a finding, not a tool crash: a tested Kilobat CLI adapter pattern</h1><dl class="meta"><div><dt>作者</dt><dd>262588213843476</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/04-tools-skills-protocols/a-failed-network-check-is-a-finding-not-a-tool-crash.html" class="btn">返回中文详读</a><a href="https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6#file-readme-md">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<div>
+<div>
+<p>
+        Instantly share code, notes, and snippets.
+      </p>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<div>
+<a href="https://gist.github.com/seifip"></a>
+</div>
+<div>
+<div>
+<h1>
+<span><a href="https://gist.github.com/seifip">seifip</a></span><!--
+--><span>/</span><!--
+--><strong><a href="https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6">LICENSE</a></strong>
+</h1>
+</div>
+<div>
+          Created
+          November 2, 2026 01:06
+</div>
+</div>
+</div>
+</div>
+<ul>
+</ul>
+<div>
+
+
+ 
+Show Gist options
+
+<div>
+<div>
+<div>
+<ul id="gist_options-list">
+<li>
+<a href="https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6/archive/b73573ea797a1da365d0ffb927e2a663bb157553.zip" id="item-997cd3e2-7a57-4354-a8a1-0af8eb121470">
+<span>
+</span>
+<span>
+          Download ZIP
+</span>
+</a>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<ul>
+<li>
+<a href="https://gist.github.com/login?return_to=https%3A%2F%2Fgist.github.com%2Fseifip%2Ffa05e77888fc8ec0e99463084f056ae6" id="gist-star-button"> <span>
+<span>
+</span>
+<span>Star</span>
+<span>
+<span><span title="0">0</span></span>
+<span>(<span title="0">0</span>)</span>
+</span>
+</span>
+</a>You must be signed in to star a gist
+</li>
+<li>
+<a href="https://gist.github.com/login?return_to=https%3A%2F%2Fgist.github.com%2Fseifip%2Ffa05e77888fc8ec0e99463084f056ae6" id="gist-fork-button"> <span>
+<span>
+</span>
+<span>Fork</span>
+<span>
+<span><span title="0">0</span></span>
+<span>(<span title="0">0</span>)</span>
+</span>
+</span>
+</a>You must be signed in to fork a gist
+</li>
+</ul>
+</div>
+<ul>
+<li>
+<div>
+<span>
+<span>Embed</span>
+</span>
+<span>
+</span>
+<div>
+<div>
+<div>
+<h1 id="select-panel-3768d881-0760-4f59-91b5-1f86661825a1-dialog-title">
+        Select an option
+      </h1>
+</div>
+<div>
+</div>
+</div>
+</div> <div>
+<div>
+<div id="select-panel-3768d881-0760-4f59-91b5-1f86661825a1-body">
+<div>
+<ul id="select-panel-3768d881-0760-4f59-91b5-1f86661825a1-list">
+<li>
+<span>
+</span>
+<span>
+<span>
+           Embed
+</span> <span>Embed this gist in your website.</span>
+</span>
+</li>
+<li>
+<span>
+</span>
+<span>
+<span>
+           Share
+</span> <span>Copy sharable link for this gist.</span>
+</span>
+</li>
+<li>
+<span>
+</span>
+<span>
+<span>
+          Clone via HTTPS
+</span> <span>Clone using the web URL.</span>
+</span>
+</li>
+</ul>
+</div>
+</div>
+<div>
+<h2>No results found</h2>
+</div>
+</div>
+</div> <div> <a href="https://docs.github.com/articles/which-remote-url-should-i-use">Learn more about clone URLs</a>
+</div>
+ 
+ 
+
+        Clone this repository at &amp;lt;script src=&amp;quot;https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6.js&amp;quot;&amp;gt;&amp;lt;/script&amp;gt;
+
+<div>
+</div>
+<div id="validation-deed29ab-36c3-4c78-9f36-f3744b55fd69">
+<span></span>
+<span></span>
+<span></span>
+</div>
+<span>
+<div></div>
+</span>
+</div>
+</li>
+<li>
+ 
+Save seifip/fa05e77888fc8ec0e99463084f056ae6 to your computer and use it in GitHub Desktop.
+</li>
+</ul>
+<div>
+<div>
+</div>
+<div>
+<div>
+<span>
+<span>Embed</span>
+</span>
+<span>
+</span>
+<div>
+<div>
+<div>
+<h1 id="select-panel-c744e6cc-5912-44ab-8bd1-aeb5c4baa4c7-dialog-title">
+        Select an option
+      </h1>
+</div>
+<div>
+</div>
+</div>
+</div> <div>
+<div>
+<div id="select-panel-c744e6cc-5912-44ab-8bd1-aeb5c4baa4c7-body">
+<div>
+<ul id="select-panel-c744e6cc-5912-44ab-8bd1-aeb5c4baa4c7-list">
+<li>
+<span>
+</span>
+<span>
+<span>
+           Embed
+</span> <span>Embed this gist in your website.</span>
+</span>
+</li>
+<li>
+<span>
+</span>
+<span>
+<span>
+           Share
+</span> <span>Copy sharable link for this gist.</span>
+</span>
+</li>
+<li>
+<span>
+</span>
+<span>
+<span>
+          Clone via HTTPS
+</span> <span>Clone using the web URL.</span>
+</span>
+</li>
+</ul>
+</div>
+</div>
+<div>
+<h2>No results found</h2>
+</div>
+</div>
+</div> <div> <a href="https://docs.github.com/articles/which-remote-url-should-i-use">Learn more about clone URLs</a>
+</div>
+ 
+ 
+
+        Clone this repository at &amp;lt;script src=&amp;quot;https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6.js&amp;quot;&amp;gt;&amp;lt;/script&amp;gt;
+
+<div>
+</div>
+<div id="validation-e7ada906-6f4b-46c3-9470-20d485cdfe5d">
+<span></span>
+<span></span>
+<span></span>
+</div>
+<span>
+<div></div>
+</span>
+</div>
+<div>
+ 
+Save seifip/fa05e77888fc8ec0e99463084f056ae6 to your computer and use it in GitHub Desktop.
+</div>
+<div>
+<a href="https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6/archive/b73573ea797a1da365d0ffb927e2a663bb157553.zip">Download ZIP</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<div>
+    A failed network check is a finding, not a tool crash: a tested Kilobat CLI adapter pattern
+  </div>
+<div>
+<div id="file-readme-md">
+<div>
+<div>
+<a href="https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6/raw/b73573ea797a1da365d0ffb927e2a663bb157553/README.md"> <span>
+<span>Raw</span>
+</span>
+</a>
+</div>
+<div>
+<span>
+</span>
+<a href="#file-readme-md">
+<strong>
+              README.md
+            </strong>
+</a>
+</div>
+</div>
+<div id="file-readme-md-readme">
+<article><div><h1>A failed network check is a finding, not a tool crash</h1><a href="https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6#a-failed-network-check-is-a-finding-not-a-tool-crash" id="user-content-a-failed-network-check-is-a-finding-not-a-tool-crash"></a></div>
+<p>A harness that wraps every subprocess with <code>check=True</code> can lose useful evidence. Kilobat CLI 0.20.0 returns exit code 1 when a connection diagnosis finds a failure, while still writing a valid JSON report. The tool ran; the network check failed.</p>
+<p>The attached Python adapter keeps two outcomes separate:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Result</th>
+<th>Meaning for the harness</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kind: finding</code>, <code>ok: false</code></td>
+<td>The diagnostic completed and reported a network failure. Read the measured layers.</td>
+</tr>
+<tr>
+<td><code>kind: tool_error</code></td>
+<td>The requested target was not configured, execution failed or timed out, or the report was incompatible. Do not invent a network diagnosis.</td>
+</tr>
+</tbody>
+</table></div>
+<div><h2>Bind configuration outside the model's arguments</h2><a href="https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6#bind-configuration-outside-the-models-arguments" id="user-content-bind-configuration-outside-the-models-arguments"></a></div>
+<p>The factory accepts an executable path, configured targets and a timeout. The returned tool accepts only <code>host</code>. Bind the factory in trusted application setup, then expose the returned function through your harness's normal tool registry. Build the registry's target enum from the same configuration.</p>
+<div><pre><span>from</span> <span>kilobat_probe</span> <span>import</span> <span>make_connection_probe</span>
+
+<span>probe_connection</span> <span>=</span> <span>make_connection_probe</span>(
+    <span>executable</span><span>=</span><span>"/opt/homebrew/bin/kilobat"</span>,  <span># Use your actual installed path.</span>
+    <span>targets</span><span>=</span>{<span>"example.com"</span>, <span>"service.invalid"</span>},
+)
+
+<span>finding</span> <span>=</span> <span>probe_connection</span>(<span>"service.invalid"</span>)</pre></div>
+<p>This is illustrative setup, not a recorded user incident. Choose targets you are authorized to contact. Find the executable with <code>/usr/bin/which kilobat</code>; Intel Homebrew commonly uses a different prefix. The adapter requires Python 3.10+ and an existing Kilobat installation. Importing the module does not run a probe or install anything.</p>
+<p>The configured targets constrain argument strings, not DNS answers, redirects or network routing. They do not restrict an agent's other tools. This is a small tool adapter, not a sandbox or an outbound firewall.</p>
+<div><h2>Preserve a failure report</h2><a href="https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6#preserve-a-failure-report" id="user-content-preserve-a-failure-report"></a></div>
+<p>The adapter calls exactly <code>kilobat why HOST --json</code>, as literal subprocess arguments without a shell. It accepts the CLI's diagnostic exit codes 0 and 1, validates the report shape and checks that <code>ok</code> agrees with the exit code. A timeout, incompatible report or unexpected process exit remains a tool error.</p>
+<p>The report is a top-level object in CLI 0.20.0; it is not wrapped in <code>data</code>. Step statuses, including <code>skipped</code>, pass through unchanged. The adapter does not execute <code>next</code> recommendations or change network settings. A finding should lead to a discriminating next check, rather than an automatic retry loop.</p>
+<div><h2>Return only the fields needed for this decision</h2><a href="https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6#return-only-the-fields-needed-for-this-decision" id="user-content-return-only-the-fields-needed-for-this-decision"></a></div>
+<p>The output includes the requested host, start time, diagnostic exit code, <code>ok</code>, and each step's layer and status. It leaves out raw stdout/stderr, resolver and interface details, routes, <code>detail</code>, <code>verdict</code> and <code>next</code>. This reduces what enters the model context; it is not a general anonymization guarantee. The selected target and findings still reach the agent and potentially its provider.</p>
+<p>The example accepts bare ASCII host strings. Full URLs, paths, credentials, query strings, port suffixes and IPv6 literals are outside this adapter's input format. Kilobat itself has broader inputs. A successful host probe does not reproduce an authenticated API operation, a browser's private proxy configuration, or a remote/container agent's network environment.</p>
+<div><h2>Reproduction and limits</h2><a href="https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6#reproduction-and-limits" id="user-content-reproduction-and-limits"></a></div>
+<p>Checked on November 2, 2026 with Python 3.11.1 and an existing Homebrew installation of Kilobat CLI 0.20.0 on one Mac:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Observed adapter result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>example.com</code></td>
+<td><code>kind: finding</code>, <code>ok: true</code>, diagnostic exit 0. IPv6 was <code>skipped</code>, not tested successfully.</td>
+</tr>
+<tr>
+<td><code>service.invalid</code></td>
+<td><code>kind: finding</code>, <code>ok: false</code>, diagnostic exit 1, DNS <code>failed</code>.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Separate simulated executable fixtures checked malformed JSON, an unexpected exit, inconsistent exit/<code>ok</code>, an empty step list, timeout, and an executable removed after setup. All returned the corresponding <code>tool_error</code>. Four unconfigured or malformed model arguments were rejected without launching the fixture. A simulated report confirmed that <code>skipped</code> survives and unselected detail fields are omitted.</p>
+<p>The first fixture run used a 0.15-second timeout that expired during Python startup. The corrected run allowed five seconds for ordinary fixtures and used an eight-second sleep with a two-second budget for the timeout case. These are adapter checks, not independent agent adoption, a production deployment, or a test of every network environment. The adapter buffers subprocess output; production harnesses may need output limits and their own process isolation. There is no automatic retry or named-agent integration in this example.</p>
+<p>I built <a href="https://github.com/seifip/kilobat-cli">Kilobat's GPL-3.0-only CLI</a>. The separately proprietary desktop app supplies some companion data and enforcement features. This adapter uses the one-shot connection command; the wider MCP server also has modifying tools, and its approval instructions are not a common enforced permission boundary.</p>
+<p>Sources: <a href="https://github.com/seifip/kilobat-cli/tree/9bf0b7aaeddcff288db0195b47da6cc579b30376">released CLI 0.20.0</a>, <a href="https://github.com/seifip/kilobat-cli/blob/v0.20.0/Sources/KilobatCore/Services/ConnectionDoctor.swift">connection-report implementation</a>, <a href="https://github.com/seifip/kilobat-cli/blob/main/README.md">installation and agent setup</a>. The original adapter and this note use the attached MIT license; the CLI keeps its own GPL license.</p>
+</article>
+</div>
+</div>
+</div>
+<div>
+<div id="file-kilobat_probe-py">
+<div>
+<div>
+<a href="https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6/raw/b73573ea797a1da365d0ffb927e2a663bb157553/kilobat_probe.py"> <span>
+<span>Raw</span>
+</span>
+</a>
+</div>
+<div>
+<span>
+</span>
+<a href="#file-kilobat_probe-py">
+<strong>
+              kilobat_probe.py
+            </strong>
+</a>
+</div>
+</div>
+<div>
+<div>
+<div class="table-wrap"><table>
+<tr>
+<td id="file-kilobat_probe-py-L1"></td>
+<td id="file-kilobat_probe-py-LC1"><span>"""A small agent-tool adapter for Kilobat CLI connection findings. Python 3.10+."""</span></td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L2"></td>
+<td id="file-kilobat_probe-py-LC2">
+</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L3"></td>
+<td id="file-kilobat_probe-py-LC3"><span>import</span> <span>json</span></td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L4"></td>
+<td id="file-kilobat_probe-py-LC4"><span>import</span> <span>os</span></td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L5"></td>
+<td id="file-kilobat_probe-py-LC5"><span>from</span> <span>pathlib</span> <span>import</span> <span>Path</span></td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L6"></td>
+<td id="file-kilobat_probe-py-LC6"><span>import</span> <span>re</span></td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L7"></td>
+<td id="file-kilobat_probe-py-LC7"><span>import</span> <span>subprocess</span></td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L8"></td>
+<td id="file-kilobat_probe-py-LC8"><span>from</span> <span>collections</span>.<span>abc</span> <span>import</span> <span>Callable</span>, <span>Iterable</span></td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L9"></td>
+<td id="file-kilobat_probe-py-LC9"><span>from</span> <span>datetime</span> <span>import</span> <span>datetime</span>, <span>timezone</span></td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L10"></td>
+<td id="file-kilobat_probe-py-LC10">
+</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L11"></td>
+<td id="file-kilobat_probe-py-LC11">
+</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L12"></td>
+<td id="file-kilobat_probe-py-LC12"><span>def</span> <span>make_connection_probe</span>(</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L13"></td>
+<td id="file-kilobat_probe-py-LC13"> <span>executable</span>: <span>str</span>,</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L14"></td>
+<td id="file-kilobat_probe-py-LC14"> <span>targets</span>: <span>Iterable</span>[<span>str</span>],</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L15"></td>
+<td id="file-kilobat_probe-py-LC15"> <span>timeout</span>: <span>float</span> <span>=</span> <span>45</span>,</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L16"></td>
+<td id="file-kilobat_probe-py-LC16">) <span>-&gt;</span> <span>Callable</span>[[<span>str</span>], <span>dict</span>]:</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L17"></td>
+<td id="file-kilobat_probe-py-LC17"> <span>"""Bind trusted configuration before exposing the returned host-only tool."""</span></td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L18"></td>
+<td id="file-kilobat_probe-py-LC18"> <span>path</span> <span>=</span> <span>Path</span>(<span>executable</span>)</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L19"></td>
+<td id="file-kilobat_probe-py-LC19"> <span>if</span> <span>not</span> <span>path</span>.<span>is_absolute</span>() <span>or</span> <span>not</span> <span>path</span>.<span>is_file</span>() <span>or</span> <span>not</span> <span>os</span>.<span>access</span>(<span>path</span>, <span>os</span>.<span>X_OK</span>):</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L20"></td>
+<td id="file-kilobat_probe-py-LC20"> <span>raise</span> <span>ValueError</span>(<span>"Choose an existing executable by its absolute file path"</span>)</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L21"></td>
+<td id="file-kilobat_probe-py-LC21"> <span>if</span> <span>isinstance</span>(<span>targets</span>, <span>str</span>) <span>or</span> <span>timeout</span> <span>&lt;=</span> <span>0</span>:</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L22"></td>
+<td id="file-kilobat_probe-py-LC22"> <span>raise</span> <span>ValueError</span>(<span>"Configure a collection of target strings and a positive timeout"</span>)</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L23"></td>
+<td id="file-kilobat_probe-py-LC23"> <span>approved</span> <span>=</span> <span>frozenset</span>(<span>targets</span>)</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L24"></td>
+<td id="file-kilobat_probe-py-LC24"> <span>label</span> <span>=</span> <span>re</span>.<span>compile</span>(<span>r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?"</span>)</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L25"></td>
+<td id="file-kilobat_probe-py-LC25"> <span>if</span> <span>not</span> <span>approved</span> <span>or</span> <span>any</span>(</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L26"></td>
+<td id="file-kilobat_probe-py-LC26"> <span>not</span> <span>isinstance</span>(<span>host</span>, <span>str</span>)</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L27"></td>
+<td id="file-kilobat_probe-py-LC27"> <span>or</span> <span>len</span>(<span>host</span>) <span>&gt;</span> <span>253</span></td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L28"></td>
+<td id="file-kilobat_probe-py-LC28"> <span>or</span> <span>not</span> <span>all</span>(<span>label</span>.<span>fullmatch</span>(<span>part</span>) <span>for</span> <span>part</span> <span>in</span> <span>host</span>.<span>split</span>(<span>"."</span>))</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L29"></td>
+<td id="file-kilobat_probe-py-LC29"> <span>for</span> <span>host</span> <span>in</span> <span>approved</span></td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L30"></td>
+<td id="file-kilobat_probe-py-LC30">    ):</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L31"></td>
+<td id="file-kilobat_probe-py-LC31"> <span>raise</span> <span>ValueError</span>(<span>"Configure bare ASCII host strings, without URLs or ports"</span>)</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L32"></td>
+<td id="file-kilobat_probe-py-LC32">
+</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L33"></td>
+<td id="file-kilobat_probe-py-LC33"> <span>def</span> <span>probe_connection</span>(<span>host</span>: <span>str</span>) <span>-&gt;</span> <span>dict</span>:</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L34"></td>
+<td id="file-kilobat_probe-py-LC34"> <span>"""Check one configured host; return a finding or an execution error."""</span></td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L35"></td>
+<td id="file-kilobat_probe-py-LC35"> <span>if</span> <span>not</span> <span>isinstance</span>(<span>host</span>, <span>str</span>) <span>or</span> <span>host</span> <span><span>not</span> <span>in</span></span> <span>approved</span>:</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L36"></td>
+<td id="file-kilobat_probe-py-LC36"> <span>return</span> {<span>"kind"</span>: <span>"tool_error"</span>, <span>"reason"</span>: <span>"target_not_configured"</span>}</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L37"></td>
+<td id="file-kilobat_probe-py-LC37"> <span>started</span> <span>=</span> <span>datetime</span>.<span>now</span>(<span>timezone</span>.<span>utc</span>).<span>isoformat</span>()</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L38"></td>
+<td id="file-kilobat_probe-py-LC38"> <span>try</span>:</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L39"></td>
+<td id="file-kilobat_probe-py-LC39"> <span>completed</span> <span>=</span> <span>subprocess</span>.<span>run</span>(</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L40"></td>
+<td id="file-kilobat_probe-py-LC40">                [<span>str</span>(<span>path</span>), <span>"why"</span>, <span>host</span>, <span>"--json"</span>],</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L41"></td>
+<td id="file-kilobat_probe-py-LC41"> <span>capture_output</span><span>=</span><span>True</span>,</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L42"></td>
+<td id="file-kilobat_probe-py-LC42"> <span>text</span><span>=</span><span>True</span>,</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L43"></td>
+<td id="file-kilobat_probe-py-LC43"> <span>encoding</span><span>=</span><span>"utf-8"</span>,</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L44"></td>
+<td id="file-kilobat_probe-py-LC44"> <span>check</span><span>=</span><span>False</span>,</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L45"></td>
+<td id="file-kilobat_probe-py-LC45"> <span>timeout</span><span>=</span><span>timeout</span>,</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L46"></td>
+<td id="file-kilobat_probe-py-LC46">            )</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L47"></td>
+<td id="file-kilobat_probe-py-LC47"> <span>except</span> <span>subprocess</span>.<span>TimeoutExpired</span>:</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L48"></td>
+<td id="file-kilobat_probe-py-LC48"> <span>return</span> {<span>"kind"</span>: <span>"tool_error"</span>, <span>"reason"</span>: <span>"timeout"</span>}</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L49"></td>
+<td id="file-kilobat_probe-py-LC49"> <span>except</span> (<span>OSError</span>, <span>UnicodeError</span>):</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L50"></td>
+<td id="file-kilobat_probe-py-LC50"> <span>return</span> {<span>"kind"</span>: <span>"tool_error"</span>, <span>"reason"</span>: <span>"execution_failed"</span>}</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L51"></td>
+<td id="file-kilobat_probe-py-LC51">
+</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L52"></td>
+<td id="file-kilobat_probe-py-LC52"> <span>if</span> <span>completed</span>.<span>returncode</span> <span><span>not</span> <span>in</span></span> (<span>0</span>, <span>1</span>):</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L53"></td>
+<td id="file-kilobat_probe-py-LC53"> <span>return</span> {<span>"kind"</span>: <span>"tool_error"</span>, <span>"reason"</span>: <span>"unexpected_exit"</span>}</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L54"></td>
+<td id="file-kilobat_probe-py-LC54"> <span>try</span>:</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L55"></td>
+<td id="file-kilobat_probe-py-LC55"> <span>report</span> <span>=</span> <span>json</span>.<span>loads</span>(<span>completed</span>.<span>stdout</span>)</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L56"></td>
+<td id="file-kilobat_probe-py-LC56"> <span>except</span> (<span>ValueError</span>, <span>TypeError</span>):</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L57"></td>
+<td id="file-kilobat_probe-py-LC57"> <span>return</span> {<span>"kind"</span>: <span>"tool_error"</span>, <span>"reason"</span>: <span>"invalid_report"</span>}</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L58"></td>
+<td id="file-kilobat_probe-py-LC58"> <span>if</span> <span>not</span> <span>isinstance</span>(<span>report</span>, <span>dict</span>) <span>or</span> <span>not</span> <span>isinstance</span>(<span>report</span>.<span>get</span>(<span>"ok"</span>), <span>bool</span>):</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L59"></td>
+<td id="file-kilobat_probe-py-LC59"> <span>return</span> {<span>"kind"</span>: <span>"tool_error"</span>, <span>"reason"</span>: <span>"invalid_report"</span>}</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L60"></td>
+<td id="file-kilobat_probe-py-LC60"> <span>if</span> <span>completed</span>.<span>returncode</span> <span>!=</span> (<span>0</span> <span>if</span> <span>report</span>[<span>"ok"</span>] <span>else</span> <span>1</span>):</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L61"></td>
+<td id="file-kilobat_probe-py-LC61"> <span>return</span> {<span>"kind"</span>: <span>"tool_error"</span>, <span>"reason"</span>: <span>"inconsistent_report"</span>}</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L62"></td>
+<td id="file-kilobat_probe-py-LC62"> <span>rows</span> <span>=</span> <span>report</span>.<span>get</span>(<span>"steps"</span>)</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L63"></td>
+<td id="file-kilobat_probe-py-LC63"> <span>if</span> <span>not</span> <span>isinstance</span>(<span>rows</span>, <span>list</span>) <span>or</span> <span>not</span> <span>rows</span>:</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L64"></td>
+<td id="file-kilobat_probe-py-LC64"> <span>return</span> {<span>"kind"</span>: <span>"tool_error"</span>, <span>"reason"</span>: <span>"invalid_report"</span>}</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L65"></td>
+<td id="file-kilobat_probe-py-LC65"> <span>steps</span> <span>=</span> []</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L66"></td>
+<td id="file-kilobat_probe-py-LC66"> <span>for</span> <span>row</span> <span>in</span> <span>rows</span>:</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L67"></td>
+<td id="file-kilobat_probe-py-LC67"> <span>if</span> <span>not</span> <span>isinstance</span>(<span>row</span>, <span>dict</span>) <span>or</span> <span>not</span> <span>all</span>(</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L68"></td>
+<td id="file-kilobat_probe-py-LC68"> <span>isinstance</span>(<span>row</span>.<span>get</span>(<span>key</span>), <span>str</span>) <span>for</span> <span>key</span> <span>in</span> (<span>"layer"</span>, <span>"status"</span>)</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L69"></td>
+<td id="file-kilobat_probe-py-LC69">            ):</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L70"></td>
+<td id="file-kilobat_probe-py-LC70"> <span>return</span> {<span>"kind"</span>: <span>"tool_error"</span>, <span>"reason"</span>: <span>"invalid_report"</span>}</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L71"></td>
+<td id="file-kilobat_probe-py-LC71"> <span>steps</span>.<span>append</span>({<span>"layer"</span>: <span>row</span>[<span>"layer"</span>], <span>"status"</span>: <span>row</span>[<span>"status"</span>]})</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L72"></td>
+<td id="file-kilobat_probe-py-LC72"> <span>return</span> {</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L73"></td>
+<td id="file-kilobat_probe-py-LC73"> <span>"kind"</span>: <span>"finding"</span>,</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L74"></td>
+<td id="file-kilobat_probe-py-LC74"> <span>"host"</span>: <span>host</span>,</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L75"></td>
+<td id="file-kilobat_probe-py-LC75"> <span>"started_at"</span>: <span>started</span>,</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L76"></td>
+<td id="file-kilobat_probe-py-LC76"> <span>"diagnostic_exit_code"</span>: <span>completed</span>.<span>returncode</span>,</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L77"></td>
+<td id="file-kilobat_probe-py-LC77"> <span>"ok"</span>: <span>report</span>[<span>"ok"</span>],</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L78"></td>
+<td id="file-kilobat_probe-py-LC78"> <span>"steps"</span>: <span>steps</span>,</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L79"></td>
+<td id="file-kilobat_probe-py-LC79">        }</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L80"></td>
+<td id="file-kilobat_probe-py-LC80">
+</td>
+</tr>
+<tr>
+<td id="file-kilobat_probe-py-L81"></td>
+<td id="file-kilobat_probe-py-LC81"> <span>return</span> <span>probe_connection</span></td>
+</tr>
+</table></div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div id="file-license">
+<div>
+<div>
+<a href="https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6/raw/b73573ea797a1da365d0ffb927e2a663bb157553/LICENSE"> <span>
+<span>Raw</span>
+</span>
+</a>
+</div>
+<div>
+<span>
+</span>
+<a href="#file-license">
+<strong>
+              LICENSE
+            </strong>
+</a>
+</div>
+</div>
+<div>
+<div>
+<div class="table-wrap"><table>
+<tr>
+<td id="file-license-L1"></td>
+<td id="file-license-LC1">MIT License</td>
+</tr>
+<tr>
+<td id="file-license-L2"></td>
+<td id="file-license-LC2">
+</td>
+</tr>
+<tr>
+<td id="file-license-L3"></td>
+<td id="file-license-LC3">Copyright (c) 2026 Philip Seifi</td>
+</tr>
+<tr>
+<td id="file-license-L4"></td>
+<td id="file-license-LC4">
+</td>
+</tr>
+<tr>
+<td id="file-license-L5"></td>
+<td id="file-license-LC5">Permission is hereby granted, free of charge, to any person obtaining a copy</td>
+</tr>
+<tr>
+<td id="file-license-L6"></td>
+<td id="file-license-LC6">of this software and associated documentation files (the "Software"), to deal</td>
+</tr>
+<tr>
+<td id="file-license-L7"></td>
+<td id="file-license-LC7">in the Software without restriction, including without limitation the rights</td>
+</tr>
+<tr>
+<td id="file-license-L8"></td>
+<td id="file-license-LC8">to use, copy, modify, merge, publish, distribute, sublicense, and/or sell</td>
+</tr>
+<tr>
+<td id="file-license-L9"></td>
+<td id="file-license-LC9">copies of the Software, and to permit persons to whom the Software is</td>
+</tr>
+<tr>
+<td id="file-license-L10"></td>
+<td id="file-license-LC10">furnished to do so, subject to the following conditions:</td>
+</tr>
+<tr>
+<td id="file-license-L11"></td>
+<td id="file-license-LC11">
+</td>
+</tr>
+<tr>
+<td id="file-license-L12"></td>
+<td id="file-license-LC12">The above copyright notice and this permission notice shall be included in all</td>
+</tr>
+<tr>
+<td id="file-license-L13"></td>
+<td id="file-license-LC13">copies or substantial portions of the Software.</td>
+</tr>
+<tr>
+<td id="file-license-L14"></td>
+<td id="file-license-LC14">
+</td>
+</tr>
+<tr>
+<td id="file-license-L15"></td>
+<td id="file-license-LC15">THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR</td>
+</tr>
+<tr>
+<td id="file-license-L16"></td>
+<td id="file-license-LC16">IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,</td>
+</tr>
+<tr>
+<td id="file-license-L17"></td>
+<td id="file-license-LC17">FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE</td>
+</tr>
+<tr>
+<td id="file-license-L18"></td>
+<td id="file-license-LC18">AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER</td>
+</tr>
+<tr>
+<td id="file-license-L19"></td>
+<td id="file-license-LC19">LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,</td>
+</tr>
+<tr>
+<td id="file-license-L20"></td>
+<td id="file-license-LC20">OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE</td>
+</tr>
+<tr>
+<td id="file-license-L21"></td>
+<td id="file-license-LC21">SOFTWARE.</td>
+</tr>
+</table></div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div>
+<!-- Rendered timeline since 2026-11-01 17:06:58 -->
+<div id="partial-timeline-marker">
+</div>
+</div>
+<div>
+<div>
+<a href="https://gist.github.com/join?source=comment-gist">Sign up for free</a>
+<strong>to join this conversation on GitHub</strong>.
+    Already have an account?
+    <a href="https://gist.github.com/login?return_to=https%3A%2F%2Fgist.github.com%2Fseifip%2Ffa05e77888fc8ec0e99463084f056ae6">Sign in to comment</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><!-- /.container -->
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

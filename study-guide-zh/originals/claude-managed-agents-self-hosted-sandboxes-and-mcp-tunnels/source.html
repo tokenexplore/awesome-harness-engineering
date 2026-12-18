@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Self-hosted sandboxes · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/10-production-and-operations/claude-managed-agents-self-hosted-sandboxes-and-mcp-tunnels.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Self-hosted sandboxes</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/10-production-and-operations/claude-managed-agents-self-hosted-sandboxes-and-mcp-tunnels.html" class="btn">返回中文详读</a><a href="https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><div></div><div><!--&--><!--&--><div><article id="content-container"><div><div><div><div><div></div><div><h1>Self-hosted sandboxes</h1><div><p>Run Claude Managed Agents sessions in self-hosted sandboxes, keeping tool execution, files, and network egress in your own infrastructure.</p></div><div><div><div></div></div></div></div></div><div><div><div><div><div><div><div><div><span><span></span></span></div><span></span></div></div><div><div><small>Your infrastructure</small><div><div><i></i><i></i><i></i></div><div><div><div><span>$ </span>./build.sh</div></div></div></div></div></div></div></div></div></div></div></div></div></div><div><div><div><!--$--><!--/$--><div></div></div><span></span><!--$--><!--/$--><p>Self-hosted sandboxes move the agent’s tool execution from Anthropic-managed cloud sandboxes into infrastructure you control, while Anthropic keeps running the agent. To learn what that means and decide whether it fits your agent, see <a href="https://platform.claude.com/docs/en/managed-agents/choosing-an-environment">Choosing an agent environment</a>.</p>
+<p>To run the whole Managed Agents service on your own infrastructure, not only the sandboxes, see <a href="https://platform.claude.com/docs/en/managed-agents/self-hosted">self-hosted Claude Managed Agents</a>.</p>
+<span id="environment-worker"></span>
+<h2 id="how-it-works">How it works</h2>
+<p>A <code>self_hosted</code> environment acts as a work queue. You run an <strong>environment worker</strong>, a process on your own infrastructure that serves that queue:</p>
+<ol>
+<li>You create a <a href="https://platform.claude.com/docs/en/managed-agents/sessions">session</a> that targets the environment. Anthropic enqueues the session as a work item.</li>
+<li>Your worker claims the work item and downloads the agent’s <a href="https://platform.claude.com/docs/en/managed-agents/skills">skills</a> and the session’s <a href="https://platform.claude.com/docs/en/managed-agents/memory">memory stores</a>.</li>
+<li>Claude runs on Anthropic’s side and requests tool calls. Your worker runs each call locally and posts the result back.</li>
+</ol>
+<p>Tool inputs and outputs still flow to Managed Agents on Anthropic’s side, so the model can receive results and determine what to do next. Anthropic stores skills and memory stores. Your sandbox holds a copy for the session. To learn where each part of a session runs, see <a href="https://platform.claude.com/docs/en/managed-agents/secure-deployment-risks#what-the-sandbox-can-and-cannot-do">What the sandbox can and cannot do</a>.</p>
+<p>Self-hosted sandboxes support every Claude model available in Managed Agents. You configure the model on the agent, not the environment.</p>
+<p>The <code>ant</code> CLI and the Python, TypeScript, and Go SDKs ship prebuilt workers. Sandbox providers such as Cloudflare, Daytona, and Modal also publish their own <a href="#platform-guides">platform guides</a>.</p>
+<h2 id="quickstart">Quickstart</h2>
+<p>This quickstart runs one always-on worker with the <code>ant</code> CLI, sends it a session, and confirms that the agent’s tool calls ran on your host.</p>
+<span id="before-you-begin"></span>
+<h3 id="prerequisites">Prerequisites</h3>
+<p>These steps use the Claude API and the <code>ant</code> worker. For what changes on a cloud platform, see <a href="#worker-authentication-on-cloud-platforms">Worker authentication on cloud platforms</a>.</p>
+<ul>
+<li><strong>An agent:</strong> If you don’t have one, complete <a href="https://platform.claude.com/docs/en/managed-agents/quickstart">Get started with Claude Managed Agents</a> first and note the agent ID.</li>
+<li><strong>A Linux or macOS host:</strong> The host needs <code>/bin/bash</code> at that exact path. The worker needs only outbound HTTPS.</li>
+<li><strong>A Claude API key:</strong> You use it from your own machine to create sessions and read queue stats. Keep it off the worker host, where agent tool calls could read it.</li>
+<li><strong>The <code>ant</code> CLI or the SDK on your own machine:</strong> The stats and session steps in this quickstart run there, not on the worker host. Install the CLI the same way that you install it on the worker host in <a href="#run-your-first-session">Run your first session</a>, or install the SDK as <a href="https://platform.claude.com/docs/en/cli-sdks-libraries/overview">SDKs, CLI, and libraries</a> describes.</li>
+</ul>
+<span id="verify-the-worker-is-connected"></span>
+<span id="start-a-session"></span>
+<h3 id="run-your-first-session">Run your first session</h3>
+<ol><li><div><span>1</span><span></span></div><div><h3>Create a self-hosted environment</h3><p>In the Claude Console, go to the <a href="https://platform.claude.com/environments">Environments</a> page (<code>platform.claude.com/environments</code>), click <strong>Create environment</strong>, and under <strong>Hosting</strong> select <strong>Self-hosted</strong>.</p><p>Or through the API:</p><!--$--><!--/$--><div><div><div><div><div><div><div><span>cURL</span><span>CLI</span><span>Python</span><span>TypeScript</span><span>C#</span><span>Go</span><span>Java</span><span>PHP</span><span>Ruby</span><span>Rust</span><span>Terraform</span></div></div></div></div><span>CLI</span><span><span><span></span></span><span><span></span></span><span></span></span></div><div id="base-ui-_R_2n8l26b4lubtqbsdivd5urdalb_"><div><div><div><div><pre><code><span>ant</span><span> apply</span><span> environment.yaml</span></code></pre></div></div><div><div><div><span>environment.yaml</span><div><span><span></span></span><span><span></span></span><span><span></span></span><span><span></span></span><span></span></div></div><div><div><pre><code><span># yaml-language-server: $schema=https://platform.claude.com/schemas/ant/beta/environment.json</span>
+<span>name</span>: <span>self-hosted</span>
+<span>config</span>:
+<span>  type</span>: <span>self_hosted</span></code></pre></div></div></div></div></div></div></div></div></div></div></li><li><div><span>2</span><span></span></div><div><h3>Generate an environment key</h3><p>In the Console, open the environment and click <strong>Generate environment key</strong>. The environment key authenticates the worker to its queue. You can generate one only in the Console, even for an environment you created through the API.</p><p>Export the environment ID and key on the worker host:</p><div><div><div><pre><code><span>export</span><span> ANTHROPIC_ENVIRONMENT_KEY</span><span>=</span><span>"sk-ant-oat01-..."</span>
+<span>export</span><span> ANTHROPIC_ENVIRONMENT_ID</span><span>=</span><span>"env_..."</span></code></pre></div></div><div><span><span></span></span><span><span></span></span><span></span></div></div></div></li><li><div><span>3</span><span></span></div><div><h3>Install the ant CLI</h3><p>Run this on the worker host.</p><div><div><div><div><div><span>Homebrew (macOS)</span><span>Homebrew (macOS)</span><span>curl (Linux/WSL)</span><span>curl (Linux/WSL)</span><span>go install</span><span>go install</span></div></div></div></div><div id="base-ui-_R_359l26b4lubtqbsdivd5urdalb_"><div><div><div><span>Homebrew (macOS)</span></div><div></div></div><div><div><div><div><pre><code><span>brew</span><span> install</span><span> anthropics/tap/ant</span></code></pre></div></div><div><span><span></span></span><span><span></span></span><span></span></div></div></div></div></div><div id="base-ui-_R_559l26b4lubtqbsdivd5urdalb_"><div><div><div><span>curl (Linux/WSL)</span></div><div></div></div><div><p>For Linux environments, download the release binary directly.</p><div><div><div><pre><code><span>VERSION</span><span>=</span><span>2.21.0</span>
+<span>OS</span><span>=</span>$(<span>uname</span><span> -s</span><span> |</span><span> tr</span><span> '[:upper:]'</span><span> '[:lower:]'</span>)
+<span>case</span> $(<span>uname</span><span> -m</span>) <span>in</span>
+<span>  x86_64</span><span>)</span><span> ARCH</span><span>=</span><span>amd64</span> ;;
+<span>  aarch64</span><span>)</span><span> ARCH</span><span>=</span><span>arm64</span> ;;
+<span>esac</span>
+<span>curl</span><span> -fsSL</span><span> "https://github.com/anthropics/anthropic-cli/releases/download/v${</span><span>VERSION</span><span>}/ant_${</span><span>VERSION</span><span>}_${</span><span>OS</span><span>}_${</span><span>ARCH</span><span>}.tar.gz"</span><span> \</span>
+<span>  |</span><span> sudo</span><span> tar</span><span> -xz</span><span> -C</span><span> /usr/local/bin</span><span> ant</span></code></pre></div></div><div><span><span></span></span><span><span></span></span><span></span></div></div><p>You can find all releases on the <a href="https://github.com/anthropics/anthropic-cli/releases">GitHub releases page</a>.</p></div></div></div><div id="base-ui-_R_759l26b4lubtqbsdivd5urdalb_"><div><div><div><span>go install</span></div><div></div></div><div><p>You can also install the CLI from source with <code>go install</code>, which requires Go 1.26.11 or later.</p><div><div><div><pre><code><span>go</span><span> install</span><span> github.com/anthropics/anthropic-cli/v2/cmd/ant@latest</span></code></pre></div></div><div><span><span></span></span><span><span></span></span><span></span></div></div><p><code>go install</code> places the binary in <code>$(go env GOPATH)/bin</code>. Add that directory to your <code>PATH</code> if it isn’t already there:</p><div><div><div><pre><code><span>export</span><span> PATH</span><span>=</span><span>"</span><span>$PATH</span><span>:$(</span><span>go</span><span> env GOPATH)/bin"</span></code></pre></div></div><div><span><span></span></span><span><span></span></span><span></span></div></div></div></div></div></div><p>On Windows, you can install the CLI inside <a href="https://learn.microsoft.com/windows/wsl/install">Windows Subsystem for Linux (WSL)</a> with the Linux steps. If you sign in with the CLI inside WSL, also run your code there so that it finds your sign-in.</p><p>Check the installation:</p><div><div><div><pre><code><span>ant</span><span> --version</span></code></pre></div></div><div><span><span></span></span><span><span></span></span><span></span></div></div></div></li><li><div><span>4</span><span></span></div><div><h3>Start the worker</h3><p>Create the working directory, then start the worker with <code>--workdir</code> set to it. Without the flag, the worker uses the current directory.</p><div><div><div><div><div><span>Linux</span><span>Linux</span><span>macOS</span><span>macOS</span></div></div></div></div><div id="base-ui-_R_1la526b4lubtqbsdivd5urdalb_"><div><div><div><span>Linux</span></div><div></div></div><div><p>Use <code>/workspace</code>, where Anthropic’s cloud sandboxes keep skills and repositories.</p><div><div><div><pre><code><span>sudo</span><span> mkdir</span><span> -p</span><span> /workspace</span> &amp;&amp; <span>sudo</span><span> chown</span><span> "</span><span>$USER</span><span>"</span><span> /workspace</span>
+<span>ant</span><span> beta:worker</span><span> poll</span><span> --workdir</span><span> /workspace</span></code></pre></div></div><div><span><span></span></span><span><span></span></span><span></span></div></div></div></div></div><div id="base-ui-_R_2la526b4lubtqbsdivd5urdalb_"><div><div><div><span>macOS</span></div><div></div></div><div><p>The root volume is read-only, so <code>mkdir</code> can’t create <code>/workspace</code>. Use a directory in your home directory instead. If the agent uses skills, add this directory’s full path (<code>echo ~/workspace</code> prints it) to its system prompt, as <a href="https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-reference#sandbox-filesystem">Sandbox filesystem</a> describes.</p><div><div><div><pre><code><span>mkdir</span><span> -p</span><span> ~/workspace</span>
+<span>ant</span><span> beta:worker</span><span> poll</span><span> --workdir</span><span> ~/workspace</span></code></pre></div></div><div><span><span></span></span><span><span></span></span><span></span></div></div></div></div></div></div><p>The worker reads the two variables you exported and polls until you stop it.</p></div></li><li><div><span>5</span><span></span></div><div><h3>Verify the worker is connected</h3><p>On your own machine, set <code>ANTHROPIC_API_KEY</code> to your Claude API key (not the environment key) and <span><code>ANTHROPIC_ENVIRONMENT_ID</code></span><span><code>environment_id</code></span><span><code>environmentId</code></span><span><code>environmentID</code></span><span><code>$environmentId</code></span> to the environment ID. Confirm that <span><code>workers_polling</code></span><span><code>workersPolling</code></span><span><code>WorkersPolling</code></span> is at least 1:</p><div><div><div><div><div><div><span>cURL</span><span>CLI</span><span>Python</span><span>TypeScript</span><span>C#</span><span>Go</span><span>Java</span><span>PHP</span><span>Ruby</span><span>Rust</span></div></div></div></div><span>Python</span><span><span><span></span></span><span><span></span></span><span></span></span></div><div id="base-ui-_R_lal26b4lubtqbsdivd5urdalb_"><div><div><div><pre><code><span>curl</span><span> -sS</span><span> --fail-with-body</span><span> "https://api.anthropic.com/v1/environments/</span><span>$ANTHROPIC_ENVIRONMENT_ID</span><span>/work/stats"</span><span> \</span>
+<span>  -H</span><span> "</span><span>x-api-key</span><span>: </span><span>$ANTHROPIC_API_KEY</span><span>"</span><span> \</span>
+<span>  -H</span><span> "</span><span>anthropic-version</span><span>: </span><span>2026-10-21</span><span>"</span><span> \</span>
+<span>  -H</span><span> "</span><span>anthropic-beta</span><span>: </span><span>managed-agents-2026-04-01"</span></code></pre></div></div></div><div><div><div><pre><code><span>ant</span><span> beta:environments:work</span><span> stats</span><span> --environment-id</span><span> "</span><span>$ANTHROPIC_ENVIRONMENT_ID</span><span>"</span></code></pre></div></div></div><div><div><div><pre><code>client <span>=</span> anthropic.Anthropic()
+
+stats <span>=</span> client.beta.environments.work.stats(environment_id)
+<span>print</span>(<span>f</span><span>"workers_polling=</span><span>{</span>stats.workers_polling<span>}</span><span>"</span>)</code></pre></div></div></div><div><div><div><pre><code><span>const</span><span> client</span><span> =</span><span> new</span><span> Anthropic</span>();
+
+<span>const</span><span> stats</span><span> =</span><span> await</span><span> client</span>.<span>beta</span>.<span>environments</span>.<span>work</span>.<span>stats</span>(<span>environmentId</span>);
+
+<span>console</span>.<span>log</span>(<span>`workers_polling=</span><span>${</span><span>stats</span><span>.</span><span>workers_polling</span><span>}</span><span>`</span>);</code></pre></div></div></div><div><div><div><pre><code><span>var</span><span> client</span><span> =</span><span> new</span><span> AnthropicClient</span>();
+
+<span>var</span><span> stats</span><span> =</span><span> await</span><span> client</span>.<span>Beta</span>.<span>Environments</span>.<span>Work</span>.<span>Stats</span>(<span>environmentId</span>);
+
+<span>Console</span>.<span>WriteLine</span>(<span>$"workers_polling=</span><span>{</span><span>stats</span><span>.</span><span>WorkersPolling</span><span>}</span><span>"</span>);</code></pre></div></div></div><div><div><div><pre><code><span>client</span><span> :=</span><span> anthropic</span>.<span>NewClient</span>()
+
+<span>stats</span>, <span>err</span><span> :=</span><span> client</span>.<span>Beta</span>.<span>Environments</span>.<span>Work</span>.<span>Stats</span>(
+<span>	context</span>.<span>Background</span>(),
+<span>	environmentID</span>,
+<span>	anthropic</span>.<span>BetaEnvironmentWorkStatsParams</span>{},
+)
+<span>if</span><span> err</span><span> !=</span><span> nil</span> {
+<span>	panic</span>(<span>err</span>)
+}
+
+<span>fmt</span>.<span>Printf</span>(<span>"workers_polling=</span><span>%d</span><span>\n</span><span>"</span>, <span>stats</span>.<span>WorkersPolling</span>)</code></pre></div></div></div><div><div><div><pre><code><span>var</span><span> client</span><span> =</span><span> AnthropicOkHttpClient</span>.<span>fromEnv</span>();
+
+<span>var</span><span> stats</span><span> =</span><span> client</span>.<span>beta</span>().<span>environments</span>().<span>work</span>().<span>stats</span>(environmentId);
+
+<span>IO</span>.<span>println</span>(<span>"workers_polling="</span><span> +</span><span> stats</span>.<span>workersPolling</span>().<span>orElse</span>(<span>null</span>));</code></pre></div></div></div><div><div><div><pre><code><span>$client</span><span> =</span><span> new</span><span> Client</span>();
+
+<span>$stats</span><span> =</span><span> $client</span><span>-&gt;</span><span>beta</span><span>-&gt;</span><span>environments</span><span>-&gt;</span><span>work</span><span>-&gt;</span><span>stats</span>(<span>$environmentId</span>);
+
+<span>printf</span>(<span>"workers_polling=%d</span><span>\n</span><span>"</span>, <span>$stats</span><span>-&gt;</span><span>workersPolling</span>);</code></pre></div></div></div><div><div><div><pre><code><span>client</span><span> =</span><span> Anthropic</span><span>::</span><span>Client</span>.<span>new</span>
+
+<span>stats</span><span> =</span> client.<span>beta</span>.<span>environments</span>.<span>work</span>.<span>stats</span>(environment_id)
+
+<span>puts</span><span> "workers_polling=</span><span>#{</span><span>stats.</span><span>workers_polling</span><span>}</span><span>"</span></code></pre></div></div></div><div><div><div><pre><code><span>let</span><span> client</span><span> =</span><span> anthropic</span><span>::</span><span>Client</span><span>::</span><span>from_env</span>()<span>?</span>;
+
+<span>let</span><span> work</span><span> =</span><span> client</span><span>.</span><span>beta</span>()<span>.</span><span>environments</span>()<span>.</span><span>work</span>();
+<span>let</span><span> stats</span><span> =</span><span> work</span><span>.</span><span>stats</span>(<span>environment_id</span>)<span>.</span><span>await</span><span>?</span>;
+
+<span>println!</span>(<span>"workers_polling={}"</span>, <span>stats</span><span>.</span>workers_polling<span>.</span><span>unwrap_or</span>(<span>0</span>));</code></pre></div></div></div></div></div><p>If <span><code>workers_polling</code></span><span><code>workersPolling</code></span><span><code>WorkersPolling</code></span> stays at 0, see <a href="https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-operations#troubleshooting">Troubleshooting</a>.</p></div></li><li><div><span>6</span><span></span></div><div><h3>Start a session</h3><p>Set <span><code>AGENT_ID</code></span><span><code>agent_id</code></span><span><code>agentId</code></span><span><code>agentID</code></span><span><code>$agentId</code></span> to your agent’s ID. Create a session that targets the environment, then send it a task:</p><div><div><div><div><div><div><span>cURL</span><span>CLI</span><span>Python</span><span>TypeScript</span><span>C#</span><span>Go</span><span>Java</span><span>PHP</span><span>Ruby</span><span>Rust</span></div></div></div></div><span>Python</span><span><span><span></span></span><span><span></span></span><span></span></span></div><div id="base-ui-_R_lb526b4lubtqbsdivd5urdalb_"><div><div><div><pre><code><span># Create a session</span>
+<span>curl</span><span> -sS</span><span> --fail-with-body</span><span> https://api.anthropic.com/v1/sessions</span><span> \</span>
+<span>  -H</span><span> "</span><span>x-api-key</span><span>: </span><span>$ANTHROPIC_API_KEY</span><span>"</span><span> \</span>
+<span>  -H</span><span> "</span><span>anthropic-version</span><span>: </span><span>2026-10-21</span><span>"</span><span> \</span>
+<span>  -H</span><span> "</span><span>anthropic-beta</span><span>: </span><span>managed-agents-2026-04-01"</span><span> \</span>
+<span>  -H</span><span> "</span><span>content-type</span><span>: </span><span>application/json"</span><span> \</span>
+<span>  -d</span><span> '</span><span>{</span>
+<span>    "agent"</span><span>: </span><span>"'"</span><span>$AGENT_ID</span><span>"'"</span><span>,</span>
+<span>    "environment_id"</span><span>: </span><span>"'"</span><span>$ANTHROPIC_ENVIRONMENT_ID</span><span>"'"</span>
+<span>  }</span><span>'</span>
+
+<span># Send it a task: SESSION_ID is the ID from the create response</span>
+<span>curl</span><span> -sS</span><span> --fail-with-body</span><span> "https://api.anthropic.com/v1/sessions/</span><span>$SESSION_ID</span><span>/events"</span><span> \</span>
+<span>  -H</span><span> "</span><span>x-api-key</span><span>: </span><span>$ANTHROPIC_API_KEY</span><span>"</span><span> \</span>
+<span>  -H</span><span> "</span><span>anthropic-version</span><span>: </span><span>2026-10-21</span><span>"</span><span> \</span>
+<span>  -H</span><span> "</span><span>anthropic-beta</span><span>: </span><span>managed-agents-2026-04-01"</span><span> \</span>
+<span>  -H</span><span> "</span><span>content-type</span><span>: </span><span>application/json"</span><span> \</span>
+<span>  -d</span><span> '</span><span>{</span>
+<span>    "events"</span><span>: [</span>
+<span>      {</span>
+<span>        "type"</span><span>: </span><span>"user.message"</span><span>,</span>
+<span>        "content"</span><span>: [</span>
+<span>          {</span>
+<span>            "type"</span><span>: </span><span>"text"</span><span>,</span>
+<span>            "text"</span><span>: </span><span>"Write the output of </span><span>\"</span><span>uname -a</span><span>\"</span><span> to hello.txt in your working directory."</span>
+<span>          }</span>
+<span>        ]</span>
+<span>      }</span>
+<span>    ]</span>
+<span>  }</span><span>'</span></code></pre></div></div></div><div><div><div><pre><code><span># Create a session</span>
+<span>ant</span><span> beta:sessions</span><span> create</span><span> \</span>
+<span>  --agent</span><span> "</span><span>$AGENT_ID</span><span>"</span><span> \</span>
+<span>  --environment-id</span><span> "</span><span>$ANTHROPIC_ENVIRONMENT_ID</span><span>"</span>
+
+<span># Send it a task: SESSION_ID is the ID from the create response</span>
+<span>ant</span><span> beta:sessions:events</span><span> send</span><span> --session-id</span><span> "</span><span>$SESSION_ID</span><span>"</span><span> &lt;&lt;</span>'YAML'
+<span>events</span><span>:</span>
+<span>  - </span><span>type</span><span>: </span><span>user.message</span>
+<span>    content</span><span>:</span>
+<span>      - </span><span>type</span><span>: </span><span>text</span>
+<span>        text</span><span>: </span><span>Write the output of "uname -a" to hello.txt in your working directory.</span>
+YAML</code></pre></div></div></div><div><div><div><pre><code>session <span>=</span> client.beta.sessions.create(
+<span>    agent</span><span>=</span>agent_id,
+<span>    environment_id</span><span>=</span>environment_id,
+)
+
+client.beta.sessions.events.send(
+    session.id,
+<span>    events</span><span>=</span>[
+        {
+<span>            "type"</span>: <span>"user.message"</span>,
+<span>            "content"</span>: [
+                {
+<span>                    "type"</span>: <span>"text"</span>,
+<span>                    "text"</span>: <span>'Write the output of "uname -a" to hello.txt in your working directory.'</span>,
+                },
+            ],
+        },
+    ],
+)</code></pre></div></div></div><div><div><div><pre><code><span>const</span><span> session</span><span> =</span><span> await</span><span> client</span>.<span>beta</span>.<span>sessions</span>.<span>create</span>({
+<span>  agent:</span><span> agentId</span>,
+<span>  environment_id:</span><span> environmentId</span>
+});
+
+<span>await</span><span> client</span>.<span>beta</span>.<span>sessions</span>.<span>events</span>.<span>send</span>(<span>session</span>.<span>id</span>, {
+<span>  events:</span> [
+    {
+<span>      type:</span><span> "user.message"</span>,
+<span>      content:</span> [
+        {
+<span>          type:</span><span> "text"</span>,
+<span>          text:</span><span> 'Write the output of "uname -a" to hello.txt in your working directory.'</span>
+        }
+      ]
+    }
+  ]
+});</code></pre></div></div></div><div><div><div><pre><code><span>var</span><span> session</span><span> =</span><span> await</span><span> client</span>.<span>Beta</span>.<span>Sessions</span>.<span>Create</span>(<span>new</span>()
+{
+<span>    Agent</span><span> =</span><span> agentId</span>,
+<span>    EnvironmentID</span><span> =</span><span> environmentId</span>,
+});
+
+<span>await</span><span> client</span>.<span>Beta</span>.<span>Sessions</span>.<span>Events</span>.<span>Send</span>(<span>session</span>.<span>ID</span>, <span>new</span>()
+{
+<span>    Events</span><span> =</span>
+    [
+<span>        new</span><span> BetaManagedAgentsUserMessageEventParams</span>
+        {
+<span>            Content</span><span> =</span>
+            [
+<span>                new</span><span> BetaManagedAgentsTextBlock</span>
+                {
+<span>                    Text</span><span> =</span><span> "Write the output of </span><span>\"</span><span>uname -a</span><span>\"</span><span> to hello.txt in your working directory."</span>,
+                },
+            ],
+        },
+    ],
+});</code></pre></div></div></div><div><div><div><pre><code><span>session</span>, <span>err</span><span> :=</span><span> client</span>.<span>Beta</span>.<span>Sessions</span>.<span>New</span>(<span>context</span>.<span>Background</span>(), <span>anthropic</span>.<span>BetaSessionNewParams</span>{
+<span>	Agent</span>:         <span>anthropic</span>.<span>BetaSessionNewParamsAgentUnion</span>{<span>OfString</span>: <span>anthropic</span>.<span>String</span>(<span>agentID</span>)},
+<span>	EnvironmentID</span>: <span>environmentID</span>,
+})
+<span>if</span><span> err</span><span> !=</span><span> nil</span> {
+<span>	panic</span>(<span>err</span>)
+}
+
+<span>_</span>, <span>err</span><span> =</span><span> client</span>.<span>Beta</span>.<span>Sessions</span>.<span>Events</span>.<span>Send</span>(<span>context</span>.<span>Background</span>(), <span>session</span>.<span>ID</span>, <span>anthropic</span>.<span>BetaSessionEventSendParams</span>{
+<span>	Events</span>: []<span>anthropic</span>.<span>BetaManagedAgentsEventParamsUnion</span>{{
+<span>		OfUserMessage</span>: <span>&amp;</span><span>anthropic</span>.<span>BetaManagedAgentsUserMessageEventParams</span>{
+<span>			Content</span>: []<span>anthropic</span>.<span>BetaManagedAgentsUserMessageEventParamsContentUnion</span>{{
+<span>				OfText</span>: <span>&amp;</span><span>anthropic</span>.<span>BetaManagedAgentsTextBlockParam</span>{
+<span>					Text</span>: <span>"Write the output of </span><span>\"</span><span>uname -a</span><span>\"</span><span> to hello.txt in your working directory."</span>,
+				},
+			}},
+		},
+	}},
+})
+<span>if</span><span> err</span><span> !=</span><span> nil</span> {
+<span>	panic</span>(<span>err</span>)
+}</code></pre></div></div></div><div><div><div><pre><code><span>var</span><span> session</span><span> =</span><span> client</span>.<span>beta</span>().<span>sessions</span>().<span>create</span>(<span>SessionCreateParams</span>.<span>builder</span>()
+    .<span>agent</span>(agentId)
+    .<span>environmentId</span>(environmentId)
+    .<span>build</span>());
+
+<span>client</span>.<span>beta</span>().<span>sessions</span>().<span>events</span>().<span>send</span>(
+<span>    session</span>.<span>id</span>(),
+<span>    EventSendParams</span>.<span>builder</span>()
+        .<span>addEvent</span>(<span>BetaManagedAgentsUserMessageEventParams</span>.<span>builder</span>()
+            .<span>addTextContent</span>(<span>"Write the output of </span><span>\"</span><span>uname -a</span><span>\"</span><span> to hello.txt in your working directory."</span>)
+            .<span>build</span>())
+        .<span>build</span>());</code></pre></div></div></div><div><div><div><pre><code><span>$session</span><span> =</span><span> $client</span><span>-&gt;</span><span>beta</span><span>-&gt;</span><span>sessions</span><span>-&gt;</span><span>create</span>(
+<span>    agent</span>: <span>$agentId</span>,
+<span>    environmentID</span>: <span>$environmentId</span>,
+);
+
+<span>$client</span><span>-&gt;</span><span>beta</span><span>-&gt;</span><span>sessions</span><span>-&gt;</span><span>events</span><span>-&gt;</span><span>send</span>(
+<span>    $session</span><span>-&gt;</span><span>id</span>,
+<span>    events</span>: [
+        [
+<span>            'type'</span><span> =&gt;</span><span> 'user.message'</span>,
+<span>            'content'</span><span> =&gt;</span> [[<span>'type'</span><span> =&gt;</span><span> 'text'</span>, <span>'text'</span><span> =&gt;</span><span> 'Write the output of "uname -a" to hello.txt in your working directory.'</span>]],
+        ],
+    ],
+);</code></pre></div></div></div><div><div><div><pre><code><span>session</span><span> =</span> client.<span>beta</span>.<span>sessions</span>.<span>create</span>(
+<span>  agent:</span> agent_id,
+<span>  environment_id:</span> environment_id
+)
+
+client.<span>beta</span>.<span>sessions</span>.<span>events</span>.<span>send_</span>(
+  session.<span>id</span>,
+<span>  events:</span> [
+    {
+<span>      type:</span><span> :"user.message"</span>,
+<span>      content:</span> [{<span>type:</span><span> :text</span>, <span>text:</span><span> 'Write the output of "uname -a" to hello.txt in your working directory.'</span>}]
+    }
+  ]
+)</code></pre></div></div></div><div><div><div><pre><code><span>let</span><span> params</span><span> =</span><span> SessionCreateParams</span><span>::</span><span>builder</span>()
+<span>    .</span><span>agent</span>(<span>agent_id</span>)
+<span>    .</span><span>environment_id</span>(<span>environment_id</span>)
+<span>    .</span><span>build</span>();
+<span>let</span><span> session</span><span> =</span><span> client</span><span>.</span><span>beta</span>()<span>.</span><span>sessions</span>()<span>.</span><span>create</span>(<span>params</span>)<span>.</span><span>await</span><span>?</span>;
+
+<span>let</span><span> task</span><span> =</span><span> r#"Write the output of "uname -a" to hello.txt in your working directory."#</span>;
+<span>let</span><span> params</span><span> =</span><span> EventSendParams</span><span>::</span><span>builder</span>()
+<span>    .</span><span>session_id</span>(<span>&amp;</span><span>session</span><span>.</span>id)
+<span>    .</span><span>add_event</span>(<span>BetaManagedAgentsEventParams</span><span>::</span><span>user_message</span>(<span>task</span>))
+<span>    .</span><span>build</span>();
+<span>client</span><span>.</span><span>beta</span>()<span>.</span><span>sessions</span>()<span>.</span><span>events</span>()<span>.</span><span>send</span>(<span>params</span>)<span>.</span><span>await</span><span>?</span>;</code></pre></div></div></div></div></div><p>The session waits in the environment’s queue until a worker claims it. If no worker is connected, the session stays queued rather than failing.</p></div></li><li><div><span>7</span><span></span></div><div><h3>Confirm the tools ran on your host</h3><p>On the worker host, read the file the agent wrote:</p><div><div><div><div><div><span>Linux</span><span>Linux</span><span>macOS</span><span>macOS</span></div></div></div></div><div id="base-ui-_R_1lbl26b4lubtqbsdivd5urdalb_"><div><div><div><span>Linux</span></div><div></div></div><div><div><div><div><pre><code><span>cat</span><span> /workspace/hello.txt</span></code></pre></div></div><div><span><span></span></span><span><span></span></span><span></span></div></div></div></div></div><div id="base-ui-_R_2lbl26b4lubtqbsdivd5urdalb_"><div><div><div><span>macOS</span></div><div></div></div><div><div><div><div><pre><code><span>cat</span><span> ~/workspace/hello.txt</span></code></pre></div></div><div><span><span></span></span><span><span></span></span><span></span></div></div></div></div></div></div><p>The file describes your own host’s kernel, so the agent’s tool calls ran there. To follow the agent’s work in real time, see <a href="https://platform.claude.com/docs/en/managed-agents/events-and-streaming">Session event stream</a>.</p></div></li></ol>
+<h2 id="worker-authentication-on-cloud-platforms">Worker authentication on cloud platforms</h2>
+<p>If you use Managed Agents through one of the following cloud platforms, your worker authenticates with that platform’s credentials. Environment keys generated in the Claude Console don’t work there. The calls you make from your own machine also use the platform’s credentials instead of a Claude API key. For how those calls change, see <a href="https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#making-requests">Making requests on Claude Models on Google Cloud (Anthropic managed)</a> or <a href="https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws#making-requests">Making requests on Claude Platform on AWS</a>.</p>
+<h3 id="claude-platform-on-aws">Claude Platform on AWS</h3>
+<p>On <a href="https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws">Claude Platform on AWS</a>, the worker authenticates with AWS IAM (SigV4) or an <a href="https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws#api-key-authentication">API key generated in the AWS Console</a>.</p>
+<p>Attach the <a href="https://platform.claude.com/docs/en/api/claude-platform-on-aws-iam-actions#managed-policies"><code>AnthropicSelfHostedEnvironmentAccess</code></a> managed policy to the IAM principal your worker runs as. That principal also needs two AWS Security Token Service (AWS STS) actions: <code>sts:GetWebIdentityToken</code> and <code>sts:TagGetWebIdentityToken</code>. Grant both in a policy of your own, as shown in <a href="https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws#iam-policies">IAM policies</a>.</p>
+<h3 id="claude-models-on-google-cloud-anthropic-managed">Claude Models on Google Cloud (Anthropic managed)</h3>
+<p>On <a href="https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed">Claude Models on Google Cloud (Anthropic managed)</a>, you write your own worker instead of running a prebuilt one. Your worker calls the <a href="https://platform.claude.com/docs/en/api/beta/environments/work">Environments Work endpoints</a> directly and authenticates with <a href="https://platform.claude.com/docs/en/build-with-claude/claude-models-on-google-cloud/anthropic-managed#authentication">Google Cloud credentials</a>.</p>
+<p>Grant the worker’s Google Cloud identity <code>roles/claude.user</code> on the project. That role includes every permission that a worker needs. For the permission that each call needs, see <a href="https://platform.claude.com/docs/en/api/claude-models-on-google-cloud-anthropic-managed-iam-permissions#environments">IAM permissions for environments</a>. Keep the worker’s credentials out of reach of tool calls, as <a href="https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-security#worker-credentials-on-cloud-platforms">Worker credentials on cloud platforms</a> describes.</p>
+<p>To follow <a href="#run-your-first-session">Run your first session</a> with your own worker, make these changes:</p>
+<ul>
+<li>Skip “Generate an environment key,” “Install the ant CLI,” and “Start the worker.” Start your own worker instead, and give it the environment ID.</li>
+<li>Give your worker an ID that no other worker uses. Have it send that same ID in the <code>Anthropic-Worker-ID</code> header each time it <a href="https://platform.claude.com/docs/en/api/beta/environments/work/poll" id="_R_2i7i6b4lubtqbsdivd5urdalb_">polls for work</a><span id="_R_6i7i6b4lubtqbsdivd5urdalbH1_">Preview with links to the API reference available — press Tab until focus enters the card, Escape to return.</span>. The step “Verify the worker is connected” counts only workers that send this header.</li>
+<li>In the last step, look for the file in your worker’s working directory.</li>
+</ul>
+<p>You still need the <code>ant</code> CLI or the SDK on your own machine, as <a href="#prerequisites">Prerequisites</a> describes.</p>
+<span id="how-it-differs-from-cloud-environments"></span>
+<h2 id="session-resources">Session resources</h2>
+<p>Self-hosted sandboxes support <code>memory_store</code> resources only. If a session on a self-hosted environment includes a <code>file</code> or <code>github_repository</code> resource, the API rejects it with a 400 error. The message refers to <code>resources</code> in general and doesn’t name the type:</p>
+<div><div><div><pre><code>Environment env_... is a <span>self-hosted</span> environment. `resources` are not supported with <span>self-hosted</span> environments.</code></pre></div></div><div><span><span></span></span><span><span></span></span><span></span></div></div>
+<p><a href="https://platform.claude.com/docs/en/managed-agents/scheduled-deployments">Scheduled deployments</a> that target a self-hosted environment follow the same rule. To give a session its own input files, see <a href="https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-per-session#stage-files-for-a-session">Stage files for a session</a>.</p>
+<span id="when-to-combine-with-mcp-tunnels"></span>
+<h2 id="self-hosted-sandboxes-and-mcp-tunnels">Self-hosted sandboxes and MCP tunnels</h2>
+<p>Self-hosting controls <em>where the agent’s code runs</em>. <a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/overview">MCP tunnels</a> control <em>how Anthropic reaches MCP servers in your network</em>. The two are independent:</p>
+<ul>
+<li>A session in Anthropic’s cloud sandboxes can reach private MCP servers through a tunnel. For example, a private MCP server might sit in front of a database or an internal API behind your firewall.</li>
+<li>A self-hosted session can use either tunneled or public MCP servers.</li>
+</ul>
+<p>Use both when you want execution and tool access to stay inside your boundary. To skip the tunnel, <a href="https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-custom-tools#wrap-an-mcp-server-as-custom-tools">wrap the MCP server as custom tools</a> that your worker serves.</p>
+<h2 id="platform-guides">Platform guides</h2>
+<p>The self-hosted sandboxes pages describe how to build a worker on any sandboxing platform. For Kubernetes, use the Helm chart in <a href="https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-per-session#run-sandboxes-on-kubernetes">Run sandboxes on Kubernetes</a>. These providers also publish guides for their own platforms:</p>
+<ul>
+<li><a href="https://docs.aws.amazon.com/lambda/latest/dg/microvms-integrations-claude-managed-agents.html">AWS Lambda MicroVMs</a></li>
+<li><a href="https://docs.blaxel.ai/Tutorials/Claude-Managed-Agents">Blaxel</a></li>
+<li><a href="https://developers.cloudflare.com/sandbox/claude-managed-agents/">Cloudflare</a></li>
+<li><a href="https://www.daytona.io/docs/en/guides/claude/claude-managed-agents">Daytona</a></li>
+<li><a href="https://e2b.dev/docs/agents/claude-managed-agents">E2B</a></li>
+<li><a href="https://docs.sprites.dev/integrations/claude-managed-agents/">Fly.io</a></li>
+<li><a href="https://github.com/GoogleCloudPlatform/kubernetes-engine-samples/tree/main/ai-ml/anthropic-agent-sandbox">GKE Agent Sandbox</a></li>
+<li><a href="https://github.com/modal-labs/claude-managed-agents-modal-sandbox">Modal</a></li>
+<li><a href="https://namespace.so/docs/integrations/claude">Namespace</a></li>
+<li><a href="https://docs.superserve.ai/integrations/managed-agents/claude-managed-agents">Superserve</a></li>
+<li><a href="https://vercel.com/kb/guide/run-claude-managed-agent-tools-with-vercel-sandbox">Vercel</a></li>
+</ul>
+<h2 id="next-steps">Next steps</h2>
+<span id="run-a-worker"></span>
+<span id="run-one-sandbox-per-session"></span>
+<span id="use-memory-stores"></span>
+<span id="how-the-worker-handles-memory"></span>
+<span id="prepare-the-host"></span>
+<span id="configure-sync"></span>
+<span id="read-only-stores-and-conflicts"></span>
+<span id="troubleshoot-memory-mounts"></span>
+<span id="serve-custom-tools-from-your-sandbox"></span>
+<span id="wrap-an-mcp-server-as-custom-tools"></span>
+<span id="monitoring-and-operations"></span>
+<span id="read-queue-depth"></span>
+<span id="stop-a-session-gracefully"></span>
+<span id="sdk-helpers"></span>
+<span id="sandbox-filesystem"></span>
+<div><div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-workers">Deploy self-hosted workers</a></div><div><p>Choose a deployment pattern, run an always-on worker, or trigger workers from webhooks.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-per-session">Run one sandbox per session</a></div><div><p>Launch sandboxes with the Helm chart on Kubernetes, a spawn script, or the SDK poller.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-memory">Memory stores in self-hosted sandboxes</a></div><div><p>Prepare the host, configure sync, and handle read-only stores and conflicts.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-custom-tools">Custom tools in self-hosted sandboxes</a></div><div><p>Serve your own tools from the worker, including tools from an MCP server inside your network.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-operations">Monitor and troubleshoot self-hosted workers</a></div><div><p>Read queue depth, stop sessions and workers cleanly, and fix common failures.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-reference">Self-hosted worker reference</a></div><div><p>CLI flags, environment variables, filesystem paths, and SDK helper options.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes-security">Security model</a></div><div><p>Shared responsibility model for self-hosted sandbox environments.</p></div></div></div></div></div></div></div><!--$--><!--/$--><div><span></span><h2 id="feature-availability">Availability</h2><span id="availability-feature-support"></span><span id="feature-beta-headers"></span><div><div><span></span><div><div><dl><div><dt>Cloud platform</dt><dd><span><span></span></span><span><span>Cloud platform<!-- -->: </span><span>Claude API</span><span></span></span></dd></div></dl><div><p>Claude API</p><span id="availability-beta-on-claude-api"></span><span id="availability-beta"></span><dl><div><dt>Status</dt><dd><span><span>Beta</span></span></dd></div><div><dt>API</dt><dd><ul><li><span>Managed Agents</span></li></ul></dd></div><div><dt>Beta header</dt><dd><ul><li><span><span></span><span><span></span></span><span><span>Copy</span><code>managed-agents-2026-04-01</code><span><span></span></span></span></span><span></span></li></ul></dd></div><div><dt>Models</dt><dd><ul><li><span>All models</span></li></ul></dd></div></dl></div><div><p>Claude Platform on AWS</p><span id="availability-beta-on-claude-platform-aws"></span><dl><div><dt>Status</dt><dd><span><span>Beta</span></span></dd></div><div><dt>API</dt><dd><ul><li><span>Managed Agents</span></li></ul></dd></div><div><dt>Beta header</dt><dd><ul><li><span><span></span><span><span></span></span><span><span>Copy</span><code>managed-agents-2026-04-01</code><span><span></span></span></span></span><span></span></li></ul></dd></div><div><dt>Models</dt><dd><ul><li><span>All models</span></li></ul></dd></div></dl></div><div><p>Claude Models on Google Cloud (Anthropic managed)</p><span id="availability-beta-on-claude-platform-gcp"></span><dl><div><dt>Status</dt><dd><span><span>Beta</span></span></dd></div><div><dt>API</dt><dd><ul><li><span>Managed Agents</span></li></ul></dd></div><div><dt>Beta header</dt><dd><ul><li><span><span></span><span><span></span></span><span><span>Copy</span><code>managed-agents-2026-04-01</code><span><span></span></span></span></span><span></span></li></ul></dd></div><div><dt>Models</dt><dd><ul><li><span>All models</span></li></ul></dd></div><div><dt>Note</dt><dd><div><p>You write your own worker, which calls the Environments Work endpoints.</p></div></dd></div></dl></div></div></div></div></div><div><span></span><h3 id="feature-data-handling">Data handling</h3><a href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility"><span><span>Data handling overview</span><span><span></span></span></span></a></div><div><div><span></span><div><dl><div><dt>Endpoints</dt><dd><ul><li><code>/v1/agents</code></li><li><code>/v1/sessions</code></li><li><code>/v1/environments</code></li></ul></dd></div><div><dt>Zero data retention</dt><dd><span>Not eligible</span><small>Not eligible for ZDR, except for self-hosted Managed Agents under Legacy ZDR. Sessions are stateful resources; transcripts persist until you delete them.<!-- --> <a href="https://platform.claude.com/docs/en/managed-agents/self-hosted-data-and-access#how-long-data-is-kept">Learn more</a></small></dd></div><div><dt>HIPAA</dt><dd><span>Not eligible</span><small>Not eligible for HIPAA. Applies to all Managed Agents sub-features.</small></dd></div></dl></div></div></div></div></div><div><div><div><p>Was this page helpful?</p><div><span><span></span></span><span><span></span></span><span><span></span></span><span><span></span></span></div></div><div><a href="https://claude.ai/new?q=Read%20https%3A%2F%2Fplatform.claude.com%2Fdocs%2Fen%2Fmanaged-agents%2Fself-hosted-sandboxes%20so%20that%20I%20can%20ask%20you%20questions%20about%20it&amp;surface=chat&amp;utm_source=platform_docs&amp;utm_medium=web&amp;utm_campaign=prompt_box&amp;utm_content=page_end"><span><span></span></span><span><span></span>Discuss with Claude</span></a><a href="https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes.md"><span><span></span></span><span><span></span>Open as Markdown</span></a><span><span></span></span><span><span></span><span><span>Share page</span><span>Link copied</span></span></span><span></span></div></div></div></div></article><div><!--$--><!--/$--><div></div><!--$--><!--/$--><div></div></div></div><!--$--><!--/$--><div><!--$!--><!--/$--></div><!--$--><!--/$--><!--$--><!--/$--><!--/&--><!--/&--></div></article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

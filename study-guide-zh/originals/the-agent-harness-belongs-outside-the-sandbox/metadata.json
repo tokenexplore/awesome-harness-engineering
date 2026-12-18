@@ -1,0 +1,24 @@
+{
+  "id": "the-agent-harness-belongs-outside-the-sandbox",
+  "source_id": "657",
+  "title": "The Agent Harness Belongs Outside the Sandbox",
+  "indexed_title": "The Agent Harness Belongs Outside the Sandbox",
+  "source_url": "https://www.mendral.com/blog/agent-harness-belongs-outside-sandbox",
+  "read_url": "https://mendral.com/blog/agent-harness-belongs-outside-sandbox",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": "Sam Alba",
+  "published": "2026-04-10",
+  "note": "05-permissions-and-oversight/the-agent-harness-belongs-outside-the-sandbox.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://mendral.com/blog/multi-player-agents-sandbox/architecture.svg",
+      "alt": "控制循环在沙箱内外的两种架构",
+      "file": "930f92eeb0e315ba86.svg"
+    }
+  ],
+  "status": "archived",
+  "chars": 10889
+}

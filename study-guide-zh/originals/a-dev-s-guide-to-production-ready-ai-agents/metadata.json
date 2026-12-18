@@ -1,0 +1,24 @@
+{
+  "id": "a-dev-s-guide-to-production-ready-ai-agents",
+  "source_id": "790",
+  "title": "A dev’s guide to production-ready AI agents | Google Cloud Blog",
+  "indexed_title": "A Dev's Guide to Production-Ready AI Agents",
+  "source_url": "https://cloud.google.com/blog/products/ai-machine-learning/a-devs-guide-to-production-ready-ai-agents",
+  "read_url": "https://cloud.google.com/blog/products/ai-machine-learning/a-devs-guide-to-production-ready-ai-agents",
+  "module": "10-production-and-operations",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "10-production-and-operations/a-dev-s-guide-to-production-ready-ai-agents.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://storage.googleapis.com/gweb-cloudblog-publish/images/1_ylYpswm.max-900x900.png",
+      "alt": "生产指南中的代理架构",
+      "file": "8eed4081fb0297602e.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 7535
+}

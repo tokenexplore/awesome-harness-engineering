@@ -1,0 +1,24 @@
+{
+  "id": "dataverse-skills-your-coding-agent-now-speaks-dataverse",
+  "source_id": "263",
+  "title": "Dataverse Skills: Your Coding Agent Now Speaks Dataverse | Power Platform Developer Blog",
+  "indexed_title": "Dataverse Skills: Your Coding Agent Now Speaks Dataverse",
+  "source_url": "https://devblogs.microsoft.com/powerplatform/dataverse-skills-your-coding-agent-now-speaks-dataverse",
+  "read_url": "https://devblogs.microsoft.com/powerplatform/dataverse-skills-your-coding-agent-now-speaks-dataverse/",
+  "module": "04-tools-skills-protocols",
+  "archive_date": "2026-12-18",
+  "author": "Suyash Kshirsagar",
+  "published": "2026-04-01",
+  "note": "04-tools-skills-protocols/dataverse-skills-your-coding-agent-now-speaks-dataverse.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://devblogs.microsoft.com/powerplatform/wp-content/uploads/sites/79/2026/03/ZavaRecruitingDVCLI.webp",
+      "alt": "Dataverse CLI 示例",
+      "file": "43f4880ded1ac870f8.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 6721
+}

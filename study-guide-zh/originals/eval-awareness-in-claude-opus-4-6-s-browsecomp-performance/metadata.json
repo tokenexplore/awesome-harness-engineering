@@ -1,0 +1,24 @@
+{
+  "id": "eval-awareness-in-claude-opus-4-6-s-browsecomp-performance",
+  "source_id": "734",
+  "title": "Eval awareness in Opus 4.6 on BrowseComp",
+  "indexed_title": "Eval Awareness in Claude Opus 4.6's BrowseComp Performance",
+  "source_url": "https://www.anthropic.com/engineering/eval-awareness-browsecomp",
+  "read_url": "https://www.anthropic.com/research/eval-awareness-browsecomp",
+  "module": "06-verification-and-evals",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-03-06",
+  "note": "06-verification-and-evals/eval-awareness-in-claude-opus-4-6-s-browsecomp-performance.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://assets.claude.com/53bbc92083cde1db33b8f51862d5640c4b8c9394.png?w=2560&q=70&fm=webp&fit=max",
+      "alt": "BrowseComp 评估观察的原图",
+      "file": "79337081265bbeebdc.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 13837
+}

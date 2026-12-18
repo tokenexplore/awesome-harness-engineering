@@ -1,0 +1,24 @@
+{
+  "id": "microsoft-agent-framework-1-0",
+  "source_id": "383",
+  "title": "Microsoft Agent Framework Version 1.0 | Microsoft Agent Framework",
+  "indexed_title": "Microsoft Agent Framework 1.0",
+  "source_url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
+  "read_url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
+  "module": "09-reference-implementations",
+  "archive_date": "2026-12-18",
+  "author": "Shawn Henry",
+  "published": "2026-04-03",
+  "note": "09-reference-implementations/microsoft-agent-framework-1-0.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://devblogs.microsoft.com/agent-framework/wp-content/uploads/sites/78/2026/04/Screenshot-2026-04-02-090737-300x170.webp",
+      "alt": "Microsoft Agent Framework 的开发界面",
+      "file": "d20471937127a41dbe.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 13371
+}

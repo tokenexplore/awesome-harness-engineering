@@ -1,0 +1,18 @@
+{
+  "id": "investigating-unintended-model-actions-in-our-evaluations-and-internal-use",
+  "source_id": "740",
+  "title": "Investigating unintended model actions in our evaluations and internal use",
+  "indexed_title": "Investigating unintended model actions in our evaluations and internal use",
+  "source_url": "https://www.anthropic.com/research/investigating-unintended-model-actions",
+  "read_url": "https://www.anthropic.com/research/investigating-unintended-model-actions",
+  "module": "06-verification-and-evals",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-10-09",
+  "note": "06-verification-and-evals/investigating-unintended-model-actions-in-our-evaluations-and-internal-use.md",
+  "download": null,
+  "variant": "公开概述与防护段落",
+  "figures": [],
+  "status": "archived",
+  "chars": 4683
+}

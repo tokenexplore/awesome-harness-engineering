@@ -1,0 +1,24 @@
+{
+  "id": "debugging-deep-agents-with-langsmith",
+  "source_id": "484",
+  "title": "Debugging Deep Agents with LangSmith",
+  "indexed_title": "Debugging Deep Agents with LangSmith",
+  "source_url": "https://blog.langchain.com/debugging-deep-agents-with-langsmith/",
+  "read_url": "https://www.langchain.com/blog/debugging-deep-agents-with-langsmith",
+  "module": "07-tracing-and-debugging",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "07-tracing-and-debugging/debugging-deep-agents-with-langsmith.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cbaa1c866be8993c5156b3_Screenshot-2025-12-09-at-1.57.42---PM.png",
+      "alt": "LangSmith 轨迹界面",
+      "file": "b12a7cc3702898963b.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 8061
+}

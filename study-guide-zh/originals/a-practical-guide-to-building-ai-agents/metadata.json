@@ -1,0 +1,24 @@
+{
+  "id": "a-practical-guide-to-building-ai-agents",
+  "source_id": "91",
+  "title": "A Practical Guide to Building AI Agents",
+  "indexed_title": "A Practical Guide to Building AI Agents",
+  "source_url": "https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/",
+  "read_url": "https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/",
+  "module": "01-foundations",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-01-15",
+  "note": "01-foundations/a-practical-guide-to-building-ai-agents.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://images.ctfassets.net/kftzwdyauwt9/4sByKlZXqJTjObemg4joUK/0910907c98cda7b706d5bdbd5140cca1/Manager_Pattern_MEDIA.png?w=3840&q=90&fm=webp",
+      "alt": "管理者与工作代理的编排方式",
+      "file": "ef28ebd7f8802496c6.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 27517
+}

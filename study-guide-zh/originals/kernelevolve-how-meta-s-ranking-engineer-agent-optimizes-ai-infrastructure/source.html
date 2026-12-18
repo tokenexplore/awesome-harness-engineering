@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KernelEvolve: How Meta’s Ranking Engineer Agent Optimizes AI Infrastructure · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/10-production-and-operations/kernelevolve-how-meta-s-ranking-engineer-agent-optimizes-ai-infrastructure.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>KernelEvolve: How Meta’s Ranking Engineer Agent Optimizes AI Infrastructure</h1><dl class="meta"><div><dt>发布</dt><dd>2026-04-02</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/10-production-and-operations/kernelevolve-how-meta-s-ranking-engineer-agent-optimizes-ai-infrastructure.html" class="btn">返回中文详读</a><a href="https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en">
+<!-- Do the left sidebar check. -->
+<div id="primary">
+<article id="post-23820">
+<div>
+			POSTED ON <span>APRIL 2, 2026</span> TO <span><a href="https://engineering.fb.com/category/developer-tools/">DevInfra</a>, <a href="https://engineering.fb.com/category/ml-applications/">ML Applications</a></span>
+<h1><div>KernelEvolve: How Meta’s Ranking Engineer Agent Optimizes AI Infrastructure</div></h1> </div><!-- .entry-meta -->
+<!-- .entry-header -->
+<figure id="post-feat-image-container">
+<img alt="" loading="lazy" src="https://engineering.fb.com/wp-content/uploads/2026/04/Meta-KernalEvolve-REA-Hero.png"/> </figure>
+<div>
+<div>
+				By <a href="https://engineering.fb.com/author/gang-liao/" title="Posts by Gang Liao">Gang Liao</a>, <a href="https://engineering.fb.com/author/yavuz-yetim/" title="Posts by Yavuz Yetim">Yavuz Yetim</a>, <a href="https://engineering.fb.com/author/ruichao-xiao/" title="Posts by Ruichao Xiao">Ruichao Xiao</a>, <a href="https://engineering.fb.com/author/zewei-jiang/" title="Posts by Zewei Jiang">Zewei Jiang</a>, <a href="https://engineering.fb.com/author/raghav-boinepalli/" title="Posts by Raghav Boinepalli">Raghav Boinepalli</a>, <a href="https://engineering.fb.com/author/sheela-yadawad/" title="Posts by Sheela Yadawad">Sheela Yadawad</a>, <a href="https://engineering.fb.com/author/liyuan-li/" title="Posts by Liyuan Li">Liyuan Li</a>, <a href="https://engineering.fb.com/author/nathan-yan/" title="Posts by Nathan Yan">Nathan Yan</a>, <a href="https://engineering.fb.com/author/ajit-mathews/" title="Posts by Ajit Mathews">Ajit Mathews</a>, <a href="https://engineering.fb.com/author/chunqiang-cq-tang/" title="Posts by Chunqiang (CQ) Tang">Chunqiang (CQ) Tang</a>, <a href="https://engineering.fb.com/author/carole-jean-wu/" title="Posts by Carole-Jean Wu">Carole-Jean Wu</a>, <a href="https://engineering.fb.com/author/gaoxiang-liu/" title="Posts by Gaoxiang Liu">Gaoxiang Liu</a> </div>
+</div>
+<div>
+<p><i><span>This is the second post in the Ranking Engineer Agent blog series exploring the autonomous AI capabilities accelerating Meta’s Ads Ranking innovation. The </span></i><i><span>previous post</span></i><i><span> introduced <a href="https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/">Ranking Engineer Agent’s ML exploration capability</a>, which autonomously designs, executes, and analyzes ranking model experiments. This post covers how to optimize the low-level infrastructure that makes those models run efficiently at scale. We introduce KernelEvolve, an agentic kernel authoring system used by Ranking Engineer Agent and generally applicable to a range of AI models beyond Ads Ranking.</span></i></p>
+<h2>Summary</h2>
+<ul>
+<li><span>Meta operates a large fleet of heterogeneous hardware — NVIDIA GPUs, AMD GPUs, Meta’s custom MTIA silicon chips, and CPUs. Using this hardware effectively and efficiently requires developing </span><span>software that translates high-level model operations into efficient, chip-specific instructions called </span><span>optimized kernels. Authoring and optimizing kernels must be done for each new chip generation and ML model architecture. Beyond standard kernel operators like </span><span>general matrix multiplications (GEMMs)</span><span> and convolutions covered by vendor libraries, production workloads require many custom operators across ranking models. With the number of models and number of hardware types and generations, hand-tuning by kernel experts doesn’t scale.</span></li>
+<li><span>To address the volume of performance optimization work required by the increasing number of models X number of hardware types &amp; generations, we built </span><a href="https://arxiv.org/abs/2512.23236?ref=engineeringatmeta"><span>KernelEvolve</span></a><span>, an agent to optimize performance used by </span><a href="https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/"><span>Meta’s Ranking Engineer Agent</span></a><span>. It enables: </span>
+<ul>
+<li><b>Faster development</b><span>: Compresses weeks of expert engineering time optimizing kernels, including profiling, optimizing, and cross-hardware debugging, into hours of automated search and evaluation, freeing engineers for other work.</span></li>
+<li><b>Better  performance</b><span>: Over 60% inference throughput improvement for the </span><a href="https://engineering.fb.com/2024/12/02/production-engineering/meta-andromeda-advantage-automation-next-gen-personalized-ads-retrieval-engine/"><span>Andromeda</span></a><span> Ads model on NVIDIA GPUs and over 25% training throughput improvement for an ads model on Meta’s custom MTIA silicon chips.</span></li>
+<li><b>Broad applicability</b><span>: Optimizes across public and proprietary hardware including NVIDIA GPUs, AMD GPUs, </span><a href="https://ai.meta.com/blog/meta-mtia-scale-ai-chips-for-billions/"><span>MTIA</span></a><span> chips and CPUs</span><span>, generating kernels in high-level DSLs like Triton, Cute DSL, and FlyDSL, as well as low-level languages including CUDA, HIP, and MTIA C++.</span></li>
+</ul>
+</li>
+<li><span>KernelEvolve treats kernel optimization as a search problem: a purpose-built job-harness evaluates each candidate kernel, feeds diagnostics back to the LLM, and drives a continuous search over hundreds of alternatives, exceeding the performance of human expert generated kernels.</span></li>
+<li><span>More details are available in the paper, “</span><a href="https://arxiv.org/abs/2512.23236?ref=engineeringatmeta"><span>KernelEvolve: Scaling Agentic Kernel Coding for Heterogeneous AI Accelerators at Meta</span></a><span>,” which will appear at the </span><a href="https://iscaconf.org/isca2026/"><span>53rd International Symposium on Computer Architecture (ISCA) 2026</span></a><span>.</span></li>
+</ul>
+<hr/>
+<p><span>Every day, Meta serves billions of AI-powered experiences, from personalized recommendation to generative AI assistants, on a global infrastructure including diverse hardware from NVIDIA, AMD, and Meta’s custom MTIA silicon chips. Behind every training or inference request lies a layer of highly optimized low-level hardware kernels:  small programs that translate high-level model operations into instructions a specific chip can execute efficiently. As AI models grow more complex and the hardware landscape diversifies, the number of kernels scales across hardware platforms, model architectures and operator types, resulting in thousands of configurations that can no longer realistically be tuned by human experts, creating a critical bottleneck that delays hardware enablement and performance tuning and slowing model iteration cycles that drive critical advances in ML technology and its applications.     </span></p>
+<p><span>Today, we are sharing </span><a href="https://arxiv.org/abs/2512.23236?ref=engineeringatmeta"><span>KernelEvolve</span></a><span>, an agentic AI system that improved ads model inference throughput by 60% in hours of experimentation, a task that would take human experts weeks. KernelEvolve autonomously generates and optimizes production-grade kernels for heterogeneous hardware used in training and inference, including NVIDIA GPUs, AMD GPUs, Meta’s custom MTIA silicon, and CPUs. Unlike typical large language model (LLM)-based agents that perform one-shot code generation, KernelEvolve treats kernel optimization as a search problem. It explores hundreds of alternative kernel implementations to identify a solution that often matches or exceeds human expert performance, and does so in hours instead of weeks. </span><span>In Meta’s production environment, KernelEvolve is optimizing code that serves trillions of daily inference requests.</span><span><br/>
+</span><span><br/>
+</span><span>KernelEvolve represents a fundamental shift in how we think about the relationship between AI software and hardware. Where kernel development was once a manual, expert-driven process that struggled to keep pace with hardware and model evolution, KernelEvolve makes it continuous and automated — adapting as each changes. As Meta continues to diversify its AI hardware portfolio, the ability to rapidly generate optimized kernels for new chips  substantially reduces the engineering effort required to integrate heterogeneous hardware for training and inference. </span></p>
+<h2><span>The Challenge: The Bottleneck of Explosive Kernel Growth</span></h2>
+<p><span>We’re seeing explosive kernel growth because the total number of kernels scales with the product of three factors: {hardware types and generations X model architectures X number of operators}. This product results in thousands of unique kernel configurations that must be written, tested, and maintained. Hand-tuning each kernel doesn’t scale, and kernel experts alone can’t keep up with the pace.</span></p>
+<h3><span>Hardware Heterogeneity</span></h3>
+<p><span>Meta’s accelerator fleet now spans NVIDIA GPUs, AMD GPUs, and Meta’s custom </span><a href="https://ai.meta.com/blog/next-generation-meta-training-inference-accelerator-AI-MTIA/"><span>MTIA</span></a><span> silicon, each with fundamentally different memory architectures and hierarchies, instruction sets, and execution models. A kernel that runs optimally on one platform may perform poorly or fail entirely on another. And the complexity doesn’t stop at vendor boundaries. Even within a single hardware family, successive generations introduce architectural changes that require different optimization strategies. Meta’s MTIA roadmap spans four chip generations in two years (</span><a href="https://ai.meta.com/blog/meta-mtia-scale-ai-chips-for-billions/"><span>MTIA 300 through 500</span></a><span>), each introducing new compute capabilities, memory bandwidth characteristics, and numeric data types optimized for evolving workloads. A kernel optimized for one generation will underperform when run on the next generation of the same hardware architecture.</span></p>
+<h3><span>Model Architecture Variation</span></h3>
+<p><span>Meta’s recommendation models have evolved through three major phases: from early embedding-based deep learning recommendation models, to </span><a href="https://engineering.fb.com/2024/11/19/data-infrastructure/sequence-learning-personalized-ads-recommendations/"><span>sequence learning models</span></a><span> that process engagement histories with attention mechanisms, to Meta’s </span><a href="https://engineering.fb.com/2025/11/10/ml-applications/metas-generative-ads-model-gem-the-central-brain-accelerating-ads-recommendation-ai-innovation/"><span>Generative Ads Recommendation Model (GEM</span></a><span>), and most recently Meta’s </span><span>foundation inference model that brings LLM-scale to ads (</span><a href="https://engineering.fb.com/2026/03/31/ml-applications/meta-adaptive-ranking-model-bending-the-inference-scaling-curve-to-serve-llm-scale-models-for-ads/"><span>Meta Adaptive Ranking Model</span></a><span>)</span><span>. Each generation introduces operator types the previous generation never needed. Beyond these generational shifts, Meta’s production stack simultaneously serves fundamentally different model families, each with its own unique operators, and a single ads request may traverse multiple families in one serving call. With a vast and growing number of distinct models in production, every new architecture extends the matrix of operators that must be optimized across hardware.</span></p>
+<h3><span>Kernel Diversity Beyond Standard Libraries</span></h3>
+<p><span>Vendor libraries like cuBLAS and cuDNN cover a set of common operations — GEMMs, convolutions, standard activations — but even these standard operators resist one-size-fits-all solutions. A single operator like matrix multiplication behaves differently across contexts: The optimal kernel for a training batch differs from an inference serving request, and tensor shapes vary widely across ranking stages and ranking models, creating a combinatorial space of configurations that neither human experts nor today’s compiler-based autotuning and fusion can fully cover at scale. Beyond standard operators, production workloads are dominated by a long tail of operators that fall outside library coverage. These include data preprocessing transforms like feature hashing, bucketing, and sequence truncation that prepare raw input for model inference, as well as custom model operators like fused feature interaction layers and specialized attention variants that are unique to Meta’s architectures. </span></p>
+<p><span>None of these custom operators appear in vendor libraries, and many are too workload-specific to warrant a library implementation. Without native accelerator implementations, these operators either fall back to CPU — forcing disaggregated serving architectures with significant latency overhead — or run via unoptimized code paths that underutilize hardware. </span></p>
+<p><span>The problem compounds with hardware diversity. A hand-tuned NVIDIA kernel cannot simply be recompiled for AMD GPUs or MTIA. Each new model architecture extends the tail further, and each new chip multiplies the work required to cover it. </span></p>
+<h2><span>How KernelEvolve Addresses These Challenges</span></h2>
+<p><span>Each challenge maps to a specific architectural decision:</span></p>
+<div class="table-wrap"><table>
+<tbody>
+<tr>
+<td><b>Challenge</b></td>
+<td><b>How KernelEvolve Addresses It</b></td>
+</tr>
+<tr>
+<td><span>Hardware Heterogeneity</span></td>
+<td><span>A retrieval-augmented knowledge base injects platform-specific documentation including architecture manuals, instruction sets, and/or optimization patterns into the generation context. The LLM reasons over this documentation at inference time—no prior training on the target hardware required. A single universal prompting interface eliminates per-platform prompt templates.</span></td>
+</tr>
+<tr>
+<td><span>Model Architecture Variation</span></td>
+<td><span>Tree search explores implementation alternatives for any operator, including novel ones. Successful optimizations are distilled into reusable patterns that transfer across model families—an optimization discovered for one architecture accelerates similar operators in future ones.</span></td>
+</tr>
+<tr>
+<td><span>Kernel Diversity / Long Tail</span></td>
+<td><span>Automated evaluation validates hundreds of candidates in parallel. Search-based optimization replaces the need for hand-tuning, </span><span>making operators feasible that wouldn’t otherwise justify weeks of manual tuning.</span></td>
+</tr>
+</tbody>
+</table></div>
+<h2><span><br/>
+KernelEvolve: Searching for Optimal Kernels</span></h2>
+<p><span>KernelEvolve approaches this challenge differently from standard AI coding assistants. Rather than prompting an LLM to generate a single kernel and testing it, the system formalizes kernel optimization as a structured search problem across the space of possible implementations. Under the hood, a purpose-built long-running job harness drives each iteration – compiling candidates, evaluating correctness and performance, profiling hardware utilization, and generating analysis reports – all while handling the multi-minute build cycles and infrastructure failures that make native approaches impractical.</span></p>
+<figure id="attachment_23821"><img alt="" loading="lazy" src="../media/76d916488226193d7a.png"/><figcaption id="caption-attachment-23821">Figure 1: ​​How a kernel optimization request flows through KernelEvolve’s six components.</figcaption></figure>
+<h3><span>LLM Synthesizer</span></h3>
+<p><span>An LLM generates candidate kernels across multiple programming languages and hardware targets — from high-level DSLs like Triton, </span><a href="https://github.com/facebookexperimental/triton"><span>TLX</span></a><span>, CuTe DSL, and FlyDSL, to low-level backends including CUDA, HIP, and MTIA C++.</span><span><br/>
+</span><span><br/>
+</span><span>Rather than using static prompts, the synthesizer constructs </span><b>dynamic, context-aware prompts</b><span> that are continuously enriched with runtime diagnostics, hardware constraints, and the historical signals from prior candidate optimization evaluation. This replaces the traditional approach of maintaining separate prompt templates for debugging, performance tuning, and correctness verification with a single adaptive interface that unifies these workflows into a single adaptive interface that drives a continuous, feedback-driven optimization loop.</span></p>
+<h3><span>Tree Search Engine</span></h3>
+<p><span>The system explores the optimization space using graph-based search algorithms, including Monte Carlo tree search and evolutionary strategies. Each kernel candidate becomes a node in a search tree. The engine selects promising candidates, applies transformations, evaluates results, and decides whether to explore further or backtrack — balancing exploitation of known-good strategies against exploration of novel approaches.</span></p>
+<p><span>Crucially, nodes do not evolve in isolation. Each node carries a configurable memory operator that determines how it draws context from the search tree when generating the next round of candidates. A node may inherit its parent’s optimization trajectory to refine a promising direction, compare against siblings to learn what differentiates high-performing variants, combine insights from both parent and sibling histories, or start with a clean slate to escape local optima. This selective memory mechanism allows the tree search to move beyond simple independent sampling – sibling nodes collaborate by surfacing complementary strategies, parent-child chains preserve and deepen successful optimization paths, and memory-free restarts inject diversity when the search stagnates.</span></p>
+<figure id="attachment_23822"><img alt="" loading="lazy" src="https://engineering.fb.com/wp-content/uploads/2026/04/Meta-KernalEvolve-REA-image2.png"/><figcaption id="caption-attachment-23822">Figure 2: How the tree search engine navigates the optimization space to find high-performing kernels.</figcaption></figure>
+<h3><span>Retrieval-Augmented Knowledge Base</span></h3>
+<p><span>To generate optimized code for hardware the underlying LLM was never trained on, KernelEvolve maintains a hierarchical knowledge base organized into three categories: correctness constraints that enforce valid kernel implementations, platform-agnostic optimization guidance covering debugging and tuning strategies, and hardware-specific documentation containing architectural details for each accelerator platform. The system retrieves relevant knowledge dynamically based on runtime signals. For example, a memory bandwidth bottleneck triggers retrieval of memory hierarchy documentation; a compilation error activates debugging guidance. </span></p>
+<p><span>This knowledge base is not static. As the system solves new optimization problems it distills successful strategies into reusable skills — compact optimization patterns and debugging heuristics — that are continuously written back into the knowledge base. This self-evolving skill library acts as a form of </span><b>in-context reinforcement learning</b><span>: Each successful exploration enriches the context available to future sessions, enabling the system to solve similar problems faster and with fewer search steps, without requiring model retraining.</span></p>
+<h3><span>Automated Evaluation Framework</span></h3>
+<p><span>Every generated kernel passes through a rigorous validation pipeline that checks both correctness — bitwise accuracy against reference implementations — and performance. And evaluation goes far beyond a single runtime number.</span></p>
+<p><span>KernelEvolve leverages a stack of profiling tools, each targeting a different level of analysis. </span><a href="https://github.com/meta-pytorch/tritonbench"><span>TritonBench</span></a><span> validates numerical correctness against PyTorch baselines and measures end-to-end speedup across production input shapes. PyTorch Profiler captures system-level execution timelines, including kernel launch overhead and host-device synchronization. For GPU targets, tools like </span><a href="https://developer.nvidia.com/nsight-compute"><span>NCU</span></a><span> provide kernel-level hardware metrics — occupancy, memory throughput, instruction mix — while </span><a href="https://ieeexplore.ieee.org/document/11395207"><span>Proton</span></a><span> delivers intra-kernel instruction-level latency and pipeline behavior. For MTIA targets, MTIA Insight provides comprehensive accelerator-specific instrumentation: PE utilization, fixed-function engine metrics (DPE, SFU, MLU utilization and stall cycles), cache behavior, and per-PE memory bandwidth counters.</span></p>
+<p><span>Rather than treating these tools as standalone steps, KernelEvolve unifies them through a compiler-centric abstraction. The framework composes analysis through job graphs: compiler transforms insert MLIR-level instrumentation, profiling passes collect metrics, and trace synthesis produces structured output. This means the search engine doesn’t just see “kernel A is 1.2x faster than kernel B” — it sees why: whether the bottleneck is memory-bound, compute-bound, or limited by occupancy — and feeds that diagnostic signal back into the LLM synthesizer to guide the next round of candidates.</span></p>
+<h3><span>Shared Data Foundation</span></h3>
+<p><span>Every optimization session contributes to a shared data foundation. When one engineer’s exploration discovers an effective tiling strategy for a class of operators, that insight becomes available to every future session targeting similar workloads — creating a compounding effect where the system grows more capable with each use. Early adopters perform the hardest exploration; subsequent users inherit much closer to optimal starting points and refine from there. </span></p>
+<h3><span>Agentic Reinforcement Learning</span></h3>
+<p><span>Every optimization session generates structured training data as a natural byproduct: agentic trajectories capturing the reasoning, code transformations, and evaluation feedback behind high-performing kernels. </span><b>This domain-specific data is rare and valuable</b><span>. It encodes optimization intuition that no public dataset contains. </span></p>
+<p><span>We use this data to post-train smaller, specialized models through agentic reinforcement learning, where the reward signal comes directly from measured kernel performance. The result is a virtuous cycle where better models produce better kernels in fewer reasoning tokens and fewer search steps, which in turn generate higher-quality training data. Over successive iterations, this compounding flywheel enables us to self-host increasingly efficient models that are compact enough to run cost-effectively at scale while retaining the optimization capability of much larger frontier models. </span></p>
+<h2><span>Enabling Proprietary AI Chips</span></h2>
+<p><span>One of the most consequential capabilities of this architecture is its ability to generate optimized code for hardware that does not exist in any public training dataset. </span></p>
+<p><span>Meta’s custom MTIA chips present a unique programming challenge. Because these chips are proprietary, no public LLM has been trained on MTIA code. A standard coding assistant lacks the context to write optimized MTIA kernels because it has never seen MTIA documentation, instruction set details, or programming idioms. </span></p>
+<p><span>KernelEvolve solves this through systematic knowledge injection. We encode MTIA-specific documentation (architecture manuals, instruction set references, memory hierarchy specifications, and optimization patterns) directly into the retrieval-augmented knowledge base. When the system targets MTIA, it retrieves and incorporates this proprietary knowledge into its reasoning, effectively “learning” the hardware in real time. </span></p>
+<p><span>This approach extends to any new accelerator. When a new chip arrives, the engineering cost shifts from writing thousands of kernels by hand to curating a set of hardware documents and injecting them into the knowledge base. The system then autonomously generates optimized kernels for the new platform, ensuring the software stack is ready at the speed of hardware deployment rather than the speed of manual engineering.</span></p>
+<h2><span>KernelEvolve’s Impact Across Benchmark and Production</span></h2>
+<p><span>KernelEvolve has delivered strong results across both standardized benchmarks and production workloads.</span></p>
+<p><b>Benchmark performance</b><span>: On KernelBench, a benchmark suite of 250 kernel optimization problems from Stanford spanning three difficulty levels, KernelEvolve achieves a </span><b>100%</b> <b>pass</b> <b>rate</b><span> — all generated kernels are both functionally correct and faster than their PyTorch reference implementations. The system also validates 160 PyTorch ATen operators with 100% correctness across three hardware platforms (480 total configurations).</span></p>
+<p><b>Production</b> <b>speedups</b><span>: On Meta’s MTIA chips, KernelEvolve’s generated kernels, which spanned compute-bound, memory-bound, and custom operations, achieved speed ups of over 25% training throughput improvement on an ads model. On NVIDIA GPUs, it delivered more than 60% inference throughput improvement over a model with highly optimized kernels including torch.compile and vendor libraries — performance gains that directly translate to serving capacity and infrastructure efficiency.</span></p>
+<p><b>Hardware</b> <b>coverage</b><span>: The system generates optimized kernels for NVIDIA GPUs, AMD GPUs, Meta’s custom MTIA silicon, and CPUs — from a single unified framework. Rather than maintaining separate prompt templates per platform, the system dynamically retrieves hardware-specific constraints and optimization patterns, adapting to each target through retrieval augmentation rather than manual prompt engineering.</span></p>
+<h3><span>Development Velocity</span></h3>
+<p><span>Kernel development that previously required weeks of expert effort — profiling, iterating on tiling strategies, debugging edge cases across hardware — now completes in hours through automated search and evaluation. This shifts engineer time from writing low-level code to higher-value work such as designing model architectures, improving training techniques, and defining optimization objectives.</span></p>
+<h2><span>How It All Fits Together</span></h2>
+<p><span>An engineer specifies a target operator, hardware platform, and performance goals. The system then autonomously:</span></p>
+<ol>
+<li><b>Retrieves</b><span> relevant hardware documentation and optimization knowledge from the knowledge base. </span></li>
+<li><b>Generates</b><span> an initial set of kernel candidates using the LLM synthesizer with context-aware prompting. </span></li>
+<li><b>Evaluates</b><span> each candidate for correctness and performance using distributed benchmarking infrastructure. </span></li>
+<li><b>Feeds results</b><span> back into the search engine, which selects the most promising candidates and applies further optimizations. </span></li>
+<li><b>Iterates</b><span> steps 1-4, exploring the search tree until the termination criteria are met — either a performance target is achieved, the search budget is exhausted, or progress stalls. </span></li>
+<li><b>Outputs</b><span> the best-performing, fully validated kernel, ready for production deployment.</span></li>
+</ol>
+<p><span>The process runs on Meta’s distributed infrastructure, evaluating thousands of candidates in parallel. Persistent storage of search trees and implementations lets the system build on prior results when targeting new model </span><span>variants</span><span> or hardware generations.</span></p>
+<h2><span>Looking Ahead</span></h2>
+<p><span>The same agentic techniques powering KernelEvolve — structured reasoning, retrieval-augmented knowledge, closed-loop evaluation — can be applied to hybrid model search, compiler optimization, memory management, and system configuration. </span><span>KernelEvolve</span><span> represents an early step toward the vision of a </span><b>Ranking Engineer Agent</b> <b>that can continuously optimize its own performance-critical infrastructure.</b></p>
+<p><span>Within REA, </span><a href="https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/"><span>ML Exploration</span></a><span> discovers better models. </span><span>KernelEvolve makes them production-ready. Together, they accelerate how quickly ranking improvements reach advertisers.</span><span> </span></p>
+<p><span>In the next post in the REA series, where we’ll explore other agentic ML optimizations.</span></p>
+<h2>Read the Paper<span> </span></h2>
+<p><i><span>For more technical details, read our paper, “</span></i><a href="https://arxiv.org/abs/2512.23236?ref=engineeringatmeta"><i><span>KernelEvolve: Scaling Agentic Kernel Coding for Heterogeneous AI Accelerators at Meta</span></i></a><i><span>”  from</span></i><i><span> </span></i><a href="https://l.facebook.com/l.php?u=https%3A%2F%2Fiscaconf.org%2Fisca2026%2F&amp;h=AT6o7XjmZSqYeW-QgDv4XMP9GbMJJH8lPHUB4HrtNY-d6NJXb5GyVAtBYpMy4txe5quxmT90eh0th-fCanDvWg4tUHd265rq_J0f-eFMd8LhAxP9ajSh2KMh2uAwyAap8UXgWo6B"><i><span>ISCA 2026</span></i></a><i><span>.</span></i></p>
+<h2><span>Acknowledgements</span></h2>
+<p><i><span>We would like to thank </span></i><i><span>Ying Wang, Hongsen Qin, Tao Yang, Jia Jiunn Ang, Yujia He, Alicia Golden, Michael Kuchnik, Wei Guo, Yihan He, Jiangyuan Li, Dianshi Li, Chao Xie, Adele Sun, Richard Li, Alec Hammond, Roman Levenstein, Hongtao Yu, Yuanwei (Kevin) Fang,  Kunming Ho, Haishan Zhu, Site Cao, Abdullah Ozturk, Jort Gemmeke, Daniel Wang, Juan Angeles Acuna, Yoram Bachrach, Ming Chen, Terry Chen, Jake Cheng, Wayne Chiang, Wenyuan Chi, Rick Chang, Wyatt Cook, Tri Dao, Barry Dong, Liubov Dmitrieva, Derek Dunfield, Zhou Fang, Rob Fergus, Maxwell Harrison Fisch, Zacharias Fisches, Zach Freeman, Chunli Fu, Vishal Gandhi, Kaustubh Gondkar, Wentian Guo, Han Guo, William Hanwei Liang, Samuel Hsia, Barney Huang, Nicholas Hungria, Martin Josifoski, Jacob Kahn, Shobhit Kanaujia, Drew Lackman, Marek Latuskiewicz, Kristin Lauter, Matan Levi, Evan Li, Yiting Li, Jiang Liu, Alexey Loginov, Yining Lu, Anuj Madan, John Martabano, Anna Mcburney, Keyur Muzumdar, Kelvin Niu, Sandeep Pandey, Uladzimir Pashkevich, </span></i><i><span>Dmitrii Pedchenko, </span></i><i><span>Pedro Pedreira, Varna Puvvada, Preyas Janak Shah, Bidit Sharma, Feng Shi, Stanley Shi, Ketan Singh, Vibha Sinha, Matt Steiner, Gabriel Synnaeve, Oleksandr Stashuk, Jim Tao, Ritwik Tewari, Chris Wiltz, Yao Xuan, Tak Yan, Bill Yoshimi, Xiayu Yu, Abdul Zainul-Abedin, Qing Zhang, and Mingjie Zhu</span></i></p>
+<div><div><h3>Share this:</h3><div><ul><li><a href="https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/?share=facebook">
+<span id="sharing-facebook-23820">Share on Facebook (Opens in new window)</span>
+<span>Facebook</span>
+</a></li><li><a href="https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/?share=threads">
+<span id="sharing-threads-23820">Share on Threads (Opens in new window)</span>
+<span>Threads</span>
+</a></li><li><a href="https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/?share=jetpack-whatsapp">
+<span id="sharing-whatsapp-23820">Share on WhatsApp (Opens in new window)</span>
+<span>WhatsApp</span>
+</a></li><li><a href="https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/?share=linkedin">
+<span id="sharing-linkedin-23820">Share on LinkedIn (Opens in new window)</span>
+<span>LinkedIn</span>
+</a></li><li><a href="https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/?share=reddit">
+<span id="sharing-reddit-23820">Share on Reddit (Opens in new window)</span>
+<span>Reddit</span>
+</a></li><li><a href="https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/?share=x">
+<span id="sharing-x-23820">Share on X (Opens in new window)</span>
+<span>X</span>
+</a></li><li><a href="https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/?share=bluesky">
+<span id="sharing-bluesky-23820">Share on Bluesky (Opens in new window)</span>
+<span>Bluesky</span>
+</a></li><li><a href="https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/?share=mastodon">
+<span id="sharing-mastodon-23820">Share on Mastodon (Opens in new window)</span>
+<span>Mastodon</span>
+</a></li><li><a href="https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/?share=custom-1699562127">
+<span id="sharing-custom-23820">Share on Hacker News (Opens in new window)</span>
+<span>Hacker News</span>
+</a></li><li>
+<span id="sharing-email-23820">Email a link to a friend (Opens in new window)</span>
+<span>Email</span>
+</li><li></li></ul></div></div></div>
+</div><!-- .entry-content -->
+</article><!-- #post-## -->
+<!-- .entry-footer -->
+<div>
+</div>
+<div>
+<div>
+<h3>Read More in DevInfra</h3>
+<a href="https://engineering.fb.com/category/developer-tools/">
+			View All		</a>
+</div>
+<div>
+<div>
+<div>
+<article id="post-25068">
+<img alt="" loading="lazy" src="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-Scaling-Techniques-image-2-2.png?w=580&amp;h=326&amp;crop=1" title="Meta Scaling Techniques- image 2 (2)"/>
+<div>
+<span>
+
+					NOV 18, 2026				
+</span>
+</div>
+<div>
+<div>
+<a href="https://engineering.fb.com/2026/11/18/ml-applications/ai-agents-to-scale-ml-innovations-across-ads-ranking-models/">
+					How Meta Uses AI Agents to Scale ML Innovations Across Ads Ranking Models				</a>
+</div>
+</div>
+<!-- .entry-header -->
+</article><!-- #post-## -->
+</div><!-- /.article-grid -->
+<div>
+<article id="post-25067">
+<img alt="" loading="lazy" src="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-Standard-Model-Templates-SMT.png?w=580&amp;h=326&amp;crop=1" title="Meta Standard Model Templates SMT"/>
+<div>
+<span>
+
+					NOV 18, 2026				
+</span>
+</div>
+<div>
+<div>
+<a href="https://engineering.fb.com/2026/11/18/ml-applications/design-once-deploy-at-scale-template-driven-ml-ecosystem/">
+					Design Once, Deploy at Scale: Building a Template-Driven ML Ecosystem				</a>
+</div>
+</div>
+<!-- .entry-header -->
+</article><!-- #post-## -->
+</div><!-- /.article-grid -->
+<div>
+<article id="post-24984">
+<img alt="" loading="lazy" src="https://engineering.fb.com/wp-content/uploads/2026/11/Meta-TLX-hero.png?w=580&amp;h=326&amp;crop=1" title="Meta TLX hero"/>
+<div>
+<span>
+
+					NOV 10, 2026				
+</span>
+</div>
+<div>
+<div>
+<a href="https://engineering.fb.com/2026/11/10/open-source/tlx-a-hardware-native-gpu-compiler-for-production-ml/">
+					How We Built TLX: A Hardware-Native GPU Compiler for Production ML at Scale				</a>
+</div>
+</div>
+<!-- .entry-header -->
+</article><!-- #post-## -->
+</div><!-- /.article-grid -->
+<div>
+<article id="post-24955">
+<img alt="" loading="lazy" src="https://engineering.fb.com/wp-content/uploads/2026/11/Extending-LLDB-Hero.png?w=580&amp;h=326&amp;crop=1" title="Extending LLDB Hero"/>
+<div>
+<span>
+
+					NOV 9, 2026				
+</span>
+</div>
+<div>
+<div>
+<a href="https://engineering.fb.com/2026/11/09/developer-tools/extending-lldb-to-debug-applications-that-span-cpus-and-gpus/">
+					Extending LLDB to Debug Applications That Span CPUs and GPUs				</a>
+</div>
+</div>
+<!-- .entry-header -->
+</article><!-- #post-## -->
+</div><!-- /.article-grid -->
+<div>
+<article id="post-24841">
+<img alt="" loading="lazy" src="https://engineering.fb.com/wp-content/uploads/2026/10/Python-Typing-Survey-Meta.webp?w=580&amp;h=326&amp;crop=1" title="Python-Typing-Survey-Meta"/>
+<div>
+<span>
+
+					OCT 27, 2026				
+</span>
+</div>
+<div>
+<div>
+<a href="https://engineering.fb.com/2026/10/27/developer-tools/python-typing-survey-2026-ai-tools-checker-landscape/">
+					Python Typing Survey 2026: AI Tools and the Shifting Checker Landscape				</a>
+</div>
+</div>
+<!-- .entry-header -->
+</article><!-- #post-## -->
+</div><!-- /.article-grid -->
+<div>
+<article id="post-24816">
+<img alt="" loading="lazy" src="https://engineering.fb.com/wp-content/uploads/2026/10/OCP-2026-Santosh-Meta.jpg?w=580&amp;h=326&amp;crop=1" title="OCP 2026 - Santosh Meta"/>
+<div>
+<span>
+
+					OCT 26, 2026				
+</span>
+</div>
+<div>
+<div>
+<a href="https://engineering.fb.com/2026/10/26/open-source/ocp-summit-2026-meta-networking-talks/">
+					Meta Networking at the 2026 OCP Global Summit: Open Innovation for Scale-Up, Scale-Out, and Scale-Across AI Networks				</a>
+</div>
+</div>
+<!-- .entry-header -->
+</article><!-- #post-## -->
+</div><!-- /.article-grid -->
+</div><!-- /.row -->
+</div><!--/.article-grids -->
+</div><!-- /.related-articles -->
+<!-- #main -->
+</div><!-- #primary -->
+<!-- Do the right sidebar check. -->
+<div id="right-sidebar">
+</div><!-- #secondary -->
+<!-- <php get_template_part('content-single-side-bar'); ?> -->
+<!-- Do the right sidebar check. -->
+</article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

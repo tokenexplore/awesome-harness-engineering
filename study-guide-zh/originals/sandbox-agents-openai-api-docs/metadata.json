@@ -1,0 +1,24 @@
+{
+  "id": "sandbox-agents-openai-api-docs",
+  "source_id": "682",
+  "title": "Sandbox Agents | OpenAI API",
+  "indexed_title": "Sandbox Agents | OpenAI API Docs",
+  "source_url": "https://developers.openai.com/api/docs/guides/agents/sandboxes",
+  "read_url": "https://developers.openai.com/api/docs/guides/agents/sandboxes",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "05-permissions-and-oversight/sandbox-agents-openai-api-docs.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://developers.openai.com/images/api/agents/harness_separate_from_compute.png",
+      "alt": "Harness 与沙箱算力分离",
+      "file": "5861dda83133f7a7e4.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 27720
+}

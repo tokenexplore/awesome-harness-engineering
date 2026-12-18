@@ -1,0 +1,24 @@
+{
+  "id": "kernelevolve-how-meta-s-ranking-engineer-agent-optimizes-ai-infrastructure",
+  "source_id": "780",
+  "title": "KernelEvolve: How Meta’s Ranking Engineer Agent Optimizes AI Infrastructure",
+  "indexed_title": "KernelEvolve: How Meta's Ranking Engineer Agent Optimizes AI Infrastructure",
+  "source_url": "https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/",
+  "read_url": "https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/",
+  "module": "10-production-and-operations",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-04-02",
+  "note": "10-production-and-operations/kernelevolve-how-meta-s-ranking-engineer-agent-optimizes-ai-infrastructure.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://engineering.fb.com/wp-content/uploads/2026/04/Meta-KernalEvolve-REA-image1.png",
+      "alt": "KernelEvolve 的优化执行管道",
+      "file": "76d916488226193d7a.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 25059
+}

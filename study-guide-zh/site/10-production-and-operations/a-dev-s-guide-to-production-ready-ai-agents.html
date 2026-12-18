@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>按生产生命周期组织代理设计 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">生产落地、运营与成本</p><h1>按生产生命周期组织代理设计</h1><p lang="en" class="original-title">A dev’s guide to production-ready AI agents | Google Cloud Blog</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/a-dev-s-guide-to-production-ready-ai-agents/source.html" class="btn">阅读本地原文</a><a href="https://cloud.google.com/blog/products/ai-machine-learning/a-devs-guide-to-production-ready-ai-agents">打开发布者原文</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">从原型进入生产需要哪些证据</a></li><li><a href="#section-3">部署场景改变运行时要求</a></li><li><a href="#section-4">用上线清单串起接口</a></li><li><a href="#section-5">原文细读</a></li><li><a href="#section-6">今天试试双子座</a></li><li><a href="#section-7">什么是代理？</a></li><li><a href="#section-8">工具和互操作性</a></li><li><a href="#section-9">测试和评价</a></li><li><a href="#section-10">向生产部门部署制剂</a></li><li><a href="#section-11">原文图表</a></li><li><a href="#section-12">结论与取舍</a></li><li><a href="#section-13">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Google 指南串联代理定义、工具互操作、上下文、测试评估和生产部署，并指向相应白皮书。页面注明 2026 年 9 月更新。</p></div>
+<section class="section"><h2 id="section-2">从原型进入生产需要哪些证据</h2><p>Google 指南按 Agent 定义、工具互操作、上下文、测试与部署组织。工具需要可用契约与权限，上下文需要按时提供可信资料，验收可看产物及过程。部署之前准备代表性数据、运行可观测性、责任人与持续质量评估。</p>
+</section>
+<section class="section"><h2 id="section-3">部署场景改变运行时要求</h2><p>短交互与后台长任务对状态恢复、可用性和出站边界不同。可能用不同工作区、模型和能力组合，但需有可复用的环境说明和评估。文中引用按阶段展开的白皮书，页面注明更新时点，供应商功能仍要核对实际版本。</p>
+</section>
+<section class="section"><h2 id="section-4">用上线清单串起接口</h2><p>选择一个真实的只读工作，再按阶段列接入、上下文、日志、评估和停用条件。对外交付的质量应能从工具和实际数据证明。跑一次回归及恢复演练，并记录错误归因由哪个角色维护。</p>
+</section>
+<section class="evidence"><h2 id="section-5">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
+<section class="section"><h3 id="section-6">今天试试双子座</h3><p>更新(2026年9月):白皮书已经更新，以纳入Cloud Next和IO在双子星企业代理平台上的许多产品和功能。</p><p>在过去的一年里，开发者界有些东西已经转变了。AI代理已经从“感兴趣的研究概念”转移到“我的团队正在建设中 ”。 原型在起作用。现在出现了一个更难的问题：我们如何交付这个？</p><details class="quotation"><summary>核对原文 · Try Gemini today</summary><blockquote lang="en"><p>Update (September 2026): The whitepapers have been updated to incorporate many of the product and features from Cloud Next and IO on Gemini Enterprise Agent platform.</p><p>Something has shifted in the developer community over the past year. AI agents have moved from &quot;interesting research concept&quot; to &quot;thing my team is actually building.&quot; The prototypes are working. And now comes the harder question: How do we ship this?</p></blockquote></details></section>
+<section class="section"><h3 id="section-7">什么是代理？</h3><p>其核心是代理是一个自主实体，它会随时间推移而解释，采取行动，改进。 代理的大脑是一个大型语言模型——一个能理解任务，产生反应，并根据上下文做出决策的认知引擎。 与静态工具不同的是，代理在工作时进行适应。它遵循的是循环循环：思考，然后行动，然后观察。每个循环都会向前移动代理，不断完善其方法。</p><details class="quotation"><summary>核对原文 · What is an agent?</summary><blockquote lang="en"><p>At its core, an agent is an autonomous entity that reasons, takes action, and improves over time. The agent&#x27;s brain is a large language model — a cognitive engine that understands tasks, generates responses, and makes decisions based on context. Unlike a static tool, an agent adapts as it works. It follows a recursive loop: Think, then Act, then Observe. Each cycle moves the agent forward, refining its approach as it goes.</p></blockquote></details></section>
+<section class="section"><h3 id="section-8">工具和互操作性</h3><p>要使代理真正有用，他们需要与工具、数据源和其他代理进行互动。 两项新兴协议为这些连接提供了标准化方法。</p><p>Anthropic的模型背景协议(MCP)为代理提供了一个与外部数据源和无国籍工具连接的标准化方式，开发商不但没有为每个服务构建自定义集成，还可以使用MCP的标准化接口来简化开发，提高互操作性。</p><details class="quotation"><summary>核对原文 · Tools and interoperability</summary><blockquote lang="en"><p>For agents to be truly useful, they need to interact with tools, data sources, and other agents. Two emerging protocols offer standardized approaches to these connections.</p><p>Anthropic&#x27;s Model Context Protocol (MCP) gives agents a standardized way to connect with external data sources and stateless tools. Instead of building custom integrations for every service, developers can use MCP&#x27;s standardized interface to simplify development and improve interoperability.</p></blockquote></details></section>
+<section class="section"><h3 id="section-9">测试和评价</h3><p>自主代理需要新的质量保证方法。 当代理自己做出决定时，成功与否取决于整个过程的正确判断，而不仅仅是正确的产出。</p><p>代理评估侧重于轨迹。一个代理为达成结果而做出的决定和行动的全部顺序，而不仅仅是最后的答案。 两个代理可能通过非常不同的路径得出相同的结论，并理解这些路径的重要性。 良好的评估考察了工具选择、推理质量、错误恢复，以及代理询问是否澄清了应该何时解决的问题。</p><details class="quotation"><summary>核对原文 · Testing and evaluation</summary><blockquote lang="en"><p>Autonomous agents require new approaches to quality assurance. When an agent makes its own decisions, success depends on sound judgment throughout the process, not just correct outputs.</p><p>Agent evaluation focuses on trajectories — the full sequence of decisions and actions an agent takes to reach a result, not just the final answer. Two agents might arrive at the same conclusion through very different paths, and understanding those paths matters. Good evaluation examines tool selection, reasoning quality, error recovery, and whether the agent asked clarifying questions when it should have.</p></blockquote></details></section>
+<section class="section"><h3 id="section-10">向生产部门部署制剂</h3><p>从原型转向生产需要针对特定物剂需求的基础设施。 传统的部署模式需要适应维持状态、动态使用工具和自主运行的系统。</p><p>生产代理需要会议管理，以保持互动的背景，长期召回的持续记忆系统，与适当的认证和许可相结合的工具，以及实时记录以追踪代理的决定和行动。</p><details class="quotation"><summary>核对原文 · Deploying agents to production</summary><blockquote lang="en"><p>Moving from prototype to production requires infrastructure designed for agent-specific needs. Traditional deployment patterns need adaptation for systems that maintain state, use tools dynamically, and operate autonomously.</p><p>Production agents need session management to maintain context across interactions, persistent memory systems for long-term recall, tool integration with appropriate authentication and permissions, and real-time logging to trace agent decisions and actions.</p></blockquote></details></section>
+</section>
+<section><h2 id="section-11">原文图表</h2>
+<figure><img loading="lazy" src="../../originals/media/8eed4081fb0297602e.png" alt="生产指南中的代理架构"><figcaption><span>生产指南中的代理架构</span><a href="https://storage.googleapis.com/gweb-cloudblog-publish/images/1_ylYpswm.max-900x900.png">查看发布者原图</a></figcaption></figure>
+</section>
+<section class="section"><h2 id="section-12">结论与取舍</h2><p>每个部署阶段需要不同证据。环境、权限、观测和持续评估决定演示能否变成维护得住的服务。</p></section>
+<section class="exercise"><h2 id="section-13">动手练习</h2><p>做一张上线依赖表，持续追踪工具兼容、会话恢复、任务结果、错误率和部署后回归。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

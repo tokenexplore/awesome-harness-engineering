@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sandbox Agents | OpenAI API · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/05-permissions-and-oversight/sandbox-agents-openai-api-docs.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Sandbox Agents | OpenAI API</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/05-permissions-and-oversight/sandbox-agents-openai-api-docs.html" class="btn">返回中文详读</a><a href="https://developers.openai.com/api/docs/guides/agents/sandboxes">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"> <div> <div> <div> <!--astro:end--> <div> <span> </span> <span> </span> <span>Copy Page</span> </div> </div> <div> <div> <div> <div> <h1> Sandbox Agents </h1> </div> <div> <span> </span> <span> </span> <span>Copy Page</span> </div> </div> <p>Run agent work in a container-based environment with files, commands, packages, ports, snapshots, and resumable state.</p> </div> <article id="mainContent"> <p>A sandbox gives an agent an isolated, Unix-like execution environment with a
+filesystem, shell, installed packages, mounted data, exposed ports, snapshots,
+and controlled access to external systems.</p>
+<p>Agent workflows get brittle when the model needs that kind of workspace but
+only receives prompt context. Large document sets, generated artifacts,
+commands, previews, and resumable work all need an environment the agent can
+inspect and change.</p>
+<p>Sandbox agents are available in the TypeScript and Python Agents SDKs.</p>
+<p>This guide covers sandboxes in the Agents SDK, where your application runs the harness. For an OpenAI-managed harness, use <a href="https://developers.openai.com/api/docs/guides/agents-api/environments/self-hosted">Agents API: Connect a sandbox</a>.</p>
+<p>Use sandboxes when the agent needs to manipulate files, run commands, mount a
+data room, produce artifacts, expose a service, or continue stateful work
+later.</p>
+<p>The key split is the boundary between the harness and compute. The harness is
+the control plane around the model: it owns the agent loop, model calls, tool
+routing, handoffs, approvals, tracing, recovery, and run state. Compute is the
+sandbox execution plane where model-directed work reads and writes files, runs
+commands, installs dependencies, uses mounted storage, exposes ports, and
+snapshots state.</p>
+<p>Keeping those boundaries separate lets your application keep sensitive control
+plane work in trusted infrastructure while the sandbox stays focused on
+provider-specific execution. The sandbox can run code against files with narrow
+credentials and mounts; the harness can keep auth, billing, audit logs, human
+review, and recovery state outside any one container.</p>
+<div><figure><div> <figure> <img alt="Diagram showing an agent harness running inside sandbox compute with filesystem access and gateway-mediated access to data, APIs, and the web." loading="lazy" src="https://developers.openai.com/images/api/agents/harness_with_compute.png"/> <img alt="Diagram showing an agent harness running inside sandbox compute with filesystem access and gateway-mediated access to data, APIs, and the web." loading="lazy" src="https://developers.openai.com/images/api/agents/harness_with_compute.png"/> </figure> <div> <div> <img alt="Diagram showing an agent harness running inside sandbox compute with filesystem access and gateway-mediated access to data, APIs, and the web." loading="lazy" src="https://developers.openai.com/images/api/agents/harness_with_compute.png"/> <img alt="Diagram showing an agent harness running inside sandbox compute with filesystem access and gateway-mediated access to data, APIs, and the web." loading="lazy" src="https://developers.openai.com/images/api/agents/harness_with_compute.png"/> </div> </div> </div><figcaption><p>Running the harness inside the sandbox can be convenient for prototypes,
+but it puts orchestration and model-directed execution in the same compute
+boundary.</p></figcaption></figure><figure><div> <figure> <img alt="Diagram showing an agent harness separate from sandbox compute, where the harness accesses trusted services and the sandbox executes commands against a filesystem." loading="lazy" src="../media/5861dda83133f7a7e4.png"/> <img alt="Diagram showing an agent harness separate from sandbox compute, where the harness accesses trusted services and the sandbox executes commands against a filesystem." loading="lazy" src="../media/5861dda83133f7a7e4.png"/> </figure> <div> <div> <img alt="Diagram showing an agent harness separate from sandbox compute, where the harness accesses trusted services and the sandbox executes commands against a filesystem." loading="lazy" src="../media/5861dda83133f7a7e4.png"/> <img alt="Diagram showing an agent harness separate from sandbox compute, where the harness accesses trusted services and the sandbox executes commands against a filesystem." loading="lazy" src="../media/5861dda83133f7a7e4.png"/> </div> </div> </div><figcaption><p>The harness can run in your infrastructure while the sandbox handles
+provider-specific, stateful execution.</p></figcaption></figure></div>
+<h2 id="when-to-use-a-sandbox"><span>When to use a sandbox</span></h2>
+<p>Use a sandbox when the agent’s answer depends on work done in a sandbox
+workspace, not just reasoning over prompt context.</p>
+<p>Common pain points include:</p>
+<ul>
+<li>The task needs a directory of documents, not a single prompt.</li>
+<li>The agent should write files that your application can inspect later.</li>
+<li>The agent needs commands, packages, or scripts to complete the work.</li>
+<li>The workflow produces artifacts such as Markdown, CSV, JSONL, screenshots, or generated websites.</li>
+<li>A service, notebook, or report preview needs to run on an exposed port.</li>
+<li>Work pauses for human review and then resumes in the same workspace.</li>
+</ul>
+<p>If your workflow only needs a short model response and no persistent workspace,
+call the <a href="https://developers.openai.com/api/reference/responses/overview">Responses API</a> directly or use the
+basic Agents SDK runtime without a sandbox.</p>
+<p>If shell access is only one occasional tool, start with the hosted shell tool in
+<a href="https://developers.openai.com/api/docs/guides/tools#usage-in-the-agents-sdk">Using tools</a>. Use sandbox
+agents when workspace isolation, sandbox provider choice, or resumable
+filesystem state is part of the product design.</p>
+<h2 id="what-sandboxes-add"><span>What sandboxes add</span></h2>
+<p><code>SandboxAgent</code> is still an <code>Agent</code>. It keeps the usual agent surface, including
+<code>instructions</code>, <code>prompt</code>, <code>tools</code>, <code>handoffs</code>, MCP servers, model settings,
+structured output, guardrails, and hooks. What changes is the execution boundary:
+the runner prepares the agent against a live sandbox session that owns files,
+commands, ports, and provider-specific isolation.</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Piece</th>
+<th>What it owns</th>
+<th>Design question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SandboxAgent</code></td>
+<td>The agent definition plus sandbox defaults</td>
+<td>What should this agent do, and which sandbox defaults travel with it?</td>
+</tr>
+<tr>
+<td><code>Manifest</code></td>
+<td>The fresh-session workspace contract</td>
+<td>What files, directories, repos, mounts, environment, users, or groups start out in the workspace?</td>
+</tr>
+<tr>
+<td>Capabilities</td>
+<td>Sandbox-native behavior attached to the agent</td>
+<td>Which sandbox tools, instructions, or runtime behavior does this agent need?</td>
+</tr>
+<tr>
+<td>Sandbox client</td>
+<td>The provider integration</td>
+<td>Where should the live workspace run: Unix-local, Docker, or a hosted provider?</td>
+</tr>
+<tr>
+<td>Sandbox session</td>
+<td>The live execution environment</td>
+<td>Where do commands run, files change, ports open, and provider state live?</td>
+</tr>
+<tr>
+<td>Sandbox run config</td>
+<td>Per-run sandbox session source, client options, and fresh inputs</td>
+<td>Should this run inject, resume, or create the sandbox session?</td>
+</tr>
+<tr>
+<td>Saved state</td>
+<td><code>RunState</code>, serialized session state, and snapshots</td>
+<td>How should later runs reconnect to work or seed a new workspace?</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Sandbox-specific defaults belong on <code>SandboxAgent</code>. Per-run sandbox-session
+choices belong in the run’s sandbox configuration.</p>
+<p>Sandbox agents also don’t change what a turn means. A turn is still a model
+step, not a single shell command or sandbox action. Some work may stay inside
+the sandbox execution layer. The agent runtime consumes another turn only when
+it needs another model response after sandbox work has happened.</p>
+<h2 id="create-the-workspace"><span>Create the workspace</span></h2>
+<p><code>Manifest</code> describes the desired starting contents and layout for a fresh
+sandbox workspace. Use it for the files, repos, input artifacts, helper files,
+mounts, output directories, and environment setup the agent should see.</p>
+<p>Treat the manifest as a fresh-session contract, not the full source of truth for
+every live sandbox. The effective workspace for a run can instead come from a
+reused live sandbox session, serialized sandbox session state, or a snapshot
+chosen at run time.</p>
+<p>Manifest entry paths are workspace-relative. They can’t be absolute paths or
+escape the workspace with <code>..</code>, which keeps the workspace contract portable
+across local, Docker, and hosted clients.</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Manifest input</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>File</code>, <code>Dir</code></td>
+<td>Small synthetic inputs, helper files, or output directories.</td>
+</tr>
+<tr>
+<td>Local file or directory</td>
+<td>Host files or directories to materialize into the sandbox.</td>
+</tr>
+<tr>
+<td>Git repo</td>
+<td>A repository to fetch into the workspace.</td>
+</tr>
+<tr>
+<td><code>S3Mount</code>, <code>GCSMount</code>, <code>R2Mount</code>, <code>AzureBlobMount</code>, <code>BoxMount</code>, <code>S3FilesMount</code></td>
+<td>External storage to make available inside the sandbox.</td>
+</tr>
+<tr>
+<td><code>environment</code></td>
+<td>Environment variables the sandbox needs when it starts.</td>
+</tr>
+<tr>
+<td><code>users</code> and <code>groups</code></td>
+<td>Sandbox-local OS accounts and groups for providers that support account provisioning.</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>Good manifest design means:</p>
+<ul>
+<li>Put repos, input artifacts, and output directories in the manifest.</li>
+<li>Put longer task specs and repo-local instructions in workspace files such as <code>repo/task.md</code> or <code>AGENTS.md</code>.</li>
+<li>Use relative workspace paths in instructions, for example <code>repo/task.md</code> or <code>output/report.md</code>.</li>
+<li>Keep mounted storage scoped to the inputs the agent should read or write.</li>
+<li>Treat mount entries as ephemeral workspace entries: snapshot and persistence flows skip mounted remote storage instead of copying it into saved workspace contents.</li>
+</ul>
+<h3 id="mount-files-and-storage"><span>Mount files and storage</span></h3>
+<p>Useful data often already lives somewhere else. Instead of pasting large
+documents into context, mount them into the sandbox and let the agent work with
+files.</p>
+<p>Examples:</p>
+<ul>
+<li>Mount a due-diligence data room and ask the agent to produce a cited summary.</li>
+<li>Mount a support export and ask the agent to cluster issues into a report.</li>
+<li>Mount generated artifacts so another system can review them.</li>
+</ul>
+<p>Provider integrations expose their own mount helpers, credential handling, and
+persistence behavior. Keep the application contract the same: mount only the
+inputs the agent should use, tell the agent where to read and write, and check
+generated artifacts before using them.</p>
+<h3 id="handle-secrets-and-credentials"><span>Handle secrets and credentials</span></h3>
+<p>Treat sandbox credentials as runtime configuration, not prompt content. The
+agent may need access to credentials for package managers, storage mounts, or
+provider APIs, but those credentials shouldn’t appear in user prompts,
+agent instructions, task files, committed manifests, or generated artifacts.</p>
+<p>Use these rules:</p>
+<ul>
+<li>Prefer provider-native secret systems for hosted sandbox providers.</li>
+<li>Keep cloud storage credentials scoped to the mount or provider option that needs them.</li>
+<li>Use <code>Manifest.environment</code> for values the sandbox process needs at startup, and mark sensitive or generated entries as ephemeral when you want to rebuild them instead of persisting them.</li>
+<li>Avoid saving secrets, generated mount config, local tokens, or files that shouldn’t survive the run.</li>
+<li>Review artifacts before moving them out of the sandbox, especially when the agent can read private documents or mounted storage.</li>
+</ul>
+<p>The SDK supports manifest environment values and provider-specific mount
+credentials. General secret-store integration is provider-specific, so keep this
+page focused on the contract: your runtime or sandbox provider should inject
+credentials instead of teaching them to the model as instructions.</p>
+<h2 id="give-the-agent-capabilities"><span>Give the agent capabilities</span></h2>
+<p>Capabilities attach sandbox-native behavior to a <code>SandboxAgent</code>. They can shape
+the workspace before a run starts, append sandbox-specific instructions, expose
+tools that bind to the live sandbox session, and adjust model behavior or input
+handling for that agent.</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Add it when</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Shell</code></td>
+<td>The agent needs shell access.</td>
+<td>Adds command execution and, when supported by the sandbox client, interactive input.</td>
+</tr>
+<tr>
+<td><code>Filesystem</code></td>
+<td>The agent needs to edit files or inspect local images.</td>
+<td>Adds <code>apply_patch</code> and <code>view_image</code>; patch paths are workspace-root-relative.</td>
+</tr>
+<tr>
+<td><code>Skills</code></td>
+<td>You want skill discovery and materialization in the sandbox.</td>
+<td>Prefer this over manually mounting <code>.agents</code> or <code>.agents/skills</code>.</td>
+</tr>
+<tr>
+<td><a href="#persist-memory-across-runs"><code>Memory</code></a></td>
+<td>Follow-on runs should read or generate memory artifacts.</td>
+<td>Requires <code>Shell</code>; live memory updates also require <code>Filesystem</code>.</td>
+</tr>
+<tr>
+<td><code>Compaction</code></td>
+<td>Long-running flows need context trimming.</td>
+<td>Adjusts model behavior and input handling after compaction items.</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>By default, a <code>SandboxAgent</code> includes filesystem, shell, and compaction
+capabilities. If you pass a <code>capabilities</code> list, it replaces the default list,
+so include any default capabilities the agent still needs.</p>
+<p>Prefer built-in capabilities when they fit. Write a custom capability only when
+you need a sandbox-specific tool or instruction surface that the built-ins don’t
+cover.</p>
+<h3 id="load-skills"><span>Load skills</span></h3>
+<p>Some tasks need repeatable instructions, scripts, references, or assets before
+the agent starts. Use the <code>Skills</code> capability so the agent can discover that
+working context during the run.</p>
+<div><div><div>Load skills</div><div><span id="select-trigger-_r26R_9_"><span><span id="_r26R_7p_">TypeScript</span></span><div></div></span></div><span><span><span></span></span></span><span></span></div><div><div><pre><code><span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span><span>import</span><span> {</span>
+</span><span><span>  Capabilities,</span>
+</span><span><span>  SandboxAgent,</span>
+</span><span><span>  gitRepo,</span>
+</span><span><span>  skills,</span>
+</span><span><span>} </span><span>from</span><span> </span><span>"@openai/agents/sandbox"</span><span>;</span>
+</span><span>
+</span><span><span>const</span><span> </span><span>agent</span><span> </span><span>=</span><span> </span><span>new</span><span> </span><span>SandboxAgent</span><span>({</span>
+</span><span><span>  name: </span><span>"Tax prep assistant"</span><span>,</span>
+</span><span><span>  instructions: </span><span>"Use the mounted skill before preparing the return."</span><span>,</span>
+</span><span><span>  capabilities: [</span>
+</span><span><span>    </span><span>...</span><span>Capabilities.</span><span>default</span><span>(),</span>
+</span><span><span>    </span><span>skills</span><span>({</span>
+</span><span><span>      from: </span><span>gitRepo</span><span>({</span>
+</span><span><span>        repo: </span><span>"owner/tax-prep-skills"</span><span>,</span>
+</span><span><span>        ref: </span><span>"main"</span><span>,</span>
+</span><span><span>      }),</span>
+</span><span><span>    }),</span>
+</span><span><span>  ],</span>
+</span><span><span>});</span></span></code></pre></div><div><pre><code><span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span><span>from agents.sandbox import SandboxAgent</span>
+</span><span><span>from agents.sandbox.capabilities import Capabilities, Skills</span>
+</span><span><span>from agents.sandbox.entries import GitRepo</span>
+</span><span>
+</span><span><span>agent = SandboxAgent(</span>
+</span><span><span>    name="Tax prep assistant",</span>
+</span><span><span>    instructions="Use the mounted skill before preparing the return.",</span>
+</span><span><span>    capabilities=Capabilities.default()</span>
+</span><span><span>    + [</span>
+</span><span><span>        Skills(from_=GitRepo(repo="owner/tax-prep-skills", ref="main")),</span>
+</span><span><span>    ],</span>
+</span><span><span>)</span></span></code></pre></div></div></div><!--astro:end-->
+<p>Choose the skill source based on how you want it materialized:</p>
+<ul>
+<li>Use a lazy local directory source for larger local skill directories when you want the model to discover the index first and load only what it needs.</li>
+<li>Use a local directory source for a small local bundle to stage up front.</li>
+<li>Use a Git repo source when the skills bundle has its own release cadence or many sandboxes use it.</li>
+</ul>
+<h3 id="expose-previews-and-ports"><span>Expose previews and ports</span></h3>
+<p>Sometimes the artifact isn’t a file; it’s a running process. Use an exposed
+port when the agent creates a local app, notebook, report server, browser
+preview, or other service that you need to inspect outside the sandbox.</p>
+<p>Port setup is provider-specific, but the product contract is the same: the
+agent starts the service inside the sandbox, the sandbox client exposes the
+port, and your application shares or inspects the resulting preview URL.</p>
+<h2 id="run-a-sandbox-agent"><span>Run a sandbox agent</span></h2>
+<p>The shortest useful sandbox loop is:</p>
+<ol>
+<li>Build a <code>Manifest</code> that describes the workspace.</li>
+<li>Create a <code>SandboxAgent</code> with the capabilities the model needs.</li>
+<li>Choose a sandbox client for the environment where work should run.</li>
+<li>Run the agent with the per-run sandbox configuration.</li>
+<li>Inspect, copy, resume, or snapshot the artifacts that matter to your application.</li>
+</ol>
+<p>Start with Unix-local for local development on macOS or Linux. It gives you the
+smallest local loop because the runner can create a temporary workspace from the
+agent’s default manifest and clean it up after the run.</p>
+<p>For the TypeScript SDK, install a trusted Python 3 interpreter on the host before
+creating a session with <code>UnixLocalSandboxClient</code>. The SDK uses Python for protected local
+file access and checks <code>/usr/bin/python3</code>, <code>/usr/local/bin/python3</code>, and
+<code>/opt/homebrew/bin/python3</code>. If Python is installed elsewhere, set
+<code>OPENAI_AGENTS_PYTHON</code> in the host environment to its absolute executable path
+before starting Node.js. This is a host prerequisite, not a package to install
+inside the sandbox. Session creation fails if no suitable Python
+interpreter is available.</p>
+<div><div><div>Run a Unix-local sandbox agent</div><div><span id="select-trigger-_r27R_9_"><span><span id="_r27R_7p_">TypeScript</span></span><div></div></span></div><span><span><span></span></span></span><span></span></div><div><div><pre><code><span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span><span>import</span><span> { run } </span><span>from</span><span> </span><span>"@openai/agents"</span><span>;</span>
+</span><span><span>import</span><span> { Manifest, SandboxAgent, file, shell } </span><span>from</span><span> </span><span>"@openai/agents/sandbox"</span><span>;</span>
+</span><span><span>import</span><span> { UnixLocalSandboxClient } </span><span>from</span><span> </span><span>"@openai/agents/sandbox/local"</span><span>;</span>
+</span><span>
+</span><span><span>const</span><span> </span><span>manifest</span><span> </span><span>=</span><span> </span><span>new</span><span> </span><span>Manifest</span><span>({</span>
+</span><span><span>  entries: {</span>
+</span><span><span>    </span><span>"account_brief.md"</span><span>: </span><span>file</span><span>({</span>
+</span><span><span>      content:</span>
+</span><span><span>        </span><span>"# Northwind Health</span><span>\n\n</span><span>"</span><span> </span><span>+</span>
+</span><span><span>        </span><span>"- Segment: Mid-market healthcare analytics provider.</span><span>\n</span><span>"</span><span> </span><span>+</span>
+</span><span><span>        </span><span>"- Renewal date: 2026-04-15.</span><span>\n</span><span>"</span><span>,</span>
+</span><span><span>    }),</span>
+</span><span><span>    </span><span>"implementation_risks.md"</span><span>: </span><span>file</span><span>({</span>
+</span><span><span>      content:</span>
+</span><span><span>        </span><span>"# Delivery risks</span><span>\n\n</span><span>"</span><span> </span><span>+</span>
+</span><span><span>        </span><span>"- Security questionnaire is not complete.</span><span>\n</span><span>"</span><span> </span><span>+</span>
+</span><span><span>        </span><span>"- Procurement requires final legal language by April 1.</span><span>\n</span><span>"</span><span>,</span>
+</span><span><span>    }),</span>
+</span><span><span>  },</span>
+</span><span><span>});</span>
+</span><span>
+</span><span><span>const</span><span> </span><span>agent</span><span> </span><span>=</span><span> </span><span>new</span><span> </span><span>SandboxAgent</span><span>({</span>
+</span><span><span>  name: </span><span>"Renewal Packet Analyst"</span><span>,</span>
+</span><span><span>  model: </span><span>"gpt-6.3-astra"</span><span>,</span>
+</span><span><span>  instructions:</span>
+</span><span><span>    </span><span>"Review the workspace before answering. Keep the response concise, "</span><span> </span><span>+</span>
+</span><span><span>    </span><span>"business-focused, and cite the file names that support each conclusion."</span><span>,</span>
+</span><span><span>  defaultManifest: manifest,</span>
+</span><span><span>  capabilities: [</span><span>shell</span><span>()],</span>
+</span><span><span>});</span>
+</span><span>
+</span><span><span>const</span><span> </span><span>result</span><span> </span><span>=</span><span> </span><span>await</span><span> </span><span>run</span><span>(</span>
+</span><span><span>  agent,</span>
+</span><span><span>  </span><span>"Summarize the renewal blockers and recommend the next two actions."</span><span>,</span>
+</span><span><span>  {</span>
+</span><span><span>    sandbox: {</span>
+</span><span><span>      client: </span><span>new</span><span> </span><span>UnixLocalSandboxClient</span><span>(),</span>
+</span><span><span>    },</span>
+</span><span><span>  }</span>
+</span><span><span>);</span>
+</span><span>
+</span><span><span>console.</span><span>log</span><span>(result.finalOutput);</span></span></code></pre></div><div><pre><code><span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span><span>import asyncio</span>
+</span><span>
+</span><span><span>from agents import Runner</span>
+</span><span><span>from agents.run import RunConfig</span>
+</span><span><span>from agents.sandbox import Manifest, SandboxAgent, SandboxRunConfig</span>
+</span><span><span>from agents.sandbox.capabilities import Shell</span>
+</span><span><span>from agents.sandbox.entries import File</span>
+</span><span><span>from agents.sandbox.sandboxes.unix_local import UnixLocalSandboxClient</span>
+</span><span>
+</span><span><span>manifest = Manifest(</span>
+</span><span><span>    entries={</span>
+</span><span><span>        "account_brief.md": File(</span>
+</span><span><span>            content=(</span>
+</span><span><span>                b"# Northwind Health\n\n"</span>
+</span><span><span>                b"- Segment: Mid-market healthcare analytics provider.\n"</span>
+</span><span><span>                b"- Renewal date: 2026-04-15.\n"</span>
+</span><span><span>            )</span>
+</span><span><span>        ),</span>
+</span><span><span>        "implementation_risks.md": File(</span>
+</span><span><span>            content=(</span>
+</span><span><span>                b"# Delivery risks\n\n"</span>
+</span><span><span>                b"- Security questionnaire is not complete.\n"</span>
+</span><span><span>                b"- Procurement requires final legal language by April 1.\n"</span>
+</span><span><span>            )</span>
+</span><span><span>        ),</span>
+</span><span><span>    }</span>
+</span><span><span>)</span>
+</span><span>
+</span><span><span>agent = SandboxAgent(</span>
+</span><span><span>    name="Renewal Packet Analyst",</span>
+</span><span><span>    model="gpt-6.3-astra",</span>
+</span><span><span>    instructions=(</span>
+</span><span><span>        "Review the workspace before answering. Keep the response concise, "</span>
+</span><span><span>        "business-focused, and cite the file names that support each conclusion."</span>
+</span><span><span>    ),</span>
+</span><span><span>    default_manifest=manifest,</span>
+</span><span><span>    capabilities=[Shell()],</span>
+</span><span><span>)</span>
+</span><span>
+</span><span>
+</span><span><span>async def main():</span>
+</span><span><span>    result = await Runner.run(</span>
+</span><span><span>        agent,</span>
+</span><span><span>        "Summarize the renewal blockers and recommend the next two actions.",</span>
+</span><span><span>        run_config=RunConfig(</span>
+</span><span><span>            sandbox=SandboxRunConfig(client=UnixLocalSandboxClient()),</span>
+</span><span><span>            workflow_name="Unix-local sandbox review",</span>
+</span><span><span>        ),</span>
+</span><span><span>    )</span>
+</span><span><span>    print(result.final_output)</span>
+</span><span>
+</span><span>
+</span><span><span>asyncio.run(main())</span></span></code></pre></div></div></div><!--astro:end-->
+<p>For complete local examples, see the TypeScript <a href="https://github.com/openai/openai-agents-js/blob/main/examples/docs/sandbox-agents/basic.ts">sandbox agent quickstart</a> and Python <a href="https://github.com/openai/openai-agents-python/blob/main/examples/sandbox/unix_local_runner.py"><code>unix_local_runner.py</code></a>.</p>
+<h3 id="switch-providers"><span>Switch providers</span></h3>
+<p>The provider is part of the run configuration, not the agent definition. Keep
+the <code>SandboxAgent</code>, manifest, and capabilities stable, then swap the sandbox
+client and provider options for the environment you want.</p>
+<p>This example uses Docker for local container isolation. Hosted providers follow
+the same pattern with their own client classes and options.</p>
+<div><div><div>Switch to Docker</div><div><span id="select-trigger-_r28R_9_"><span><span id="_r28R_7p_">TypeScript</span></span><div></div></span></div><span><span><span></span></span></span><span></span></div><div><div><pre><code><span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span><span>import</span><span> { run } </span><span>from</span><span> </span><span>"@openai/agents"</span><span>;</span>
+</span><span><span>import</span><span> { SandboxAgent } </span><span>from</span><span> </span><span>"@openai/agents/sandbox"</span><span>;</span>
+</span><span><span>import</span><span> { DockerSandboxClient } </span><span>from</span><span> </span><span>"@openai/agents/sandbox/local"</span><span>;</span>
+</span><span>
+</span><span><span>const</span><span> </span><span>agent</span><span> </span><span>=</span><span> </span><span>new</span><span> </span><span>SandboxAgent</span><span>({</span>
+</span><span><span>  name: </span><span>"Workspace reviewer"</span><span>,</span>
+</span><span><span>  model: </span><span>"gpt-6.3-astra"</span><span>,</span>
+</span><span><span>  instructions: </span><span>"Inspect the sandbox workspace before answering."</span><span>,</span>
+</span><span><span>});</span>
+</span><span>
+</span><span><span>const</span><span> </span><span>result</span><span> </span><span>=</span><span> </span><span>await</span><span> </span><span>run</span><span>(agent, </span><span>"Inspect the workspace."</span><span>, {</span>
+</span><span><span>  sandbox: {</span>
+</span><span><span>    client: </span><span>new</span><span> </span><span>DockerSandboxClient</span><span>({</span>
+</span><span><span>      image: </span><span>"node:22-bookworm-slim"</span><span>,</span>
+</span><span><span>    }),</span>
+</span><span><span>  },</span>
+</span><span><span>});</span>
+</span><span>
+</span><span><span>console.</span><span>log</span><span>(result.finalOutput);</span></span></code></pre></div><div><pre><code><span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span><span>from docker import from_env as docker_from_env</span>
+</span><span>
+</span><span><span>from agents import Runner</span>
+</span><span><span>from agents.run import RunConfig</span>
+</span><span><span>from agents.sandbox import SandboxRunConfig</span>
+</span><span><span>from agents.sandbox.config import DEFAULT_PYTHON_SANDBOX_IMAGE</span>
+</span><span><span>from agents.sandbox.sandboxes.docker import (</span>
+</span><span><span>    DockerSandboxClient,</span>
+</span><span><span>    DockerSandboxClientOptions,</span>
+</span><span><span>)</span>
+</span><span>
+</span><span><span>docker_run_config = RunConfig(</span>
+</span><span><span>    sandbox=SandboxRunConfig(</span>
+</span><span><span>        client=DockerSandboxClient(docker_from_env()),</span>
+</span><span><span>        options=DockerSandboxClientOptions(</span>
+</span><span><span>            image=DEFAULT_PYTHON_SANDBOX_IMAGE,</span>
+</span><span><span>            network_mode="none",</span>
+</span><span><span>        ),</span>
+</span><span><span>    ),</span>
+</span><span><span>    workflow_name="Docker sandbox review",</span>
+</span><span><span>)</span>
+</span><span>
+</span><span><span>result = await Runner.run(</span>
+</span><span><span>    agent,</span>
+</span><span><span>    "Summarize the renewal blockers and recommend the next two actions.",</span>
+</span><span><span>    run_config=docker_run_config,</span>
+</span><span><span>)</span>
+</span><span>
+</span><span><span>print(result.final_output)</span></span></code></pre></div></div></div><!--astro:end-->
+<p>For runnable examples, see the TypeScript <a href="https://openai.github.io/openai-agents-js/guides/sandbox-agents/clients">sandbox clients guide</a> and <a href="https://github.com/openai/openai-agents-js/blob/main/examples/docs/sandbox-agents/basic.ts">basic example</a>, plus Python <a href="https://github.com/openai/openai-agents-python/blob/main/examples/sandbox/basic.py"><code>basic.py</code></a> for provider selection, <a href="https://github.com/openai/openai-agents-python/blob/main/examples/sandbox/docker/docker_runner.py"><code>docker_runner.py</code></a> for Docker, and <a href="https://github.com/openai/openai-agents-python/tree/main/examples/sandbox/tutorials/dataroom_qa"><code>main.py</code></a> for a data-room flow in the SDK repository.</p>
+<h3 id="advanced-patterns"><span>Advanced patterns</span></h3>
+<p>Once the basic loop works, sandboxes become useful for workflows where the
+agent needs a sandbox workspace instead of more prompt context. These
+examples are workflow patterns, not separate APIs: the same harness can route, pause,
+resume, and trace the workflow while each sandbox keeps execution close to the
+files, tools, and ports it needs.</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/openai/openai-agents-python/tree/main/examples/sandbox/tutorials/dataroom_qa">Data room Q&amp;A</a></td>
+<td>Answer questions over a mounted data room.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/openai/openai-agents-python/tree/main/examples/sandbox/tutorials/dataroom_metric_extract">Data room table extraction</a></td>
+<td>Extract a table from a mounted data room.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/openai/openai-agents-python/tree/main/examples/sandbox/tutorials/repo_code_review">Repository code review</a></td>
+<td>Clone a repo, inspect it, and produce code review artifacts.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/openai/openai-agents-python/tree/main/examples/sandbox/tutorials/vision_website_clone">Vision website clone</a></td>
+<td>Clone a website using the Vision API and screenshot feedback.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/openai/openai-agents-python/tree/main/examples/sandbox/tutorials/sandbox_resume">Sandbox resume</a></td>
+<td>Resume work in a pre-existing sandbox.</td>
+</tr>
+</tbody>
+</table></div></div>
+<h2 id="resume-or-seed-future-work"><span>Resume or seed future work</span></h2>
+<p>Useful agent work often outlives one request. A user reviews an artifact, a
+step needs approval, or the next step depends on a later event.</p>
+<p>Keep three state concepts separate:</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>State surface</th>
+<th>Restores</th>
+<th>Use when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RunState</code></td>
+<td>Harness-side state such as model items, tool state, approvals, and active agent position.</td>
+<td>The runner should carry the workflow forward across pauses.</td>
+</tr>
+<tr>
+<td>Session state</td>
+<td>A serialized sandbox session that a client can reconnect to.</td>
+<td>Your app or job system stores provider session state directly.</td>
+</tr>
+<tr>
+<td><code>snapshot</code></td>
+<td>Saved workspace contents used to seed a fresh sandbox session.</td>
+<td>A new run should start from saved files and artifacts, not an empty workspace.</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>In practice, the runner resolves the sandbox session in this order:</p>
+<ol>
+<li>If you pass a live sandbox session, the runner reuses that session directly.</li>
+<li>Otherwise, if the run is resuming from <code>RunState</code>, the runner resumes from the stored sandbox session state.</li>
+<li>Otherwise, if you pass explicit serialized sandbox state, the runner resumes from that state.</li>
+<li>Otherwise, the runner creates a fresh sandbox session. For that fresh session, it uses the per-run manifest when provided, or the agent’s default manifest if not.</li>
+</ol>
+<p>The sandbox resume example serializes the stopped session state, resumes it
+through the same client, and then passes the resumed session back into the next
+run:</p>
+<div><div><div>Serialize and resume sandbox state</div><div><span id="select-trigger-_r29R_9_"><span><span id="_r29R_7p_">TypeScript</span></span><div></div></span></div><span><span><span></span></span></span><span></span></div><div><div><pre><code><span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span><span>import</span><span> { run } </span><span>from</span><span> </span><span>"@openai/agents"</span><span>;</span>
+</span><span><span>import</span><span> { Manifest, SandboxAgent } </span><span>from</span><span> </span><span>"@openai/agents/sandbox"</span><span>;</span>
+</span><span><span>import</span><span> { UnixLocalSandboxClient } </span><span>from</span><span> </span><span>"@openai/agents/sandbox/local"</span><span>;</span>
+</span><span>
+</span><span><span>const</span><span> </span><span>manifest</span><span> </span><span>=</span><span> </span><span>new</span><span> </span><span>Manifest</span><span>();</span>
+</span><span><span>const</span><span> </span><span>client</span><span> </span><span>=</span><span> </span><span>new</span><span> </span><span>UnixLocalSandboxClient</span><span>({</span>
+</span><span><span>  snapshot: { type: </span><span>"local"</span><span>, baseDir: </span><span>"/tmp/my-sandbox-snapshots"</span><span> },</span>
+</span><span><span>});</span>
+</span><span><span>const</span><span> </span><span>agent</span><span> </span><span>=</span><span> </span><span>new</span><span> </span><span>SandboxAgent</span><span>({</span>
+</span><span><span>  name: </span><span>"Workspace builder"</span><span>,</span>
+</span><span><span>  model: </span><span>"gpt-6.3-astra"</span><span>,</span>
+</span><span><span>  instructions: </span><span>"Inspect the sandbox workspace before answering."</span><span>,</span>
+</span><span><span>});</span>
+</span><span>
+</span><span><span>const</span><span> </span><span>session</span><span> </span><span>=</span><span> </span><span>await</span><span> client.</span><span>create</span><span>({ manifest });</span>
+</span><span><span>let</span><span> conversation </span><span>=</span><span> [];</span>
+</span><span><span>let</span><span> frozenSessionState;</span>
+</span><span>
+</span><span><span>try</span><span> {</span>
+</span><span><span>  </span><span>const</span><span> </span><span>firstResult</span><span> </span><span>=</span><span> </span><span>await</span><span> </span><span>run</span><span>(agent, </span><span>"Build the first version of the app."</span><span>, {</span>
+</span><span><span>    maxTurns: </span><span>20</span><span>,</span>
+</span><span><span>    sandbox: { session },</span>
+</span><span><span>  });</span>
+</span><span>
+</span><span><span>  conversation </span><span>=</span><span> firstResult.history;</span>
+</span><span><span>  frozenSessionState </span><span>=</span><span> </span><span>await</span><span> client.</span><span>serializeSessionState</span><span>?.(session.state);</span>
+</span><span><span>} </span><span>finally</span><span> {</span>
+</span><span><span>  </span><span>await</span><span> session.</span><span>close</span><span>?.();</span>
+</span><span><span>}</span>
+</span><span>
+</span><span><span>if</span><span> (</span><span>!</span><span>frozenSessionState </span><span>||</span><span> </span><span>!</span><span>client.deserializeSessionState </span><span>||</span><span> </span><span>!</span><span>client.resume) {</span>
+</span><span><span>  </span><span>throw</span><span> </span><span>new</span><span> </span><span>Error</span><span>(</span><span>"Sandbox client does not support session resume."</span><span>);</span>
+</span><span><span>}</span>
+</span><span>
+</span><span><span>const</span><span> </span><span>resumedSession</span><span> </span><span>=</span><span> </span><span>await</span><span> client.</span><span>resume</span><span>(</span>
+</span><span><span>  </span><span>await</span><span> client.</span><span>deserializeSessionState</span><span>(frozenSessionState)</span>
+</span><span><span>);</span>
+</span><span>
+</span><span><span>try</span><span> {</span>
+</span><span><span>  conversation.</span><span>push</span><span>({</span>
+</span><span><span>    role: </span><span>"user"</span><span>,</span>
+</span><span><span>    content: </span><span>"Continue from the existing workspace and add tests."</span><span>,</span>
+</span><span><span>  });</span>
+</span><span>
+</span><span><span>  </span><span>const</span><span> </span><span>secondResult</span><span> </span><span>=</span><span> </span><span>await</span><span> </span><span>run</span><span>(agent, conversation, {</span>
+</span><span><span>    maxTurns: </span><span>20</span><span>,</span>
+</span><span><span>    sandbox: { session: resumedSession },</span>
+</span><span><span>  });</span>
+</span><span><span>  console.</span><span>log</span><span>(secondResult.finalOutput);</span>
+</span><span><span>} </span><span>finally</span><span> {</span>
+</span><span><span>  </span><span>await</span><span> resumedSession.</span><span>close</span><span>?.();</span>
+</span><span><span>}</span></span></code></pre></div><div><pre><code><span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span><span>async with session:</span>
+</span><span><span>    first_result = await Runner.run(</span>
+</span><span><span>        agent,</span>
+</span><span><span>        "Create app.py with an add(a, b) function that returns their sum. "</span>
+</span><span><span>        "Run it once to check that add(2, 3) equals 5.",</span>
+</span><span><span>        max_turns=20,</span>
+</span><span><span>        run_config=RunConfig(</span>
+</span><span><span>            sandbox=SandboxRunConfig(session=session),</span>
+</span><span><span>            workflow_name="Sandbox resume example",</span>
+</span><span><span>        ),</span>
+</span><span><span>    )</span>
+</span><span>
+</span><span><span>conversation = first_result.to_input_list()</span>
+</span><span><span>frozen_session_state = client.deserialize_session_state(</span>
+</span><span><span>    client.serialize_session_state(session.state)</span>
+</span><span><span>)</span>
+</span><span>
+</span><span><span>conversation.append(</span>
+</span><span><span>    {</span>
+</span><span><span>        "role": "user",</span>
+</span><span><span>        "content": (</span>
+</span><span><span>            "Read the existing app.py without replacing it. Add test_app.py with "</span>
+</span><span><span>            "two unittest tests: one for positive inputs and one for negative "</span>
+</span><span><span>            "inputs. Run both tests."</span>
+</span><span><span>        ),</span>
+</span><span><span>    }</span>
+</span><span><span>)</span>
+</span><span>
+</span><span><span>resumed_session = await client.resume(frozen_session_state)</span>
+</span><span><span>try:</span>
+</span><span><span>    async with resumed_session:</span>
+</span><span><span>        second_result = await Runner.run(</span>
+</span><span><span>            agent,</span>
+</span><span><span>            conversation,</span>
+</span><span><span>            max_turns=20,</span>
+</span><span><span>            run_config=RunConfig(</span>
+</span><span><span>                sandbox=SandboxRunConfig(session=resumed_session),</span>
+</span><span><span>                workflow_name="Sandbox resume example",</span>
+</span><span><span>            ),</span>
+</span><span><span>        )</span>
+</span><span><span>finally:</span>
+</span><span><span>    await client.delete(resumed_session)</span>
+</span><span>
+</span><span><span>print(second_result.final_output)</span></span></code></pre></div></div></div><!--astro:end-->
+<p>Fresh-session inputs such as <code>manifest</code> and <code>snapshot</code> only apply when the
+runner creates a new sandbox session. If you inject a live <code>session</code>, capability
+processing can add compatible non-mount entries, but it can’t change root,
+environment, users, or groups; remove existing entries; replace entry types; or
+add or change mount entries on the already-running sandbox.</p>
+<p>This split lets the harness resume the agent loop while the sandbox provider
+restores or recreates the workspace. Current sample code for these paths lives
+in the TypeScript <a href="https://github.com/openai/openai-agents-js/blob/main/examples/docs/sandbox-agents/resume-session-state.ts">resume session state example</a> and
+Python <a href="https://github.com/openai/openai-agents-python/tree/main/examples/sandbox/tutorials/sandbox_resume"><code>main.py</code></a> and
+<a href="https://github.com/openai/openai-agents-python/blob/main/examples/sandbox/sandbox_agent_with_remote_snapshot.py"><code>sandbox_agent_with_remote_snapshot.py</code></a>.</p>
+<h2 id="persist-memory-across-runs"><span>Persist memory across runs</span></h2>
+<p>Sandbox memory lets future sandbox-agent runs learn from prior runs. It’s
+separate from SDK-managed conversational <code>Session</code> memory: sessions preserve
+message history, while sandbox memory distills useful lessons from prior
+workspace runs into files the agent can read later.</p>
+<p>Use memory when the agent should carry forward user preferences, corrections,
+project-specific lessons, or task summaries without replaying every previous
+turn. Resume and snapshots preserve workspace state; memory preserves reusable
+guidance about work that happened in the workspace.</p>
+<div><div><div>Enable sandbox memory</div><div><span id="select-trigger-_r30R_9_"><span><span id="_r30R_7p_">TypeScript</span></span><div></div></span></div><span><span><span></span></span></span><span></span></div><div><div><pre><code><span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span><span>import</span><span> {</span>
+</span><span><span>  Manifest,</span>
+</span><span><span>  SandboxAgent,</span>
+</span><span><span>  filesystem,</span>
+</span><span><span>  memory,</span>
+</span><span><span>  shell,</span>
+</span><span><span>} </span><span>from</span><span> </span><span>"@openai/agents/sandbox"</span><span>;</span>
+</span><span>
+</span><span><span>const</span><span> </span><span>manifest</span><span> </span><span>=</span><span> </span><span>new</span><span> </span><span>Manifest</span><span>();</span>
+</span><span>
+</span><span><span>const</span><span> </span><span>agent</span><span> </span><span>=</span><span> </span><span>new</span><span> </span><span>SandboxAgent</span><span>({</span>
+</span><span><span>  name: </span><span>"Memory-enabled reviewer"</span><span>,</span>
+</span><span><span>  instructions:</span>
+</span><span><span>    </span><span>"Inspect the workspace and retain useful lessons for follow-up runs."</span><span>,</span>
+</span><span><span>  defaultManifest: manifest,</span>
+</span><span><span>  capabilities: [</span><span>memory</span><span>(), </span><span>filesystem</span><span>(), </span><span>shell</span><span>()],</span>
+</span><span><span>});</span></span></code></pre></div><div><pre><code><span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span><span>from agents.sandbox.capabilities import Filesystem, Memory, Shell</span>
+</span><span>
+</span><span><span>agent = SandboxAgent(</span>
+</span><span><span>    name="Memory-enabled reviewer",</span>
+</span><span><span>    instructions="Inspect the workspace and retain useful lessons for follow-up runs.",</span>
+</span><span><span>    default_manifest=manifest,</span>
+</span><span><span>    capabilities=[Memory(), Filesystem(), Shell()],</span>
+</span><span><span>)</span></span></code></pre></div></div></div><!--astro:end-->
+<p>Memory enables both reads and generation by default. Memory reads require shell
+access so the agent can search and open memory files. By default, live memory
+updates also require filesystem access, so the agent can repair stale memory or
+update memory when the user asks.</p>
+<p>Memory reads use progressive disclosure. The SDK injects <code>memory_summary.md</code> at
+the start of a run, the agent searches <code>MEMORY.md</code> when prior work looks
+relevant, and it opens rollout summaries only when it needs more detail.</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Memory mode</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Default read/write</td>
+<td>The agent should read existing memory and generate new memory.</td>
+</tr>
+<tr>
+<td>Read-only memory</td>
+<td>The agent should read memory but not generate new memory after the run.</td>
+</tr>
+<tr>
+<td>Generate-only memory</td>
+<td>The run should generate memory without using existing memory.</td>
+</tr>
+<tr>
+<td>Read config</td>
+<td>You need to disable live updates.</td>
+</tr>
+<tr>
+<td>Generate config</td>
+<td>You need to tune generation, such as the extra prompt.</td>
+</tr>
+<tr>
+<td>Layout config</td>
+<td>Agents need isolated memory layouts in the same sandbox workspace.</td>
+</tr>
+</tbody>
+</table></div></div>
+<p>By default, memory artifacts live in the sandbox workspace:</p>
+<pre><code><span><span>workspace/</span></span>
+<span><span>  sessions/</span></span>
+<span><span>    &lt;rollout-id&gt;.jsonl</span></span>
+<span><span>  memories/</span></span>
+<span><span>    memory_summary.md</span></span>
+<span><span>    MEMORY.md</span></span>
+<span><span>    raw_memories.md</span></span>
+<span><span>    phase_two_selection.json</span></span>
+<span><span>    raw_memories/</span></span>
+<span><span>      &lt;rollout-id&gt;.md</span></span>
+<span><span>    rollout_summaries/</span></span>
+<span><span>      &lt;rollout-id&gt;_&lt;slug&gt;.md</span></span>
+<span><span>    skills/</span></span></code></pre>
+<p>The runtime appends run segments during the sandbox session. When the session
+closes, memory generation first extracts conversation summaries and raw
+memories, then consolidates those raw memories into <code>MEMORY.md</code> and
+<code>memory_summary.md</code>. To reuse memory in a later run, preserve the configured
+memory directories by keeping the same live sandbox session, resuming from
+session state, starting from a snapshot, or mounting persistent storage such as
+S3.</p>
+<p>For multi-turn sandbox chats, use a stable SDK session together with the same
+live sandbox session. Memory groups runs by the explicit conversation ID, then
+the SDK session ID, then the run group ID, and finally a generated per-run ID.
+The sandbox session ID identifies the live workspace; it’s not the memory
+conversation ID.</p>
+<p>For runnable examples, see the TypeScript <a href="https://openai.github.io/openai-agents-js/guides/sandbox-agents/memory">memory guide</a>,
+plus Python <a href="https://github.com/openai/openai-agents-python/blob/main/examples/sandbox/memory.py"><code>memory.py</code></a> for a local snapshot flow,
+<a href="https://github.com/openai/openai-agents-python/blob/main/examples/sandbox/memory_s3.py"><code>memory_s3.py</code></a> for S3-backed memory storage, and
+<a href="https://github.com/openai/openai-agents-python/blob/main/examples/sandbox/memory_multi_agent_multiturn.py"><code>memory_multi_agent_multiturn.py</code></a> for separate
+memory layouts across agents.</p>
+<h2 id="compose-sandbox-agents"><span>Compose sandbox agents</span></h2>
+<p>Sandbox agents compose with the rest of the SDK.</p>
+<p>Use a handoff when a non-sandbox intake agent should delegate only the
+workspace-heavy part of a workflow to a sandbox agent. The top-level run
+continues, but the sandbox agent becomes the active agent for the next turn.</p>
+<p>Use agents as tools when an outer orchestrator should call one or more sandbox
+agents as nested tools. Each sandbox tool-agent can have its own sandbox run
+configuration, sandbox client, manifest, and provider options.</p>
+<p>For examples, see <a href="https://github.com/openai/openai-agents-python/blob/main/examples/sandbox/handoffs.py"><code>handoffs.py</code></a> and
+<a href="https://github.com/openai/openai-agents-python/blob/main/examples/sandbox/sandbox_agents_as_tools.py"><code>sandbox_agents_as_tools.py</code></a>.</p>
+<h2 id="sandbox-providers"><span>Sandbox providers</span></h2>
+<p>Start with Unix-local for fast local iteration or Docker when you want local
+container isolation. Move to a hosted provider when the task needs managed
+execution, provider-specific isolation, scaling, previews, storage mounts,
+snapshots, or credentials that should live outside your application server.</p>
+<p>Use provider docs for provider-specific setup, credentials, isolation, storage,
+previews, and persistence behavior.</p>
+<div><div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Provider</th>
+<th>SDK client</th>
+<th>Documentation and examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Blaxel</td>
+<td><code>BlaxelSandboxClient</code></td>
+<td><a href="https://docs.blaxel.ai/Sandboxes/Overview">Sandbox overview</a></td>
+</tr>
+<tr>
+<td>Cloudflare</td>
+<td><code>CloudflareSandboxClient</code></td>
+<td><a href="https://developers.cloudflare.com/sandbox/">Sandbox documentation</a><br/><a href="https://docs.cloudflare.com/sandbox/tutorials/openai-agents/">OpenAI Agents tutorial</a><br/><a href="https://github.com/cloudflare/sandbox-sdk/tree/main/bridge/examples">Sandbox Bridge examples</a></td>
+</tr>
+<tr>
+<td>Databricks</td>
+<td><code>DatabricksSandboxClient</code></td>
+<td>For Python, install <code>databricks-openai[sandbox]</code>.<br/><a href="https://docs.databricks.com/aws/en/compute/serverless/sandbox">Sandbox documentation</a><br/><a href="https://github.com/databricks/databricks-ai-bridge/blob/main/integrations/openai/examples/sandbox_runner.py">OpenAI Agents SDK example</a><br/><a href="https://databricks-sdk-py.readthedocs.io/en/latest/sandbox.html">Databricks SDK for Python guide</a></td>
+</tr>
+<tr>
+<td>Daytona</td>
+<td><code>DaytonaSandboxClient</code></td>
+<td><a href="https://www.daytona.io/docs/en/sandboxes/">Sandbox documentation</a><br/><a href="https://www.daytona.io/docs/en/guides/openai-agents/openai-agents-sdk-with-sandboxes">OpenAI Agents SDK guide</a></td>
+</tr>
+<tr>
+<td>Docker</td>
+<td><code>DockerSandboxClient</code></td>
+<td><a href="https://docs.docker.com/">Docker documentation</a><br/><a href="https://github.com/openai/openai-agents-js/blob/main/examples/docs/sandbox-agents/docker-client.ts">TypeScript Docker SDK example</a><br/><a href="https://github.com/openai/openai-agents-python/blob/main/examples/sandbox/docker/docker_runner.py">Python Docker SDK example</a></td>
+</tr>
+<tr>
+<td>E2B</td>
+<td><code>E2BSandboxClient</code></td>
+<td><a href="https://e2b.dev/docs">Sandbox documentation</a><br/><a href="https://e2b.dev/docs/agents/openai-agents-sdk">OpenAI Agents SDK guide</a><br/><a href="https://e2b.dev/blog/e2b-is-now-in-agents-sdk">Launch blog</a></td>
+</tr>
+<tr>
+<td>Modal</td>
+<td><code>ModalSandboxClient</code></td>
+<td><a href="https://modal.com/docs/guide/sandboxes">Sandbox guide</a><br/><a href="https://modal.com/blog/building-with-modal-and-the-openai-agent-sdk">Integration blog</a><br/><a href="https://github.com/modal-labs/openai-agents-python-example">Example repo</a><br/><a href="https://github.com/modal-labs/openai-agents-python-example?tab=readme-ov-file#modal-extension-reference">Modal extension reference</a></td>
+</tr>
+<tr>
+<td>Unix-local</td>
+<td><code>UnixLocalSandboxClient</code></td>
+<td><a href="https://github.com/openai/openai-agents-js/blob/main/examples/docs/sandbox-agents/basic.ts">TypeScript local SDK example</a><br/><a href="https://github.com/openai/openai-agents-python/blob/main/examples/sandbox/unix_local_runner.py">Python local SDK example</a></td>
+</tr>
+<tr>
+<td>Vercel</td>
+<td><code>VercelSandboxClient</code></td>
+<td><a href="https://vercel.com/docs/vercel-sandbox">Sandbox documentation</a><br/><a href="https://vercel.com/kb/guide/building-an-agent-with-openai-agents-sdk-and-vercel-sandbox">OpenAI Agents SDK guide</a><br/><a href="https://vercel.com/templates/template/openai-agents-sdk-with-fastapi">FastAPI template</a><br/><a href="https://github.com/vercel-labs/openai-agents-fastapi-starter">Sample app</a></td>
+</tr>
+</tbody>
+</table></div></div> </article> </div> </div> </div> <div> <div> <div> <div></div> </div> </div> </div> </article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

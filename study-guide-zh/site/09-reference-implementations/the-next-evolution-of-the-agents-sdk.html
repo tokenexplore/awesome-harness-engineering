@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>在新版 OpenAI Agents SDK 中运行受控的长任务 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">动手搭建与对照实现</p><h1>在新版 OpenAI Agents SDK 中运行受控的长任务</h1><p lang="en" class="original-title">The next evolution of the Agents SDK</p><dl class="meta"><div><dt>发布</dt><dd>2026-04-15</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/the-next-evolution-of-the-agents-sdk/source.html" class="btn">阅读本地原文</a><a href="https://openai.com/index/the-next-evolution-of-the-agents-sdk/">打开发布者原文</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">让 SDK 支持原生执行环境</a></li><li><a href="#section-3">控制面与沙箱算力可以独立组织</a></li><li><a href="#section-4">验证目录和运行恢复闭环</a></li><li><a href="#section-5">原文细读</a></li><li><a href="#section-6">SDK特工的下一个进化</a></li><li><a href="#section-7">更能控制代理循环</a></li><li><a href="#section-8">原生沙盒执行</a></li><li><a href="#section-9">从计算器中分离出安全、耐久性和规模</a></li><li><a href="#section-10">定价和可用性</a></li><li><a href="#section-11">原文图表</a></li><li><a href="#section-12">结论与取舍</a></li><li><a href="#section-13">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>新版 SDK 为代理提供原生沙箱工具，让模型检查文件、运行任务和生成产物。运行清单记录环境所需内容，应用设置执行范围。</p></div>
+<section class="section"><h2 id="section-2">让 SDK 支持原生执行环境</h2><p>新版 Agents SDK 将文件读取、命令执行、代码改动和长任务产物纳入沙箱能力。运行清单配置路径、技能与接入，工具根据实际权限在执行环境行动。业务侧仍负责任务定义、配置和结果验收。</p>
+</section>
+<section class="section"><h2 id="section-3">控制面与沙箱算力可以独立组织</h2><p>代理循环、会话和权限策略可在独立控制环境，工具动作在沙箱运行。部署能按性能与数据边界更换后端，应用要实现工作区挂载、凭据注入、产物取回与恢复。托管特性和价格应随实际版本核对。</p>
+</section>
+<section class="section"><h2 id="section-4">验证目录和运行恢复闭环</h2><p>用只写测试目录的任务生成一个可核验文件，确认读写范围和产物收集。销毁执行实例再尝试恢复，归档所需工作记录，并检查越界或超时是否可解释。用真实文件内容与工具日志验收。</p>
+</section>
+<section class="evidence"><h2 id="section-5">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
+<section class="section"><h3 id="section-6">SDK特工的下一个进化</h3><p>更新的代理SDK帮助开发人员构建代理，可以检查文件，运行命令，编辑代码，并在受控沙盒环境中进行长视距任务。</p><p>我们正向代理SDK引入新的能力，赋予开发者标准化的基础设施，这些基础设施很容易启动，并且为OpenAI模型正确建造：一种模型-内在的利用，让代理在电脑上跨过文件和工具，加上安全运行的本地沙盒执行。</p><details class="quotation"><summary>核对原文 · The next evolution of the Agents SDK</summary><blockquote lang="en"><p>The updated Agents SDK helps developers build agents that can inspect files, run commands, edit code, and work on long-horizon tasks within controlled sandbox environments.</p><p>We’re introducing new capabilities to the Agents SDK that give developers standardized infrastructure that is easy to get started with and is built correctly for OpenAI models: a model-native harness that lets agents work across files and tools on a computer, plus native sandbox execution for running that work safely.</p></blockquote></details></section>
+<section class="section"><h3 id="section-7">更能控制代理循环</h3><p>随着今天的发布，SDK特工系统对从事文件、文件和系统工作的特工来说更加有能力。 它现在拥有可配置的内存、沙盒-感知管弦乐、类似 Codex 的文件系统工具，以及与原始人标准化的集成，这些在前沿代理系统中正在变得很常见。</p><p>这些原始物包括通过MCP使用工具，通过技能渐进披露，通过AGENTS.md定制指令，使用 shell工具执行代码，使用应用补丁工具编辑文件，等等。 将随着时间推移继续包含新的代理模式和原始物，因此开发者可以在核心基础设施更新上花费更少的时间，在使其代理有用的特定域逻辑上花费更多的时间。</p><details class="quotation"><summary>核对原文 · A more capable harness for the agent loop</summary><blockquote lang="en"><p>With today’s release, the Agents SDK harness becomes more capable for agents that work with documents, files, and systems. It now has configurable memory, sandbox-aware orchestration, Codex-like filesystem tools, and standardized integrations with primitives that are becoming common in frontier agent systems.</p><p>These primitives include tool use via MCP, progressive disclosure via skills, custom instructions via AGENTS.md, code execution using the shell tool, file edits using the apply patch tool, and more. The harness will continue to incorporate new agentic patterns and primitives over time, so developers can spend less time on core infrastructure updates and more time on the domain-specific logic that makes their agents useful.</p></blockquote></details></section>
+<section class="section"><h3 id="section-8">原生沙盒执行</h3><p>更新的代理SDK在本地支持沙盒执行，因此代理可以带着任务所需的文件，工具和依赖性在受控制的计算机环境中运行。</p><p>许多有用的代理需要一个工作空间，让他们能够读写文件，安装依赖性，运行代码，安全使用工具。 原生沙盒支持让开发者将执行层从盒子中跳出，而不是强迫他们自己拼凑起来。</p><details class="quotation"><summary>核对原文 · Native sandbox execution</summary><blockquote lang="en"><p>The updated Agents SDK supports sandbox execution natively, so agents can run in controlled computer environments with the files, tools, and dependencies they need for a task.</p><p>Many useful agents need a workspace where they can read and write files, install dependencies, run code, and use tools safely. Native sandbox support gives developers that execution layer out of the box, instead of forcing them to piece it together themselves.</p></blockquote></details></section>
+<section class="section"><h3 id="section-9">从计算器中分离出安全、耐久性和规模</h3><p>代理系统的设计应假定快速注入和过滤尝试。分离的牵引和计算有助于使证书远离模型生成的代码执行的环境。</p><p>它可以促进耐用的执行。 当代理状态外部化时，失去一个沙盒容器并不意味着失去运行。 通过内置的快照和再水化，代理SDK可以在新容器中恢复代理状态，并在原始环境失败或过期时从最后一个检查站继续运行。</p><details class="quotation"><summary>核对原文 · Separating harness from compute for security, durability, and scale</summary><blockquote lang="en"><p>Agent systems should be designed assuming prompt-injection and exfiltration attempts. Separating harness and compute helps keep credentials out of environments where model-generated code executes.</p><p>It also enables durable execution. When the agent’s state is externalized, losing a sandbox container does not mean losing the run. With built-in snapshotting and rehydration, the Agents SDK can restore the agent’s state in a fresh container and continue from the last checkpoint if the original environment fails or expires.</p></blockquote></details></section>
+<section class="section"><h3 id="section-10">定价和可用性</h3><p>这些新的代理SDK能力一般通过API向所有客户提供，并使用标准API定价，基于代币和工具使用。</p><details class="quotation"><summary>核对原文 · Pricing and availability</summary><blockquote lang="en"><p>These new Agents SDK capabilities are generally available to all customers via the API and use standard API pricing, based on tokens and tool use.</p></blockquote></details></section>
+</section>
+<section><h2 id="section-11">原文图表</h2>
+<figure><img loading="lazy" src="../../originals/media/b2a80e8eb774637bb1.svg" alt="SDK 与沙箱执行环境的编排"><figcaption><span>SDK 与沙箱执行环境的编排</span><a href="https://images.ctfassets.net/kftzwdyauwt9/0CDmKna4q9MihFzOSA6x/1d84c545399ba4487a404beee8864ff3/AgentSDK_HarnessSeparate-LightMode-500px__1_.svg?w=3840&amp;q=90">查看发布者原图</a></figcaption></figure>
+</section>
+<section class="section"><h2 id="section-12">结论与取舍</h2><p>文章把 Agent loop 与执行计算环境分开，讨论安全、持久化、可扩展性及可替换的沙箱后端。</p></section>
+<section class="exercise"><h2 id="section-13">动手练习</h2><p>先用零副作用任务验证环境初始化、可见文件范围、产物回传与恢复。再按当前 SDK 版确认能力和后端兼容性。</p>
+</section></article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

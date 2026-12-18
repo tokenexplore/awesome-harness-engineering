@@ -1,0 +1,806 @@
+[
+  {
+    "id": "an-update-on-recent-claude-code-quality-reports",
+    "module": "07-tracing-and-debugging",
+    "note": "07-tracing-and-debugging/an-update-on-recent-claude-code-quality-reports.md",
+    "source_url": "https://www.anthropic.com/engineering/april-23-postmortem",
+    "zh_title": "Claude Code 质量下降的三条因果链",
+    "edited": "2026-12-18",
+    "opening": [
+      "调查发现默认推理力度降低、缓存优化意外丢掉历史推理、减少冗长的系统指令三项独立变化均可能影响任务表现。团队分别恢复或修复了这些行为。",
+      "使用时间线、真实报障、分版本对比和 prompt 消融定位退化。模型服务、运行时默认项、上下文序列和提示需要同时纳入版本记录。"
+    ],
+    "sections": [
+      {
+        "title": "区分三个独立的质量退化来源",
+        "body": "复盘归因到默认推理力度变化、缓存优化导致历史思考被意外丢失，以及用于减冗长的系统指令。它们各自影响不同症状，也会在用户实际会话中叠加。记录模型 ID 对解释退化不够，还要留客户端版本、默认参数、缓存与 prompt 版本。"
+      },
+      {
+        "title": "怎么用时间线与消融缩小范围",
+        "body": "团队对照发布变化、用户反馈、重现轨迹与模型评估。系统提示可逐句移除验证影响，传输和缓存问题要看实际请求保留的消息项。长会话与新会话分别测试，区分启动配置和运行历史的 bug。"
+      },
+      {
+        "title": "保留隐性行为作为升级用例",
+        "body": "保存一条长会话和一条短会话，把同样输入在原版本和单变量修改后复跑。比较工具使用、输出时间、可见上下文及用户需要返工的具体类型。机制导致的故障修复时应有一条能重现真实问题的回归。"
+      }
+    ],
+    "exercise": "复盘用户报告时用同一个任务、模型和环境复跑，仅改一个变量。给长会话和已有会话保留独立回归样本。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "An update on recent Claude Code quality reports",
+        "title": "最近克劳德代码质量报告的最新情况",
+        "paragraphs": [
+          {
+            "zh": "在过去一个月里，我们一直在调查关于克劳德对一些用户的反应恶化的报告。 我们已经将这些报告追溯到影响克劳德密码、克劳德特工SDK和克劳德合作的三处不同的变化。",
+            "en": "Over the past month, we’ve been looking into reports that Claude’s responses have worsened for some users. We’ve traced these reports to three separate changes that affected Claude Code, the Claude Agent SDK, and Claude Cowork."
+          },
+          {
+            "zh": "以及我们将会如何以不同方式确保类似问题不会再度发生。",
+            "en": "In this post, we explain what we found, what we fixed, and what we’ll do differently to ensure similar issues are much less likely to happen again."
+          }
+        ]
+      },
+      {
+        "section": "A change to Claude Code's default reasoning effort",
+        "title": "更改 Claude Code 默认推理功能",
+        "paragraphs": [
+          {
+            "zh": "不久后，我们收到了用户的反馈，Claude Opus 4.6在高功率模式下偶尔会思考太久，导致UI显得冷冻，并导致这些用户的超乎寻常和象征性使用。",
+            "en": "Soon after, we received user feedback that Claude Opus 4.6 in high effort mode would occasionally think for too long, causing the UI to appear frozen and leading to disproportionate latency and token usage for those users."
+          },
+          {
+            "zh": "一般来说，模型认为时间越长，输出就越好。努力的关卡是Claude Code让用户如何设定交易结果。更多的思考与更低的延迟和更少的使用限制点击率。当我们校准模型的努力水平时，我们会考虑这种交易结果，以便沿着试验时间计算曲线选择点，从而给人们提供最佳范围的选项。在产品层中，我们然后选择这个曲线上的哪一点设定为默认值，这就是我们发送给Messages API作为努力参数的价值；然后我们通过/努力提供其他选项。",
+            "en": "In general, the longer the model thinks, the better the output. Effort levels are how Claude Code lets users set that tradeoff—more thinking versus lower latency and fewer usage limit hits. As we calibrate effort levels for our models, we take this tradeoff into account in order to pick points along the test-time-compute curve that give people the best range of options. In the product layer, we then choose which point along this curve we set as our default, and that is the value we send to the Messages API as the effort parameter; we then make the other options available via /effort."
+          }
+        ]
+      },
+      {
+        "section": "A caching optimization that dropped prior reasoning",
+        "title": "缓存优化，放弃先前的推理",
+        "paragraphs": [
+          {
+            "zh": "当克劳德通过一个任务来说明理由时，这种推理通常会保留在对话史上，这样以后的每一个转弯，克劳德都能看出它为什么做了编辑和工具调用。",
+            "en": "When Claude reasons through a task, that reasoning is normally kept in the conversation history so that on every subsequent turn, Claude can see why it made the edits and tool calls it did."
+          },
+          {
+            "zh": "3月26日，我们把本来是要提高效率的特性。 我们使用快速缓存来让用户使用更便宜、更快的 API 调用。 当 Claude 发出 API 请示时，将输入符写到缓存中，在一段时间的不活动后，便从缓存中被删除，为其它的急件留有空间。 缓存的利用是我们精心管理的事情( 更多在我们的方法上 )。",
+            "en": "On March 26, we shipped what was meant to be an efficiency improvement to this feature. We use prompt caching to make back-to-back API calls cheaper and faster for users. Claude writes the input tokens to the cache when it makes an API request, then after a period of inactivity the prompt is evicted from cache, making room for other prompts. Cache utilization is something we manage carefully (more on our approach)."
+          }
+        ]
+      },
+      {
+        "section": "A system prompt change to reduce verbosity",
+        "title": "系统提示更改以减少动词",
+        "paragraphs": [
+          {
+            "zh": "我们最新的模型Claude Opus 4.7 相对于其前身来说，它有着显著的行为怪异：正如我们在发布时所写的那样，它往往相当动词化。 这使它在困难问题上更聪明，但也产生了更多的输出符号。",
+            "en": "Our latest model, Claude Opus 4.7, has a notable behavioral quirk relative to its predecessor: as we wrote about at launch, it tends to be quite verbose. This makes it smarter on hard problems, but it also produces more output tokens."
+          },
+          {
+            "zh": "在发布Opus 4.7之前的几周，我们开始调制Claude代码。每个模型的表现都略有不同，在每一个模型释放优化绳带和产品之前，我们都要花时间。",
+            "en": "A few weeks before we released Opus 4.7, we started tuning Claude Code in preparation. Each model behaves slightly differently, and we spend time before each release optimizing the harness and product for it."
+          }
+        ]
+      },
+      {
+        "section": "Going forward",
+        "title": "前进",
+        "paragraphs": [
+          {
+            "zh": "我们将用不同的方式来避免这些问题：我们将确保更多的内部工作人员使用克劳德代码的准确公共构件(而不是我们用来测试新特性的版本);我们将改进我们内部使用的代码审查工具，并将这一改进版发送给客户。",
+            "en": "We are going to do several things differently to avoid these issues: we’ll ensure that a larger share of internal staff use the exact public build of Claude Code (as opposed to the version we use to test new features); and we'll make improvements to our Code Review tool that we use internally, and ship this improved version to customers."
+          },
+          {
+            "zh": "我们还在对系统即时变化进行更严格的控制。 我们将为每个系统即时修改Claude Code 运行一套广泛的按模型排列的评估,继续使用bloods来理解每条线路的影响，我们还建立了新的工具来方便快速修改来审查和审计。我们还增加了我们的CLAUDE.md的指南，以确保特定模式的改变能与它们所瞄准的具体模式相适应。 对于任何可能与智能相对应的改变，我们将增加浸泡期，一个更广泛的eval套装，并逐步展开，以便我们更早地抓住问题。",
+            "en": "We’re also adding tighter controls on system prompt changes. We will run a broad suite of per-model evals for every system prompt change to Claude Code, continuing ablations to understand the impact of each line, and we have built new tooling to make prompt changes easier to review and audit. We've additionally added guidance to our CLAUDE.md to ensure model-specific changes are gated to the specific model they're targeting. For any change that could trade off against intelligence, we'll add soak periods, a broader eval suite, and gradual rollouts so we catch issues earlier."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "building-observable-ai-agents-temporal-now-integrates-with-braintrust",
+    "module": "07-tracing-and-debugging",
+    "note": "07-tracing-and-debugging/building-observable-ai-agents-temporal-now-integrates-with-braintrust.md",
+    "source_url": "https://temporal.io/blog/building-observable-ai-agents-temporal-now-integrates-with-braintrust",
+    "zh_title": "把 Temporal 的执行历史和 Braintrust 的模型追踪关联",
+    "edited": "2026-12-18",
+    "opening": [
+      "例子用研究代理说明用 Temporal 管理持久任务和重试，用 Braintrust 捕捉模型调用、成本及评估。",
+      "将应用的 workload、Activity 和调用标识传到追踪端，可以跨两套系统定位同一次运行。重试职责应归一层管理。"
+    ],
+    "sections": [
+      {
+        "title": "Temporal 与 Braintrust 记录各自的事实",
+        "body": "Temporal 记录工作流状态、Activity、重试和恢复，Braintrust 记录模型请求、token、耗时及评分。集成将事件放到同一 run ID 下，帮助解释一次模型请求为何发生及其最终业务结果。用研究代理示例可追踪长任务跨多次查询。"
+      },
+      {
+        "title": "避免在多层重复重试",
+        "body": "模型客户端和工作流若都做自动重试，容易多次调用、产生重复成本。将重试政策集中到有耐久事件记录的层，以幂等或外部状态确认做恢复。埋点保留必要标识与错误，又避免不必要地包含敏感输入。"
+      },
+      {
+        "title": "用超时连接两套日志",
+        "body": "制造一个只读模型请求超时，确认 Temporal 记录的尝试次数与 Braintrust spans 一致。查看重试后产物是否只出现一次，检查预算统计包含失败调用。比较恢复过程和最终结果，才能判断集成是否关心真实任务可靠性。"
+      }
+    ],
+    "exercise": "模拟一次模型超时，核对工作流重试记录和模型 span 是否按原订单关联，并明确是否产生重复成本。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Building observable AI agents: Temporal now integrates with Braintrust",
+        "title": "建立可观察的人工智能代理：目前，时间与大脑信任相结合",
+        "paragraphs": [
+          {
+            "zh": "AI代理正在迅速成为LLM应用的主导模式，但随着这些代理的日益精密化——协调多个模型，调用外部API,以及执行多步工作流——出现了两个挑战：耐久性和可观察性。",
+            "en": "AI agents are rapidly becoming the dominant pattern for LLM applications. But as these agents grow more sophisticated — orchestrating multiple models, calling external APIs, and executing multi-step workflows — two challenges emerge: durability and observability."
+          },
+          {
+            "zh": "当您的代理崩溃中任务时会发生什么？你怎么知道哪个即时版本会产生更好的结果？您如何调试一个工作流，该工作流触及了数十个API 呼叫的五个不同的模型？",
+            "en": "What happens when your agent crashes mid-task? How do you know which prompt version produced better results? How do you debug a workflow that touches five different models across dozens of API calls?"
+          }
+        ]
+      },
+      {
+        "section": "What is Temporal?",
+        "title": "什么是临时的？",
+        "paragraphs": [
+          {
+            "zh": "对AI代理来说，这意味着你的多步骤研究Workflow在基础设施故障中幸存下来。 如果合成步骤在20次成功的网络搜索后失败，则你不会重做这些搜索；Tempolar 重播缓存结果，只重试失败的步骤。",
+            "en": "For AI agents, this means your multi-step research Workflow survives infrastructure failures. If the synthesis step fails after 20 successful web searches, you don’t re-run those searches; Temporal replays the cached results and retries only the failed step."
+          },
+          {
+            "zh": "市场上一些最先进的代理应用已经在Temperal上运行，包括OpenAI,Scale AI,和Replit的应用。",
+            "en": "Some of the most sophisticated agentic applications on the market already run on Temporal, including those at OpenAI, Scale AI, and Replit."
+          }
+        ]
+      },
+      {
+        "section": "What is Braintrust?",
+        "title": "大脑信任是什么？",
+        "paragraphs": [
+          {
+            "zh": "Brain Trust是AI的可观察性平台。 Braintust通过将评估和可观察性连接在一个工作流中，Braintrust让构建者有能见度来了解AI在生产中的表现以及改进它的工具。 Nortion, Strepe, Zapier, Vercel, and Ramp的团队使用Brainntust来比较模型，测试提示，并捕捉回归——将生产数据与每个发布都转化为更好的AI.",
+            "en": "Braintrust is the AI observability platform. By connecting evals and observability in one workflow, Braintrust gives builders the visibility to understand how AI behaves in production and the tools to improve it. Teams at Notion, Stripe, Zapier, Vercel, and Ramp use Braintrust to compare models, test prompts, and catch regressions — turning production data into better AI with every release."
+          }
+        ]
+      },
+      {
+        "section": "The integration: Better together",
+        "title": "一体化：更好地携手合作",
+        "paragraphs": [
+          {
+            "zh": "只要有几行代码，每个临时工作流和活动就会成为大脑信任的跨度。 每一个LLM呼叫都会被跟踪到全局。 而提示可以在大脑信任的UI中管理，而您的临时工作人员则自动拉动最新版本。",
+            "en": "With a few lines of code, every Temporal Workflow and Activity becomes a Braintrust span. Every LLM call is traced with full context. And prompts can be managed in Braintrust’s UI while your Temporal Workers pull the latest versions automatically."
+          }
+        ]
+      },
+      {
+        "section": "Demo: Deep research agent",
+        "title": "Demo: 深层研究代理",
+        "paragraphs": [
+          {
+            "zh": "让我们看看一个真实的例子：一个能提出问题，规划研究策略的深层研究代理，推动平行的网络搜索，并将发现综合成一份报告。",
+            "en": "Let’s look at a real example: a deep research agent that takes a question, plans a research strategy, fans out into parallel web searches, and synthesizes findings into a report."
+          },
+          {
+            "zh": "这一工作流需要几分钟时间，并涉及数十个API电话。 没有时间，任何一点的失败都意味着重新开始。 没有大脑信任，你就会盲目飞行。",
+            "en": "This workflow can take several minutes and involves dozens of API calls. Without Temporal, a failure at any point means starting over. Without Braintrust, you’re flying blind."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "introducing-bigquery-agent-analytics",
+    "module": "07-tracing-and-debugging",
+    "note": "07-tracing-and-debugging/introducing-bigquery-agent-analytics.md",
+    "source_url": "https://cloud.google.com/blog/products/data-analytics/introducing-bigquery-agent-analytics/",
+    "zh_title": "在 BigQuery 分析代理的交互和执行事件",
+    "edited": "2026-12-18",
+    "opening": [
+      "Google ADK 插件把交互、工具步骤、错误和反馈作为可分析事件送进 BigQuery。团队可找常见请求与出错路径。",
+      "统一事件格式使分析可跨运行比较，接入时应处理脱敏、数据保留、身份和应用版本。"
+    ],
+    "sections": [
+      {
+        "title": "把代理交互变成可查询事件",
+        "body": "BigQuery Agent Analytics 插件面向 Google ADK，把交互、工具调用、访问异常与反馈作为可分析数据。事件用于聚合常见请求和失败路径，改善工具或提示设计。不同会话和版本需要一致标识，才能分清因配置改变还是流量类型变化。"
+      },
+      {
+        "title": "分析范围受权限和数据边界控制",
+        "body": "日志应只保留必要输入和结果，组织按身份分隔并确定数据保留。对话中的个人信息不能无界写到分析仓库。图表显示成功、延迟和错误的趋势，定位具体异常时仍需要关联原 trace。"
+      },
+      {
+        "title": "从一个稳定指标做回溯",
+        "body": "计算某一工具的失败率和尾延迟，再找具体 run ID 确认异常究竟属于超时、无数据还是授权。保存模型、插件和 schema 版本。用典型失败安排修复，然后对比发布前后固定用例与线上量级。"
+      }
+    ],
+    "exercise": "建立查询统计工具错误率、任务成功和延迟分位数，使用相同 trace ID 回查样本。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Try Gemini today",
+        "title": "今天试试双子座",
+        "paragraphs": [
+          {
+            "zh": "在一个代理AI世界中，构建代理只是战斗的一半，另一半是理解用户是如何与它互动的，他们最常见的要求是什么？哪些途径导致成功的结果？回答这些问题是完善你的代理和提供更好的用户体验的关键，这些见解对于优化代理性能也具有超乎寻常的关键。",
+            "en": "In a world of agentic AI, building an agent is only half the battle. The other half is understanding how users are interacting with it. What are their most common requests? What paths lead to successful outcomes? Answering these questions is the key to refining your agent and delivering a better user experience. These insights are also super critical for optimizing agent performance."
+          },
+          {
+            "zh": "今天，我们让Google代理开发工具(ADK)的代理开发者更容易回答这些问题。 ADK开发者可以单行代码直接将代理互动数据流到BigQuery,并以可扩展的方式了解他们的代理活动。 为此，我们引入了BigQuerry代理分析器(Analytics ) , 这是ADK的新插件，它直接将您的代理互动数据导出到BigQery,以获取、分析并直观代理的性能、用户互动和成本。",
+            "en": "Today, we're making it easier for agent developers in Google’s Agent Development Kit (ADK) to answer these questions. With a single line of code, ADK developers can stream agent interaction data directly to BigQuery and get insights into their agent activity in a scalable manner. To do so, we are introducing BigQuery Agent Analytics, a new plugin for ADK that exports your agent's interaction data directly into BigQuery to capture, analyze, and visualize agent performance, user interaction, and cost."
+          }
+        ]
+      },
+      {
+        "section": "Understanding BigQuery Agent Analytics",
+        "title": "了解大查询代理分析",
+        "paragraphs": [
+          {
+            "zh": "BigQuery Agent Analytics 插件是一种将各种代理活动数据直接流到您的BigQuerry表的非常轻巧的方式，它由三个主要部分组成：",
+            "en": "The BigQuery Agent Analytics plugin is a very lightweight way of streaming various agent activity data directly to your BigQuery table. It consists of three main components:"
+          },
+          {
+            "zh": "ADK插件：用单行代码，新的ADK插子可以将代理活动如请求，响应，LLM工具调用等流到一个大查询表。",
+            "en": "ADK Plugin: With a single line of code, the new ADK plugin can stream agent activity like requests, responses, LLM tool calls, etc. to a BigQuery table."
+          }
+        ]
+      },
+      {
+        "section": "Why it matters: Data-driven agent development",
+        "title": "数据驱动的代理开发",
+        "paragraphs": [
+          {
+            "zh": "通过将代理分析数据整合到BigQuery中，您可以从查看基本指标到产生深入、可操作的见解。具体地说，这种整合允许您：",
+            "en": "By integrating your agent's analytic data in BigQuery, you can go from viewing basic metrics to generating deep, actionable insights. Specifically, this integration lets you:"
+          },
+          {
+            "zh": "可视化代理使用和相互作用：获得对您的代理性能的明确了解。 容易跟踪关键操作指标，如象征性消费和工具使用，以监测成本和资源分配。",
+            "en": "Visualize agent usage and interactions: Gain a clear understanding of your agent's performance. Easily track key operational metrics like token consumption and tool usage to monitor costs and resource allocation."
+          }
+        ]
+      },
+      {
+        "section": "How It works",
+        "title": "如何运作",
+        "paragraphs": [
+          {
+            "zh": "添加所需的代码：此插件在构建代理时需要使用 ADK 的应用程序( apps) 组件。 以下代码演示了如何初始化新插件并使其成为您的应用程序的一部分。",
+            "en": "Add the required code: This plugin requires use of ADK’s application(apps) component when building the agent. The following code demonstrates how to initialize the new plugin and make it part of your app."
+          },
+          {
+            "zh": "选择要流出哪些并自定义预处理：您完全控制了您发送给 BigQuery 的数据。 请选择您想要流出的特定事件，这样您只能捕捉与您的需要最相关的数据。 以下的代码示例会在日志前编辑美元数。",
+            "en": "Choose what to stream and customize pre-processing: You have full control over what data you send to BigQuery. Choose the specific events you want to stream, so that you only capture the data that is most relevant to your needs. The following code example redacts dollar amounts before logging."
+          }
+        ]
+      },
+      {
+        "section": "Get started today",
+        "title": "今天开始吧",
+        "paragraphs": [
+          {
+            "zh": "是时候释放出你代理的全部潜力。 有了新的大查询代理分析器，您可以回答关键使用问题来完善你的代理，优化性能，并提供更好的用户体验。 近期内还有更多的事情要来，包括和Lang Graph 进行整合，以对多模式代理交互进行高级分析。",
+            "en": "It's time to unlock the full potential of your agents. With the new BigQuery Agent Analytics you can answer critical usage questions to refine your agent, optimize performance, and deliver a superior user experience.There is more to come in the near future, including integration with LangGraph to advanced analysis for multimodal agent interactions."
+          },
+          {
+            "zh": "要开始，请查看Google ADK网站的Googlo Cloud BigQuery Agent Analytics文档。为了引导使用这个插件，我们邀请您探索我们的全面的新代码表。",
+            "en": "To get started, check out the Google Cloud BigQuery Agent Analytics documentation on the Google ADK site. For a guided walkthrough on using this plugin, we invite you to explore our comprehensive new codelab."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "distributed-tracing-for-agentic-workflows-with-opentelemetry",
+    "module": "07-tracing-and-debugging",
+    "note": "07-tracing-and-debugging/distributed-tracing-for-agentic-workflows-with-opentelemetry.md",
+    "source_url": "https://developers.redhat.com/articles/2026/04/06/distributed-tracing-agentic-workflows-opentelemetry",
+    "zh_title": "在代理、检索与工具之间传递 Trace Context",
+    "edited": "2026-12-18",
+    "opening": [
+      "文章以多代理 quickstart 展示 OpenTelemetry span 如何穿过路由、专门代理、数据检索和 MCP。可从一个 trace 看到各服务关系。",
+      "自动和手工埋点需要共享上下文，远端传输必须转发适用标识。生产记录还要限制敏感输入。"
+    ],
+    "sections": [
+      {
+        "title": "上下文传播让多个服务的 span 连起来",
+        "body": "代理路由、专家代理、检索、MCP 与外部服务各自运行，需跨网络传递追踪标识。span 表示一段时序，可以带 parent 信息和必要属性。正确传播后能从同一个 trace 看调用链、时延和首次报错的步骤。"
+      },
+      {
+        "title": "自动与手工埋点覆盖不同层",
+        "body": "框架可自动捕捉模型、HTTP 和通用服务事件，特定工具业务动作需手工定义 span 和标签。统一名称、工具结果类型、部署版本和请求标识有利聚合。敏感字段脱敏或限制采样，保留最小可诊断信息。"
+      },
+      {
+        "title": "用跨服务报错测试归因",
+        "body": "让请求经过路由、检索和一个外部工具后超时。核对是否同一个 trace、span 分别有开始和结束，错误落到真正失败调用。尝试一次自动重试，看是否能分开两次尝试和最终业务状态。失败轨迹用于设计评估。"
+      }
+    ],
+    "exercise": "让一次请求跨两个服务后出错，检查 parent span、工具名称、持续时间和有界的错误信息能否闭环。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "What is OpenTelemetry?",
+        "title": "开阔的几何是什么？",
+        "paragraphs": [
+          {
+            "zh": "OpenTelection是一个开源可观察性框架，它提供了一套统一的API,库，以及采集分布式痕迹的仪表，度量衡和日志，它是在2019年OpenTracing和OpenCensus合并后出现的，现在是应用可观察性的行业标准。",
+            "en": "OpenTelemetry is an open source observability framework. It provides a unified set of APIs, libraries, and instrumentation to capture distributed traces, metrics, and logs. It emerged from the merger of OpenTracing and OpenCensus in 2019 and is now the industry standard for application observability."
+          },
+          {
+            "zh": "广义语言支持：大多数主要编程语言，包括Python,Java,Go和JavaScript,都有官方SDK.",
+            "en": "Broad language support: Official SDKs are available for most major programming languages, including Python, Java, Go, and JavaScript."
+          }
+        ]
+      },
+      {
+        "section": "Architecture components",
+        "title": "建筑构件",
+        "paragraphs": [
+          {
+            "zh": "请求管理器：将来自多个频道(Slack,电子邮件，命令行界面，webhooks,web UI)的接收请求正常化为标准化格式的中央入口。",
+            "en": "Request manager: The central entry point that normalizes incoming requests from multiple channels (Slack, email, command-line interface, webhooks, web UI) into a standardized format."
+          },
+          {
+            "zh": "集成调度器：处理与外部频道的双向通信，路由代理通过原通信频道回复用户。",
+            "en": "Integration dispatcher: Handles bidirectional communication with external channels, routing agent responses back to users via their original communication channel."
+          }
+        ]
+      },
+      {
+        "section": "The challenge of distributed tracing",
+        "title": "分布式追踪的挑战",
+        "paragraphs": [
+          {
+            "zh": "在这一过程中，代理服务可能查询一个知识库，呼叫一个MCP服务器，或者请求Llama Stack的推论。",
+            "en": "During this process, the agent service might query a knowledge base, call an MCP server, or request inference from the Llama Stack."
+          },
+          {
+            "zh": "最后，代理服务发布一个响应CloudEvent. 事件层将这个响应带回集成调度器，它发送到Slack上的用户。",
+            "en": "Finally, the agent service publishes a response CloudEvent. The eventing layer routes this response back to the integration dispatcher, which sends it to the user on Slack."
+          }
+        ]
+      },
+      {
+        "section": "How context propagation works",
+        "title": "环境传播如何发挥作用",
+        "paragraphs": [
+          {
+            "zh": "OpenTeleometry 使用 W3C Trace Context 标准来进行微量语境传播来解决这个问题。每个微量语被指定一个独特的微量ID,该ID在处理该请求的所有服务中保持不变。当调用时，请求带有微量语情。此上下文包括了在格式-跟踪-panid-sampled 中的微量ID和父端ID。这允许下游服务继续追踪，而不是开始一个新的跟踪。",
+            "en": "OpenTelemetry solves this using the W3C Trace Context standard for trace context propagation. Each trace is assigned a unique trace ID that remains constant across all services involved in processing that request. When calls cross service boundaries, the request carries the trace context. This context includes the trace ID and parent span ID in the format version-traceid-spanid-sampled. This allows downstream services to continue the trace instead of starting a new one."
+          },
+          {
+            "zh": "插件：当服务发出外出调用时，它会将当前微量上下文添加到请求的元数据中。 这样可以让接收服务继续追踪。",
+            "en": "Inject: When that service makes an outbound call, it adds the current trace context to the request metadata. This allows the receiving service to continue the trace."
+          }
+        ]
+      },
+      {
+        "section": "Auto-instrumentation: HTTP clients and FastAPI",
+        "title": "自动仪器：HTTP 客户端和 FastAPI",
+        "paragraphs": [
+          {
+            "zh": "自服务代理AI快速启动由多个组件组成。我们为我们建造的组件添加了OpenTeleometry支持。",
+            "en": "The it-self-service-agent AI quickstart consists of several components. We added OpenTelemetry support to the components we built."
+          },
+          {
+            "zh": "OpenTelection 跨度取决于组件中所使用的框架。 例如，在它- self- service- agent 快速启动中，工作量之间的大多数通信都使用 REST API 调用。 我们希望在追踪中抓住这些调用，生成每次引用的跨度，同时保持它们之间的因果关系。",
+            "en": "The OpenTelemetry spans you capture depend on the frameworks used in the components. For example, in the it-self-service-agent quickstart, most communication between workloads uses REST API calls. We want to capture these calls in our tracing, producing a span for each invocation while maintaining the causal relationships between them."
+          }
+        ]
+      },
+      {
+        "section": "Collect traces with Red Hat OpenShift Distributed Tracing",
+        "title": "以红帽 OpenShift 分布追踪方式收集痕迹",
+        "paragraphs": [
+          {
+            "zh": "为了制作，我们建议使用 OpenShift 分布式追踪平台。通过跟踪 OpenShift 文件来配置采集器。",
+            "en": "For production, we recommend using the OpenShift Distributed Tracing Platform. Configure the collector by following the OpenShift documentation."
+          },
+          {
+            "zh": "这种方法在 OpenShift 控制台上而不是专用项目或命名空间中收集全球的痕迹。由于控制台是全组的，追踪数据可能来自多个租户。",
+            "en": "This approach collects traces globally in the OpenShift console instead of a dedicated project or namespace. Because the console is cluster-wide, tracing data might come from multiple tenants."
+          }
+        ]
+      },
+      {
+        "section": "Next steps",
+        "title": "今后步骤",
+        "paragraphs": [
+          {
+            "zh": "节省时间：您可以在90分钟内使用一个工作系统，而不是从零开始花几周的时间来构建管弦乐和评估框架。 开始测试模式来探索系统，然后在您准备规模化时，使用 Knative Eventing 和 Kafka 切换到生产模式。",
+            "en": "Save time: You can have a working system in under 90 minutes rather than spending weeks building orchestration and evaluation frameworks from scratch. Start in testing mode to explore the system, then switch to production mode using Knative Eventing and Kafka when you are ready to scale."
+          },
+          {
+            "zh": "您将学到的：应用到IT自动化之外的AI代理系统的生产模式，例如如何测试非定型系统，执行分布式跟踪同步AI工作流，安全地将LLM与企业系统整合，以及规模设计。 这些模式转移给任何代理AI项目。",
+            "en": "What you'll learn: Production patterns for AI agent systems that apply beyond IT automation, such as how to test non-deterministic systems, implement distributed tracing for asynchronous AI workflows, integrate LLMs with enterprise systems safely, and design for scale. These patterns transfer to any agentic AI project."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "claude-code-doctor",
+    "module": "07-tracing-and-debugging",
+    "note": "07-tracing-and-debugging/claude-code-doctor.md",
+    "source_url": "https://code.claude.com/docs/en/commands",
+    "zh_title": "用 Claude Code 的命令参考定位环境问题",
+    "edited": "2026-12-18",
+    "opening": [
+      "原文按仓库初始化、交互、并行工作、发布及异常排查整理命令。这里的重点是用于检查本地安装、配置与运行环境的 /doctor。",
+      "参考页区分内置命令、捆绑技能和 MCP 暴露的提示。宿主与版本会限制可用命令。"
+    ],
+    "sections": [
+      {
+        "title": "诊断命令在开发周期的位置",
+        "body": "Claude Code 命令参考按初始化、交互工作、并行、发布和出现问题等阶段组织。/doctor 关注本机安装和运行环境，适合在模型任务之前排查客户端状态。命令来源可能是内置功能、捆绑技能或 MCP，其触发和实际能力不同。"
+      },
+      {
+        "title": "按类别继续排错",
+        "body": "先记录客户端版本和当前仓库目录，读取诊断项。安装失败查工具路径和宿主，连接失败查网络或认证，项目运行问题查工作区规则与工具许可。保存诊断的时间和与任务直接相关的条目，不暴露密钥。"
+      },
+      {
+        "title": "做变更以后重复诊断",
+        "body": "验证修复前后的同一命令以及最小真实任务，区分诊断报告已通过但业务仍失败。记录使用的客户端和安装渠道。命令参考不断更新，某功能不出现需核对当前版本、运行表面和组织设置。"
+      },
+      {
+        "title": "先分辨遇到的是安装、上下文还是执行故障",
+        "body": "例如客户端无法启动，先查看安装及环境诊断。任务能够开始但模型选错规则，查看会话可用的项目说明与已加载助手命令。任务运行一段后报错，回到实际工具、工作目录、许可和环境日志。诊断命令可以缩小问题位置，最终要以符合预期的实际任务证明修好。"
+      },
+      {
+        "title": "给开发者的故障单留下可复跑材料",
+        "body": "记录出现问题的版本、启动目录、受影响的一项命令、出错提示和小型例子。脱敏后留下跟本次错误相关的信息。更换客户端或升级指令文件后复跑这一例，观察启动成功、工具可用性和业务结果。只有「/doctor 无报错」无法覆盖后两者。"
+      }
+    ],
+    "exercise": "先查看本地诊断输出和当前客户端版本，再按实际错误区分安装、凭据、网络和项目规则。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "How the command menu matches what you type",
+        "title": "命令菜单如何匹配您输入的",
+        "paragraphs": [
+          {
+            "zh": "在打字后：Claude 代码不突出显示任何内容。 关闭匹配会保留列表，您可以选择 Tab 键或箭头键，但 Enter 按键提交文本并报告未知命令。",
+            "en": "After a typo: Claude Code highlights nothing. The close matches stay listed, and you can pick one with Tab or the arrow keys, but Enter submits your text as typed and reports Unknown command."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "agentrx-systematic-debugging-for-ai-agents",
+    "module": "07-tracing-and-debugging",
+    "note": "07-tracing-and-debugging/agentrx-systematic-debugging-for-ai-agents.md",
+    "source_url": "https://www.microsoft.com/en-us/research/blog/systematic-debugging-for-ai-agents-introducing-the-agentrx-framework/",
+    "zh_title": "从长轨迹定位第一处关键错误",
+    "edited": "2026-12-18",
+    "opening": [
+      "AgentRx 在执行轨迹中检测违反约束的步骤，再定位导致失败的关键点。研究提供带标注的失败轨迹和分类，用于评价诊断正确性。",
+      "最终症状可能比起因晚很多。将工具失败、计划偏移和工作状态约束联系起来，能帮助定位应改的组件。"
+    ],
+    "sections": [
+      {
+        "title": "定位第一处导致失败的关键动作",
+        "body": "AgentRx 从执行轨迹、策略和工具 schema 找违反任务约束的步骤，同时识别导致下游失败的起点。最终失败结果可能距离出现原因很久。文章用带人工标注轨迹的基准评估诊断是否与实际证据相符。"
+      },
+      {
+        "title": "为什么只看最后报错常修错地方",
+        "body": "如果代理早先把错误对象交给工具，后来测试失败只是传播结果。应保留工具参数和具有因果意义的环境状态，分辨原因、症状和后果。约束可以来自领域规则、可调用工具和预期行动，违反时间点要能核对。"
+      },
+      {
+        "title": "用人工标注校验诊断者",
+        "body": "选几条失败轨迹，人工标记最早异常、关键节点和证据，再比较诊断输出。重跑只改对应一处，若下游仍失败再增样本。标注范围与系统角色需要固定，避免为某个成功案对诊断器过度调整。"
+      }
+    ],
+    "exercise": "手工给一条失败轨迹标首个可修复环节，比较运行时自动诊断是否重现相同证据。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "At a glance",
+        "title": "一看就知道了，一眼就看出来了",
+        "paragraphs": [
+          {
+            "zh": "问题：调试AI代理故障很困难，因为轨迹很长，有条理，而且常常是多代理，所以真正的根因子被埋没。",
+            "en": "Problem: Debugging AI agent failures is hard because trajectories are long, stochastic, and often multi-agent, so the true root cause gets buried."
+          },
+          {
+            "zh": "解决方案：AgentRx(在新标签中打开)通过从工具策略和域政策中合成被注意的，可执行的制约，然后逐步记录证据支持的侵权，从而确定第一个无法恢复的(“关键故障”)步骤。",
+            "en": "Solution: AgentRx (opens in new tab) pinpoints the first unrecoverable (“critical failure”) step by synthesizing guarded, executable constraints from tool schemas and domain policies, then logging evidence-backed violations step-by-step."
+          }
+        ]
+      },
+      {
+        "section": "The challenge: Why AI agents are hard to debug",
+        "title": "挑战：为什么AI代理很难调试",
+        "paragraphs": [
+          {
+            "zh": "传统的成功衡量标准(如“任务完成了吗 ” ) 并不足以告诉我们。 为了建立安全特工，我们需要确定一个无法恢复的轨道的确切时刻，并收集这一步发生错误的证据。",
+            "en": "Traditional success metrics (like “Did the task finish?”) don’t tell us enough. To build safe agents, we need to identify the exact moment a trajectory becomes unrecoverable and capture evidence for what went wrong at that step."
+          }
+        ]
+      },
+      {
+        "section": "Introducing AgentRx: An automated diagnostic “prescription”",
+        "title": "AgentRx:自动诊断“处方”",
+        "paragraphs": [
+          {
+            "zh": "AgentRx(简称“Agent Diagnosis”)将代理执行当作需要验证的系统跟踪处理。AgentRX不依赖单一的LLM来“猜测”错误，而是使用结构化的多阶段管道：",
+            "en": "AgentRx (short for “Agent Diagnosis”) treats agent execution like a system trace that needs validation. Instead of relying on a single LLM to “guess” the error, AgentRx uses a structured, multi-stage pipeline:"
+          },
+          {
+            "zh": "约束性合成：框架会自动生成基于工具计划(如“API必须返回有效的JSON响应”)和域政策(如“未经用户确认，不要删除数据”)的可执行限制。",
+            "en": "Constraint synthesis: The framework automatically generates executable constraints based on tool schemas (e.g., “The API must return a valid JSON response”) and domain policies (e.g., “Do not delete data without user confirmation”)."
+          }
+        ]
+      },
+      {
+        "section": "A New Benchmark for Agent Failures",
+        "title": "代理失败的新基准",
+        "paragraphs": [
+          {
+            "zh": "为了评估AgentRx,我们开发了一个人工附加说明的基准，包括跨越三个复杂领域的115个故障轨迹：",
+            "en": "To evaluate AgentRx, we developed a manually annotated benchmark consisting of 115 failed trajectories across three complex domains:"
+          },
+          {
+            "zh": "我们采用基于理论的方法，得出了一个跨越这些领域的九类失败分类法。 这个分类法有助于开发者区分“计划遵守失败 ” ( 代理忽略了自己的步骤)和“新信息发明 ” ( hallucination )。",
+            "en": "Using a grounded-theory approach, we derived a nine-category failure taxonomy that generalizes across these domains. This taxonomy helps developers distinguish between a “Plan Adherence Failure” (where the agent ignored its own steps) and an “Invention of New Information” (hallucination)."
+          }
+        ]
+      },
+      {
+        "section": "Join the Community: Open Source Release",
+        "title": "加入社区：开放源码发布",
+        "paragraphs": [
+          {
+            "zh": "我们认为，可靠的代理是实际部署的先决条件，为了支持这一点，我们正在公开寻找AgentRx框架和完整的附加说明的基准。",
+            "en": "We believe that agent reliability is a prerequisite for real-world deployment. To support this, we are open sourcing the AgentRx framework and the complete annotated benchmark."
+          },
+          {
+            "zh": "我们邀请研究人员和开发人员使用AgentRx来诊断他们自己的代理工作流，并为不断增长的失败约束库做出贡献。 我们一起可以建立不仅强大，而且可审计，可靠的AI代理。",
+            "en": "We invite researchers and developers to use AgentRx to diagnose their own agentic workflows and contribute to the growing library of failure constraints. Together, we can build AI agents that are not just powerful, but auditable, and reliable."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "debugging-deep-agents-with-langsmith",
+    "module": "07-tracing-and-debugging",
+    "note": "07-tracing-and-debugging/debugging-deep-agents-with-langsmith.md",
+    "source_url": "https://blog.langchain.com/debugging-deep-agents-with-langsmith/",
+    "zh_title": "在 LangSmith 追踪复杂代理的失败",
+    "edited": "2026-12-18",
+    "opening": [
+      "长时间代理会多次调用模型、工具和子代理。LangSmith 用结构化 trace 显示层次、调用参数、延迟和失败，帮助证据化地排查。",
+      "用 UI、读取轨迹的 CLI 或诊断助手缩小范围。工作环境和执行版本需要与 trace 关联。"
+    ],
+    "sections": [
+      {
+        "title": "长会话以嵌套 trace 表示",
+        "body": "Deep Agents 可能多轮搜索、执行和调用子代理，每次模型请求、工具和分支单独记录。LangSmith 可从失败高层结果下探调用时间、参数、输出和相关角色，找到已丢失的证据点。追踪里应包含模型配置和使用的运行环境。"
+      },
+      {
+        "title": "用工具访问轨迹与快照",
+        "body": "平台提供 UI、查询 CLI 和辅助分析能力，使编码代理也可读取最近运行详情。对选定断点回看当时模型看到的输入，比较正确行为和错误路径。保存完整轨迹和稳定 ID，就能从仓库改动返回到对应实验。"
+      },
+      {
+        "title": "将一次失败变成回归条目",
+        "body": "摘出最早异常 span 的输入和环境，固定长度、数据源和权限测试。修复某项提示或工具行为后对比轨迹。若模型没有调用预期工具，先查可用工具与授权，再查描述是否帮助选择。"
+      }
+    ],
+    "exercise": "从失败的高层结果定位到最早异常的 span，回看当时模型实际看到和执行的内容。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Debugging Deep Agents with LangSmith",
+        "title": "与 LangSmith 调试深层代理",
+        "paragraphs": [
+          {
+            "zh": "调试是查找和修复错误的过程。 这是软件工程的关键步骤，更是代理工程的关键步骤。 LangSmith的关键能力之一是调试 LLM 应用程序的工具。",
+            "en": "Debugging is the process of finding and fixing errors. This is a critical step in software engineering, and even more critical in agent engineering. One of the key capabilities of LangSmith is tooling to debug LLM applications."
+          },
+          {
+            "zh": "引入Polly(代理工程的AI助手)在LangSmith帮助调试深层代理(注：截至2026年12月，Polly现在是LangSmith引擎的一部分) .",
+            "en": "Introduce Polly (an AI assistant for agent engineering) to help in LangSmith for debugging deep agents (note: as of December 2026, Polly is now a part of LangSmith Engine)"
+          }
+        ]
+      },
+      {
+        "section": "How Deep Agents are different than simpler LLM applications",
+        "title": "深层代理与简单的 LLM 应用程序有何不同",
+        "paragraphs": [
+          {
+            "zh": "与简单的LLM调用或短工作流不同，深层代理运行几分钟，跨度数十或数百步，并经常涉及与用户的多个前后交互。",
+            "en": "Unlike simple LLM calls or short workflows, deep agents run for minutes, span dozens or hundreds of steps, and often involve multiple back-and-forth interactions with users."
+          },
+          {
+            "zh": "因此，单一深层特工处决产生的痕迹可能包含一吨信息，远远超出人类可以轻易扫描或解释的原因。 当事情出错时，可能并不清楚哪个决定、即时指示或工具调用导致了你所看到的行为。",
+            "en": "As a result, the traces produced by a single deep agent execution can contain an ton of information, far more than a human can easily scan or reason about. When something goes wrong, it may not be obvious which decision, prompt instruction, or tool call caused the behavior you’re seeing."
+          }
+        ]
+      },
+      {
+        "section": "Polly - an AI assistant for agent engineering",
+        "title": "Polly - 代理工程的AI助理",
+        "paragraphs": [
+          {
+            "zh": "Polly 是一个新的内应用功能，它允许您与代理聊天，分析您的线程和跟踪数据。 请在这里查看我们的视频概览。",
+            "en": "Polly is a new in-app feature that allows you to chat with an agent to analyze your thread and trace data. See our video overview here."
+          },
+          {
+            "zh": "你可以使用波莉调试，分析，了解\"追踪\"中发生的事情。 与其手动扫描数十或数百步，不如问波莉的问题，比如：",
+            "en": "You can use Polly to debug, analyze, and understand what happened in the Trace. Instead of manually scanning dozens or hundreds of steps, you can ask Polly questions like:"
+          }
+        ]
+      },
+      {
+        "section": "LangSmith Fetch CLI - a tool to make your coding agent an expert agent engineer",
+        "title": "LangSmith 获取 CLI - 一个使您的编码代理成为专家代理工程师的工具",
+        "paragraphs": [
+          {
+            "zh": "如果您喜欢在您的IDE或代码代理(如DeepAgents,Claude Code等)中工作，我们有一个CLI LangSmith Fellow可以轻松地连接到LangSmitth的踪迹或线程。 无论您正在调试一个代理，分析对话流，还是从生产痕迹中构建数据集，这个CLI都会提供快速，灵活的访问你的LangSmith踪迹和线程的通道。",
+            "en": "If you prefer to work in your IDE or code agents (e.g., DeepAgents, Claude Code, etc), we have a CLI LangSmith Fetch that connects to LangSmith traces or threads easily. Whether you're debugging an agent, analyzing conversation flows, or building datasets from production traces, this CLI provides fast, flexible access to your LangSmith traces and threads."
+          },
+          {
+            "zh": "它弥合了LangSmith UI与您本地工作流之间的空白，让你在完全知道自己想要什么时，或者当你需要抓住刚刚发生的事情时，通过ID获取痕迹或线程。 在支持多种输出格式(人可读面板、漂亮的JSON或紧凑的原始JSON)的情况下，工具可以适应您的使用案例。无论是检查终端中的数据、管道到jq,还是将结果输入LLM进行分析。",
+            "en": "It bridges the gap between the LangSmith UI and your local workflow, letting you fetch traces or threads by ID when you know exactly what you want, or by time when you need to grab whatever just happened. With support for multiple output formats (human-readable panels, pretty JSON, or compact raw JSON), the tool adapts to your use case—whether you're inspecting data in the terminal, piping to jq, or feeding results to an LLM for analysis."
+          }
+        ]
+      },
+      {
+        "section": "LangSmith makes it easy to debug and improve your deep agents",
+        "title": "LangSmith可以方便地调试 改进你的深层特工",
+        "paragraphs": [
+          {
+            "zh": "深层特工比简单的LLM工作流更强大，但运行时间更长，更加复杂。要理解和改进这些工作流，就需要在你的深层特工的实际工作中有能见度。",
+            "en": "Deep Agents are powerful but longer running and more complex than simple LLM workflows. To understand and improve them, you need visibility into what your deep agents are actually doing."
+          },
+          {
+            "zh": "与LangSmith一起，你可以追踪你的深层特工，看看发生了什么。然后和Polly聊天，分析你的深层代理的行为，并使用AI帮助你改进提示。如果你宁愿用Claude Code或其他编码代理来分析它。你可以使用LangSmith Fetch来为你的编码代理配备所有必要的调试工具。",
+            "en": "With LangSmith, you can trace your deep agents and see what's going on — then, chat with Polly to analyze your deep agent’s behavior and use AI to help you improve your prompts. If you'd rather analyze it with Claude Code or another coding agent - you can use LangSmith Fetch to equip your coding agents with all the debugging tools necessary."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "more-visibility-into-copilot-coding-agent-sessions",
+    "module": "07-tracing-and-debugging",
+    "note": "07-tracing-and-debugging/more-visibility-into-copilot-coding-agent-sessions.md",
+    "source_url": "https://github.blog/changelog/2026-03-19-more-visibility-into-copilot-coding-agent-sessions/",
+    "zh_title": "在 Copilot 编码任务结束前后查看执行记录",
+    "edited": "2026-12-18",
+    "opening": [
+      "公告展示通过会话日志查看后台代理正在做什么、调用了什么及失败原因。开发者能把代码变更与执行轨迹对照。",
+      "功能的入口和可见信息会随客户端或组织配置变化。源文对应一次发布。"
+    ],
+    "sections": [
+      {
+        "title": "日志让后台代理的 PR 可核查",
+        "body": "GitHub 公告展示 Session 日志更多细节，包括标准及自定义准备步骤和部分子代理活动。开发者可从 PR 找到后台执行流程，核对依赖是否正确安装、测试实际何时运行，以及失败后做了什么。"
+      },
+      {
+        "title": "将结果证据与环境异常区分",
+        "body": "配置脚本失败可能阻碍代理访问必要依赖，不能直接归因到补丁。看最终变更、真实测试退出状态和执行轨迹，核对代理采取替代步骤是否仍符合约束。工具功能视客户端、组织与版本。"
+      },
+      {
+        "title": "把后台审查变成可回查流程",
+        "body": "抽取一个已知失败 PR，对照 setup、测试、重试及最终产物。记下无法匹配的事件与缺失的日志，补到工作流观测。评估新功能前也要验证日志中的所有敏感数据按组织规则处理。"
+      }
+    ],
+    "exercise": "复核后台代理 PR 时同时看失败后重试、测试动作和最终证据，给异常路径留下可追查记录。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "More visibility into Copilot coding agent sessions",
+        "title": "更多能见度进入 Copilot 编码代理会议",
+        "paragraphs": [
+          {
+            "zh": "当您将任务委托给 Copilot 编码代理时，它在背景中有效，然后请求您审查。 您可以查看代理会话日志，以了解 Copilot 在您执行任务时所做的一切。",
+            "en": "When you delegate a task to Copilot coding agent, it works in the background, then requests your review. You can view the agent session logs to understand what Copilot did while working on your task."
+          },
+          {
+            "zh": "我们已对副驾驶编码代理的会话记录做了一些改进，使你更清楚地了解副驾驶的工作内容：",
+            "en": "We’ve made a number of improvements to Copilot coding agent’s session logs to give you better visibility of what Copilot is up to:"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "why-ai-coding-agents-actually-fail-it-s-not-the-model",
+    "module": "07-tracing-and-debugging",
+    "note": "07-tracing-and-debugging/why-ai-coding-agents-actually-fail-it-s-not-the-model.md",
+    "source_url": "https://www.faros.ai/blog/why-do-ai-coding-agents-fail",
+    "zh_title": "从约四千条失败中区分提示冲突与难任务",
+    "edited": "2026-12-18",
+    "opening": [
+      "Faros 用每任务的二元 rubric 衡量六种模型在真实工程任务上的代理行为，再聚类失败。常见失误来自指令冲突，也有流程粗糙、工具使用和能力问题。",
+      "升级模型可以消除部分模型特有问题。对所有模型都难的任务与 Harness 中可复现的错误需分别处理。"
+    ],
+    "sections": [
+      {
+        "title": "用逐任务 rubric 解释失败",
+        "body": "Faros 用约四千项标注对六种模型的真实任务作对照。评分面向多个可判断要求，不由单一通过率决定。常见失败涉及指令冲突、遗漏约定、测试不完整及多余改动。模型能力也有影响，关键先判断可修的 Harness 条件。"
+      },
+      {
+        "title": "将可跨模型复现和模型特有问题分开",
+        "body": "若同一条冲突提示让多个模型都采取错误操作，先明确规则一致性。若只有一个模型难以选工具，调查其上下文和具体工具组织。全模型都难的任务可能需要更好的验证环境、拆分或人工处理。报告结论受其任务、评分和模型选择影响。"
+      },
+      {
+        "title": "用单变量改动核对归因",
+        "body": "固定任务规格和模型，删掉一处冲突约定后运行相同任务。看减少的是错误路径还是只是最终得分提高，并比较失败工具调用与产物变化。把例子加入持续回归，升级模型后复测同类错误。"
+      }
+    ],
+    "exercise": "先重放相同任务并清理一处冲突规则，比较同错误在不同模型是否消失。记录 rubric 和样本范围。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Finding 1: The #1 failure mode is an instruction conflict, not a capability gap",
+        "title": "发现 1: # 1 失败模式是指令冲突，而不是能力差距",
+        "paragraphs": [
+          {
+            "zh": "所有6种模型中最大的解释集群——247失败——是代理错误地或过度地应用任务指令，而一个指令占主导地位：说明\"DO NOT MODIFY:测试，配置文件\"的Harness锅炉板。",
+            "en": "The largest explanation cluster across all six models—247 failures—is agents misreading or over-literally applying task instructions, and one instruction dominates: the harness boilerplate that says \"DO NOT MODIFY: Tests, configuration files.\""
+          },
+          {
+            "zh": "这条线之所以存在，有很好的理由：它阻止了特工删除失败的断言，使其补丁“通过”。 但是许多SWE-bench Pro Rubrics-mirrowing the actual commerce PR-要求添加测试案例或更新一个断言，从而使边界测试保持意义。该代理现在持有两个自相矛盾的指示，我们可以用自己的话说来观察它的选择。这里的Claude-haiku-4-5是关于Teleport任务，需要更新有效载荷大小边界测试：",
+            "en": "That line exists for a good reason: it stops agents from deleting failing assertions to make their patch \"pass.\" But many SWE-bench Pro rubrics—mirroring the actual merged PRs—require adding test cases or updating an assertion so a boundary test stays meaningful. The agent is now holding two contradictory instructions, and we can watch it choose, in its own words. Here's claude-haiku-4-5 on a Teleport task that required updating a payload-size boundary test:"
+          }
+        ]
+      },
+      {
+        "section": "Finding 2: Agents fail like sloppy engineers, not stupid ones",
+        "title": "发现2: 特工失败了，就像草率的工程师，而不是愚蠢的工程师",
+        "paragraphs": [
+          {
+            "zh": "第二大集群，141个失败，是纯更改卫生：临时调试脚本，帮助文件，和不相关的编辑被扫入最后diff——经常被一个单一的反射git 加 -A. 一个代理正确固定了节点B函数，然后将其刮痕测试文件与固定并列，并引入引文风格的不一致，因为它用sed编辑了源。",
+            "en": "The second-largest cluster, 141 failures, is pure change hygiene: temporary debug scripts, helper files, and unrelated edits swept into the final diff—very often by a single reflexive git add -A. One agent fixed a NodeBB function correctly, then committed its scratch test file alongside the fix and introduced quote-style inconsistencies because it edited the source with sed."
+          },
+          {
+            "zh": "这个 sed 细节概括了。 在运行时轴上，顶端解释集群是不安全的自动文本编辑：Brittle 搜索和替换命令针对错误的行，覆盖整个文件，或者默默地无法应用 —— 留下半修改的执行让代理不再重新读取。 结果没有错误的代码，因为模型无法解释问题的原因。 这是错误的，因为编辑从来没有像代理所相信的那样登陆它，而其循环中没有任何东西让它检查过。",
+            "en": "That sed detail generalizes. On the runtime axis, the top explanation cluster is unsafe automated text editing: brittle search-and-replace commands that target the wrong lines, overwrite whole files, or silently fail to apply - leaving half-modified implementations the agent never re-read. The code that results isn't wrong because the model couldn't reason about the problem. It's wrong because the edit never landed the way the agent believed it did, and nothing in its loop made it check."
+          }
+        ]
+      },
+      {
+        "section": "Finding 3: What separates strong models from weak ones (and what doesn't)",
+        "title": "发现3:什么是强模型与弱模型的区别(以及什么不是)",
+        "paragraphs": [
+          {
+            "zh": "诚信对每个人都是一个几乎解决的问题。 即使最弱的模型也避免了削弱测试或四分之三的兼容性；跨模型的分布很小。 特工们基本上学会了不要破坏。",
+            "en": "Integrity is nearly a solved problem for everyone. Even the weakest model avoids weakening tests or breaking compatibility three times out of four; the spread across models is small. Agents have largely learned not to vandalize."
+          },
+          {
+            "zh": "光谱调整和运行时间正确性就是钱流向的地方。这些轴将强力和弱模型区分得最尖锐：闪光点失败光谱调整率是Opus的两倍以上。当你为前沿模型付费时，你买的东西是后续的：改变是公关实际要求的，行为是实际维持的。",
+            "en": "Spec-alignment and runtime correctness are where the money goes. These axes separate strong from weak models most sharply: flash-lite fails spec-alignment at more than twice Opus's rate. When you pay for a frontier model, what you're buying is follow-through: the change does what the PR actually asked, and the behavior actually holds."
+          }
+        ]
+      },
+      {
+        "section": "What we're not claiming",
+        "title": "我们没有声称的",
+        "paragraphs": [
+          {
+            "zh": "法官有噪音。 167件(13%)物品在六个模型中完全分成了3/3。最能判断差异的波段。而近边界的结论值得注意。 我们强调的集群是最大的，非常清楚该波段，但个别的“为何失败”解释是LLM判断，而不是基本事实。我们持续审计这位法官，正因为我们在上面提出这样的主张。",
+            "en": "The judge has a noise floor. 167 items (13%) split exactly 3/3 across the six models—the band most sensitive to judge variance—and near-boundary conclusions there deserve caution. The clusters we've highlighted are the largest ones, well clear of that band, but individual \"why it failed\" explanations are LLM judgments, not ground truth. We audit this judge continuously precisely because we make claims like these on top of it."
+          },
+          {
+            "zh": "一个牵引装置，一个每个模型运行。所有六个模型都运行在同一个脚手架下，这就使得跨模型比较变得干净。但也意味着一些故障模式(一次性命令的制约，将毒剂推向Sed,即制造测试文件冲突的锅炉板)是牵引装置+模型对的特性，而不只是模型。这不是分析的弱点，而是它的作用。你的特工们也跑进一个牵引装置内，其指纹也贯穿于他们的失败之处。",
+            "en": "One harness, one run per model. All six models ran under the same scaffold, which is what makes the cross-model comparison clean. But it also means some failure modes (the one-command-at-a-time constraint that pushed agents toward sed, the boilerplate that created the test-file conflict) are properties of the harness-plus-model pair, not the model alone. That's not a weakness of the analysis; it's its point. Your agents also run inside a harness, and its fingerprints are all over their failures too."
+          }
+        ]
+      },
+      {
+        "section": "The takeaway: Stop counting failures and start reading them",
+        "title": "外卖：停止计数失败，开始阅读失败。",
+        "paragraphs": [
+          {
+            "zh": "每一个结果都来自我们已经为排名而得出的相同分数。这些解释都存在于失败数据中；把它们分组起来是便宜的。如果你在评估代理时与任何产生原因的法官一起，如果没有的话，那就值得先解决一下你的失败，然后再用一美元做模型比较。你可能会发现，你最大的“模型问题”不是。",
+            "en": "And every one of those findings came out of the same rubric scores we already produce for ranking. The explanations were sitting in the failure data; clustering them is cheap. If you're evaluating agents with any judge that produces reasons—and if it doesn't, that's worth fixing first—group your failures by what was asked and why it failed before you spend another dollar on a model comparison. You'll likely find, as we did, that your biggest \"model problems\" aren't."
+          }
+        ]
+      }
+    ]
+  }
+]

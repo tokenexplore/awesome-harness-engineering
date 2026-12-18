@@ -1,0 +1,24 @@
+{
+  "id": "implementing-a-secure-sandbox-for-local-agents",
+  "source_id": "673",
+  "title": "Implementing a secure sandbox for local agents · Cursor",
+  "indexed_title": "Implementing a Secure Sandbox for Local Agents",
+  "source_url": "https://cursor.com/blog/agent-sandboxing",
+  "read_url": "https://cursor.com/blog/agent-sandboxing",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": "Ani Betts",
+  "published": "2026-02-18",
+  "note": "05-permissions-and-oversight/implementing-a-secure-sandbox-for-local-agents.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cursor.com/marketing-static/_next/image?url=https%3A%2F%2Fptht05hbb1ssoooe.public.blob.vercel-storage.com%2Fassets%2Fblog%2Fsandboxing-chart-r2.png&w=3840&q=70",
+      "alt": "原文在 IDE 使用场景中的中断次数对比",
+      "file": "7532c5f92458488a34.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 7473
+}

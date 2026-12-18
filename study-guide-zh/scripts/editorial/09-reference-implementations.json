@@ -1,0 +1,980 @@
+[
+  {
+    "id": "aws-bedrock-agentcore-with-webrtc-support",
+    "module": "09-reference-implementations",
+    "note": "09-reference-implementations/aws-bedrock-agentcore-with-webrtc-support.md",
+    "source_url": "https://aws.amazon.com/about-aws/whats-new/2026/03/amazon-bedrock-webrtc/",
+    "zh_title": "用 WebRTC 支撑语音代理的双向流",
+    "edited": "2026-12-18",
+    "opening": [
+      "AWS 公告在 Bedrock AgentCore Runtime 的 WebSocket 之外增加 WebRTC 双向流，覆盖浏览器和移动端低时延交互。",
+      "会话持续期间客户端与运行时都可收发流。实例场景关注端到端延迟和实时交互。"
+    ],
+    "sections": [
+      {
+        "title": "WebRTC 扩展了实时会话的传输选择",
+        "body": "AWS 公告在已有 WebSocket 之外加入双向 WebRTC。浏览器或移动端可在音频仍在输入时接收事件与响应，适合低延迟语音和实时反馈。客户端、运行时和模型之间各自拥有流式事件，双向连接不代表每个步骤没有等待。"
+      },
+      {
+        "title": "运行环境负责连接及数据生命周期",
+        "body": "连接创建时要确认客户端身份、时限和传输需要的网络条件。代理可能同时处理音频、文本和工具结果，应标记事件顺序、使用来源和中断状态。移动网络的重连、跨区可用性和计费方式需要以发布时实际功能核对。"
+      },
+      {
+        "title": "用相同短语音任务做对照",
+        "body": "构造一段简短会话和一次用户打断，记录首段响应、端到端时延、工具执行与重连后反馈。比较传输差异时固定模型和任务。区域或 SDK 不支持的情况应给清楚入口，而不是把连接错误当成模型质量下降。"
+      }
+    ],
+    "exercise": "用短语音会话测延迟、会话超时和异常重连。区域、SDK 和服务能力以公告对应的产品说明为准。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Amazon Bedrock AgentCore Runtime adds WebRTC support for real-time bidirectional streaming",
+        "title": "Amazon Bedrock Agent Core Runtime 为实时双向流媒体添加了 WebRTC 支持",
+        "paragraphs": [
+          {
+            "zh": "Amazon Bedrock Agent Core Runtime现在支持WebRTC在客户端和代理端之间进行实时双向流，增加了现有的WebSocket协议支持。 通过WebRTC,开发者可以建立浏览器和移动应用程序的语音代理，通过对等，基于UDP的传输以低空双向流音频和视频，实现自然，实时的对话体验。",
+            "en": "Amazon Bedrock AgentCore Runtime now supports WebRTC for real-time bidirectional streaming between clients and agents, adding to the existing WebSocket protocol support. With WebRTC, developers can build voice agents for browser and mobile applications that stream audio and video bidirectionally with low latency using peer-to-peer, UDP-based transport, enabling natural, real-time conversational experiences."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hermes-agent-unified-streaming-for-real-time-agent-workflows",
+    "module": "09-reference-implementations",
+    "note": "09-reference-implementations/hermes-agent-unified-streaming-for-real-time-agent-workflows.md",
+    "source_url": "https://juliangoldie.com/hermes-agent-unified-streaming/",
+    "zh_title": "让 Hermes 用户在运行中看见反馈",
+    "edited": "2026-12-18",
+    "opening": [
+      "第三方文章围绕统一流式事件讨论同步展示文字、工具进度和多种客户端的反馈。长任务可更早暴露等待和执行阶段。",
+      "实现需要可靠关联输出与本次工具动作，并在连接不稳时标记状态。文中功能介绍的版本以项目发布记录为准。"
+    ],
+    "sections": [
+      {
+        "title": "统一按事件显示任务进展",
+        "body": "第三方资料讲 Hermes 将生成文本、工具状态与后台执行等反馈放进统一流。终端和消息客户端可在任务结束前显示它正在等待哪个步骤，用户可以较早发现耗时大的操作。事件需要与真实任务和运行标识关联。"
+      },
+      {
+        "title": "讨论流式回复和会话时限的关系",
+        "body": "实时展示会话可能因客户端断开、工具耗时或生命周期上限停止。断开可以发生在动作已经完成之后，界面仍需要通过状态检查显示真实结果。把任务状态保存在服务端，客户端能重新显示，避免重复触发真正的业务动作。"
+      },
+      {
+        "title": "用一个耗时工具检查进度交付",
+        "body": "设置读操作在几秒后返回，测试客户端能看见开始、执行、失败或完成。中途关闭客户端再连，确认结果不会串到其他请求。第三方博客中的功能版本和命令以项目发布记录核对。"
+      }
+    ],
+    "exercise": "为一次含耗时工具调用的对话绘制事件时间线，检查前端断线后仍能确定正在执行、失败或已完成。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Hermes Agent Unified Streaming Makes CLI Interaction Feel Instant",
+        "title": "Hermes代理 统一流线 使 CLI 互动感觉即时",
+        "paragraphs": [
+          {
+            "zh": "Hermes Agent 统一流化将命令行交互从延迟输出行为转变为持续的对话执行反馈。",
+            "en": "Hermes Agent unified streaming transforms command line interaction from delayed output behavior into continuous conversational execution feedback."
+          },
+          {
+            "zh": "这使得Hermes Agent统一流线对开发环境特别有用，大量依赖基于终端的工作流。",
+            "en": "That makes Hermes Agent unified streaming especially useful for development environments relying heavily on terminal based workflows."
+          }
+        ]
+      },
+      {
+        "section": "Messaging Platform Support Inside Hermes Agent Unified Streaming",
+        "title": "Hermes 代理服务器内部的通讯平台支持",
+        "paragraphs": [
+          {
+            "zh": "Hermes Agent统一流线工作跨越消息环境和终端会话，扩展了如何远程监测自动化工作流。",
+            "en": "Hermes Agent unified streaming works across messaging environments as well as terminal sessions which expands how automation workflows can be monitored remotely."
+          },
+          {
+            "zh": "持续的流回反馈确保用户始终了解执行进展，即使工作流在设备之间同步运行。",
+            "en": "Persistent streaming feedback ensures users remain aware of execution progress even when workflows operate asynchronously across devices."
+          }
+        ]
+      },
+      {
+        "section": "Hermes Agent Unified Streaming Improves Perceived Performance Without Changing Hardware",
+        "title": "Hermes 代理 统一流线 改善感知性能而不改变硬件",
+        "paragraphs": [
+          {
+            "zh": "认为反应能力很重要，因为工作流的信心在很大程度上取决于反馈时间，而不是原始处理基准。",
+            "en": "Perceived responsiveness matters because workflow confidence depends heavily on feedback timing rather than raw processing benchmarks."
+          },
+          {
+            "zh": "人们比较流线式的自动工作流，如Hermes Agent统一流线式不同代理堆栈，经常分享AI Profit Boardroom内部最明显的改善响应性的工作流。",
+            "en": "People comparing streaming enabled automation workflows like Hermes Agent unified streaming across different agent stacks often share what improves responsiveness most clearly inside the AI Profit Boardroom."
+          }
+        ]
+      },
+      {
+        "section": "Hermes Agent Unified Streaming Connects With Concurrent Tool Execution",
+        "title": "Hermes 代理 统一串流连接与同步工具执行",
+        "paragraphs": [
+          {
+            "zh": "Hermes Agent 统一流线处理尤其与同一更新周期引入的并行工具执行功能配合良好。",
+            "en": "Hermes Agent unified streaming works particularly well alongside concurrent tool execution features introduced in the same update cycle."
+          },
+          {
+            "zh": "这种组合加强了Hermes Agent统一流体，作为更广泛的工作流加速架构的一部分，而不是一个孤立的特性改进。",
+            "en": "That combination strengthens Hermes Agent unified streaming as part of a broader workflow acceleration architecture rather than an isolated feature improvement."
+          }
+        ]
+      },
+      {
+        "section": "Frequently Asked Questions About Hermes Agent Unified Streaming",
+        "title": "经常被问到的关于Hermes代理统一流线的问题",
+        "paragraphs": [
+          {
+            "zh": "Hermes Agent 统一流派是一个实时响应交付系统，输出结果以象征性方式表示，而不是等待执行完成后再显示进展。",
+            "en": "Hermes Agent unified streaming is a real time response delivery system that outputs results token by token instead of waiting until execution finishes before showing progress."
+          },
+          {
+            "zh": "流程的流畅通过在处理过程中立即披露中间执行步骤，而不是在完成之前隐藏这些步骤，提高了人们的认知响应能力。",
+            "en": "Streaming improves perceived responsiveness by exposing intermediate execution steps immediately during processing rather than hiding them until completion."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "what-s-new-with-github-copilot-coding-agent",
+    "module": "09-reference-implementations",
+    "note": "09-reference-implementations/what-s-new-with-github-copilot-coding-agent.md",
+    "source_url": "https://github.blog/ai-and-ml/github-copilot/whats-new-with-github-copilot-coding-agent/",
+    "zh_title": "了解 Copilot 在后台编码任务里的质量措施",
+    "edited": "2026-12-18",
+    "opening": [
+      "公告介绍按任务选模型、代理自审、内置安全扫描、定制代理和与 CLI 之间的交接。出 PR 前增加反馈步骤可以减少机械性返工。",
+      "要按组织的实际权限及发布时间核对支持范围。对同一任务的成本与质量依赖模型和环境。"
+    ],
+    "sections": [
+      {
+        "title": "后台任务可以按难度选择模型",
+        "body": "GitHub 更新允许用户选择适合该工单的模型，常规小修可以侧重速度，高难问题关注推理和可靠性。还可使用专用代理配团队过程，让 PR 创建前先自审、执行工具并跑安全检查。各项功能在实际组织有不同开关和允许范围。"
+      },
+      {
+        "title": "把交接能力和 PR 质量结合",
+        "body": "从云端移到本地 CLI 需要保留任务状态、已有更改和待验收项。面向审阅者的 PR 应有实际修改范围、跑过的检查、错误与未完成事项。后台的自审能提示机械性问题，关键业务验收仍须依据真实产物。"
+      },
+      {
+        "title": "用同一个后台任务评估工具变化",
+        "body": "固定工单、分支和测试，比较不同模型或预审设置的成功率、返工及成本。再接手未结束任务，看是否可从同一状态继续且不重复变更。公告反映当时产品版本，必要时查现行组织与客户端设置。"
+      }
+    ],
+    "exercise": "把后台提 PR 的条件定义为检查、日志、变更范围和人工审阅状态，再评估自审减少了哪些返工。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "What’s new with GitHub Copilot coding agent",
+        "title": "GitHub 副驾驶编码代理有什么新情况",
+        "paragraphs": [
+          {
+            "zh": "GitHub 副驾驶编码代理现在包括一个模型采样器、自我审查、内置安全扫描、自定义代理和CLI交接。 以下是新的内容以及如何使用它。",
+            "en": "GitHub Copilot coding agent now includes a model picker, self-review, built-in security scanning, custom agents, and CLI handoff. Here’s what’s new and how to use it."
+          },
+          {
+            "zh": "GitHub 副驾驶编码代理就是为此而建的。 它在背景中起作用，可以修复错误，添加测试，清理债务，并在完成后带回拉动请求。 当你实时与副驾驶一起在编辑器中写入代码时，编码代理正在处理你授权的工作。",
+            "en": "That’s what GitHub Copilot coding agent is built for. It works in the background, fixing bugs, adding tests, cleaning up debt, and comes back with a pull request when it’s done. While you’re writing code in your editor with Copilot in real time, the coding agent is handling the work you’ve delegated."
+          }
+        ]
+      },
+      {
+        "section": "Choose the right model for each task",
+        "title": "为每项任务选择正确的模式",
+        "paragraphs": [
+          {
+            "zh": "之前，每个背景任务都运行在单一的默认模式上。 你无法为更强大的模式付出代价，以完成更艰巨的工作或确定常规任务的速度。",
+            "en": "Before, every background task ran on a single default model. You couldn’t pay for a more robust model to complete harder work or prioritize speed on routine tasks."
+          },
+          {
+            "zh": "使用一个更快的模型来进行简单的工作，比如添加单位测试。将您的模型升级为带有真实边框的重构或集成测试。 如果您不愿考虑它，请放在自动上。",
+            "en": "Use a faster model for straightforward work like adding unit tests. Upgrade your model for a gnarly refactor or integration tests with real edge cases. If you’d rather not think about it, leave it on auto."
+          }
+        ]
+      },
+      {
+        "section": "Pull requests that arrive in better shape",
+        "title": "调用到更好的状态的请求",
+        "paragraphs": [
+          {
+            "zh": "检查代理输出中痛苦的部分总是清理。你打开了diff,它就是：逻辑在技术上是有效的，但没有人会这样写。",
+            "en": "The painful part of reviewing agent output has always been the cleanup. You open the diff and there it is: logic that technically works, but nobody would write it that way."
+          },
+          {
+            "zh": "副驾驶编码代理在打开拖动请求之前，使用副驾驶代码审查自己的修改。它得到反馈、重复和改进补丁。当你被标记为审查时，已经有人经过了检查。",
+            "en": "Copilot coding agent now reviews its own changes using Copilot code review before it opens the pull request. It gets feedback, iterates, and improves the patch. By the time you’re tagged for review, someone already went through it."
+          }
+        ]
+      },
+      {
+        "section": "Security checks that run while the agent works",
+        "title": "在代理工作期间运行的安全检查",
+        "paragraphs": [
+          {
+            "zh": "与人类生成的代码一样，人工智能生成的代码可以引入真实的风险：脆弱的模式、意外实施的秘密、已知的CVES的依赖性。区别在于它能更快地实现。 你真的不想在回顾中找到这一点。",
+            "en": "Just like with human-generated code, AI-generated code can introduce real risks: vulnerable patterns, secrets accidentally committed, dependencies with known CVEs. The difference is it does it faster. And you really don’t want to find that in review."
+          },
+          {
+            "zh": "副驾驶编码代理正在其工作流内直接运行代码扫描、秘密扫描和依赖性脆弱性检查。 如果一个依赖性存在已知的问题，或者某种看起来像一个承诺的API 键的东西，则在拉动请求打开前会被标记。",
+            "en": "Copilot coding agent now runs code scanning, secret scanning, and dependency vulnerability checks directly inside its workflow. If a dependency has a known issue, or something looks like a committed API key, it gets flagged before the pull request opens."
+          }
+        ]
+      },
+      {
+        "section": "Custom agents that follow your team’s process",
+        "title": "随队操作的自定义代理",
+        "paragraphs": [
+          {
+            "zh": "自定义代理允许您将其编译。 在 . github/ agents/ 下创建文件并定义特定的方法。 例如，性能优化代理可以先被线化为基准，进行更改，然后在打开拉请求前测量差异。",
+            "en": "Custom agents let you codify it. Create a file under .github/agents/ and define a specific approach. A performance optimizer agent, for example, can be wired to benchmark first, make the change, then measure the difference before opening a pull request."
+          },
+          {
+            "zh": "在最近的一次GitHub检查演示中，情况就是这样。 代理将一个检查基准设定为基准，做了目标明确的修复，并且对这一功能进行了99%的改进。 范围小、数据真实、没有猜测。",
+            "en": "In a recent GitHub Checkout demo, that’s exactly what happened. The agent benchmarked a lookup, made a targeted fix, and came back with a 99% improvement on that one function. Small scope, real data, no guessing."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "codex-sdk",
+    "module": "09-reference-implementations",
+    "note": "09-reference-implementations/codex-sdk.md",
+    "source_url": "https://developers.openai.com/codex/sdk",
+    "zh_title": "将本地 Codex 会话嵌入应用",
+    "edited": "2026-12-18",
+    "opening": [
+      "SDK 文档说明 TypeScript 与 Python 通过线程启动、继续或恢复本地 Codex，如何传入外部内容及覆盖部分配置。",
+      "编辑工作区、历史加载和每轮配置有不同控制点。SDK 与 CLI、App Server 适合不同的集成规模。"
+    ],
+    "sections": [
+      {
+        "title": "程序怎样控制本地 Codex 线程",
+        "body": "SDK 在 TypeScript 和 Python 中把 Codex 会话包装成可调用的线程。应用可启动一个任务、传入业务数据、继续已有 thread，或按当前文档指定恢复方式。线程在本地执行时需指定工作目录及配置，可按用例调整沙箱模式和模型参数。"
+      },
+      {
+        "title": "分清应用的控制范围",
+        "body": "程序拿到输出和运行状态后可据业务决定重试、关闭或继续。恢复线程能重复使用已有上下文，也可能触发新的执行，因此应固定线程 ID 与源任务以及主体权限。输出是任务材料，平台需要自己保存真实产物和执行证据。"
+      },
+      {
+        "title": "从无副作用的集成开始",
+        "body": "在只读工作区要求返回一个可核查路径。随后记录 thread ID 继续，观察恢复历史和不加载历史的适用区别。测试失败、超时和工作目录不可访问。若需要丰富实时 UI 或审批请求，比较更低层的 App Server 入口。"
+      },
+      {
+        "title": "两种接入语言的线程生命周期",
+        "body": "| 阶段 | TypeScript 的示例形态 | Python 的示例形态 |\n| --- | --- | --- |\n| 起新任务 | startThread 配合 thread.run | thread_start 配合 thread.run |\n| 继续处理 | 在同一 thread 上再次 run | 在同一 thread 上再次 run |\n| 停机后恢复 | 用保存的线程 ID 调 resumeThread | 以文档的 Python 恢复接口载入保存 ID |\n| 运行环境 | 配置工作目录及 sandboxMode | 配置 cwd、Sandbox 与客户端对象 |"
+      },
+      {
+        "title": "不要让一次线程恢复跨任务权限边界",
+        "body": "如果从另一个系统传入上下文，要记录任务和来源。恢复线程前先按当前用户和工作区核对它仍属此次任务，不以模型记忆代替权限核查。宿主可改变本轮配置，实际传回的结果和文件要记录在应用自己的业务状态。对于现有会话单独测试不加载历史的模式，确认原任务仍有足够证据可继续。"
+      }
+    ],
+    "exercise": "先用只读线程完成来源可查的小任务，再测试恢复 thread ID 时会装入哪些历史和授权。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Codex SDK",
+        "title": "代码 SDK",
+        "paragraphs": [
+          {
+            "zh": "使用 Codex SDK 实现编码任务的自动化，包括 CI 中的工作。 使用 Codex app 服务器来构建自定义客户端，处理认证，对话历史，批准，以及流化代理事件。",
+            "en": "Use the Codex SDK to automate coding tasks, including jobs in CI. Use the Codex app server to build custom clients that handle authentication, conversation history, approvals, and streamed agent events."
+          },
+          {
+            "zh": "已删除了 codex mcp- server 命令和独立的 Codex-mcp-server 二进制。 使用 Codex app 服务器进行已有的集成。",
+            "en": "The codex mcp-server command and standalone codex-mcp-server binary have been removed. Use the Codex app server for existing integrations."
+          }
+        ]
+      },
+      {
+        "section": "Python library",
+        "title": "Python 库",
+        "paragraphs": [
+          {
+            "zh": "Python SDK控制了本地的Codex应用服务器对JSON-RPC进行控制，它需要Python 3.10或以后，发布的SDK架构包括一个被绑定的Codox CLI运行时依赖性。",
+            "en": "The Python SDK controls the local Codex app-server over JSON-RPC. It requires Python 3.10 or later. Published SDK builds include a pinned Codex CLI runtime dependency."
+          },
+          {
+            "zh": "已发布 SDK 构建自动使用其被绑定的运行时间。 Pass Codex Config( codex_ bin=...) 仅在您有意想要运行针对特定本地的 Codex 可执行文件时才会使用。",
+            "en": "Published SDK builds automatically use their pinned runtime. Pass CodexConfig(codex_bin=...) only when you intentionally want to run against a specific local Codex executable."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "codex-as-a-platform-build-on-the-open-agent-harness",
+    "module": "09-reference-implementations",
+    "note": "09-reference-implementations/codex-as-a-platform-build-on-the-open-agent-harness.md",
+    "source_url": "https://developers.openai.com/blog/codex-as-a-platform",
+    "zh_title": "选择集成 Codex 的运行时接口",
+    "edited": "2026-12-18",
+    "opening": [
+      "文章把 Agent loop 作为可复用核心，同时介绍 SDK、App Server 等入口，可按是否需要交互、流式进度和嵌入界面选择。",
+      "集成方负责业务触发、任务输入、用户体验、弃权或审批和验证。Relay 示例说明可在 Agent 之外建立自己的工作流。"
+    ],
+    "sections": [
+      {
+        "title": "复用运行时而把业务留给应用",
+        "body": "Codex 平台文章用代理循环说明模型调用、工具选择、审批、状态、错误和进度能够复用。集成方把领域数据、真实工具、任务触发和 UI 放在自己的应用，定义要交付何种产物及接受证据。Relay 案例显示业务仪表盘与代理可组合起来。"
+      },
+      {
+        "title": "按交互复杂度选接入面",
+        "body": "单次批处理可通过命令执行，程序调用与线程管理用 SDK，需要双向交互、流式通知或界面嵌入时考虑 App Server。层次越低可用控制更细，集成方也承担管理状态、错误和兼容更多职责。版本升级前检查事件协议。"
+      },
+      {
+        "title": "用小工作流验证真实边界",
+        "body": "定义哪部分是用户提出目标、哪部分由工具完成，谁能审批变化及谁验收产物。试一个查询和一个拒绝，检查模型能否看见有用信息、应用能否观察状态。先把一个 end-to-end 场景做完再增加入口或复用层。"
+      }
+    ],
+    "exercise": "按集成目标列出需要的会话持久化、事件、审批与产物。选最小接口完成一个受控的端到端任务。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Codex as a platform: build on the open agent harness",
+        "title": "作为平台的编码器：在打开的代理Harness上建立",
+        "paragraphs": [
+          {
+            "zh": "大多数人通过App、Command-Line 接口或 IDE 扩展来了解 Codex。这些经验很重要，但它们只是同一基础系统可以使用的几种方法。",
+            "en": "Most people know Codex through the App, Command-Line Interface, or IDE Extension. Those experiences are important, but they are only a few of the ways the same underlying system can be used."
+          },
+          {
+            "zh": "开源的 Codex 工具是赋予所有这些经验的权力。它帮助模型通过任务收集上下文、理性、使用工具、在配置的边界内操作、请求批准和推进工作。",
+            "en": "The open-source Codex harness is what powers all these experiences. It helps models gather context, reason through tasks, use tools, operate within configured boundaries, request approval, and carry work forward."
+          }
+        ]
+      },
+      {
+        "section": "The reusable part is the agent loop",
+        "title": "可重复使用的部分是代理循环",
+        "paragraphs": [
+          {
+            "zh": "有能力的代理不仅仅是一个迅速和示范的反应，它需要一种理解任务，随时间推移保持上下文，检查相关信息，呼叫工具，揭露进展，处理失败，必要时请求人类批准，并返回有用的结果的方法。",
+            "en": "A capable agent is more than a prompt and a model response. It needs a way to understand a task, maintain context over time, inspect relevant information, call tools, expose progress, handle failures, request human approval when necessary, and return a useful result."
+          },
+          {
+            "zh": "在ARC-AGI-3上，保留推理和上下文收缩使GPT-5.6 Sol的分数从13.3%提高到38.3%,",
+            "en": "Harness design can materially change results: on ARC-AGI-3, retained reasoning and context compaction raised GPT-5.6 Sol’s score from 13.3% to 38.3% while reducing output tokens sixfold."
+          }
+        ]
+      },
+      {
+        "section": "An open harness developers can inspect and adapt",
+        "title": "开放的带子开发者可以检查和调整",
+        "paragraphs": [
+          {
+            "zh": "由于牵引装置是开源的，你可以检查应用程序和模型之间的层层，了解其行为方式，并调整集成以适应你的产品。",
+            "en": "Because the harness is open source, you can inspect the layer between your application and the model, understand how it behaves, and adapt the integration to fit your product."
+          },
+          {
+            "zh": "一个团队可以保留其现有的仪表板，编辑器，队列，地图，记录和批准流，而不是强迫每个交互进入一个通用的聊天窗口。",
+            "en": "A team can keep its existing dashboards, editors, queues, maps, records, and approval flows instead of forcing every interaction into a generic chat window."
+          }
+        ]
+      },
+      {
+        "section": "Build software around the workflow",
+        "title": "围绕工作流构建软件",
+        "paragraphs": [
+          {
+            "zh": "最有趣的机会不是用不同的标志复制Codex应用程序，而是构建反映特定个人或团队已经如何工作的软件：",
+            "en": "The most interesting opportunity is not to reproduce the Codex app with a different logo, but to build software that reflects how a specific person or team already works:"
+          },
+          {
+            "zh": "安全分析师可能需要一个调查队列、最近的警报、受影响的服务，以及打开补救票前的审批步骤。 支持工程师可能需要一个账户历史、产品日志、内部文件以及一份回应草案。 产品团队可能想要一个任务委员会，让将问题转移到准备状态开始一个范围化的执行工作流。",
+            "en": "A security analyst might need an investigation queue, recent alerts, affected services, and an approval step before opening a remediation ticket. A support engineer might need account history, product logs, internal documentation, and a draft response. A product team might want a task board where moving an issue into a ready state begins a scoped implementation workflow."
+          }
+        ]
+      },
+      {
+        "section": "Example: Relay",
+        "title": "示例：中继",
+        "paragraphs": [
+          {
+            "zh": "我们用Codex应用服务器制造了Relay作为样本操作应用程序。 它将一个代理放在一个虚构的货运仪表板旁边，将其与应用程序拥有的MCP工具连接起来，在重新订货之前需要人类的批准。",
+            "en": "We built Relay as a sample operations application on Codex app-server. It places an agent beside a fictional shipment dashboard, connects it to application-owned MCP tools, and requires human approval before a shipment is rebooked."
+          },
+          {
+            "zh": "用户不会从头写出一个提示。 它们会选择一个运货并点击一个动作，如“ 比较回收 ”。 应用程序提供相关的上下文，Codex 获取最新的样本操作数据，代理解释可用的选项，而任何相应的写入都需要得到批准。",
+            "en": "The user does not start by writing a prompt from scratch. They select a shipment and click an action such as Compare recovery. The application supplies the relevant context, Codex retrieves the latest sample operational data, the agent explains the available options, and any consequential write requires approval."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more",
+    "module": "09-reference-implementations",
+    "note": "09-reference-implementations/microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more.md",
+    "source_url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-at-build-2026-announce/",
+    "zh_title": "了解 Microsoft Agent Framework 在 Build 2026 的运行时构件",
+    "edited": "2026-12-18",
+    "opening": [
+      "更新把任务清单、压缩、技能、观测和模式集成到 Harness API，并介绍 Hosted Agents 和以代码组织工具动作的 CodeAct。",
+      "这些组件可以分别降低开发和部署成本，生命周期与执行安全仍需通过应用配置。公告反映发布时的版本和支持状态。"
+    ],
+    "sections": [
+      {
+        "title": "Harness API 将通用能力放进框架",
+        "body": "Microsoft Agent Framework 的 Build 公告介绍任务清单、模式、压缩、技能、遥测等可配置组件。应用用领域指令加工具搭建运行。Hosted Agents 支撑从本地环境迁到托管，CodeAct 以程序组织多个工具动作。各部分需要明确权限、数据范围与维护人。"
+      },
+      {
+        "title": "组件的效果分别验证",
+        "body": "压缩减少窗口负担，技能改变按需规则，遥测让异常可追。CodeAct 一次脚本可使多个步骤都在执行环境完成，默认只回必要结果，但沙箱、工具控制和预算须生效。查询当前 SDK 为各功能提供的实际支持状态。"
+      },
+      {
+        "title": "把公告转成一项迁移实验",
+        "body": "用已有单代理任务对照只新开一种运行时能力，例如压缩或托管部署。记录完成率、token、持久状态和新增依赖。测试用户取消及失败排查，确认引入框架后仍能查看原工具调用与验收。"
+      }
+    ],
+    "exercise": "按需要选一个运行时功能复跑同一业务任务，比较执行轨迹、token 和部署依赖变化。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Microsoft Agent Framework at BUILD 2026: Agent Harness, Hosted Agents, CodeAct, and more",
+        "title": "BUILD 2026的微软代理框架：代理Harness,托管代理，代码法案等",
+        "paragraphs": [
+          {
+            "zh": "BUILD 2026 正在进行之中，微软代理框架团队有一个令人兴奋的公告回合！微软代理架构(MAF)是我们的开源SDK和运行时间，用于构建AI代理和多代理工作流，在.NET和Python之间拥有相同的概念和API。它给了您一个干净的编程模式。聊天客户端、工具、MCP集成、上下文提供者、中间软件和多步工作流。这样您就可以专注于代理逻辑而不是管道。MAF在2026年4月2日达到了1.0 GA,将AutoGen和Semantic Kernel的聚合到一个单一的、支持的平台中。下面的一切都建立在1.0的基础上。",
+            "en": "BUILD 2026 is underway, and the Microsoft Agent Framework team have a round-up of exciting announcements! Microsoft Agent Framework (MAF) is our open-source SDK and runtime for building AI agents and multi-agent workflows, with the same concepts and APIs across .NET and Python. It gives you a clean programming model – chat clients, tools, MCP integrations, context providers, middleware, and multi-step workflows – so you can focus on agent logic instead of plumbing. MAF reached 1.0 GA on April 2, 2026, bringing the convergence of AutoGen and Semantic Kernel into a single, supported platform. Everything below builds on that 1.0 foundation."
+          }
+        ]
+      },
+      {
+        "section": "Agent Harness: production patterns, built in",
+        "title": "特工哈妮丝：生产模式，建于",
+        "paragraphs": [
+          {
+            "zh": "代理牵引是模型推理与真实执行相遇的层：shell 和文件系统访问，人行录批准流，以及跨长运行会话的上下文管理。 这些模式现在都是一流的，并且从“ 前进 ” 中不断构建起来。 代理牵制扩展将任何聊天客户端都用单一方法变成一个完全精良的代理哈林斯。",
+            "en": "The agent harness is the layer where model reasoning meets real execution: shell and filesystem access, human-in-the-loop approval flows, and context management across long-running sessions. With MAF, these patterns are now first-class and consistently built in from the get-go. Agent harness extensions turn any chat client into a fully-featured Agent Harness using a single method."
+          },
+          {
+            "zh": "自动上下文压缩：监视令牌使用和紧凑历史聊天中段，防止上下文窗口在工具调用长链中溢出。",
+            "en": "Automatic context compaction: monitors token usage and compacts chat history mid-loop to prevent context window overflow during long tool-calling chains"
+          }
+        ]
+      },
+      {
+        "section": "Foundry Hosted Agents: from local to production",
+        "title": "铸币局 主办代理：从当地生产到生产",
+        "paragraphs": [
+          {
+            "zh": "一旦你的MAF代理在本地运行，下一个问题是如何部署、监视、评估和版本。 铸币局的托管代理是给该代理一个生产之家的最简单方法，它有你自己的代码，包装为容器，并部署在铸币局管理的基础设施上，具有内置身份、自动缩放、管理会话状态、可观察性和版本。",
+            "en": "Once your MAF agent runs locally, the next question is how to deploy, monitor, evaluate, and version it. Hosted Agents in Foundry Agent Service is the easiest way to give that agent a production home with your own code, packaged as a container and deployed onto Foundry-managed infrastructure, with built-in identity, automatic scaling, managed session state, observability, and versioning."
+          },
+          {
+            "zh": "以文件系统完整地恢复，文件，磁盘状态，和会话身份在大小到零之间持续，因此代理机会重新激活它所剩无几的位置。",
+            "en": "Resume with filesystem intact, files, disk state, and session identity persist across scale-to-zero, so the agent restarts exactly where it left off."
+          }
+        ]
+      },
+      {
+        "section": "CodeAct: faster agents with fewer model turns",
+        "title": "代码法案：型号转弯较少的更快的代理",
+        "paragraphs": [
+          {
+            "zh": "许多代理并不因模型质量而瓶颈，而是因管弦乐的超高而瓶颈。 当一个代理将许多小工具调用连在一起时，每一步都是单独的模型转弯，驱动了耐久性和象征性的使用。",
+            "en": "Many agents aren’t bottlenecked by model quality, they’re bottlenecked by orchestration overhead. When an agent chains together many small tool calls, each step is a separate model turn, driving up latency and token usage."
+          },
+          {
+            "zh": "CodeAct 崩溃了该循环。 该模型不选择工具，等待，并且选择下一个工具，而是写一个简短的 Python 程序，通过 call_tool(...) 调用工具，在沙盒中运行一次，并返回一个综合结果。 CodeAt 船在新的代理框架- hyperlight( alpha) 包中运行了 model 生成的代码，它在一个新鲜的，本地孤立的 Hyperllight micro-VM 中运行，因此在单个工具调用时，强烈的隔离基本上是免费的。",
+            "en": "CodeAct collapses that loop. Instead of choosing a tool, waiting, and choosing the next one, the model writes a single short Python program that calls your tools via call_tool(…), runs it once in a sandbox, and returns a consolidated result. CodeAct ships in the new agent-framework-hyperlight (alpha) package, which runs the model-generated code in a fresh, locally isolated Hyperlight micro-VM per call, so strong isolation is essentially free at the granularity of a single tool call."
+          }
+        ]
+      },
+      {
+        "section": "GitHub Copilot SDK integration",
+        "title": "GitHub 副驾驶 SDK 集成",
+        "paragraphs": [
+          {
+            "zh": "MAF现在支持在GitHub Copilot SDK上建立代理作为后端，将Copilot的面向编码的能力( shell执行，文件操作，URL获取，以及MCP服务器集成)带入标准的MAF编程模式。",
+            "en": "MAF now supports building agents on the GitHub Copilot SDK as a backend, bringing Copilot’s coding-oriented capabilities (shell execution, file operations, URL fetching, and MCP server integration) into the standard MAF programming model."
+          },
+          {
+            "zh": "副驾驶代理是标准的MAF代理，因此它支持工具，指令，流线，会话，MCP服务器，以及内置的OpenTeleometry可观察性。",
+            "en": "The Copilot agent is a standard MAF agent, so it supports tools, instructions, streaming, sessions, MCP servers, and built-in OpenTelemetry observability."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "microsoft-agent-framework-1-0",
+    "module": "09-reference-implementations",
+    "note": "09-reference-implementations/microsoft-agent-framework-1-0.md",
+    "source_url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
+    "zh_title": "了解 Microsoft Agent Framework 1.0 的稳定接口",
+    "edited": "2026-12-18",
+    "opening": [
+      "公告介绍 .NET 和 Python 的 1.0 版本、统一代理抽象、工作流、工具接入与中间件，以及迁移入口。",
+      "团队可复用部署和观测集成。稳定版和后续预览能力在文中分别说明。"
+    ],
+    "sections": [
+      {
+        "title": "1.0 稳定版的迁移视角",
+        "body": "公告介绍 .NET 和 Python 框架 API 走向稳定。代理抽象、工具、编排、工作流和企业部署构成共同能力。原先使用其他微软代理框架的项目可先对照事件、状态、工具和消息兼容，再迁移实现。"
+      },
+      {
+        "title": "框架能力与预览特性分别管理",
+        "body": "核心版本承诺与一些扩展或托管特性有不同发布节奏。中间件、观测、外部工具声明和环境依赖都是迁移面。把现有脚本、测试和权限配置作为基线，保留可回滚版本。声明稳定不能替代应用级回归。"
+      },
+      {
+        "title": "用三个场景验收升级",
+        "body": "分别检查单次工具调用、包含持久状态的多轮工作流、一次失败及恢复。核对运行日志及工具授权是否一致。需要迁移整个产品前确认运行时、语言版本、服务接入和部署环境都支持。"
+      },
+      {
+        "title": "团队迁移通常经历三个层次",
+        "body": "工作流逻辑最容易拿既有业务验收比较。运行协议需要将事件、工具调用和错误处理逐项映射到新框架。部署还要核对资源、持久化与访问身份。在 .NET 或 Python 选一种宿主跑通端到端证据，再评估其他系统迁移。版本声明对应当时发布窗口，文档的预览例子单独核对。"
+      }
+    ],
+    "exercise": "先对已有代理做接口迁移清单，用单代理工具调用、状态恢复和可观察结果验证兼容性。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Microsoft Agent Framework Version 1.0",
+        "title": "微软代理框架版本 1.0",
+        "paragraphs": [
+          {
+            "zh": "今天，我们高兴地宣布微软代理框架已经达到了1.0版的.NET和Python。 这是制作准备的发布：稳定的API,以及长期支持的承诺。 无论你正在建立一个单一的助手还是组织一支专门代理团队，代理框架1.0都给了你企业级的多代理管弦乐、多供应商模式支持，以及通过A2A和MCP实现跨运行时间的互操作性。",
+            "en": "Today, we’re thrilled to announce that Microsoft Agent Framework has reached version 1.0 for both .NET and Python. This is the production-ready release: stable APIs, and a commitment to long-term support. Whether you’re building a single assistant or orchestrating a fleet of specialized agents, Agent Framework 1.0 gives you enterprise-grade multi-agent orchestration, multi-provider model support, and cross-runtime interoperability via A2A and MCP."
+          }
+        ]
+      },
+      {
+        "section": "Use `az login` to authenticate with Azure CLI",
+        "title": "使用“ az 登录” 认证 Azure CLI",
+        "paragraphs": [
+          {
+            "zh": "如此一来。一个在几行中工作的人工智能代理。 从这里可以添加函数工具、多回合对话的会话、流传的响应等。",
+            "en": "That’s it – a working AI agent in a handful of lines. From here you can add function tools, sessions for multi-turn conversations, streaming responses, and more."
+          },
+          {
+            "zh": "单个代理是强大的，但现实世界的应用程序往往需要多个代理合作。 以下是一个相继的工作流，即抄写员起草标签线，审查员提供反馈：",
+            "en": "Single agents are powerful, but real-world applications often need multiple agents working together. Here’s a sequential workflow where a copywriter drafts a tagline and a reviewer provides feedback:"
+          }
+        ]
+      },
+      {
+        "section": "4 comments",
+        "title": "4条评论",
+        "paragraphs": [
+          {
+            "zh": "我从赚到MCSD之后就是一个微软开发商和合作伙伴。那时，它涵盖了软件的开发和基础设施的整个生命周期。对于AI来说，我创建了一些MCP服务器来扩展Visual Studio的代理能力，但VS代码显然更有能力。",
+            "en": "I have been a Microsoft developer and partner since earning my MCSD. At that time, it covered software development and infrastructure through the entire life cycle. For AI, I created some MCP servers to expand Visual Studio agentic capacity, but VS Code is clearly more capable."
+          },
+          {
+            "zh": "我能把你的精细工作整合到我的本地模型服务系统吗？是否有服务器软件版本，或者这是全部关闭的源... 读多一点 这听起来就像一个伟大的开发项目，恭喜1.0!",
+            "en": "Can I integrate your fine work into my local model serving system? Is there a server software version or is this all closed source...Read moreThis sounds like a great development project, congratulations on 1.0!"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "the-next-evolution-of-the-agents-sdk",
+    "module": "09-reference-implementations",
+    "note": "09-reference-implementations/the-next-evolution-of-the-agents-sdk.md",
+    "source_url": "https://openai.com/index/the-next-evolution-of-the-agents-sdk/",
+    "zh_title": "在新版 OpenAI Agents SDK 中运行受控的长任务",
+    "edited": "2026-12-18",
+    "opening": [
+      "新版 SDK 为代理提供原生沙箱工具，让模型检查文件、运行任务和生成产物。运行清单记录环境所需内容，应用设置执行范围。",
+      "文章把 Agent loop 与执行计算环境分开，讨论安全、持久化、可扩展性及可替换的沙箱后端。"
+    ],
+    "sections": [
+      {
+        "title": "让 SDK 支持原生执行环境",
+        "body": "新版 Agents SDK 将文件读取、命令执行、代码改动和长任务产物纳入沙箱能力。运行清单配置路径、技能与接入，工具根据实际权限在执行环境行动。业务侧仍负责任务定义、配置和结果验收。"
+      },
+      {
+        "title": "控制面与沙箱算力可以独立组织",
+        "body": "代理循环、会话和权限策略可在独立控制环境，工具动作在沙箱运行。部署能按性能与数据边界更换后端，应用要实现工作区挂载、凭据注入、产物取回与恢复。托管特性和价格应随实际版本核对。"
+      },
+      {
+        "title": "验证目录和运行恢复闭环",
+        "body": "用只写测试目录的任务生成一个可核验文件，确认读写范围和产物收集。销毁执行实例再尝试恢复，归档所需工作记录，并检查越界或超时是否可解释。用真实文件内容与工具日志验收。"
+      }
+    ],
+    "exercise": "先用零副作用任务验证环境初始化、可见文件范围、产物回传与恢复。再按当前 SDK 版确认能力和后端兼容性。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "The next evolution of the Agents SDK",
+        "title": "SDK特工的下一个进化",
+        "paragraphs": [
+          {
+            "zh": "更新的代理SDK帮助开发人员构建代理，可以检查文件，运行命令，编辑代码，并在受控沙盒环境中进行长视距任务。",
+            "en": "The updated Agents SDK helps developers build agents that can inspect files, run commands, edit code, and work on long-horizon tasks within controlled sandbox environments."
+          },
+          {
+            "zh": "我们正向代理SDK引入新的能力，赋予开发者标准化的基础设施，这些基础设施很容易启动，并且为OpenAI模型正确建造：一种模型-内在的利用，让代理在电脑上跨过文件和工具，加上安全运行的本地沙盒执行。",
+            "en": "We’re introducing new capabilities to the Agents SDK that give developers standardized infrastructure that is easy to get started with and is built correctly for OpenAI models: a model-native harness that lets agents work across files and tools on a computer, plus native sandbox execution for running that work safely."
+          }
+        ]
+      },
+      {
+        "section": "A more capable harness for the agent loop",
+        "title": "更能控制代理循环",
+        "paragraphs": [
+          {
+            "zh": "随着今天的发布，SDK特工系统对从事文件、文件和系统工作的特工来说更加有能力。 它现在拥有可配置的内存、沙盒-感知管弦乐、类似 Codex 的文件系统工具，以及与原始人标准化的集成，这些在前沿代理系统中正在变得很常见。",
+            "en": "With today’s release, the Agents SDK harness becomes more capable for agents that work with documents, files, and systems. It now has configurable memory, sandbox-aware orchestration, Codex-like filesystem tools, and standardized integrations with primitives that are becoming common in frontier agent systems."
+          },
+          {
+            "zh": "这些原始物包括通过MCP使用工具，通过技能渐进披露，通过AGENTS.md定制指令，使用 shell工具执行代码，使用应用补丁工具编辑文件，等等。 将随着时间推移继续包含新的代理模式和原始物，因此开发者可以在核心基础设施更新上花费更少的时间，在使其代理有用的特定域逻辑上花费更多的时间。",
+            "en": "These primitives include tool use via MCP, progressive disclosure via skills, custom instructions via AGENTS.md, code execution using the shell tool, file edits using the apply patch tool, and more. The harness will continue to incorporate new agentic patterns and primitives over time, so developers can spend less time on core infrastructure updates and more time on the domain-specific logic that makes their agents useful."
+          }
+        ]
+      },
+      {
+        "section": "Native sandbox execution",
+        "title": "原生沙盒执行",
+        "paragraphs": [
+          {
+            "zh": "更新的代理SDK在本地支持沙盒执行，因此代理可以带着任务所需的文件，工具和依赖性在受控制的计算机环境中运行。",
+            "en": "The updated Agents SDK supports sandbox execution natively, so agents can run in controlled computer environments with the files, tools, and dependencies they need for a task."
+          },
+          {
+            "zh": "许多有用的代理需要一个工作空间，让他们能够读写文件，安装依赖性，运行代码，安全使用工具。 原生沙盒支持让开发者将执行层从盒子中跳出，而不是强迫他们自己拼凑起来。",
+            "en": "Many useful agents need a workspace where they can read and write files, install dependencies, run code, and use tools safely. Native sandbox support gives developers that execution layer out of the box, instead of forcing them to piece it together themselves."
+          }
+        ]
+      },
+      {
+        "section": "Separating harness from compute for security, durability, and scale",
+        "title": "从计算器中分离出安全、耐久性和规模",
+        "paragraphs": [
+          {
+            "zh": "代理系统的设计应假定快速注入和过滤尝试。分离的牵引和计算有助于使证书远离模型生成的代码执行的环境。",
+            "en": "Agent systems should be designed assuming prompt-injection and exfiltration attempts. Separating harness and compute helps keep credentials out of environments where model-generated code executes."
+          },
+          {
+            "zh": "它可以促进耐用的执行。 当代理状态外部化时，失去一个沙盒容器并不意味着失去运行。 通过内置的快照和再水化，代理SDK可以在新容器中恢复代理状态，并在原始环境失败或过期时从最后一个检查站继续运行。",
+            "en": "It also enables durable execution. When the agent’s state is externalized, losing a sandbox container does not mean losing the run. With built-in snapshotting and rehydration, the Agents SDK can restore the agent’s state in a fresh container and continue from the last checkpoint if the original environment fails or expires."
+          }
+        ]
+      },
+      {
+        "section": "Pricing and availability",
+        "title": "定价和可用性",
+        "paragraphs": [
+          {
+            "zh": "这些新的代理SDK能力一般通过API向所有客户提供，并使用标准API定价，基于代币和工具使用。",
+            "en": "These new Agents SDK capabilities are generally available to all customers via the API and use standard API pricing, based on tokens and tool use."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "claude-agent-sdk",
+    "module": "09-reference-implementations",
+    "note": "09-reference-implementations/claude-agent-sdk.md",
+    "source_url": "https://platform.claude.com/docs/en/agent-sdk/overview",
+    "zh_title": "把 Claude Code 的执行能力嵌入自己的应用",
+    "edited": "2026-12-18",
+    "opening": [
+      "Agent SDK 总览说明 Python 和 TypeScript 包在应用控制的进程里运行 Claude Code，提供工具、权限与会话相关能力。",
+      "文档对比 SDK、CLI、应用和底层 API 的使用边界。应用保有环境、身份和用户交互的控制权。"
+    ],
+    "sections": [
+      {
+        "title": "SDK 与其他 Claude 入口的职责",
+        "body": "Claude Agent SDK 提供 Python 或 TypeScript 集成，可在应用控制的进程中嵌入 Claude Code 的预置工具、权限与循环。CLI 适合直接工作，底层 API 适合自行编排，SDK 适合复用既有编码代理行为并取得应用控制。"
+      },
+      {
+        "title": "应用继续管理环境、身份和用户交互",
+        "body": "部署者限制代理可见文件与外部能力，处理用户批准、问题和错误，把执行结果与产物对照。宿主初始化需要根据 SDK 版本设置模型、目录和权限。工具可用范围不可仅凭系统提示决定。"
+      },
+      {
+        "title": "从只读任务逐步加能力",
+        "body": "先运行读取仓库说明并返回可核查证据的任务，再加入独立审批的写操作。保存失败和成功的 trace，测试继续会话与工作区切换。对齐包的当前文档、运行时依赖和许可证条件。"
+      }
+    ],
+    "exercise": "用 SDK 跑一个只读工作区任务，然后依次查权限配置、交互和部署章节。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Compare the Agent SDK to other Claude tools",
+        "title": "将SDK代理与其他 Claude 工具进行比较",
+        "paragraphs": [
+          {
+            "zh": "您自己写工具循环，或者让客户端的 SDK β 工具运行器驱动它。 通过运行代理循环的 Claude APIManaged AsentsA 托管代理设备配置 Anthropic 主机。 在您自己的基础设施上使用 SDK 作为语言、 蚂蚁 CLI 或 REST API。",
+            "en": "You write the tool loop yourself, or let the client SDK’s beta tool runner drive it.Have Anthropic host the agent, configured through the Claude APIManaged AgentsA hosted agent harness that runs the agent loop, with sessions in an Anthropic-managed cloud sandbox or a self-hosted sandbox on your own infrastructure. Use it from the SDK for your language, the ant CLI, or the REST API."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety",
+    "module": "09-reference-implementations",
+    "note": "09-reference-implementations/building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety.md",
+    "source_url": "https://developer.nvidia.com/blog/building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety/",
+    "zh_title": "将多模态、语音和安全能力分配给不同组件",
+    "edited": "2026-12-18",
+    "opening": [
+      "NVIDIA 文章展示 Nemotron 系列如何覆盖多代理推理、内容安全、语音交互和多模态检索。各组件通过可组合的运行框架接入。",
+      "组件选择应看端到端延迟、事件流和输出验证。公开介绍中的模型参数及兼容性与当时版本相关。"
+    ],
+    "sections": [
+      {
+        "title": "多模态代理按输入、行动和反馈选组件",
+        "body": "NVIDIA 介绍推理、内容安全、实时语音与多模态 RAG 的组件。模型可负责理解请求和选择计划，检索找文本、图片或语音证据，语音能力管理连续交互和打断，安全层按场景检查输入与输出。框架组合让各环节单独评估。"
+      },
+      {
+        "title": "部署收益取决于端到端时间和结果",
+        "body": "对于语音，首包响应、正进行时可打断、长任务中进度可见都影响体验。多模态检索要保留来源和能否证实结论，不能只用语言答案评分。发布图中的模型性能与版本、硬件和样本相关，需要带条件比较。"
+      },
+      {
+        "title": "用一个场景做最小可运行系统",
+        "body": "选用户问一项多模态知识的例子，列每步输入、输出、延迟和证据。若需要实时语音加一条中断测试，文字和工具结果保持同一任务。再用内容检查和权限去限制真实副作用。"
+      }
+    ],
+    "exercise": "从一个文本或语音场景出发，先列出每阶段需要的输入、输出和时延预算，再决定如何组合。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Next Steps",
+        "title": "下一个步骤",
+        "paragraphs": [
+          {
+            "zh": "代理AI是一种生态系统，专业模型合作处理规划、推理、检索和安全监护。 随着这些系统的规模扩大，开发者需要能够理解现实世界多模式数据的模型，自然地与全球用户交流，并安全地在语言和模式之间运行。",
+            "en": "Agentic AI is an ecosystem where specialized models work together to handle planning, reasoning, retrieval, and safety guardrailing. As these systems scale, developers need models that can understand real-world multimodal data, converse naturally with users globally, and operate safely across languages and modalities."
+          },
+          {
+            "zh": "NVIDIA Nemotron RAG 用于生成NVIDIA Llama Nemodron Embed VL的图像和文本模式嵌入，并在相关性取决于与 NVIDIa Llama Renk VL 的视觉内容时重新排序图像或文本候选者。",
+            "en": "NVIDIA Nemotron RAG for generating embeddings for image and text modalities with NVIDIA Llama Nemotron Embed VL and for reordering image-or-text candidates when relevance depends on visual content with NVIDIA Llama Nemotron Rerank VL"
+          }
+        ]
+      },
+      {
+        "section": "Power multi-agent systems with NVIDIA Nemotron 3 Super",
+        "title": "NVIDIA NEMOTON 3 Super的动力多代理系统",
+        "paragraphs": [
+          {
+            "zh": "多代理系统遭受了“背景爆炸 ” , 其大量标志性历史是标准聊天15x和“思维税 ”。 NVIDIA Nemotron 3 Super是一个开放的混合型专家模型，每次通过只需激活12B参数，为一小部分计算提供了高精度和效率。",
+            "en": "Multi-agent systems suffer from “context explosion” with massive token histories 15x that of standard chat and a “thinking tax” with chain-of-thought reasoning for every decision. NVIDIA Nemotron 3 Super is an open hybrid mixture-of-experts (MoE) model that activates just 12B parameters per pass, delivering high accuracy and efficiency for a fraction of the compute."
+          },
+          {
+            "zh": "混合结构中包含Mamba和变形器层，多点预测，以及NVIDIA Blackwell GPU上的NVFP4精度能提供比上一代高达5x的吞吐量，同时减少内存足迹和成本。 一个可配置的“思考预算”让开发者将“思考预算 ” 绑定链条，保持耐久性，并花费可预测的费用，即使是持续代理工作量。",
+            "en": "A hybrid architecture with Mamba and Transformer layers, multi‑token prediction, and NVFP4 precision on NVIDIA Blackwell GPUs delivers up to 5x higher throughput than the previous generation while reducing memory footprint and cost. A configurable “thinking budget” lets developers bound chain‑of‑thought to keep latency and spend predictable, even for continuous agent workloads."
+          }
+        ]
+      },
+      {
+        "section": "Keep agents safe with Nemotron 3 Content Safety",
+        "title": "内莫特龙3号的特工安全",
+        "paragraphs": [
+          {
+            "zh": "随着代理从文本工作流向多模式工作流的扩展，安全防护装置必须跨越投入、检索和产出。 它们也必须适用于企业副驾驶和用户生成的内容(思考约会应用或社交媒体)等使用情况，并发现在医疗等代理系统中的快速注入，因为自我伤害是其中的一个问题。",
+            "en": "As agents expand from text‑only to multimodal workflows, safety guardrails must evolve across inputs, retrieval, and outputs. They must also be applicable in use cases like enterprise copilots and user-generated content (think dating apps or social media), and detect prompt injection in agentic systems such as healthcare, where self-harm is a concern."
+          },
+          {
+            "zh": "Nematron 3 Content Security是一个紧凑的4B ⁇ 参数式多式安全模型，可以检测到文字和图像之间的不安全或敏感内容。在基于适配器的Gemma ⁇ 3 ⁇ 4B主干线上，它以低纬度提供高精确度安全分类，这是生产代理管道的理想。 它将视觉和语言特性连接起来，产生一个简单的安全/不安全决定，并带有可选的颗粒类标签。一个快速关键字切换让开发者在快速二进分类和全面分类报告之间作出选择，支持低纬度路径和更深入的检查。",
+            "en": "Nemotron 3 Content Safety is a compact 4B‑parameter multimodal safety model that detects unsafe or sensitive content across text and images. Built on the Gemma‑3‑4B backbone with an adapter‑based classification head, it delivers high‑accuracy safety classification at low latency that’s ideal for production agentic pipelines. It fuses visual and language features to produce a simple safe/unsafe decision, with optional granular category labels. A quick keyword toggle lets developers choose between fast binary classification and full taxonomy reporting, supporting both low‑latency paths and deeper inspection."
+          }
+        ]
+      },
+      {
+        "section": "Understand the world with NVIDIA Nemotron 3 Omni",
+        "title": "了解世界与NVIDIA NEMOTON 3 OMNI",
+        "paragraphs": [
+          {
+            "zh": "代理系统越来越需要以不同的形式理解现实世界的数据：视频、音频、文件、UI屏幕和各种模式的理性。 现有的解决方案要么是封闭的源头，要么在全球企业部署方面面临合规挑战。",
+            "en": "Agentic systems increasingly need to understand real-world data in different formats: video, audio, documents, UI screens, and reason across modalities. Existing solutions are either closed source or face compliance challenges for global enterprise deployment."
+          },
+          {
+            "zh": "NVIDIA Nemotron 3 Nano Omni是第一个开放、生产准备的本地全能理解基础模型，通过音频复制来增强高文本视频推理。 Nano Ommi由NVIDIA Nimotron演讲(Parakeet编码器)提供动力，最先进的光学字符识别(OCR)推理(Nemotro 3 Nano语言主干),以及NVIDI A的第一个GUI训练系统用于真正的代理应用。",
+            "en": "NVIDIA Nemotron 3 Nano Omni is the first open, production-ready native omni-understanding foundation model delivering high-context video reasoning enhanced through audio transcription. Nano Omni is powered by NVIDIA Nemotron speech (Parakeet encoder), state-of-the-art optical character recognition (OCR) reasoning with a Nemotron 3 Nano language backbone, and NVIDIA’s first GUI-trained system for real agentic applications."
+          }
+        ]
+      },
+      {
+        "section": "Improve multimodal search with Llama Nemotron Embed VL and Rerank VL",
+        "title": "改进与Llama Nemotron Embed VL 和 Rrank VL 的多式联运搜索",
+        "paragraphs": [
+          {
+            "zh": "代理RAG管道依赖于从地面生成的证据，而不仅仅是提示。 但企业数据生活在PDF中，上面有图表、扫描合同、表格和滑动甲板。完全没有文本检索。",
+            "en": "Agentic RAG pipelines rely on retrieval to ground generation on evidence, not just prompts. But enterprise data lives in PDFs with charts, scanned contracts, tables, and slide decks—formats that text-only retrieval misses entirely."
+          },
+          {
+            "zh": "Llama Nemotron Embed VL和Llama Nemotron Rerank VL是紧凑的多式联运模型，能够进行准确的视觉文件检索，同时保持与标准矢量数据库的兼容性。在ViDoRe V3/MTEB Pareto曲线上，它绘制了检索精度与单NVIDIA H100 GPU上每秒处理的标物的图案，LlamaNemodron Embed VL占据了Pareto边疆，相对于开放和商业替代品而言，它能提供竞争性或更好的精度。",
+            "en": "Llama Nemotron Embed VL and Llama Nemotron Rerank VL are compact multimodal models that enable accurate visual document retrieval while remaining compatible with standard vector databases. On the ViDoRe V3/MTEB Pareto curve, which plots retrieval accuracy versus tokens processed per second on a single NVIDIA H100 GPU, Llama Nemotron Embed VL occupies the Pareto frontier. It delivers competitive or better accuracy at high throughput relative to both open and commercial alternatives."
+          }
+        ]
+      },
+      {
+        "section": "Evaluate and optimize with NVIDIA NeMo",
+        "title": "NVIDIA NeMo 评价和优化",
+        "paragraphs": [
+          {
+            "zh": "NVIDIA NeMo不仅需要强大的模型，还需要强有力的评估和优化工具。 NVIDI A NeMo 提供了评估、比较和调制代理系统的工具：",
+            "en": "Building production agents requires not only strong models but also robust tools for evaluation and optimization. NVIDIA NeMo provides tools to evaluate, compare, and tune agentic systems:"
+          },
+          {
+            "zh": "NVIDIA NeMo评估员，在支持代理评估的情况下，可以建立有力、可复制的基准。 通过提供标准化的评估设置，开发者可以在一致的条件下对业绩进行基准化、验证产出和比较模型。",
+            "en": "NVIDIA NeMo Evaluator, enables robust, reproducible benchmarking with support for agentic evaluation. By providing standardized evaluation setups, developers can benchmark performance, validate outputs, and compare models under consistent conditions."
+          }
+        ]
+      },
+      {
+        "section": "Start building with Nemotron",
+        "title": "与尼莫特龙一起开始建设",
+        "paragraphs": [
+          {
+            "zh": "代理AI是从那些对操作系统作出反应的系统转变出来的。 它是一系列能够计划、执行、批评和适应的模型、工具、内存和护栏的协调堆积。 如果它仅仅是同一聊天窗口中一个更大的模型，那么它就不是代理。",
+            "en": "Agentic AI is a shift from systems that respond to systems that act. It is a coordinated stack of models, tools, memory, and guardrails that can plan, execute, critique, and adapt. If it’s just a bigger model in the same chat window, it’s not agentic."
+          },
+          {
+            "zh": "NIMATron 3 超级主播长轴推理和规划。 NMATron 3(内容安全) 观察每个步骤，调制多模式输入、检索内容和输出。 NMOTON 3 VoiceChat 将智能转换成全“Douplex ” , 实时对话。 NMETron 3 Nano Omni(即将来临) 给代理在视频、音频、文档、图表和图形界面上的眼睛和耳朵。 在它们周围，NEMO 工具添加检索、工具调用、评估以及判断模型，以便代理们能够对自己的工作进行评分并改进。",
+            "en": "The Nemotron family of models, released under the NVIDIA permissive open model licenses, is built for this multi‑model reality. Nemotron 3 Super anchors long‑context reasoning and planning. Nemotron 3 Content Safety watches every step, moderating multimodal inputs, retrieved content, and outputs. Nemotron 3 VoiceChat turns that intelligence into full‑duplex, real‑time conversations. Nemotron 3 Nano Omni (coming soon) gives agents eyes and ears across video, audio, documents, charts, and GUIs. Around them, NeMo tools add retrieval, tool‑calling, evaluation, and judge models so agents can score their own work and improve."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "github-agentic-workflows",
+    "module": "09-reference-implementations",
+    "note": "09-reference-implementations/github-agentic-workflows.md",
+    "source_url": "https://github.blog/changelog/2026-02-13-github-agentic-workflows-are-now-in-technical-preview/",
+    "zh_title": "在 GitHub Actions 中用受约束的代理工作流",
+    "edited": "2026-12-18",
+    "opening": [
+      "技术预览将仓库自动化任务写为 Markdown，编译成 GitHub Actions 工作流。代理可在事件触发后做需要判断的仓库工作。",
+      "预览版本重视最小权限和受检查的输出。开放能力、支持命令及默认配置会随发布变化。"
+    ],
+    "sections": [
+      {
+        "title": "把 GitHub Actions 工作交给受控代理",
+        "body": "Agentic Workflows 技术预览使用 Markdown 写任务，再组成可由 GitHub Actions 运行的流程。适合诸如分类 issue、整理更新建议或提出低风险 PR。触发、基础环境和产物形式可以先用声明配置并通过执行记录核对。"
+      },
+      {
+        "title": "隔离提议与有权限的外写",
+        "body": "代理在有限环境读取所需资料，输出由受信任步骤检查后才可能实际写仓库。提供安全输出规则、最小令牌和可回查日志，防止所有仓库内容被当成可信命令。管理员明确审阅和批准哪些类型的动作。"
+      },
+      {
+        "title": "验证一个术语明确的仓库任务",
+        "body": "在临时仓库触发一次只读分类，然后允许生成草稿提案。提供恶意或不合要求的无害测试输入，检查真实写入被限。技术预览说明用于理解模式，生产采用前查当前版本及组织策略。"
+      }
+    ],
+    "exercise": "先部署到测试仓库，记录触发、只读查询、生成草稿及放行真正写入的策略。",
+    "edition_note": "技术预览期发布说明",
+    "examples": [
+      {
+        "section": "GitHub Agentic Workflows are now in technical preview",
+        "title": "GitHub 代理工作流现已进入技术预览阶段",
+        "paragraphs": [
+          {
+            "zh": "GitHub Agentic Workflows 允许您使用在 GitHob Actions 内部运行的 AI 代理程序实现寄存器任务自动化。 使用 Plain Markdown 而不是复杂的 YAML 来写入工作流，并让 AI 处理智能决策，用于问题分解，拉动请求审查，CI 故障分析，以及寄存器维护。",
+            "en": "GitHub Agentic Workflows let you automate repository tasks using AI agents that run within GitHub Actions. Write workflows in plain Markdown instead of complex YAML, and let AI handle intelligent decision-making for issue triage, pull request reviews, CI failure analysis, and repository maintenance."
+          },
+          {
+            "zh": "通过将Markdown文件添加到.github/workflows/中，您可以描述自然语言中的自动化目标。gh aw CLI将这些功能转换为标准 GitHub 动作工作流，这些工作流使用 GitHib Copilot CLI 或其他编码代理执行。工作流默认使用只读权限运行，并使用预先批准的“安全输出”进行写入操作。",
+            "en": "By adding Markdown files to .github/workflows/, you can describe automation goals in natural language. The gh aw CLI converts these into standard GitHub Actions workflows that execute using GitHub Copilot CLI or other coding agents. Workflows run with read-only permissions by default and use preapproved “safe outputs” for write operations."
+          }
+        ]
+      },
+      {
+        "section": "Key benefits",
+        "title": "主要效益",
+        "paragraphs": [
+          {
+            "zh": "自然语言工作流：用Markdown而不是YAML来写自动化。 描述你用自然语言想要什么，AI代理会想出怎么做。",
+            "en": "Natural language workflows: Write automation in Markdown instead of YAML. Describe what you want in natural language, and the AI agent figures out how to do it."
+          },
+          {
+            "zh": "安全第一设计：默认情况下只读有沙盒执行，网络隔离，SHA绑定依赖，并通过安全输出进行静态写字操作。",
+            "en": "Security-first design: Read-only by default with sandboxed execution, network isolation, SHA-pinned dependencies, and sanitized write operations through safe outputs."
+          }
+        ]
+      },
+      {
+        "section": "Getting started",
+        "title": "开始",
+        "paragraphs": [
+          {
+            "zh": "通过阅读 GitHub Agentic Workflow 文档来学习更多内容。 查看其他人正在构建什么，加入讨论，并在社区和 GitHob Next Discord 中分享你的想法和反馈。",
+            "en": "Learn more by reading the GitHub Agentic Workflows documentation. See what others are building, join the discussion and share your thoughts and feedback in the Community and in the GitHub Next Discord."
+          },
+          {
+            "zh": "GitHub Agentic Workflows是GitHuB Next, Microsoft Research, 和 Azure Core Upstream 之间的一个合作项目。 执行在 gh-aw 存储器的 GitHUb 上是开源的。",
+            "en": "GitHub Agentic Workflows are a collaboration among GitHub Next, Microsoft Research, and Azure Core Upstream. The implementation is open source on GitHub in the gh-aw repository."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "openai-agents-api",
+    "module": "09-reference-implementations",
+    "note": "09-reference-implementations/openai-agents-api.md",
+    "source_url": "https://developers.openai.com/api/docs/guides/agents",
+    "zh_title": "按运行控制权选择 OpenAI Agents 入口",
+    "edited": "2026-12-18",
+    "opening": [
+      "官方总览对照托管 Agents API 和在应用侧执行的 SDK 等选项，核心区别在于谁维护编排、状态和执行环境。",
+      "工具、技能、提示缓存及沙箱有各自的文档与支持范围。会话状态和治理由所选入口决定。"
+    ],
+    "sections": [
+      {
+        "title": "先决定编排和状态由谁掌握",
+        "body": "OpenAI Agents 总览对比托管运行与应用自己运行的 SDK。托管入口承担部分会话、工具和运行服务。应用侧可灵活设置模型调用、数据、状态、持久化和工具执行，也要实现部署及维护。选择前写出组织要掌控的责任。"
+      },
+      {
+        "title": "工具、Skills 与缓存按职责接入",
+        "body": "工具提供动作或查询，技能装入可复用步骤，缓存帮助复用稳定输入。托管和 SDK 对这些能力的支持及配价随版本变化。通过具体入口核对手中模型能否读取正确资源、按授权操作和产生可验证结果。"
+      },
+      {
+        "title": "用小任务比较平台适配",
+        "body": "固定输入、源数据和验收，在候选入口分别跑一条只读任务和一次暂停恢复。检查能否取得运行记录、产物、敏感权限与成本。若某能力由平台管理，记录自建实现的替换面和迁移路径。"
+      }
+    ],
+    "exercise": "先选择需要保留的控制责任及恢复要求，再用小任务验证，随后查实际入口的当前兼容性。",
+    "edition_note": null,
+    "examples": [
+      {
+        "section": "Agents",
+        "title": "代理",
+        "paragraphs": [
+          {
+            "zh": "代理可以使用工具计划并完成任务，与其他代理合作，并保持跨步骤的上下文。选择运行时间时基于您想要运行的管弦乐，以及由谁来管理任务之间的状态。",
+            "en": "Agents can plan and complete tasks using tools, work with other agents, and maintain context across steps. Choose a runtime based on where you want orchestration to run and who should manage the state between tasks."
+          }
+        ]
+      },
+      {
+        "section": "Compare agent runtime options",
+        "title": "比较代理运行时间选项",
+        "paragraphs": [
+          {
+            "zh": "代理 API 运行 Codex 控制并管理基本代理基础设施，这样您就可以专注于您的代理。 它包括自动上下文压缩、 多代理管弦乐、程序调用工具以及 MCP 服务器的支持。",
+            "en": "The Agents API runs the Codex harness and manages the underlying agent infrastructure so you can focus on what your agents do. It includes automatic context compaction, multi-agent orchestration, programmatic tool calling, and support for MCP servers."
+          },
+          {
+            "zh": "SDK特工对部署、存储、批准和运行时间集成进行应用控制。其跑者负责代理循环和交接。",
+            "en": "The Agents SDK gives your application control over deployment, storage, approvals, and runtime integration. Its runner handles the agent loop and handoffs."
+          }
+        ]
+      },
+      {
+        "section": "Add tools, skills, and prompt caching",
+        "title": "添加工具、技能和快速缓存",
+        "paragraphs": [
+          {
+            "zh": "工具设计，可重复使用的技能，以及快速缓存在代理工作流之间应用，其配置和生命周期因API而异。",
+            "en": "Tool design, reusable skills, and prompt caching apply across agent workflows. Their configuration and lifecycle can differ by API."
+          },
+          {
+            "zh": "一个代理 API 会话，一个 SDK 会话，一个响应对话，和一个沙盒是不同的资源。 执行您选择的运行时间的状态和清理指令。",
+            "en": "An Agents API session, an SDK session, a Responses conversation, and a sandbox are different resources. Follow the state and cleanup instructions for the runtime you choose."
+          }
+        ]
+      }
+    ]
+  }
+]

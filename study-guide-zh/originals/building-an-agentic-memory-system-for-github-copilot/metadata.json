@@ -1,0 +1,24 @@
+{
+  "id": "building-an-agentic-memory-system-for-github-copilot",
+  "source_id": "330",
+  "title": "Building an agentic memory system for GitHub Copilot",
+  "indexed_title": "Building an Agentic Memory System for GitHub Copilot",
+  "source_url": "https://github.blog/ai-and-ml/github-copilot/building-an-agentic-memory-system-for-github-copilot/",
+  "read_url": "https://blog.github.com/ai-and-ml/github-copilot/building-an-agentic-memory-system-for-github-copilot/",
+  "module": "03-context-and-memory",
+  "archive_date": "2026-12-18",
+  "author": "Tiferet Gazit",
+  "published": "2026-01-15",
+  "note": "03-context-and-memory/building-an-agentic-memory-system-for-github-copilot.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://blog.github.com/wp-content/uploads/2026/01/01_Memory_generation-Blog-1200x630_15-12-25_1.jpg",
+      "alt": "Copilot 记忆的创建、引用和核验",
+      "file": "00f40a2e4f9b6637a2.jpg"
+    }
+  ],
+  "status": "archived",
+  "chars": 10595
+}

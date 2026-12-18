@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>把仓库建成 Codex 能理解并验证的工作环境 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">认识 Agent 与 Harness</p><h1>把仓库建成 Codex 能理解并验证的工作环境</h1><p lang="en" class="original-title">Harness engineering: leveraging Codex in an agent-first world</p><dl class="meta"><div><dt>作者</dt><dd>Ryan Lopopolo</dd></div><div><dt>发布</dt><dd>2026-02-11</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/harness-engineering/source.html" class="btn">阅读本地原文</a><a href="https://openai.com/index/harness-engineering/">打开发布者原文</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#experiment">实验是怎么做的</a></li><li><a href="#mechanisms">核心内容</a></li><li><a href="#missing-capabilities">1. 从失败找出环境缺失的能力</a></li><li><a href="#repository-knowledge">2. 把 AGENTS.md 写成入口，把决策放到可维护的位置</a></li><li><a href="#runtime-evidence">3. 让代理在当前改动上重现问题，并取得运行证据</a></li><li><a href="#architecture">4. 把架构规则写成会失败的检查</a></li><li><a href="#pull-requests">5. 把 PR 视作验证和反馈流程的一部分</a></li><li><a href="#maintenance">6. 持续清掉会被下一轮复制的坏模式</a></li><li><a href="#practice">实践</a></li><li><a href="#scope">案例的适用范围</a></li></ul></nav></details><article class="prose">
+<h2 id="experiment">实验是怎么做的</h2>
+<p>OpenAI 的一个团队从空 Git 仓库出发，用 Codex 开发面向真实用户的内部测试产品。从应用代码到测试、CI、发布工具、文档和监控配置，仓库中的内容都由 Codex 生成。工程师决定做什么、把用户反馈转成验收条件，并判断结果是否值得交付。团队给自己设定这项实验约束，是为了暴露代理想独立推进时，环境还缺哪些能力。</p>
+<p>初始仓库由 Codex CLI 根据少量现有模板搭好。五个月后，仓库约有一百万行，涵盖应用、基础设施、文档和内部工具。作者报告，早期由三名工程师驱动 Codex，期间约有 1,500 个 PR 被创建并合并，产品有数百名内部用户。作者估算开发耗时约为手写代码的十分之一。这个时间比例是团队估算，文章未发表同一产品的人工开发对照实验。</p>
+<h2 id="mechanisms">核心内容</h2>
+<h3 id="missing-capabilities">1. 从失败找出环境缺失的能力</h3>
+<p>项目初期的进度低于团队预期。一个宽泛的目标交给 Codex 后，它可能缺少领域知识、操作工具，或者缺少能证明结果正确的检查。团队于是沿着具体目标先补一条完整路径，把设计、实现、验证和审阅拆成可执行的部分，让新增能力继续服务后续任务。</p>
+<p>比如，遇到「代理提交了修复，却拿不出界面恢复正常的证据」，可以先看代理能不能启动当前分支的应用。如果启动没问题，再看它能否走到目标页面、重现旧行为、观察改动后的结果。这些能力一旦可以通过脚本或技能重复调用，下一次同类需求就有了现成的验证路径。这是本文案例最值得迁移的工作方法。每次返工都追问代理缺了什么证据、入口或约束，再修复对应的位置。</p>
+<h3 id="repository-knowledge">2. 把 AGENTS.md 写成入口，把决策放到可维护的位置</h3>
+<p>团队试过把大量要求写在一个 <code>AGENTS.md</code> 里。长文件占用每次任务的上下文，真正关键的规则容易淹没在其他要求中。规则变更后，维护者也难以核对某段说明的来源、状态及关联的文件。</p>
+<p>后来，团队把 <code>AGENTS.md</code> 缩成约一百行的仓库地图。这个行数只是案例规模。代理接到任务时先根据地图判断该查哪份资料，再按需加载相关内容。这就是文章所说的<strong>渐进披露</strong>。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>文件或目录</th>
+<th>代理从这里找什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>AGENTS.md</code></td>
+<td>仓库如何导航。哪些规范、维护流程和验证入口与当前任务有关。</td>
+</tr>
+<tr>
+<td><code>ARCHITECTURE.md</code></td>
+<td>业务域、包的分层，以及代码应该改在哪一层。</td>
+</tr>
+<tr>
+<td><code>docs/design-docs/</code> 与 <code>docs/product-specs/</code></td>
+<td>已记录的设计决策、产品预期和规格。设计资料带索引与核验状态。</td>
+</tr>
+<tr>
+<td><code>docs/exec-plans/</code></td>
+<td>正在进行和已完成的执行计划、进度、决定及技术债。复杂任务可从计划恢复。</td>
+</tr>
+<tr>
+<td><code>docs/generated/</code> 与 <code>docs/QUALITY_SCORE.md</code></td>
+<td>生成的数据库 schema，以及持续跟踪的领域和架构质量缺口。</td>
+</tr>
+</tbody>
+</table></div>
+<p>这套结构还改变了团队处理日常讨论的方式。若 Slack 里形成了会影响后续任务的架构决定，就把决定和适用范围写回能从仓库定位的资料里。团队再用 lint 和 CI 检查结构、交叉引用与资料状态，并安排后台代理提出过期文档的修订 PR。人和代理由此可以在同一次代码审阅中讨论行为变化和相应文档。 <a href="https://openai.com/index/harness-engineering/">原文</a></p>
+<figure>
+<img alt="原文图示，仓库中的可见资料决定代理能在哪些事实上作判断" decoding="async" loading="lazy" src="../../originals/media/5a37b3c4fa3f97eaa6.webp"/>
+<figcaption><span>仓库中的可见资料决定代理能在哪些事实上作判断</span><a href="https://images.ctfassets.net/kftzwdyauwt9/7uWHsJIC6o3uQPsnQ2Avz9/8be3e321892054bd215afb2b250a176a/OAI_Harness_engineering_The_limits_of_agent_knowledge_desktop-light.png?w=3840&amp;q=90&amp;fm=webp">查看原图 <span aria-hidden="true">↗</span></a></figcaption>
+</figure>
+<h3 id="runtime-evidence">3. 让代理在当前改动上重现问题，并取得运行证据</h3>
+<p>代码产出增加后，人来逐个启动应用做 QA 成了瓶颈。团队把应用改成可按 Git worktree 启动。Git worktree 让同一个仓库有多个工作目录，每个改动可以从自己的目录启动应用、操作页面并观察运行结果。任务结束后，与它配套的临时观测环境也会清理。</p>
+<p>代理的验证分两层。<strong>界面层</strong>通过 Chrome DevTools 控制浏览器，加载页面、操作控件、查看 DOM 快照和截图。<strong>运行层</strong>通过本地观测栈查看日志、指标和追踪，关联一次页面操作对应的应用行为。例如，作者用「服务启动小于 800 毫秒」说明这种环境能接受具体的性能验收条件。阈值是文章举的例子，实际任务需要自己定义测量方式和通过标准。</p>
+<p>由此得到的证据可以成对比较。先运行旧代码留下失败的快照或录屏，修复后在同一条用户路径上重新运行，再对照画面或遥测结果。当代理同时能观察用户界面与运行过程时，它也有机会发现「页面恢复了但请求仍报错」这一类只查一个信号容易漏掉的问题。 <a href="https://openai.com/index/harness-engineering/">原文</a></p>
+<figure>
+<img alt="原文图示，Codex 操作浏览器并在修改后复测" decoding="async" loading="lazy" src="../../originals/media/31776c556af10ad032.webp"/>
+<figcaption><span>Codex 操作浏览器并在修改后复测</span><a href="https://images.ctfassets.net/kftzwdyauwt9/1Gu58eNlqDEuITmbqJDmq9/1e2e62f7e15fb16d2da0da5407240564/fig_1__codex_drives_the_app_.png?w=3840&amp;q=90&amp;fm=webp">查看原图 <span aria-hidden="true">↗</span></a></figcaption>
+</figure>
+<figure>
+<img alt="原文图示，应用的日志、指标和追踪为 Codex 提供诊断信号" decoding="async" loading="lazy" src="../../originals/media/b6436ca430895c7d68.svg"/>
+<figcaption><span>应用的日志、指标和追踪为 Codex 提供诊断信号</span><a href="https://images.ctfassets.net/kftzwdyauwt9/4Xr18TZ5G4Bh8zIgsTFIVK/f7ae689ddd8c31664e39d809b0973425/OAI_Harness_engineering_Giving_Codex_a_full_observability_stack_desktop-light__1_.svg?w=3840&amp;q=90">查看原图 <span aria-hidden="true">↗</span></a></figcaption>
+</figure>
+<h3 id="architecture">4. 把架构规则写成会失败的检查</h3>
+<p>文章把需要长期守住的规则称为<strong>不变量</strong>。例如，外部数据进入应用时必须校验数据形状，实现可以自己选择解析库。约束限定系统边界，代理仍有空间选实现。团队对跨层依赖也采用同样的办法。</p>
+<p>案例里的业务域按 <code>Types → Config → Repo → Service → Runtime → UI</code> 分层，允许的依赖由仓库明确定义。认证、连接器、遥测和功能开关经由 <code>Providers</code> 进入业务域。自定义 lint 和结构测试可以在 PR 中发现越界依赖。类似的检查还用来落实结构化日志、命名、文件大小限制和平台可靠性规则。</p>
+<p>这类机器检查的价值也取决于报错质量。显示具体违规位置、触发了哪条规则，并给出可查的修复入口，代理在本轮就能尝试修正。对新仓库，把一个已经反复出现的架构错误写成能失败的检查，往往是启动这套机制最直观的例子。 <a href="https://openai.com/index/harness-engineering/">原文</a></p>
+<figure>
+<img alt="原文图示，业务域内部允许的分层依赖及横切能力入口" decoding="async" loading="lazy" src="../../originals/media/35d75516dd8bd339d3.webp"/>
+<figcaption><span>业务域内部允许的分层依赖及横切能力入口</span><a href="https://images.ctfassets.net/kftzwdyauwt9/4Rlip1H3T9apPlSmWs7Wr8/7708c176bfbe11951e06ad8e2b83bf01/OAI_Harness_engineering_Layered_domain_architecture_with_explicit_cross-cutting_boundries_desktop-light.png?w=3840&amp;q=90&amp;fm=webp">查看原图 <span aria-hidden="true">↗</span></a></figcaption>
+</figure>
+<h3 id="pull-requests">5. 把 PR 视作验证和反馈流程的一部分</h3>
+<p>工程师描述任务后，Codex 可以直接使用 <code>gh</code>、本地脚本和仓库里的技能。典型流程从检查当前代码状态开始，随后复现问题、记录证据、实施修复、再次验证，再打开 PR。本地自审和其他代理的审阅能产生下一轮反馈，Codex 根据反馈改动，再重新运行检查。需要产品判断时，工程师仍负责取舍。</p>
+<p>团队报告，当测试、审阅、反馈处理和失败恢复都进入运行流程后，一条任务指令就能驱动该仓库中的某些改动走完交付。作者同时解释了合并策略的取舍。该团队代理产出快、修正成本较低，因此采用较少的阻塞性合并门禁，偶发的测试不稳定可先通过补跑处理。学习时可把这种安排放回它的成本和交付条件中理解。<strong>让代理自主推进到 PR</strong>与<strong>赋予它合并权限</strong>是两个独立的设计决定。</p>
+<h3 id="maintenance">6. 持续清掉会被下一轮复制的坏模式</h3>
+<p>代理会从仓库现有实现里找例子。如果三个地方都在各自实现一套近似功能，下一次运行就可能把这种重复当成项目惯例。初期团队每周五集中清理，占了约五分之一的工作周。后来，它把一部分重复审阅意见写成长期规则，再定期由后台任务扫描偏离、更新质量记录，并提出范围小、容易核对的重构 PR。</p>
+<p>文章提到两个具体例子。一是把共享行为集中到公共工具包，避免多个副本各自演变。二是对外部数据按边界校验或使用有类型的 SDK，避免未来实现建立在猜出来的字段上。日常清理与 CI 的作用互补。CI 处理当前提交可检测的错误，周期任务处理累积的重复和漂移。人工审阅里反复出现的反馈，可以从文档逐步转成代码检查。</p>
+<h2 id="practice">实践</h2>
+<p>下面用「修复设置页保存后一直显示加载中」演练文章的方法。这是根据案例设计的练习。</p>
+<ol>
+<li><strong>准备入口。</strong> 在 <code>AGENTS.md</code> 中链接设置页的产品规格、应用启动命令和相关测试入口。让规格说明保存成功与失败时，页面分别应呈现什么状态。</li>
+<li><strong>留下修复前的证据。</strong> 在独立工作目录启动应用，触发保存操作，记录操作前后的页面状态和对应请求。明确复现条件，例如「接口返回成功后，保存按钮仍停在加载态」。</li>
+<li><strong>写出可以失败的验收。</strong> 先在当前实现上跑一次回归测试，确认它能捕获问题。修复后走同一条路径，检查保存成功时按钮退出加载态、状态已更新。失败路径也要能退出加载态，并提供可见反馈。</li>
+<li><strong>把证据带入 PR。</strong> 记录复现步骤、涉及的改动、跑过的检查和一个前后对比。如果证据表明同类问题来自多个页面各自管理请求结束状态，另外评估是否将公共行为提升成共享实现或检查。</li>
+</ol>
+<p>练习的验收对象是另一个人或代理能否仅凭仓库资料与 PR 证据复跑。同一环境中，原实现应复现问题，修复后同样的检查应通过。</p>
+<h2 id="scope">案例的适用范围</h2>
+<p>这是一个从空仓库建立起来的内部产品，仓库结构、运行工具和反馈流程从第一天就按代理使用方式设计。文章报告了初期交付与实际采用，作者仍在观察全代理生成的代码库能否多年维持架构一致，以及模型变化后哪些脚手架还值得维护。在已有项目里，比较可迁移的是逐步增加<strong>查找资料、重现问题、验证结果、持续修正</strong>的能力。团队可以用一次真实返工来检验这四项中最薄弱的一项。</p>
+</article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

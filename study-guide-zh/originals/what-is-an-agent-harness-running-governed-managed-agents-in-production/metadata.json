@@ -1,0 +1,24 @@
+{
+  "id": "what-is-an-agent-harness-running-governed-managed-agents-in-production",
+  "source_id": "792",
+  "title": "What Is an Agent Harness? A Guide to Production AI Agents",
+  "indexed_title": "What Is an Agent Harness? Running Governed Managed Agents in Production",
+  "source_url": "https://www.truefoundry.com/blog/agent-harness-managed-ai-agents",
+  "read_url": "https://www.truefoundry.com/blog/agent-harness-managed-ai-agents",
+  "module": "10-production-and-operations",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "10-production-and-operations/what-is-an-agent-harness-running-governed-managed-agents-in-production.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6ae1c8ab08db83ccf33c992d_image2%20(52).webp",
+      "alt": "托管 Harness 的运行职责",
+      "file": "69b232370f8c27aaf4.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 30399
+}

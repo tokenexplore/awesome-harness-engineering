@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tool search tool · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/04-tools-skills-protocols/tool-search-tool-claude-api-docs.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Tool search tool</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/04-tools-skills-protocols/tool-search-tool-claude-api-docs.html" class="btn">返回中文详读</a><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><div></div><div><!--&--><!--&--><div><article id="content-container"><div><div><div><div><div></div><div><h1>Tool search tool</h1><div><p>Scale to hundreds or thousands of tools by letting Claude search your tool catalog and load only the tools it needs.</p></div><div><div><div></div></div></div></div></div><div><div><div><div><div><span></span><span>refund</span><small>2 of 36 loaded</small></div><div><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></div></div></div></div></div></div></div><div><div><div><!--$--><!--/$--><div></div></div><span></span><!--$--><!--/$--><p>The tool search tool lets Claude work with hundreds or thousands of tools by discovering and loading them on demand. Instead of loading all tool definitions into the context window up front, Claude searches your tool catalog (including tool names, descriptions, argument names, and argument descriptions) and loads only the tools it needs.</p>
+<p>Loading every tool definition up front causes two problems as a tool library grows:</p>
+<ul>
+<li><strong>Context bloat:</strong> A typical multiserver setup (GitHub, Slack, Sentry, Grafana, and Splunk) can consume ~55k tokens in definitions before Claude does any work. Tool search typically reduces this by over 85 percent, loading only the 3–5 tools Claude needs for a given request.</li>
+<li><strong>Tool selection accuracy:</strong> Claude’s ability to pick the right tool degrades once you exceed 30–50 available tools. Because tool search loads only a focused set of relevant tools on demand, selection accuracy stays high even across thousands of tools.</li>
+</ul>
+<p>For the models that support tool search, see <a href="#model-compatibility">Model compatibility</a>. For the platforms that support it, see <a href="#feature-availability">Availability</a>.</p>
+<p>Tool search runs as a server-side tool, but you can also implement your own client-side tool search. See <a href="#custom-tool-search-implementation">Custom tool search implementation</a> for details.</p>
+<h2 id="model-compatibility">Model compatibility</h2>
+<p>Both tool search variants are available on the following models:</p>
+<div><div class="table-wrap"><table><thead><tr><th>Model</th><th>Tool versions</th></tr></thead><tbody><tr><td>Claude Fable 5.2 (<span id="_R_1462i6b4lubtqbsdivd5urdalb_"><code>claude-fable-5-2</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr><tr><td>Claude Mythos 5.2 (<span id="_R_14a2i6b4lubtqbsdivd5urdalb_"><code>claude-mythos-5-2</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr><tr><td>Claude Fable 5.1 (<span id="_R_14e2i6b4lubtqbsdivd5urdalb_"><code>claude-fable-5-1</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr><tr><td>Claude Mythos 5.1 (<span id="_R_14i2i6b4lubtqbsdivd5urdalb_"><code>claude-mythos-5-1</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr><tr><td>Claude Fable 5 (<span id="_R_14m2i6b4lubtqbsdivd5urdalb_"><code>claude-fable-5</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr><tr><td>Claude Mythos 5 (<span id="_R_14q2i6b4lubtqbsdivd5urdalb_"><code>claude-mythos-5</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr><tr><td>Claude Opus 5.5 (<span id="_R_14u2i6b4lubtqbsdivd5urdalb_"><code>claude-opus-5-5</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr><tr><td>Claude Opus 5 (<span id="_R_1522i6b4lubtqbsdivd5urdalb_"><code>claude-opus-5</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr><tr><td>Claude Sonnet 5.5 (<span id="_R_1562i6b4lubtqbsdivd5urdalb_"><code>claude-sonnet-5-5</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr><tr><td>Claude Sonnet 5 (<span id="_R_15a2i6b4lubtqbsdivd5urdalb_"><code>claude-sonnet-5</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr><tr><td>Claude Haiku 5.5 (<span id="_R_15e2i6b4lubtqbsdivd5urdalb_"><code>claude-haiku-5-5</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr><tr><td>Claude Opus 4.8 (<span id="_R_15i2i6b4lubtqbsdivd5urdalb_"><code>claude-opus-4-8</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr><tr><td>Claude Opus 4.7 (<span id="_R_15m2i6b4lubtqbsdivd5urdalb_"><code>claude-opus-4-7</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr><tr><td>Claude Opus 4.6 (<span id="_R_15q2i6b4lubtqbsdivd5urdalb_"><code>claude-opus-4-6</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr><tr><td>Claude Sonnet 4.6 (<span id="_R_15u2i6b4lubtqbsdivd5urdalb_"><code>claude-sonnet-4-6</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr><tr><td>Claude Opus 4.5 (<span id="_R_1622i6b4lubtqbsdivd5urdalb_"><code>claude-opus-4-5-20251101</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr><tr><td>Claude Sonnet 4.5 (<span id="_R_1662i6b4lubtqbsdivd5urdalb_"><code>claude-sonnet-4-5-20250929</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr><tr><td>Claude Haiku 4.5 (<span id="_R_16a2i6b4lubtqbsdivd5urdalb_"><code>claude-haiku-4-5-20251001</code></span>)</td><td><code>tool_search_tool_regex_20251119</code>, <code>tool_search_tool_bm25_20251119</code></td></tr></tbody></table></div></div>
+<p>Claude Opus 4.1 and earlier models don’t support the tool search tool.</p>
+<p>Claude Opus 4.5 is deprecated on <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations#overview">Anthropic-operated platforms</a>. Claude Sonnet 4.5 is retired on the same platforms. For retirement dates and recommended replacements, see <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations#deprecation-history">Deprecation history</a> on the Model deprecations page. <a href="https://platform.claude.com/docs/en/about-claude/model-deprecations#overview">Partner-operated platforms</a> set their own retirement schedules.</p>
+<h2 id="how-tool-search-works">How tool search works</h2>
+<p>There are two tool search variants:</p>
+<ul>
+<li><strong>Regex</strong> (<code>tool_search_tool_regex_20251119</code>): Claude constructs regex patterns to search for tools.</li>
+<li><strong>BM25</strong> (<code>tool_search_tool_bm25_20251119</code>): Claude uses natural language queries to search for tools.</li>
+</ul>
+<p>When you enable the tool search tool:</p>
+<ol>
+<li>You include a tool search tool (for example, <code>tool_search_tool_regex_20251119</code> or <code>tool_search_tool_bm25_20251119</code>) in your <code>tools</code> list.</li>
+<li>You provide every tool definition in the <code>tools</code> array and set <code>defer_loading: true</code> on the tools that shouldn’t load up front. At least one tool, normally the tool search tool itself, must stay non-deferred.</li>
+<li>Initially, Claude’s context contains only the tool search tool and any non-deferred tools.</li>
+<li>When Claude needs additional tools, it searches using a tool search tool.</li>
+<li>The API runs the search and returns the matching tools as <code>tool_reference</code> blocks (up to 5 by default, although Claude can set a <code>limit</code> in its search input).</li>
+<li>The API automatically expands these references into full tool definitions.</li>
+<li>Claude selects from the discovered tools and calls them.</li>
+</ol>
+<h2 id="quick-start">Quick start</h2>
+<p>The following example includes the tool search tool and two deferred tools:</p>
+<div><div><div><div><div><div><span>cURL</span><span>CLI</span><span>Python</span><span>TypeScript</span><span>C#</span><span>Go</span><span>Java</span><span>PHP</span><span>Ruby</span><span>Rust</span></div></div></div></div><span>Python</span><span><span><span></span></span><span><span></span></span><span></span></span></div><div id="base-ui-_R_2526b4lubtqbsdivd5urdalb_"><div><div><div><pre><code><span>curl</span><span> https://api.anthropic.com/v1/messages</span><span> \</span>
+<span>  -H</span><span> "</span><span>x-api-key</span><span>: </span><span>$ANTHROPIC_API_KEY</span><span>"</span><span> \</span>
+<span>  -H</span><span> "</span><span>anthropic-version</span><span>: </span><span>2026-10-21</span><span>"</span><span> \</span>
+<span>  -H</span><span> "</span><span>content-type</span><span>: </span><span>application/json"</span><span> \</span>
+<span>  -d</span><span> '</span><span>{</span>
+<span>    "model"</span><span>: </span><span>"claude-opus-5-5"</span><span>,</span>
+<span>    "max_tokens"</span><span>: </span><span>2048</span><span>,</span>
+<span>    "messages"</span><span>: [</span>
+<span>      {</span>
+<span>        "role"</span><span>: </span><span>"user"</span><span>,</span>
+<span>        "content"</span><span>: </span><span>"What is the weather in San Francisco?"</span>
+<span>      }</span>
+<span>    ],</span>
+<span>    "tools"</span><span>: [</span>
+<span>      {</span>
+<span>        "type"</span><span>: </span><span>"tool_search_tool_regex_20251119"</span><span>,</span>
+<span>        "name"</span><span>: </span><span>"tool_search_tool_regex"</span>
+<span>      },</span>
+<span>      {</span>
+<span>        "name"</span><span>: </span><span>"get_weather"</span><span>,</span>
+<span>        "description"</span><span>: </span><span>"Get the weather at a specific location"</span><span>,</span>
+<span>        "input_schema"</span><span>: {</span>
+<span>          "type"</span><span>: </span><span>"object"</span><span>,</span>
+<span>          "properties"</span><span>: {</span>
+<span>            "location"</span><span>: {</span><span>"type"</span><span>: </span><span>"string"</span><span>},</span>
+<span>            "unit"</span><span>: {</span>
+<span>              "type"</span><span>: </span><span>"string"</span><span>,</span>
+<span>              "enum"</span><span>: [</span><span>"celsius"</span><span>, </span><span>"fahrenheit"</span><span>]</span>
+<span>            }</span>
+<span>          },</span>
+<span>          "required"</span><span>: [</span><span>"location"</span><span>]</span>
+<span>        },</span>
+<span>        "defer_loading"</span><span>: </span><span>true</span>
+<span>      },</span>
+<span>      {</span>
+<span>        "name"</span><span>: </span><span>"search_files"</span><span>,</span>
+<span>        "description"</span><span>: </span><span>"Search through files in the workspace"</span><span>,</span>
+<span>        "input_schema"</span><span>: {</span>
+<span>          "type"</span><span>: </span><span>"object"</span><span>,</span>
+<span>          "properties"</span><span>: {</span>
+<span>            "query"</span><span>: {</span><span>"type"</span><span>: </span><span>"string"</span><span>},</span>
+<span>            "file_types"</span><span>: {</span>
+<span>              "type"</span><span>: </span><span>"array"</span><span>,</span>
+<span>              "items"</span><span>: {</span><span>"type"</span><span>: </span><span>"string"</span><span>}</span>
+<span>            }</span>
+<span>          },</span>
+<span>          "required"</span><span>: [</span><span>"query"</span><span>]</span>
+<span>        },</span>
+<span>        "defer_loading"</span><span>: </span><span>true</span>
+<span>      }</span>
+<span>    ]</span>
+<span>  }</span><span>'</span></code></pre></div></div></div><div><div><div><pre><code><span>ant</span><span> messages</span><span> create</span><span> &lt;&lt;</span>'YAML'
+<span>model</span><span>: </span><span>claude-opus-5-5</span>
+<span>max_tokens</span><span>: </span><span>2048</span>
+<span>messages</span><span>:</span>
+<span>  - </span><span>role</span><span>: </span><span>user</span>
+<span>    content</span><span>: </span><span>What is the weather in San Francisco?</span>
+<span>tools</span><span>:</span>
+<span>  - </span><span>type</span><span>: </span><span>tool_search_tool_regex_20251119</span>
+<span>    name</span><span>: </span><span>tool_search_tool_regex</span>
+<span>  - </span><span>name</span><span>: </span><span>get_weather</span>
+<span>    description</span><span>: </span><span>Get the weather at a specific location</span>
+<span>    input_schema</span><span>:</span>
+<span>      type</span><span>: </span><span>object</span>
+<span>      properties</span><span>:</span>
+<span>        location</span><span>:</span>
+<span>          type</span><span>: </span><span>string</span>
+<span>        unit</span><span>:</span>
+<span>          type</span><span>: </span><span>string</span>
+<span>          enum</span><span>: [</span><span>celsius</span><span>, </span><span>fahrenheit</span><span>]</span>
+<span>      required</span><span>: [</span><span>location</span><span>]</span>
+<span>    defer_loading</span><span>: </span><span>true</span>
+<span>  - </span><span>name</span><span>: </span><span>search_files</span>
+<span>    description</span><span>: </span><span>Search through files in the workspace</span>
+<span>    input_schema</span><span>:</span>
+<span>      type</span><span>: </span><span>object</span>
+<span>      properties</span><span>:</span>
+<span>        query</span><span>:</span>
+<span>          type</span><span>: </span><span>string</span>
+<span>        file_types</span><span>:</span>
+<span>          type</span><span>: </span><span>array</span>
+<span>          items</span><span>:</span>
+<span>            type</span><span>: </span><span>string</span>
+<span>      required</span><span>: [</span><span>query</span><span>]</span>
+<span>    defer_loading</span><span>: </span><span>true</span>
+YAML</code></pre></div></div></div><div><div><!--$--><!--/$--><div><pre><code>client <span>=</span> anthropic.Anthropic()
+
+response <span>=</span> client.messages.create(
+<span>    model</span><span>=</span><span>"claude-opus-5-5"</span>,
+<span>    max_tokens</span><span>=</span><span>2048</span>,
+<span>    messages</span><span>=</span>[{<span>"role"</span>: <span>"user"</span>, <span>"content"</span>: <span>"What is the weather in San Francisco?"</span>}],
+<span>    tools</span><span>=</span>[
+        {<span>"type"</span>: <span>"tool_search_tool_regex_20251119"</span>, <span>"name"</span>: <span>"tool_search_tool_regex"</span>},
+        {
+<span>            "name"</span>: <span>"get_weather"</span>,
+<span>            "description"</span>: <span>"Get the weather at a specific location"</span>,
+<span>            "input_schema"</span>: {
+<span>                "type"</span>: <span>"object"</span>,
+<span>                "properties"</span>: {
+<span>                    "location"</span>: {<span>"type"</span>: <span>"string"</span>},
+<span>                    "unit"</span>: {<span>"type"</span>: <span>"string"</span>, <span>"enum"</span>: [<span>"celsius"</span>, <span>"fahrenheit"</span>]},
+                },
+<span>                "required"</span>: [<span>"location"</span>],
+            },
+<span>            "defer_loading"</span>: <span>True</span>,
+        },
+        {
+<span>            "name"</span>: <span>"search_files"</span>,
+<span>            "description"</span>: <span>"Search through files in the workspace"</span>,
+<span>            "input_schema"</span>: {
+<span>                "type"</span>: <span>"object"</span>,
+<span>                "properties"</span>: {
+<span>                    "query"</span>: {<span>"type"</span>: <span>"string"</span>},
+<span>                    "file_types"</span>: {<span>"type"</span>: <span>"array"</span>, <span>"items"</span>: {<span>"type"</span>: <span>"string"</span>}},
+                },
+<span>                "required"</span>: [<span>"query"</span>],
+            },
+<span>            "defer_loading"</span>: <span>True</span>,
+        },
+    ],
+)
+
+<span>print</span>(response)</code></pre></div></div></div><div><div><div><pre><code><span>const</span><span> client</span><span> =</span><span> new</span><span> Anthropic</span>();
+
+<span>const</span><span> response</span><span> =</span><span> await</span><span> client</span>.<span>messages</span>.<span>create</span>({
+<span>  model:</span><span> "claude-opus-5-5"</span>,
+<span>  max_tokens:</span><span> 2048</span>,
+<span>  messages:</span> [
+    {
+<span>      role:</span><span> "user"</span>,
+<span>      content:</span><span> "What is the weather in San Francisco?"</span>
+    }
+  ],
+<span>  tools:</span> [
+    {
+<span>      type:</span><span> "tool_search_tool_regex_20251119"</span>,
+<span>      name:</span><span> "tool_search_tool_regex"</span>
+    },
+    {
+<span>      name:</span><span> "get_weather"</span>,
+<span>      description:</span><span> "Get the weather at a specific location"</span>,
+<span>      input_schema:</span> {
+<span>        type:</span><span> "object"</span><span> as</span><span> const</span>,
+<span>        properties:</span> {
+<span>          location:</span> { <span>type:</span><span> "string"</span> },
+<span>          unit:</span> {
+<span>            type:</span><span> "string"</span>,
+<span>            enum:</span> [<span>"celsius"</span>, <span>"fahrenheit"</span>]
+          }
+        },
+<span>        required:</span> [<span>"location"</span>]
+      },
+<span>      defer_loading:</span><span> true</span>
+    },
+    {
+<span>      name:</span><span> "search_files"</span>,
+<span>      description:</span><span> "Search through files in the workspace"</span>,
+<span>      input_schema:</span> {
+<span>        type:</span><span> "object"</span><span> as</span><span> const</span>,
+<span>        properties:</span> {
+<span>          query:</span> { <span>type:</span><span> "string"</span> },
+<span>          file_types:</span> {
+<span>            type:</span><span> "array"</span>,
+<span>            items:</span> { <span>type:</span><span> "string"</span> }
+          }
+        },
+<span>        required:</span> [<span>"query"</span>]
+      },
+<span>      defer_loading:</span><span> true</span>
+    }
+  ]
+});
+
+<span>console</span>.<span>log</span>(<span>response</span>);</code></pre></div></div></div><div><div><div><pre><code><span>AnthropicClient</span><span> client</span><span> =</span><span> new</span>();
+
+<span>var</span><span> parameters</span><span> =</span><span> new</span><span> MessageCreateParams</span>
+{
+<span>    Model</span><span> =</span><span> Model</span>.<span>ClaudeOpus5_5</span>,
+<span>    MaxTokens</span><span> =</span><span> 2048</span>,
+<span>    Messages</span><span> =</span> [<span>new</span><span> UserMessageParam</span> { <span>Content</span><span> =</span><span> "What is the weather in San Francisco?"</span> }],
+<span>    Tools</span><span> =</span> [
+<span>        new</span><span> ToolUnion</span>(<span>new</span><span> ToolSearchToolRegex20251119</span>
+        {
+<span>            Type</span><span> =</span><span> ToolSearchToolRegex20251119Type</span>.<span>ToolSearchToolRegex20251119</span>
+        }),
+<span>        new</span><span> ToolUnion</span>(<span>new</span><span> Tool</span>()
+        {
+<span>            Name</span><span> =</span><span> "get_weather"</span>,
+<span>            Description</span><span> =</span><span> "Get the weather at a specific location"</span>,
+<span>            InputSchema</span><span> =</span><span> new</span><span> InputSchema</span>()
+            {
+<span>                Properties</span><span> =</span><span> new</span><span> Dictionary</span>&lt;<span>string</span>, <span>JsonElement</span>&gt;
+                {
+                    [<span>"location"</span>] <span>=</span><span> JsonSerializer</span>.<span>SerializeToElement</span>(<span>new</span> { <span>type</span><span> =</span><span> "string"</span> }),
+                    [<span>"unit"</span>] <span>=</span><span> JsonSerializer</span>.<span>SerializeToElement</span>(<span>new</span> { <span>type</span><span> =</span><span> "string"</span>, <span>@enum</span><span> =</span><span> new</span>[] { <span>"celsius"</span>, <span>"fahrenheit"</span> } }),
+                },
+<span>                Required</span><span> =</span> [<span>"location"</span>],
+            },
+<span>            DeferLoading</span><span> =</span><span> true</span>,
+        }),
+<span>        new</span><span> ToolUnion</span>(<span>new</span><span> Tool</span>()
+        {
+<span>            Name</span><span> =</span><span> "search_files"</span>,
+<span>            Description</span><span> =</span><span> "Search through files in the workspace"</span>,
+<span>            InputSchema</span><span> =</span><span> new</span><span> InputSchema</span>()
+            {
+<span>                Properties</span><span> =</span><span> new</span><span> Dictionary</span>&lt;<span>string</span>, <span>JsonElement</span>&gt;
+                {
+                    [<span>"query"</span>] <span>=</span><span> JsonSerializer</span>.<span>SerializeToElement</span>(<span>new</span> { <span>type</span><span> =</span><span> "string"</span> }),
+                    [<span>"file_types"</span>] <span>=</span><span> JsonSerializer</span>.<span>SerializeToElement</span>(<span>new</span> { <span>type</span><span> =</span><span> "array"</span>, <span>items</span><span> =</span><span> new</span> { <span>type</span><span> =</span><span> "string"</span> } }),
+                },
+<span>                Required</span><span> =</span> [<span>"query"</span>],
+            },
+<span>            DeferLoading</span><span> =</span><span> true</span>,
+        }),
+    ]
+};
+
+<span>var</span><span> message</span><span> =</span><span> await</span><span> client</span>.<span>Messages</span>.<span>Create</span>(<span>parameters</span>);
+<span>Console</span>.<span>WriteLine</span>(<span>message</span>);</code></pre></div></div></div><div><div><div><pre><code><span>client</span><span> :=</span><span> anthropic</span>.<span>NewClient</span>()
+
+<span>response</span>, <span>err</span><span> :=</span><span> client</span>.<span>Messages</span>.<span>New</span>(<span>context</span>.<span>TODO</span>(), <span>anthropic</span>.<span>MessageNewParams</span>{
+<span>	Model</span>:     <span>anthropic</span>.<span>ModelClaudeOpus5_5</span>,
+<span>	MaxTokens</span>: <span>2048</span>,
+<span>	Messages</span>: []<span>anthropic</span>.<span>MessageParam</span>{
+<span>		anthropic</span>.<span>NewUserMessage</span>(<span>anthropic</span>.<span>NewTextBlock</span>(<span>"What is the weather in San Francisco?"</span>)),
+	},
+<span>	Tools</span>: []<span>anthropic</span>.<span>ToolUnionParam</span>{
+		{<span>OfToolSearchToolRegex20251119</span>: <span>&amp;</span><span>anthropic</span>.<span>ToolSearchToolRegex20251119Param</span>{
+<span>			Type</span>: <span>anthropic</span>.<span>ToolSearchToolRegex20251119TypeToolSearchToolRegex20251119</span>,
+		}},
+		{<span>OfTool</span>: <span>&amp;</span><span>anthropic</span>.<span>ToolParam</span>{
+<span>			Name</span>:        <span>"get_weather"</span>,
+<span>			Description</span>: <span>anthropic</span>.<span>String</span>(<span>"Get the weather at a specific location"</span>),
+<span>			InputSchema</span>: <span>anthropic</span>.<span>ToolInputSchemaParam</span>{
+<span>				Properties</span>: <span>map</span>[<span>string</span>]<span>any</span>{
+<span>					"location"</span>: <span>map</span>[<span>string</span>]<span>any</span>{<span>"type"</span>: <span>"string"</span>},
+<span>					"unit"</span>: <span>map</span>[<span>string</span>]<span>any</span>{
+<span>						"type"</span>: <span>"string"</span>,
+<span>						"enum"</span>: []<span>string</span>{<span>"celsius"</span>, <span>"fahrenheit"</span>},
+					},
+				},
+<span>				Required</span>: []<span>string</span>{<span>"location"</span>},
+			},
+<span>			DeferLoading</span>: <span>anthropic</span>.<span>Bool</span>(<span>true</span>),
+		}},
+		{<span>OfTool</span>: <span>&amp;</span><span>anthropic</span>.<span>ToolParam</span>{
+<span>			Name</span>:        <span>"search_files"</span>,
+<span>			Description</span>: <span>anthropic</span>.<span>String</span>(<span>"Search through files in the workspace"</span>),
+<span>			InputSchema</span>: <span>anthropic</span>.<span>ToolInputSchemaParam</span>{
+<span>				Properties</span>: <span>map</span>[<span>string</span>]<span>any</span>{
+<span>					"query"</span>:      <span>map</span>[<span>string</span>]<span>any</span>{<span>"type"</span>: <span>"string"</span>},
+<span>					"file_types"</span>: <span>map</span>[<span>string</span>]<span>any</span>{<span>"type"</span>: <span>"array"</span>, <span>"items"</span>: <span>map</span>[<span>string</span>]<span>any</span>{<span>"type"</span>: <span>"string"</span>}},
+				},
+<span>				Required</span>: []<span>string</span>{<span>"query"</span>},
+			},
+<span>			DeferLoading</span>: <span>anthropic</span>.<span>Bool</span>(<span>true</span>),
+		}},
+	},
+})
+<span>if</span><span> err</span><span> !=</span><span> nil</span> {
+<span>	log</span>.<span>Fatal</span>(<span>err</span>)
+}
+<span>fmt</span>.<span>Println</span>(<span>response</span>.<span>RawJSON</span>())</code></pre></div></div></div><div><div><div><pre><code><span>import</span> com.anthropic.models.messages.ToolSearchToolRegex20251119;
+
+<span>void</span><span> main</span>() {
+<span>    AnthropicClient</span><span> client</span><span> =</span><span> AnthropicOkHttpClient</span>.<span>fromEnv</span>();
+
+<span>    InputSchema</span><span> weatherSchema</span><span> =</span><span> InputSchema</span>.<span>builder</span>()
+        .<span>properties</span>(<span>JsonValue</span>.<span>from</span>(<span>Map</span>.<span>of</span>(
+<span>            "location"</span>, <span>Map</span>.<span>of</span>(<span>"type"</span>, <span>"string"</span>),
+<span>            "unit"</span>, <span>Map</span>.<span>of</span>(
+<span>                "type"</span>, <span>"string"</span>,
+<span>                "enum"</span>, <span>List</span>.<span>of</span>(<span>"celsius"</span>, <span>"fahrenheit"</span>)
+            )
+        )))
+        .<span>putAdditionalProperty</span>(<span>"required"</span>, <span>JsonValue</span>.<span>from</span>(<span>List</span>.<span>of</span>(<span>"location"</span>)))
+        .<span>build</span>();
+
+<span>    InputSchema</span><span> searchSchema</span><span> =</span><span> InputSchema</span>.<span>builder</span>()
+        .<span>properties</span>(<span>JsonValue</span>.<span>from</span>(<span>Map</span>.<span>of</span>(
+<span>            "query"</span>, <span>Map</span>.<span>of</span>(<span>"type"</span>, <span>"string"</span>),
+<span>            "file_types"</span>, <span>Map</span>.<span>of</span>(
+<span>                "type"</span>, <span>"array"</span>,
+<span>                "items"</span>, <span>Map</span>.<span>of</span>(<span>"type"</span>, <span>"string"</span>)
+            )
+        )))
+        .<span>putAdditionalProperty</span>(<span>"required"</span>, <span>JsonValue</span>.<span>from</span>(<span>List</span>.<span>of</span>(<span>"query"</span>)))
+        .<span>build</span>();
+
+<span>    MessageCreateParams</span><span> params</span><span> =</span><span> MessageCreateParams</span>.<span>builder</span>()
+        .<span>model</span>(<span>Model</span>.<span>CLAUDE_OPUS_5_5</span>)
+        .<span>maxTokens</span>(<span>2048L</span>)
+        .<span>addUserMessage</span>(<span>"What is the weather in San Francisco?"</span>)
+        .<span>addTool</span>(<span>ToolSearchToolRegex20251119</span>.<span>builder</span>()
+            .<span>type</span>(<span>ToolSearchToolRegex20251119</span>.<span>Type</span>.<span>TOOL_SEARCH_TOOL_REGEX_20251119</span>)
+            .<span>build</span>())
+        .<span>addTool</span>(<span>Tool</span>.<span>builder</span>()
+            .<span>name</span>(<span>"get_weather"</span>)
+            .<span>description</span>(<span>"Get the weather at a specific location"</span>)
+            .<span>inputSchema</span>(weatherSchema)
+            .<span>deferLoading</span>(<span>true</span>)
+            .<span>build</span>())
+        .<span>addTool</span>(<span>Tool</span>.<span>builder</span>()
+            .<span>name</span>(<span>"search_files"</span>)
+            .<span>description</span>(<span>"Search through files in the workspace"</span>)
+            .<span>inputSchema</span>(searchSchema)
+            .<span>deferLoading</span>(<span>true</span>)
+            .<span>build</span>())
+        .<span>build</span>();
+
+<span>    Message</span><span> response</span><span> =</span><span> client</span>.<span>messages</span>().<span>create</span>(params);
+<span>    IO</span>.<span>println</span>(response);
+}</code></pre></div></div></div><div><div><div><pre><code><span>$client</span><span> =</span><span> new</span><span> Client</span>();
+
+<span>$message</span><span> =</span><span> $client</span><span>-&gt;</span><span>messages</span><span>-&gt;</span><span>create</span>(
+<span>    maxTokens</span>: <span>2048</span>,
+<span>    messages</span>: [
+        [<span>'role'</span><span> =&gt;</span><span> 'user'</span>, <span>'content'</span><span> =&gt;</span><span> 'What is the weather in San Francisco?'</span>],
+    ],
+<span>    model</span>: <span>Model</span><span>::</span><span>CLAUDE_OPUS_5_5</span>,
+<span>    tools</span>: [
+        [
+<span>            'type'</span><span> =&gt;</span><span> 'tool_search_tool_regex_20251119'</span>,
+<span>            'name'</span><span> =&gt;</span><span> 'tool_search_tool_regex'</span>,
+        ],
+        [
+<span>            'name'</span><span> =&gt;</span><span> 'get_weather'</span>,
+<span>            'description'</span><span> =&gt;</span><span> 'Get the weather at a specific location'</span>,
+<span>            'input_schema'</span><span> =&gt;</span> [
+<span>                'type'</span><span> =&gt;</span><span> 'object'</span>,
+<span>                'properties'</span><span> =&gt;</span> [
+<span>                    'location'</span><span> =&gt;</span> [<span>'type'</span><span> =&gt;</span><span> 'string'</span>],
+<span>                    'unit'</span><span> =&gt;</span> [
+<span>                        'type'</span><span> =&gt;</span><span> 'string'</span>,
+<span>                        'enum'</span><span> =&gt;</span> [<span>'celsius'</span>, <span>'fahrenheit'</span>],
+                    ],
+                ],
+<span>                'required'</span><span> =&gt;</span> [<span>'location'</span>],
+            ],
+<span>            'defer_loading'</span><span> =&gt;</span><span> true</span>,
+        ],
+        [
+<span>            'name'</span><span> =&gt;</span><span> 'search_files'</span>,
+<span>            'description'</span><span> =&gt;</span><span> 'Search through files in the workspace'</span>,
+<span>            'input_schema'</span><span> =&gt;</span> [
+<span>                'type'</span><span> =&gt;</span><span> 'object'</span>,
+<span>                'properties'</span><span> =&gt;</span> [
+<span>                    'query'</span><span> =&gt;</span> [<span>'type'</span><span> =&gt;</span><span> 'string'</span>],
+<span>                    'file_types'</span><span> =&gt;</span> [
+<span>                        'type'</span><span> =&gt;</span><span> 'array'</span>,
+<span>                        'items'</span><span> =&gt;</span> [<span>'type'</span><span> =&gt;</span><span> 'string'</span>],
+                    ],
+                ],
+<span>                'required'</span><span> =&gt;</span> [<span>'query'</span>],
+            ],
+<span>            'defer_loading'</span><span> =&gt;</span><span> true</span>,
+        ],
+    ],
+);
+
+<span>echo</span><span> $message</span>;</code></pre></div></div></div><div><div><div><pre><code><span>client</span><span> =</span><span> Anthropic</span><span>::</span><span>Client</span>.<span>new</span>
+
+<span>message</span><span> =</span> client.<span>messages</span>.<span>create</span>(
+<span>  model:</span><span> Anthropic</span><span>::</span><span>Model</span><span>::</span><span>CLAUDE_OPUS_5_5</span>,
+<span>  max_tokens:</span><span> 2048</span>,
+<span>  messages:</span> [
+    { <span>role:</span><span> "user"</span>, <span>content:</span><span> "What is the weather in San Francisco?"</span> }
+  ],
+<span>  tools:</span> [
+    {
+<span>      type:</span><span> "tool_search_tool_regex_20251119"</span>,
+<span>      name:</span><span> "tool_search_tool_regex"</span>
+    },
+    {
+<span>      name:</span><span> "get_weather"</span>,
+<span>      description:</span><span> "Get the weather at a specific location"</span>,
+<span>      input_schema:</span> {
+<span>        type:</span><span> "object"</span>,
+<span>        properties:</span> {
+<span>          location:</span> { <span>type:</span><span> "string"</span> },
+<span>          unit:</span> {
+<span>            type:</span><span> "string"</span>,
+<span>            enum:</span> [<span>"celsius"</span>, <span>"fahrenheit"</span>]
+          }
+        },
+<span>        required:</span> [<span>"location"</span>]
+      },
+<span>      defer_loading:</span><span> true</span>
+    },
+    {
+<span>      name:</span><span> "search_files"</span>,
+<span>      description:</span><span> "Search through files in the workspace"</span>,
+<span>      input_schema:</span> {
+<span>        type:</span><span> "object"</span>,
+<span>        properties:</span> {
+<span>          query:</span> { <span>type:</span><span> "string"</span> },
+<span>          file_types:</span> {
+<span>            type:</span><span> "array"</span>,
+<span>            items:</span> { <span>type:</span><span> "string"</span> }
+          }
+        },
+<span>        required:</span> [<span>"query"</span>]
+      },
+<span>      defer_loading:</span><span> true</span>
+    }
+  ]
+)
+
+<span>puts</span> message</code></pre></div></div></div><div><div><div><pre><code><span>// cargo add anthropic schemars --features anthropic/schemars</span>
+#[derive(<span>JsonSchema</span>)]
+<span>struct</span><span> GetWeather</span> {
+<span>    location</span><span>:</span><span> String</span>,
+<span>    unit</span><span>:</span><span> Option</span>&lt;<span>Unit</span>&gt;,
+}
+
+#[derive(<span>JsonSchema</span>)]
+#[serde(rename_all <span>=</span><span> "lowercase"</span>)]
+<span>enum</span><span> Unit</span> {
+<span>    Celsius</span>,
+<span>    Fahrenheit</span>,
+}
+
+#[derive(<span>JsonSchema</span>)]
+<span>struct</span><span> SearchFiles</span> {
+<span>    query</span><span>:</span><span> String</span>,
+<span>    file_types</span><span>:</span><span> Option</span>&lt;<span>Vec</span>&lt;<span>String</span>&gt;&gt;,
+}
+
+#[tokio<span>::</span>main]
+<span>async</span><span> fn</span><span> main</span>() <span>-&gt;</span><span> anthropic</span><span>::</span><span>Result</span>&lt;()&gt; {
+<span>    let</span><span> client</span><span> =</span><span> Client</span><span>::</span><span>from_env</span>()<span>?</span>;
+
+<span>    let</span><span> tool_search</span><span> =</span><span> ToolSearchToolRegex20251119</span><span>::</span><span>new</span>(
+<span>        ToolSearchToolRegex20251119Type</span><span>::</span><span>ToolSearchToolRegex20251119</span>,
+    );
+
+<span>    let</span><span> get_weather</span><span> =</span><span> Tool</span><span>::</span><span>for_type</span><span>::</span>&lt;<span>GetWeather</span>&gt;(<span>"get_weather"</span>)
+<span>        .</span><span>description</span>(<span>"Get the weather at a specific location"</span>)
+<span>        .</span><span>defer_loading</span>(<span>true</span>);
+
+<span>    let</span><span> search_files</span><span> =</span><span> Tool</span><span>::</span><span>for_type</span><span>::</span>&lt;<span>SearchFiles</span>&gt;(<span>"search_files"</span>)
+<span>        .</span><span>description</span>(<span>"Search through files in the workspace"</span>)
+<span>        .</span><span>defer_loading</span>(<span>true</span>);
+
+<span>    let</span><span> question</span><span> =</span><span> MessageParam</span><span>::</span><span>user</span>(<span>"What is the weather in San Francisco?"</span>);
+<span>    let</span><span> params</span><span> =</span><span> MessageCreateParams</span><span>::</span><span>builder</span>()
+<span>        .</span><span>model</span>(<span>Model</span><span>::</span><span>ClaudeOpus5_5</span>)
+<span>        .</span><span>max_tokens</span>(<span>2048</span>)
+<span>        .</span><span>messages</span>([<span>question</span>])
+<span>        .</span><span>add_tool</span>(<span>tool_search</span>)
+<span>        .</span><span>add_tool</span>(<span>get_weather</span>)
+<span>        .</span><span>add_tool</span>(<span>search_files</span>)
+<span>        .</span><span>build</span>();
+<span>    let</span><span> response</span><span> =</span><span> client</span><span>.</span><span>messages</span>()<span>.</span><span>create</span>(<span>params</span>)<span>.</span><span>await</span><span>?</span>;
+<span>    println!</span>(<span>"{response:#?}"</span>);
+<span>    Ok</span>(())
+}</code></pre></div></div></div></div></div>
+<p>Claude searches the catalog, discovers <code>get_weather</code>, and calls it. The response ends with <code>stop_reason: "tool_use"</code>. Run the discovered tool and return a <code>tool_result</code> as in <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls">Handle tool calls</a>. <a href="#response-format">Response format</a> shows the blocks you get back and what to send next.</p>
+<h2 id="tool-definition">Tool definition</h2>
+<p>The tool search tool has two variants:</p>
+<div><div><div>JSON</div><div><span><span><span></span></span><span><span></span></span><span></span></span></div></div><div><div><pre><code>{
+<span>  "type"</span>: <span>"tool_search_tool_regex_20251119"</span>,
+<span>  "name"</span>: <span>"tool_search_tool_regex"</span>
+}</code></pre></div></div></div>
+<div><div><div>JSON</div><div><span><span><span></span></span><span><span></span></span><span></span></span></div></div><div><div><pre><code>{
+<span>  "type"</span>: <span>"tool_search_tool_bm25_20251119"</span>,
+<span>  "name"</span>: <span>"tool_search_tool_bm25"</span>
+}</code></pre></div></div></div>
+<h3 id="deferred-tool-loading">Deferred tool loading</h3>
+<p>Mark tools for on-demand loading by adding <code>defer_loading: true</code>:</p>
+<div><div><div>JSON</div><div><span><span><span></span></span><span><span></span></span><span></span></span></div></div><div><div><pre><code>{
+<span>  "name"</span>: <span>"get_weather"</span>,
+<span>  "description"</span>: <span>"Get current weather for a location"</span>,
+<span>  "input_schema"</span>: {
+<span>    "type"</span>: <span>"object"</span>,
+<span>    "properties"</span>: {
+<span>      "location"</span>: { <span>"type"</span>: <span>"string"</span> },
+<span>      "unit"</span>: { <span>"type"</span>: <span>"string"</span>, <span>"enum"</span>: [<span>"celsius"</span>, <span>"fahrenheit"</span>] }
+    },
+<span>    "required"</span>: [<span>"location"</span>]
+  },
+<span>  "defer_loading"</span>: <span>true</span>
+}</code></pre></div></div></div>
+<p><code>defer_loading</code> controls what enters the context window, not what you send in the request:</p>
+<ul>
+<li>You still send every tool’s full definition in the <code>tools</code> array on every request, including the deferred ones. The API needs them server-side to run the search and expand <code>tool_reference</code> blocks.</li>
+<li>Tools without <code>defer_loading</code> load into context immediately.</li>
+<li>Tools with <code>defer_loading: true</code> load only when Claude discovers them through search.</li>
+<li>Never set <code>defer_loading: true</code> on the tool search tool itself.</li>
+<li>Keep your 3–5 most frequently used tools non-deferred so Claude can call them without searching first.</li>
+</ul>
+<p>The computer use and browser use toolsets (<code>computer_toolset_20260801</code> and <code>browser_toolset_20260801</code>) take <code>defer_loading</code> for each member tool inside the entry’s <code>configs</code> object, not on the entry itself; a request that sets it at the entry level is rejected. Because a toolset defers and expands as a unit, <code>defer_loading</code> must resolve to the same value on every enabled member, and when Claude discovers the toolset through search, every enabled member loads at once. See <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference#client-toolsets">Client toolsets</a> for the <code>configs</code> format.</p>
+<p>Both tool search variants (<code>regex</code> and <code>bm25</code>) search tool names, descriptions, argument names, and argument descriptions.</p>
+<p>Internally, the API excludes deferred tools from the system-prompt prefix. When Claude discovers a deferred tool through tool search, the API appends a <code>tool_reference</code> block inline in the conversation, then expands it into the full tool definition before passing it to Claude. The grammar for <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use">strict mode</a> builds from the full list of tools, so using <code>defer_loading</code> with strict mode doesn’t make the API recompile the grammar.</p>
+<h2 id="response-format">Response format</h2>
+<p>When Claude uses the tool search tool, the response includes the following block types:</p>
+<div><div><div>JSON</div><div><span><span><span></span></span><span><span></span></span><span></span></span></div></div><div><div><pre><code>{
+<span>  "role"</span>: <span>"assistant"</span>,
+<span>  "content"</span>: [
+    {
+<span>      "type"</span>: <span>"text"</span>,
+<span>      "text"</span>: <span>"I'll search for tools to help with the weather information."</span>
+    },
+    {
+<span>      "type"</span>: <span>"server_tool_use"</span>,
+<span>      "id"</span>: <span>"srvtoolu_01ABC123"</span>,
+<span>      "name"</span>: <span>"tool_search_tool_regex"</span>,
+<span>      "input"</span>: {
+<span>        "pattern"</span>: <span>"weather"</span>,
+<span>        "limit"</span>: <span>10</span>
+      }
+    },
+    {
+<span>      "type"</span>: <span>"tool_search_tool_result"</span>,
+<span>      "tool_use_id"</span>: <span>"srvtoolu_01ABC123"</span>,
+<span>      "content"</span>: {
+<span>        "type"</span>: <span>"tool_search_tool_search_result"</span>,
+<span>        "tool_references"</span>: [{ <span>"type"</span>: <span>"tool_reference"</span>, <span>"tool_name"</span>: <span>"get_weather"</span> }]
+      }
+    },
+    {
+<span>      "type"</span>: <span>"text"</span>,
+<span>      "text"</span>: <span>"I found a weather tool. Let me get the weather for San Francisco."</span>
+    },
+    {
+<span>      "type"</span>: <span>"tool_use"</span>,
+<span>      "id"</span>: <span>"toolu_01XYZ789"</span>,
+<span>      "name"</span>: <span>"get_weather"</span>,
+<span>      "input"</span>: { <span>"location"</span>: <span>"San Francisco"</span>, <span>"unit"</span>: <span>"fahrenheit"</span> }
+    }
+  ],
+<span>  "stop_reason"</span>: <span>"tool_use"</span>
+}</code></pre></div></div></div>
+<h3 id="understanding-the-response">Understanding the response</h3>
+<ul>
+<li><strong><code>server_tool_use</code>:</strong> Claude’s call to the tool search tool. The search runs on Anthropic’s servers. Never return a <code>tool_result</code> for its <code>srvtoolu_...</code> ID. The <code>input</code> holds the search (<code>pattern</code> for the regex variant, <code>query</code> for BM25) and might include an optional <code>limit</code>, an integer from 1 to 10,000 that caps how many matching tools the search returns (default: 5).</li>
+<li><strong><code>tool_search_tool_result</code>:</strong> the search results, in a nested <code>tool_search_tool_search_result</code> object. Keep it in the message history as is.</li>
+<li><strong><code>tool_references</code>:</strong> an array of <code>tool_reference</code> objects pointing to discovered tools. The API expands these for Claude. You never expand them yourself.</li>
+<li><strong><code>tool_use</code>:</strong> Claude’s call to a discovered tool. Run it and return a <code>tool_result</code> exactly as in standard tool use.</li>
+</ul>
+<p>The API automatically expands <code>tool_reference</code> blocks into full tool definitions before showing them to Claude. You don’t need to handle this expansion yourself, as long as you provide all matching tool definitions in the <code>tools</code> parameter.</p>
+<h3 id="continuing-the-conversation">Continuing the conversation</h3>
+<p>On the next request, pass the assistant’s content back unchanged, including the <code>server_tool_use</code> and <code>tool_search_tool_result</code> blocks. Add your <code>tool_result</code> for the discovered tool in a user message, and send the same <code>tools</code> array: the search tool plus every deferred definition. Don’t return a <code>tool_result</code> for the <code>srvtoolu_...</code> ID: the API rejects the request. The API expands <code>tool_reference</code> blocks throughout the conversation history, so Claude can reuse discovered tools in later turns without re-searching. A search that matches nothing returns a <code>tool_search_tool_search_result</code> with an empty <code>tool_references</code> array, not an error.</p>
+<h2 id="mcp-integration">MCP integration</h2>
+<p>If your tools come from MCP servers through the <a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector">MCP connector</a>, you don’t set <code>defer_loading</code> on individual tool definitions. Instead, set it once on the <code>mcp_toolset</code> entry’s <code>default_config</code> for the whole server, or per tool in its <code>configs</code>. See <a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector#mcp-toolset-configuration">MCP toolset configuration</a>.</p>
+<h2 id="custom-tool-search-implementation">Custom tool search implementation</h2>
+<p>You can implement your own tool search logic (for example, using embeddings or semantic search) by returning <code>tool_reference</code> blocks from a custom tool. When Claude calls your custom search tool, return a standard <code>tool_result</code> with <code>tool_reference</code> blocks in the content array:</p>
+<div><div><div>JSON</div><div><span><span><span></span></span><span><span></span></span><span></span></span></div></div><div><div><pre><code>{
+<span>  "type"</span>: <span>"tool_result"</span>,
+<span>  "tool_use_id"</span>: <span>"toolu_your_tool_id"</span>,
+<span>  "content"</span>: [{ <span>"type"</span>: <span>"tool_reference"</span>, <span>"tool_name"</span>: <span>"discovered_tool_name"</span> }]
+}</code></pre></div></div></div>
+<p>Every tool referenced must have a corresponding tool definition in the top-level <code>tools</code> parameter, normally with <code>defer_loading: true</code>. This lets you use search methods the built-in variants don’t provide, such as embedding-based retrieval, and the API expands the returned <code>tool_reference</code> blocks the same way.</p>
+<p>For a complete example using embeddings, see the <a href="https://platform.claude.com/cookbook/tool-use-tool-search-with-embeddings">tool search with embeddings</a> recipe.</p>
+<h2 id="error-handling">Error handling</h2>
+<h3 id="http-errors-400-status">HTTP errors (400 status)</h3>
+<p>These errors prevent the API from processing the request:</p>
+<p><strong>All tools deferred:</strong></p>
+<div><div><div><pre><code>{
+<span>  "type"</span>: <span>"error"</span>,
+<span>  "error"</span>: {
+<span>    "type"</span>: <span>"invalid_request_error"</span>,
+<span>    "message"</span>: <span>"At least one tool must have defer_loading=false. All tools cannot be deferred."</span>
+  }
+}</code></pre></div></div><div><span><span></span></span><span><span></span></span><span></span></div></div>
+<p><strong>Missing tool definition:</strong></p>
+<div><div><div><pre><code>{
+<span>  "type"</span>: <span>"error"</span>,
+<span>  "error"</span>: {
+<span>    "type"</span>: <span>"invalid_request_error"</span>,
+<span>    "message"</span>: <span>"Tool reference 'unknown_tool' not found in available tools"</span>
+  }
+}</code></pre></div></div><div><span><span></span></span><span><span></span></span><span></span></div></div>
+<h3 id="tool-result-errors-200-status">Tool result errors (200 status)</h3>
+<p>When a tool search operation fails during execution, the API returns a 200 response with the error in the body:</p>
+<div><div><div>JSON</div><div><span><span><span></span></span><span><span></span></span><span></span></span></div></div><div><div><pre><code>{
+<span>  "type"</span>: <span>"tool_search_tool_result"</span>,
+<span>  "tool_use_id"</span>: <span>"srvtoolu_01ABC123"</span>,
+<span>  "content"</span>: {
+<span>    "type"</span>: <span>"tool_search_tool_result_error"</span>,
+<span>    "error_code"</span>: <span>"invalid_tool_input"</span>,
+<span>    "error_message"</span>: <span>"Invalid regular expression pattern: missing ) at position 1"</span>
+  }
+}</code></pre></div></div></div>
+<p>The API defines these <code>error_code</code> values:</p>
+<ul>
+<li><code>invalid_tool_input</code>: the search input was invalid, for example a malformed regex pattern or a pattern over the 200-character limit</li>
+<li><code>unavailable</code>: the search couldn’t run, for example because it timed out or the service was unavailable</li>
+<li><code>too_many_requests</code>: rate limit exceeded for tool search operations</li>
+<li><code>execution_time_exceeded</code>: not returned by tool search, which reports a timeout as <code>unavailable</code></li>
+</ul>
+<h3 id="common-mistakes">Common mistakes</h3>
+<div><div><h3><span>400 error: all tools are deferred</span><span><span></span></span></h3><div id="base-ui-_R_gi6b4lubtqbsdivd5urdalbH1_"><div><div><p><strong>Cause:</strong> You set <code>defer_loading: true</code> on every tool, including the tool search tool.</p><p><strong>Fix:</strong> Remove <code>defer_loading</code> from the tool search tool:</p><div><div><div><pre><code>{
+<span>  "type"</span>: <span>"tool_search_tool_regex_20251119"</span>,
+<span>  "name"</span>: <span>"tool_search_tool_regex"</span>
+}</code></pre></div></div><div><span><span></span></span><span><span></span></span><span></span></div></div></div></div></div></div></div>
+<div><div><h3><span>400 error: missing tool definition</span><span><span></span></span></h3><div id="base-ui-_R_gq6b4lubtqbsdivd5urdalbH1_"><div><div><p><strong>Cause:</strong> A <code>tool_reference</code> points to a tool not in your <code>tools</code> array.</p><p><strong>Fix:</strong> Ensure every tool that could be discovered has a complete definition:</p><div><div><div><pre><code>{
+<span>  "name"</span>: <span>"my_tool"</span>,
+<span>  "description"</span>: <span>"Full description here"</span>,
+<span>  "input_schema"</span>: {
+<span>    "type"</span>: <span>"object"</span>
+  },
+<span>  "defer_loading"</span>: <span>true</span>
+}</code></pre></div></div><div><span><span></span></span><span><span></span></span><span></span></div></div></div></div></div></div></div>
+<div><div><h3><span>Claude doesn’t find expected tools</span><span><span></span></span></h3><div id="base-ui-_R_h26b4lubtqbsdivd5urdalbH1_"><div><div><p><strong>Cause:</strong> The regex pattern doesn’t match the tool’s name, description, argument names, or argument descriptions.</p><p><strong>Debugging steps:</strong></p><ol>
+<li>Check tool name, description, argument names, and argument descriptions. Claude searches all of these fields.</li>
+<li>Test your pattern: <code>import re; re.search(r"your_pattern", "tool_name", re.IGNORECASE)</code>.</li>
+<li>Matching is case-insensitive, so casing differences aren’t the problem.</li>
+<li>Claude uses broad patterns such as <code>".*weather.*"</code>, not exact matches.</li>
+</ol><p><strong>Tip:</strong> Add common keywords to tool descriptions to improve discoverability.</p></div></div></div></div></div>
+<h2 id="prompt-caching">Prompt caching</h2>
+<p>To learn how <code>defer_loading</code> preserves prompt caching, see <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-use-with-prompt-caching">Tool use with prompt caching</a>.</p>
+<p>A tool with <code>defer_loading: true</code> can’t also carry <code>cache_control</code>: the API returns a 400. Put the cache breakpoint on a non-deferred tool.</p>
+<h2 id="streaming">Streaming</h2>
+<p>With streaming enabled, you receive tool search events as part of the stream:</p>
+<div><div><div><pre><code>event: content_block_start
+data: {<span>"type"</span>: <span>"content_block_start"</span>, <span>"index"</span>: <span>1</span>, <span>"content_block"</span>: {<span>"type"</span>: <span>"server_tool_use"</span>, <span>"id"</span>: <span>"srvtoolu_xyz789"</span>, <span>"name"</span>: <span>"tool_search_tool_regex"</span>}}
+
+<span>// Search pattern streamed</span>
+event: content_block_delta
+data: {<span>"type"</span>: <span>"content_block_delta"</span>, <span>"index"</span>: <span>1</span>, <span>"delta"</span>: {<span>"type"</span>: <span>"input_json_delta"</span>, <span>"partial_json"</span>: <span>"{</span><span>\"</span><span>pattern</span><span>\"</span><span>:</span><span>\"</span><span>weather</span><span>\"</span><span>}"</span>}}
+
+<span>// Pause while search runs</span>
+
+<span>// Search results streamed</span>
+event: content_block_start
+data: {<span>"type"</span>: <span>"content_block_start"</span>, <span>"index"</span>: <span>2</span>, <span>"content_block"</span>: {<span>"type"</span>: <span>"tool_search_tool_result"</span>, <span>"tool_use_id"</span>: <span>"srvtoolu_xyz789"</span>, <span>"content"</span>: {<span>"type"</span>: <span>"tool_search_tool_search_result"</span>, <span>"tool_references"</span>: [{<span>"type"</span>: <span>"tool_reference"</span>, <span>"tool_name"</span>: <span>"get_weather"</span>}]}}}
+
+<span>// Claude continues with discovered tools</span></code></pre></div></div><div><span><span></span></span><span><span></span></span><span></span></div></div>
+<h2 id="batch-requests">Batch requests</h2>
+<p>You can include the tool search tool in the <a href="https://platform.claude.com/docs/en/build-with-claude/batch-processing">Message Batches API</a>.</p>
+<h2 id="limits-and-best-practices">Limits and best practices</h2>
+<h3 id="limits">Limits</h3>
+<ul>
+<li><strong>Maximum deferred tools:</strong> 10,000 tools with <code>defer_loading: true</code> for each request</li>
+<li><strong>Search results:</strong> each search returns up to 5 matching tools by default; Claude can set <code>limit</code> in its search input to any integer from 1 to 10,000</li>
+<li><strong>Pattern and query length:</strong> maximum 200 characters for regex patterns and 500 characters for BM25 queries</li>
+<li><strong>Model support:</strong> see <a href="#model-compatibility">Model compatibility</a></li>
+<li><strong>Platform support:</strong> see <a href="#feature-availability">Availability</a></li>
+<li><strong><a href="https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy">Amazon Bedrock (<code>bedrock-runtime</code>)</a>:</strong> tool search works through the InvokeModel API</li>
+</ul>
+<h3 id="when-to-use-tool-search">When to use tool search</h3>
+<p>Use tool search when any of the following apply:</p>
+<ul>
+<li>You have 10 or more tools available.</li>
+<li>Your tool definitions consume more than 10k tokens.</li>
+<li>Tool selection accuracy drops as you add more tools.</li>
+<li>You aggregate multiple MCP servers (200+ tools).</li>
+<li>Your tool library grows over time.</li>
+</ul>
+<p>Standard tool calling, without tool search, is a better fit when you have fewer than 10 tools, every tool is used in every request, or your tool definitions are small (less than 100 tokens total).</p>
+<h3 id="optimization-tips">Optimization tips</h3>
+<ul>
+<li>Keep your 3–5 most frequently used tools non-deferred.</li>
+<li>Write clear, descriptive tool names and descriptions.</li>
+<li>Use consistent namespacing in tool names: prefix by service or resource (for example, <code>github_</code>, <code>slack_</code>) so one search matches the whole group.</li>
+<li>Use keywords in descriptions that match how users describe tasks.</li>
+<li>Add a system prompt section describing available tool categories: “You can search for tools to interact with Slack, GitHub, and Jira.”</li>
+<li>Monitor which tools Claude discovers to refine your descriptions.</li>
+</ul>
+<h2 id="usage">Usage</h2>
+<p>Tool search isn’t metered as a separate server tool. The response’s <code>usage.server_tool_use</code> object has no tool search field, and the tool definitions that search loads into context count as input tokens like any other tool definition.</p>
+<h2 id="next-steps">Next steps</h2>
+<div><div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool">Memory tool</a></div><div><p>Let Claude store and retrieve information across conversations by implementing the memory tool’s file operations in your application.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference">Tool reference</a></div><div><p>Directory of Anthropic-provided tools and reference for optional tool definition properties.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/mcp-connector">MCP connector</a></div><div><p>Configure MCP toolsets with deferred loading.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-use-with-prompt-caching">Tool use with prompt caching</a></div><div><p>Cache tool definitions across turns and understand what invalidates your cache.</p></div></div></div></div></div><div><span></span><div><div><div><span></span></div><div><div><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools">Define tools</a></div><div><p>Specify tool schemas, write effective descriptions, and control when Claude calls your tools.</p></div></div></div></div></div></div></div><!--$--><!--/$--><div><span></span><h2 id="feature-availability">Availability</h2><span id="availability-feature-support"></span><span id="feature-beta-headers"></span><div><div><span></span><div><div><dl><div><dt>Cloud platform</dt><dd><span><span></span></span><span><span>Cloud platform<!-- -->: </span><span>Claude API</span><span></span></span></dd></div></dl><div><p>Claude API</p><span id="availability-available-on-claude-api"></span><span id="availability-available"></span><dl><div><dt>APIs</dt><dd><ul><li><span>Messages API</span></li></ul><ul><li><span><span></span></span>Managed Agents</li></ul></dd></div><div><dt>Models</dt><dd><ul><li><span>All models</span></li></ul></dd></div></dl></div><div><p>Amazon Bedrock</p><span id="availability-available-on-aws-bedrock"></span><dl><div><dt>APIs</dt><dd><ul><li><span>Messages API</span></li></ul><ul><li><span><span></span></span>Managed Agents</li></ul></dd></div><div><dt>Models</dt><dd><ul><li><span>All models</span></li></ul></dd></div></dl></div><div><p>Amazon Bedrock (bedrock-runtime)</p><span id="availability-available-on-aws-bedrock-legacy"></span><dl><div><dt>API</dt><dd><ul><li><span>Messages API</span></li></ul></dd></div><div><dt>Models</dt><dd><ul><li><span>All models</span></li></ul></dd></div><div><dt>Note</dt><dd><div><p>Available through the InvokeModel API, not the Converse API.</p></div></dd></div></dl></div><div><p>Claude Platform on AWS</p><span id="availability-available-on-claude-platform-aws"></span><dl><div><dt>APIs</dt><dd><ul><li><span>Messages API</span></li></ul><ul><li><span><span></span></span>Managed Agents</li></ul></dd></div><div><dt>Models</dt><dd><ul><li><span>All models</span></li></ul></dd></div></dl></div><div><p>Claude Models on Google Cloud (Anthropic managed)</p><span id="availability-available-on-claude-platform-gcp"></span><dl><div><dt>APIs</dt><dd><ul><li><span>Messages API</span></li></ul><ul><li><span><span></span></span>Managed Agents</li></ul></dd></div><div><dt>Models</dt><dd><ul><li><span>All models</span></li></ul></dd></div></dl></div><div><p>Claude Models on Google Cloud (Google managed)</p><span id="availability-available-on-google-vertex-ai"></span><dl><div><dt>API</dt><dd><ul><li><span>Messages API</span></li></ul></dd></div><div><dt>Models</dt><dd><ul><li><span>All models</span></li></ul></dd></div></dl></div><div><p>Microsoft Foundry</p><span id="availability-available-on-microsoft-foundry"></span><span id="availability-available-on-microsoft-foundry-azure"></span><span id="availability-available-on-microsoft-foundry-anthropic"></span><dl><div><dt>API</dt><dd><ul><li><span>Messages API</span></li></ul></dd></div><div><dt>Models</dt><dd><ul><li><span>All models</span></li></ul></dd></div></dl></div></div></div></div></div><div><span></span><h3 id="feature-data-handling">Data handling</h3><a href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#feature-eligibility"><span><span>Data handling overview</span><span><span></span></span></span></a></div><div><div><span></span><div><dl><div><dt>Endpoints</dt><dd><ul><li><code>/v1/messages</code> with <code>tool_search</code> tool</li></ul></dd></div><div><dt>Zero data retention</dt><dd><span>Eligible</span><small>Excludes <a href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#model-specific-data-retention-requirements">Covered Models</a></small><small>Server-side tool run by Anthropic; the tool definitions in the request are searched in memory per call and nothing is stored after the response.</small></dd></div><div><dt>HIPAA</dt><dd><span>Not eligible</span></dd></div></dl></div></div></div></div></div><div><div><div><p>Was this page helpful?</p><div><span><span></span></span><span><span></span></span><span><span></span></span><span><span></span></span></div></div><div><a href="https://claude.ai/new?q=Read%20https%3A%2F%2Fplatform.claude.com%2Fdocs%2Fen%2Fagents-and-tools%2Ftool-use%2Ftool-search-tool%20so%20that%20I%20can%20ask%20you%20questions%20about%20it&amp;surface=chat&amp;utm_source=platform_docs&amp;utm_medium=web&amp;utm_campaign=prompt_box&amp;utm_content=page_end"><span><span></span></span><span><span></span>Discuss with Claude</span></a><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool.md"><span><span></span></span><span><span></span>Open as Markdown</span></a><span><span></span></span><span><span></span><span><span>Share page</span><span>Link copied</span></span></span><span></span></div></div></div></div></article><div><!--$--><!--/$--><div></div><!--$--><!--/$--><div></div></div></div><!--$--><!--/$--><div><!--$!--><!--/$--></div><!--$--><!--/$--><!--$--><!--/$--><!--/&--><!--/&--></div></article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

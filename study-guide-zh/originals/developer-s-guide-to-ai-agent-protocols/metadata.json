@@ -1,0 +1,24 @@
+{
+  "id": "developer-s-guide-to-ai-agent-protocols",
+  "source_id": "249",
+  "title": "Developer’s Guide to AI Agent Protocols- Google Developers Blog",
+  "indexed_title": "Developer's Guide to AI Agent Protocols",
+  "source_url": "https://developers.googleblog.com/en/developers-guide-to-ai-agent-protocols/",
+  "read_url": "https://developers.googleblog.com/en/developers-guide-to-ai-agent-protocols/",
+  "module": "04-tools-skills-protocols",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "04-tools-skills-protocols/developer-s-guide-to-ai-agent-protocols.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/kichen_manager_agent_overall.original.png",
+      "alt": "餐厅采购示例里的协议组合",
+      "file": "d5bbae96b826dae04c.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 20482
+}

@@ -1,0 +1,24 @@
+{
+  "id": "cloudflare-dynamic-workers",
+  "source_id": "689",
+  "title": "Sandboxing AI agents, 100x faster",
+  "indexed_title": "Cloudflare Dynamic Workers",
+  "source_url": "https://blog.cloudflare.com/dynamic-workers/",
+  "read_url": "https://blog.cloudflare.com/dynamic-workers/",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-03-24",
+  "note": "05-permissions-and-oversight/cloudflare-dynamic-workers.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://blog.cloudflare.com/_image?href=https%3A%2F%2Fblog.cloudflare.com%2F_emdash%2Fapi%2Fmedia%2Ffile%2F01KW49DWD65VNGWK5G3D9QV91H.png&w=1999&h=1125&f=webp&fit=cover&position=center",
+      "alt": "动态 Worker 的执行架构",
+      "file": "b3c710adb02df2234e.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 21222
+}

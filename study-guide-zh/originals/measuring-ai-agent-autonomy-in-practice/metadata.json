@@ -1,0 +1,24 @@
+{
+  "id": "measuring-ai-agent-autonomy-in-practice",
+  "source_id": "507",
+  "title": "Measuring AI agent autonomy in practice",
+  "indexed_title": "Measuring AI Agent Autonomy in Practice",
+  "source_url": "https://www.anthropic.com/news/measuring-agent-autonomy",
+  "read_url": "https://www.anthropic.com/research/measuring-agent-autonomy",
+  "module": "05-permissions-and-oversight",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": "2026-02-18",
+  "note": "05-permissions-and-oversight/measuring-ai-agent-autonomy-in-practice.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://assets.claude.com/ff8122208d6b9aa0739994f75cab63b476203904.png?w=2560&q=70&fm=webp&fit=max",
+      "alt": "按目标复杂度比较主动澄清和人工中断",
+      "file": "af12e863cf50775654.webp"
+    }
+  ],
+  "status": "archived",
+  "chars": 38081
+}

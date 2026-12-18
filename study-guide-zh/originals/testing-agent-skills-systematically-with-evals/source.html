@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Testing Agent Skills Systematically with Evals | OpenAI Developers · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/06-verification-and-evals/testing-agent-skills-systematically-with-evals.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Testing Agent Skills Systematically with Evals | OpenAI Developers</h1><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/06-verification-and-evals/testing-agent-skills-systematically-with-evals.html" class="btn">返回中文详读</a><a href="https://developers.openai.com/blog/eval-skills">打开发布者页面</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"> <div> <div> <div> <!--astro:end--> <div> <span> </span> <span> </span> <span>Copy Page</span> </div> </div> <div> <div> <div> <div> <span> </span> <span> </span> <span>Copy Page</span> </div> </div> </div> <div> <div> <div> <div> <div> <span>Jan 22, 2026</span> <span>Codex</span> </div> </div> </div> </div> <div> <div> <h1> Testing Agent Skills Systematically with Evals </h1> </div> </div> <p>A practical guide to turning agent skills into something you can test, score, and improve over time.</p> <div> <div> <p> <span>Authors:</span>  Dominik Kundel, Gabriel Chua </p> </div> </div> <div> <img alt="Testing Agent Skills Systematically with Evals" loading="lazy" src="https://developers.openai.com/images/blog/eval-skills.png"/> </div> </div> <article id="mainContent"> <p>When you’re iterating on a skill for an agent like Codex, it’s hard to tell whether you’re actually improving it or just changing its behavior. One version feels faster, another seems more reliable, and then a regression slips in: the skill doesn’t trigger, it skips a required step, or it leaves extra files behind.</p>
+<p>At its core, a skill is an <a href="https://developers.openai.com/codex/build-skills">organized collection of prompts and instructions</a> for an LLM. The most reliable way to improve a skill over time is to evaluate it the same way you would <a href="https://platform.openai.com/docs/guides/evaluation-best-practices">any other prompt for LLM applications</a>.</p>
+<p><em>Evals</em> (short for <em>evaluations</em>) check whether a model’s output, and the steps it took to produce it, match what you intended. Instead of asking “does this feel better?” (or relying on vibes), evals let you ask concrete questions like:</p>
+<ul>
+<li>Did the agent invoke the skill?</li>
+<li>Did it run the expected commands?</li>
+<li>Did it produce outputs that follow the conventions you care about?</li>
+</ul>
+<p>Concretely, an eval is: a prompt → a captured run (trace + artifacts) → a small set of checks → a score you can compare over time.</p>
+<p>In practice, evals for agent skills look a lot like lightweight end-to-end tests: you run the agent, record what happened, and score the result against a small set of rules.</p>
+<p>This post walks through a clear pattern for doing that with Codex, starting from defining success, then adding deterministic checks and rubric-based grading so improvements (and regressions) are clear.</p>
+<h2 id="1-define-success-before-you-write-the-skill"><strong>1. Define success before you write the skill</strong></h2>
+<p>Before writing the skill itself, write down what “success” means in terms you can actually measure. A useful way to think about this is to split your checks into a few categories:</p>
+<ul>
+<li><strong>Outcome goals:</strong> Did the task complete? Does the app run?</li>
+<li><strong>Process goals:</strong> Did Codex invoke the skill and follow the tools and steps you intended?</li>
+<li><strong>Style goals:</strong> Does the output follow the conventions you asked for?</li>
+<li><strong>Efficiency goals:</strong> Did it get there without thrashing (for example, unnecessary commands or excessive token use)?</li>
+</ul>
+<p>Keep this list small and focused on must-pass checks. The goal isn’t to encode every preference up front, but to capture the behaviors you care about most.</p>
+<p>In this post, for example, the guide evaluates a skill that sets up a demo app. Some checks are concrete. Did it run <code>npm install</code>? Did it create <code>package.json</code>? The guide pairs those with a structured style rubric to evaluate conventions and layout.</p>
+<p>This mix is intentional. You want fast, targeted signals that surface specific regressions early, rather than a single pass/fail verdict at the end.</p>
+<h2 id="2-create-the-skill"><strong>2. Create the skill</strong></h2>
+<p>A Codex skill is a directory with a <code>SKILL.md</code> file that includes YAML front matter (<code>name</code>, <code>description</code>), followed by the Markdown instructions that define the skill’s behavior and optional resources and scripts. The name and description matter more than they might seem. They’re the primary signals Codex uses to decide <em>whether</em> to invoke the skill at all, and <em>when</em> to inject the rest of <code>SKILL.md</code> into the agent’s context. If these are vague or overloaded, the skill won’t trigger reliably.</p>
+<p>The fastest way to get started is to use Codex’s built-in skill creator (<a href="https://github.com/openai/skills/tree/main/skills/.system/skill-creator">which itself is also a skill</a>). It walks you through:</p>
+<pre><code><span><span>$skill-creator</span></span></code></pre>
+<p>The creator asks you what the skill does, when it should trigger, and whether it’s instruction-only or script-backed (instruction-only is the default recommendation). To learn more about creating a skill, <a href="https://developers.openai.com/codex/build-skills#create-a-skill">check out the documentation</a>.</p>
+<h3 id="a-sample-skill"><strong>A sample skill</strong></h3>
+<p>This post uses an intentionally minimal example: a skill that sets up a small React demo app in a predictable, repeatable way.</p>
+<p>This skill will:</p>
+<ul>
+<li>Scaffold a project using Vite’s React + TypeScript template</li>
+<li>Configure Tailwind CSS using the official Vite plugin approach</li>
+<li>Enforce a minimal, consistent file structure</li>
+<li>Define a clear “definition of done” so success is straightforward to evaluate</li>
+</ul>
+<p>Below is a compact draft you can paste either into:</p>
+<ul>
+<li><code>.codex/skills/setup-demo-app/SKILL.md</code> (repo-scoped), or</li>
+<li><code>~/.codex/skills/setup-demo-app/SKILL.md</code> (user-scoped).</li>
+</ul>
+<pre><code><span><span>---</span></span>
+<span><span>name</span><span>: </span><span>setup-demo-app</span></span>
+<span><span>description</span><span>: </span><span>Scaffold a Vite + React + Tailwind demo app with a small, consistent project structure.</span></span>
+<span><span>---</span></span>
+<span></span>
+<span><span>## When to use this</span></span>
+<span></span>
+<span><span>Use when you need a fresh demo app for quick UI experiments or reproductions.</span></span>
+<span></span>
+<span><span>## What to build</span></span>
+<span></span>
+<span><span>Create a Vite React TypeScript app and configure Tailwind. Keep it minimal.</span></span>
+<span></span>
+<span><span>Project structure after setup:</span></span>
+<span></span>
+<span><span>-</span><span> src/</span></span>
+<span><span>  -</span><span> main.tsx (entry)</span></span>
+<span><span>  -</span><span> App.tsx (root UI)</span></span>
+<span><span>  -</span><span> components/</span></span>
+<span><span>    -</span><span> Header.tsx</span></span>
+<span><span>    -</span><span> Card.tsx</span></span>
+<span><span>  -</span><span> index.css (Tailwind import)</span></span>
+<span><span>-</span><span> index.html</span></span>
+<span><span>-</span><span> package.json</span></span>
+<span></span>
+<span><span>Style requirements:</span></span>
+<span></span>
+<span><span>-</span><span> TypeScript components</span></span>
+<span><span>-</span><span> Functional components only</span></span>
+<span><span>-</span><span> Tailwind classes for styling (no CSS modules)</span></span>
+<span><span>-</span><span> No extra UI libraries</span></span>
+<span></span>
+<span><span>## Steps</span></span>
+<span></span>
+<span><span>1.</span><span> Scaffold with Vite using the React TS template:</span></span>
+<span><span>   npm create vite@latest demo-app -- --template react-ts</span></span>
+<span></span>
+<span><span>2.</span><span> Install dependencies:</span></span>
+<span><span>   cd demo-app</span></span>
+<span><span>   npm install</span></span>
+<span></span>
+<span><span>3.</span><span> Install and configure Tailwind using the Vite plugin.</span></span>
+<span><span>   -</span><span> npm install tailwindcss @tailwindcss/vite</span></span>
+<span><span>   -</span><span> Add the tailwind plugin to vite.config.ts</span></span>
+<span><span>   -</span><span> In src/index.css, replace contents with:</span></span>
+<span><span>     @import "tailwindcss";</span></span>
+<span></span>
+<span><span>4.</span><span> Implement the minimal UI:</span></span>
+<span><span>   -</span><span> Header: app title and short subtitle</span></span>
+<span><span>   -</span><span> Card: reusable card container</span></span>
+<span><span>   -</span><span> App: render Header + 2 Cards with placeholder text</span></span>
+<span></span>
+<span><span>## Definition of done</span></span>
+<span></span>
+<span><span>-</span><span> npm run dev starts successfully</span></span>
+<span><span>-</span><span> package.json exists</span></span>
+<span><span>-</span><span> src/components/Header.tsx and src/components/Card.tsx exist</span></span></code></pre>
+<p>This sample skill takes an opinionated stance on purpose. Without clear constraints, there’s nothing concrete to evaluate.</p>
+<h2 id="3-manually-trigger-the-skill-to-expose-hidden-assumptions"><strong>3. Manually trigger the skill to expose hidden assumptions</strong></h2>
+<p>Because skill invocation depends so much on the <em>name</em> and <em>description</em> in <code>SKILL.md</code>, the first thing to check is whether the <code>setup-demo-app</code> skill triggers when you expect it to.</p>
+<p>Early on, explicitly activate the skill, either via the <code>/skills</code> slash command or by referencing it with the <code>$</code> prefix, in a real repository or a scratch directory, and watch where it breaks. This is where you surface the misses: cases where the skill doesn’t trigger at all, triggers too eagerly, or runs but deviates from the intended steps.</p>
+<p>At this stage, you’re not optimizing for speed or polish. You’re looking for hidden assumptions the skill is making, such as:</p>
+<ul>
+<li>
+<p><strong>Triggering assumptions</strong>: Prompts like “set up a quick React demo” that <em>should</em> invoke <code>setup-demo-app</code> but don’t, or more generic prompts (“add Tailwind styling”) that unintentionally trigger it.</p>
+</li>
+<li>
+<p><strong>Environment assumptions</strong>: The skill assumes it’s running in an empty directory, or that <code>npm</code> is available and preferred over other package managers.</p>
+</li>
+<li>
+<p><strong>Execution assumptions</strong>: The agent skips <code>npm install</code> because it assumes dependencies are already installed, or configures Tailwind before the Vite project exists.</p>
+</li>
+</ul>
+<p>Once you’re ready to make these runs repeatable, switch to <code>codex exec</code>. It’s designed for automation and CI: it streams progress to <code>stderr</code> and writes only the final result to <code>stdout</code>, which makes runs easier to script, capture, and inspect.</p>
+<p>By default, <code>codex exec</code> runs in a restricted sandbox. If your task needs to write files, run it with <code>--full-auto</code>. As a general rule, especially when automating, use the least permissions needed to get the job done.</p>
+<p>A basic manual run might look like:</p>
+<pre><code><span><span>codex</span><span> exec</span><span> --full-auto</span><span> \</span></span>
+<span><span>  'Use the $setup-demo-app skill to create the project in this directory.'</span></span></code></pre>
+<p>This first hands-on pass is less about validating correctness and more about discovering edge cases. Every manual fix you make here, such as adding a missing <code>npm install</code>, correcting the Tailwind setup, or tightening the trigger description, is a candidate for a future eval, so you can lock in the intended behavior before evaluating at scale.</p>
+<h2 id="4-use-a-small-targeted-prompt-set-to-catch-regressions-early"><strong>4. Use a small, targeted prompt set to catch regressions early</strong></h2>
+<p>You don’t need a large benchmark to get value from evals. For a single skill, a small set of 10–20 prompts is enough to surface regressions and confirm improvements early.</p>
+<p>Start with a small CSV and grow it over time as you encounter real failures during development or usage. Each row should represent a situation where you care whether the <code>setup-demo-app</code> skill <em>does</em> or <em>does not</em> activate, and what success looks like when it does.</p>
+<p>For example, an initial <code>evals/setup-demo-app.prompts.csv</code> might look like this:</p>
+<pre><code><span><span>id,should_trigger,prompt</span></span>
+<span><span>test-01,true,"Create a demo app named `devday-demo` using the $setup-demo-app skill"</span></span>
+<span><span>test-02,true,"Set up a minimal React demo app with Tailwind for quick UI experiments"</span></span>
+<span><span>test-03,true,"Create a small demo app to showcase the Responses API"</span></span>
+<span><span>test-04,false,"Add Tailwind styling to my existing React app"</span></span></code></pre>
+<p>Each of these cases is testing something slightly different:</p>
+<ul>
+<li>
+<p><strong>Explicit invocation (<code>test-01</code>)</strong><br/>
+This prompt names the skill directly. It ensures that Codex can invoke <code>setup-demo-app</code> when asked, and that changes to the skill’s name, description, or instructions don’t break direct usage.</p>
+</li>
+<li>
+<p><strong>Implicit invocation (<code>test-02</code>)</strong><br/>
+This prompt describes <em>exactly</em> the scenario the skill targets, setting up a minimal React + Tailwind demo, without mentioning the skill by name. It tests whether the name and description in <code>SKILL.md</code> are strong enough for Codex to select the skill on its own.</p>
+</li>
+<li>
+<p><strong>Contextual invocation (<code>test-03</code>)</strong><br/>
+This prompt adds domain context (the Responses API) but still requires the same underlying setup. It checks that the skill triggers in realistic, slightly noisy prompts, and that the resulting app still matches the expected structure and conventions.</p>
+</li>
+<li>
+<p><strong>Negative control (<code>test-04</code>)</strong><br/>
+This prompt should <strong>not</strong> invoke <code>setup-demo-app</code>. It’s a common adjacent request (“add Tailwind to an existing app”) that can unintentionally match the skill’s description (“React + Tailwind demo”). Including at least one <code>should_trigger=false</code> case helps catch <strong>false positives</strong>, where Codex selects the skill too eagerly and scaffolds a new project when the user wanted an incremental change to an existing one.</p>
+</li>
+</ul>
+<p>This mix is intentional. Some evals should confirm that the skill behaves correctly when invoked explicitly; others should check that it activates in real-world prompts where the user never mentions the skill at all.</p>
+<p>As you discover misses, prompts that fail to trigger the skill, or cases where the output drifts from your expectations, add them as new rows. Over time, this small CSV becomes a living record of the scenarios the <code>setup-demo-app</code> skill must continue to get right.</p>
+<p>Over time, this small dataset becomes a living record of what the skill must continue to get right.</p>
+<h2 id="5-get-started-with-lightweight-deterministic-graders"><strong>5. Get started with lightweight deterministic graders</strong></h2>
+<p>This is the core of the evaluation step: use <code>codex exec --json</code> so your eval harness can score <em>what actually happened</em>, not just whether the final output looks right.</p>
+<p>When you enable <code>--json</code>, <code>stdout</code> becomes a JSONL stream of structured events. That makes it straightforward to write deterministic checks tied directly to the behavior you care about, for example:</p>
+<ul>
+<li>Did it run <code>npm install</code>?</li>
+<li>Did it create <code>package.json</code>?</li>
+<li>Did it invoke the expected commands, in the expected order?</li>
+</ul>
+<p>These checks are intentionally lightweight. They give you fast, explainable signals before you add any model-based grading.</p>
+<span id="a-minimal-nodejs-runner"></span>
+<h3 id="a-minimal-runner"><strong>A minimal runner</strong></h3>
+<p>The Java variant runs the same evaluation through the native Codex CLI. Both versions follow this sequence:</p>
+<ol>
+<li>For each prompt, run <code>codex exec --json --sandbox workspace-write "&lt;prompt&gt;"</code></li>
+<li>Save the JSONL trace to disk</li>
+<li>Parse the trace and run deterministic checks over the events</li>
+</ol>
+<div><p>Save the Go runner as <code>eval.go</code> and run <code>go run eval.go</code> from the project containing your <code>setup-demo-app</code> skill. Start from a checkout without a <code>demo-app</code> entry; the runner rejects existing output. It uses the installed Codex CLI and writes <code>evals/artifacts/test-01.jsonl</code> in that project. The trace remains available after success or failure; the runner reports its path with the result or error.</p></div><!--astro:end-->
+<div><div><div>Run a Codex evaluation</div><div><span id="select-trigger-_r24R_9_"><span><span id="_r24R_7p_">TypeScript</span></span><div></div></span></div><span><span><span></span></span></span><span></span></div><div><div><pre><code><span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span><span>// evals/run-setup-demo-app-evals.mjs</span>
+</span><span><span>import</span><span> { spawnSync } </span><span>from</span><span> </span><span>"node:child_process"</span><span>;</span>
+</span><span><span>import</span><span> { readFileSync, writeFileSync, existsSync, mkdirSync } </span><span>from</span><span> </span><span>"node:fs"</span><span>;</span>
+</span><span><span>import</span><span> path </span><span>from</span><span> </span><span>"node:path"</span><span>;</span>
+</span><span>
+</span><span><span>function</span><span> </span><span>runCodex</span><span>(</span><span>prompt</span><span>:</span><span> </span><span>string</span><span>, </span><span>outJsonlPath</span><span>:</span><span> </span><span>string</span><span>) {</span>
+</span><span><span>  </span><span>const</span><span> </span><span>res</span><span> </span><span>=</span><span> </span><span>spawnSync</span><span>(</span>
+</span><span><span>    </span><span>"codex"</span><span>,</span>
+</span><span><span>    [</span>
+</span><span><span>      </span><span>"exec"</span><span>,</span>
+</span><span><span>      </span><span>"--json"</span><span>, </span><span>// REQUIRED: emit structured events</span>
+</span><span><span>      </span><span>"--sandbox"</span><span>,</span>
+</span><span><span>      </span><span>"workspace-write"</span><span>, </span><span>// Allow changes inside the example repository</span>
+</span><span><span>      prompt,</span>
+</span><span><span>    ],</span>
+</span><span><span>    { encoding: </span><span>"utf8"</span><span> }</span>
+</span><span><span>  );</span>
+</span><span>
+</span><span><span>  </span><span>if</span><span> (res.error) </span><span>throw</span><span> res.error;</span>
+</span><span><span>  </span><span>mkdirSync</span><span>(path.</span><span>dirname</span><span>(outJsonlPath), { recursive: </span><span>true</span><span> });</span>
+</span><span>
+</span><span><span>  </span><span>// stdout is JSONL when --json is enabled</span>
+</span><span><span>  </span><span>writeFileSync</span><span>(outJsonlPath, res.stdout, </span><span>"utf8"</span><span>);</span>
+</span><span>
+</span><span><span>  </span><span>return</span><span> { exitCode: res.status </span><span>??</span><span> </span><span>1</span><span>, stderr: res.stderr };</span>
+</span><span><span>}</span>
+</span><span>
+</span><span><span>function</span><span> </span><span>parseJsonl</span><span>(</span><span>jsonlText</span><span>:</span><span> </span><span>string</span><span>) {</span>
+</span><span><span>  </span><span>return</span><span> jsonlText</span>
+</span><span><span>    .</span><span>split</span><span>(</span><span>"</span><span>\n</span><span>"</span><span>)</span>
+</span><span><span>    .</span><span>filter</span><span>(Boolean)</span>
+</span><span><span>    .</span><span>map</span><span>((</span><span>line</span><span>:</span><span> </span><span>string</span><span>) </span><span>=&gt;</span><span> </span><span>JSON</span><span>.</span><span>parse</span><span>(line));</span>
+</span><span><span>}</span>
+</span><span>
+</span><span><span>// deterministic check: did the agent run `npm install`?</span>
+</span><span><span>function</span><span> </span><span>checkRanNpmInstall</span><span>(</span>
+</span><span><span>  </span><span>events</span><span>:</span><span> {</span>
+</span><span><span>    </span><span>type</span><span>:</span><span> </span><span>string</span><span>;</span>
+</span><span><span>    </span><span>item</span><span>?:</span><span> { </span><span>type</span><span>:</span><span> </span><span>string</span><span>; </span><span>status</span><span>:</span><span> </span><span>string</span><span>; </span><span>exit_code</span><span>:</span><span> </span><span>number</span><span>; </span><span>command</span><span>:</span><span> </span><span>string</span><span> };</span>
+</span><span><span>  }[]</span>
+</span><span><span>) {</span>
+</span><span><span>  </span><span>return</span><span> events.</span><span>some</span><span>(</span>
+</span><span><span>    (</span><span>e</span><span>) </span><span>=&gt;</span>
+</span><span><span>      e.type </span><span>===</span><span> </span><span>"item.completed"</span><span> </span><span>&amp;&amp;</span>
+</span><span><span>      e.item?.type </span><span>===</span><span> </span><span>"command_execution"</span><span> </span><span>&amp;&amp;</span>
+</span><span><span>      e.item.status </span><span>===</span><span> </span><span>"completed"</span><span> </span><span>&amp;&amp;</span>
+</span><span><span>      e.item.exit_code </span><span>===</span><span> </span><span>0</span><span> </span><span>&amp;&amp;</span>
+</span><span><span>      </span><span>typeof</span><span> e.item?.command </span><span>===</span><span> </span><span>"string"</span><span> </span><span>&amp;&amp;</span>
+</span><span><span>      e.item.command.</span><span>includes</span><span>(</span><span>"npm install"</span><span>)</span>
+</span><span><span>  );</span>
+</span><span><span>}</span>
+</span><span>
+</span><span><span>// deterministic check: did `package.json` get created?</span>
+</span><span><span>function</span><span> </span><span>checkPackageJsonExists</span><span>(</span><span>projectDir</span><span>:</span><span> </span><span>string</span><span>) {</span>
+</span><span><span>  </span><span>return</span><span> </span><span>existsSync</span><span>(path.</span><span>join</span><span>(projectDir, </span><span>"package.json"</span><span>));</span>
+</span><span><span>}</span>
+</span><span>
+</span><span><span>// Example single-case run</span>
+</span><span><span>const</span><span> </span><span>projectDir</span><span> </span><span>=</span><span> process.</span><span>cwd</span><span>();</span>
+</span><span><span>const</span><span> </span><span>tracePath</span><span> </span><span>=</span><span> path.</span><span>join</span><span>(projectDir, </span><span>"evals"</span><span>, </span><span>"artifacts"</span><span>, </span><span>"test-01.jsonl"</span><span>);</span>
+</span><span>
+</span><span><span>const</span><span> </span><span>prompt</span><span> </span><span>=</span>
+</span><span><span>  </span><span>"Create a demo app named demo-app using the $setup-demo-app skill"</span><span>;</span>
+</span><span>
+</span><span><span>const</span><span> { </span><span>exitCode</span><span>, </span><span>stderr</span><span> } </span><span>=</span><span> </span><span>runCodex</span><span>(prompt, tracePath);</span>
+</span><span><span>if</span><span> (exitCode </span><span>!==</span><span> </span><span>0</span><span>) {</span>
+</span><span><span>  </span><span>throw</span><span> </span><span>new</span><span> </span><span>Error</span><span>(</span><span>`Codex exited with status ${</span><span>exitCode</span><span>}: ${</span><span>stderr</span><span>}`</span><span>);</span>
+</span><span><span>}</span>
+</span><span>
+</span><span><span>const</span><span> </span><span>events</span><span> </span><span>=</span><span> </span><span>parseJsonl</span><span>(</span><span>readFileSync</span><span>(tracePath, </span><span>"utf8"</span><span>));</span>
+</span><span>
+</span><span><span>console.</span><span>log</span><span>({</span>
+</span><span><span>  ranNpmInstall: </span><span>checkRanNpmInstall</span><span>(events),</span>
+</span><span><span>  hasPackageJson: </span><span>checkPackageJsonExists</span><span>(path.</span><span>join</span><span>(projectDir, </span><span>"demo-app"</span><span>)),</span>
+</span><span><span>});</span></span></code></pre></div><div><pre><code><span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span><span>import json</span>
+</span><span><span>import subprocess</span>
+</span><span><span>import tempfile</span>
+</span><span><span>from pathlib import Path</span>
+</span><span>
+</span><span>
+</span><span><span>def run_codex(prompt, trace_path, project_dir):</span>
+</span><span><span>    result = subprocess.run(</span>
+</span><span><span>        ["codex", "exec", "--json", "--sandbox", "workspace-write", prompt],</span>
+</span><span><span>        cwd=project_dir,</span>
+</span><span><span>        capture_output=True,</span>
+</span><span><span>        text=True,</span>
+</span><span><span>        timeout=300,</span>
+</span><span><span>    )</span>
+</span><span><span>    trace_path.parent.mkdir(parents=True, exist_ok=True)</span>
+</span><span><span>    trace_path.write_text(result.stdout)</span>
+</span><span><span>    result.check_returncode()</span>
+</span><span><span>    return result</span>
+</span><span>
+</span><span>
+</span><span><span>def parse_jsonl(text):</span>
+</span><span><span>    return [json.loads(line) for line in text.splitlines() if line.strip()]</span>
+</span><span>
+</span><span>
+</span><span><span>def ran_npm_install(events):</span>
+</span><span><span>    return any(</span>
+</span><span><span>        event.get("type") == "item.completed"</span>
+</span><span><span>        and (item := event.get("item", {})).get("type") == "command_execution"</span>
+</span><span><span>        and item.get("status") == "completed"</span>
+</span><span><span>        and item.get("exit_code") == 0</span>
+</span><span><span>        and "npm install" in item.get("command", "")</span>
+</span><span><span>        for event in events</span>
+</span><span><span>    )</span>
+</span><span>
+</span><span>
+</span><span><span>def evaluate(project_dir):</span>
+</span><span><span>    trace_path = project_dir / "evals/artifacts/test-01.jsonl"</span>
+</span><span><span>    prompt = "Create a demo app named demo-app using the $setup-demo-app skill"</span>
+</span><span><span>    run_codex(prompt, trace_path, project_dir)</span>
+</span><span><span>    events = parse_jsonl(trace_path.read_text())</span>
+</span><span><span>    summary = {</span>
+</span><span><span>        "ranNpmInstall": ran_npm_install(events),</span>
+</span><span><span>        "hasPackageJson": (project_dir / "demo-app/package.json").is_file(),</span>
+</span><span><span>    }</span>
+</span><span><span>    print(json.dumps(summary))</span>
+</span><span>
+</span><span>
+</span><span><span>with tempfile.TemporaryDirectory(prefix="codex-skill-eval-") as directory:</span>
+</span><span><span>    project_dir = Path(directory)</span>
+</span><span><span>    skill_directory = project_dir / ".agents/skills/setup-demo-app"</span>
+</span><span><span>    skill_directory.mkdir(parents=True)</span>
+</span><span><span>    (skill_directory / "SKILL.md").write_text(</span>
+</span><span><span>        "---\nname: setup-demo-app\ndescription: Create a minimal demo application with npm.\n---\n"</span>
+</span><span><span>        "Create the requested app directory, write a package.json with a start script and "</span>
+</span><span><span>        "an index.js that prints Hello, and run npm install inside the app directory.\n"</span>
+</span><span><span>    )</span>
+</span><span><span>    subprocess.run(["git", "init", "--quiet", directory], check=True)</span>
+</span><span><span>    evaluate(project_dir)</span></span></code></pre></div><div><pre><code><span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span><span>package main</span>
+</span><span>
+</span><span><span>import (</span>
+</span><span><span>	"bytes"</span>
+</span><span><span>	"context"</span>
+</span><span><span>	"encoding/json"</span>
+</span><span><span>	"fmt"</span>
+</span><span><span>	"os"</span>
+</span><span><span>	"os/exec"</span>
+</span><span><span>	"path/filepath"</span>
+</span><span><span>	"strings"</span>
+</span><span><span>	"time"</span>
+</span><span><span>)</span>
+</span><span>
+</span><span><span>type evaluationSummary struct {</span>
+</span><span><span>	TracePath      string `json:"tracePath"`</span>
+</span><span><span>	RanNpmInstall  bool   `json:"ranNpmInstall"`</span>
+</span><span><span>	HasPackageJSON bool   `json:"hasPackageJson"`</span>
+</span><span><span>}</span>
+</span><span>
+</span><span><span>func runCodex(ctx context.Context, prompt, tracePath string) error {</span>
+</span><span><span>	command := exec.CommandContext(ctx, "codex", "exec", "--json", "--sandbox", "workspace-write", prompt)</span>
+</span><span><span>	var output, errors bytes.Buffer</span>
+</span><span><span>	command.Stdout, command.Stderr = &amp;output, &amp;errors</span>
+</span><span><span>	runErr := command.Run()</span>
+</span><span><span>	if err := os.MkdirAll(filepath.Dir(tracePath), 0755); err != nil {</span>
+</span><span><span>		return err</span>
+</span><span><span>	}</span>
+</span><span><span>	if err := os.WriteFile(tracePath, output.Bytes(), 0600); err != nil {</span>
+</span><span><span>		return err</span>
+</span><span><span>	}</span>
+</span><span><span>	if runErr != nil {</span>
+</span><span><span>		return fmt.Errorf("Codex failed: %w: %s", runErr, errors.String())</span>
+</span><span><span>	}</span>
+</span><span><span>	return nil</span>
+</span><span><span>}</span>
+</span><span><span>func ranNpmInstall(trace []byte) (bool, error) {</span>
+</span><span><span>	installed := false</span>
+</span><span><span>	for _, line := range bytes.Split(trace, []byte("\n")) {</span>
+</span><span><span>		if len(bytes.TrimSpace(line)) == 0 {</span>
+</span><span><span>			continue</span>
+</span><span><span>		}</span>
+</span><span><span>		var event struct {</span>
+</span><span><span>			Type string `json:"type"`</span>
+</span><span><span>			Item struct {</span>
+</span><span><span>				Type     string `json:"type"`</span>
+</span><span><span>				Status   string `json:"status"`</span>
+</span><span><span>				ExitCode *int   `json:"exit_code"`</span>
+</span><span><span>				Command  string `json:"command"`</span>
+</span><span><span>			} `json:"item"`</span>
+</span><span><span>		}</span>
+</span><span><span>		if err := json.Unmarshal(line, &amp;event); err != nil {</span>
+</span><span><span>			return false, err</span>
+</span><span><span>		}</span>
+</span><span><span>		item := event.Item</span>
+</span><span><span>		installed = installed || (event.Type == "item.completed" &amp;&amp; item.Type == "command_execution" &amp;&amp; item.Status == "completed" &amp;&amp; item.ExitCode != nil &amp;&amp; *item.ExitCode == 0 &amp;&amp; strings.Contains(item.Command, "npm install"))</span>
+</span><span><span>	}</span>
+</span><span><span>	return installed, nil</span>
+</span><span><span>}</span>
+</span><span><span>func evaluate(ctx context.Context) error {</span>
+</span><span><span>	projectDir, err := os.Getwd()</span>
+</span><span><span>	if err != nil {</span>
+</span><span><span>		return err</span>
+</span><span><span>	}</span>
+</span><span><span>	if _, err := os.Lstat(filepath.Join(projectDir, "demo-app")); err == nil {</span>
+</span><span><span>		return fmt.Errorf("demo-app already exists; start from a checkout without prior evaluation output")</span>
+</span><span><span>	} else if !os.IsNotExist(err) {</span>
+</span><span><span>		return err</span>
+</span><span><span>	}</span>
+</span><span><span>	tracePath := filepath.Join(projectDir, "evals", "artifacts", "test-01.jsonl")</span>
+</span><span><span>	prompt := "Create a demo app named demo-app using the $setup-demo-app skill"</span>
+</span><span><span>	if err := runCodex(ctx, prompt, tracePath); err != nil {</span>
+</span><span><span>		return fmt.Errorf("%w (trace: %s)", err, tracePath)</span>
+</span><span><span>	}</span>
+</span><span><span>	trace, err := os.ReadFile(tracePath)</span>
+</span><span><span>	if err != nil {</span>
+</span><span><span>		return err</span>
+</span><span><span>	}</span>
+</span><span><span>	installed, err := ranNpmInstall(trace)</span>
+</span><span><span>	if err != nil {</span>
+</span><span><span>		return err</span>
+</span><span><span>	}</span>
+</span><span><span>	info, err := os.Stat(filepath.Join(projectDir, "demo-app", "package.json"))</span>
+</span><span><span>	if err != nil &amp;&amp; !os.IsNotExist(err) {</span>
+</span><span><span>		return err</span>
+</span><span><span>	}</span>
+</span><span><span>	summary := evaluationSummary{TracePath: tracePath, RanNpmInstall: installed, HasPackageJSON: err == nil &amp;&amp; info.Mode().IsRegular()}</span>
+</span><span><span>	return json.NewEncoder(os.Stdout).Encode(summary)</span>
+</span><span><span>}</span>
+</span><span>
+</span><span><span>func run() error {</span>
+</span><span><span>	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)</span>
+</span><span><span>	defer cancel()</span>
+</span><span><span>	return evaluate(ctx)</span>
+</span><span><span>}</span>
+</span><span><span>func main() {</span>
+</span><span><span>	if err := run(); err != nil {</span>
+</span><span><span>		fmt.Fprintln(os.Stderr, err)</span>
+</span><span><span>		os.Exit(1)</span>
+</span><span><span>	}</span>
+</span><span><span>}</span></span></code></pre></div><div><pre><code><span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span><span>import com.openai.core.ObjectMappers;</span>
+</span><span><span>import java.nio.file.*;</span>
+</span><span><span>import java.util.*;</span>
+</span><span>
+</span><span><span>// repository is a Path to your Git checkout containing the setup-demo-app skill.</span>
+</span><span><span>var tracePath = repository.resolve("evals/artifacts/test-01.jsonl");</span>
+</span><span><span>Files.createDirectories(tracePath.getParent());</span>
+</span><span><span>String prompt = "Create a demo app named demo-app using the $setup-demo-app skill";</span>
+</span><span><span>var command =</span>
+</span><span><span>    new ProcessBuilder("codex", "exec", "--json", "--sandbox", "workspace-write", prompt);</span>
+</span><span><span>command.directory(repository.toFile());</span>
+</span><span><span>command.redirectOutput(tracePath.toFile());</span>
+</span><span><span>command.redirectError(ProcessBuilder.Redirect.INHERIT);</span>
+</span><span><span>var process = command.start();</span>
+</span><span><span>process.getOutputStream().close();</span>
+</span><span><span>int exitCode = process.waitFor();</span>
+</span><span><span>if (exitCode != 0) throw new IllegalStateException("Codex exited with status " + exitCode);</span>
+</span><span><span>var json = ObjectMappers.jsonMapper();</span>
+</span><span><span>boolean ranNpmInstall = false;</span>
+</span><span><span>for (String line : Files.readAllLines(tracePath)) {</span>
+</span><span><span>  if (line.isBlank()) continue;</span>
+</span><span><span>  var event = json.readTree(line);</span>
+</span><span><span>  var item = event.path("item");</span>
+</span><span><span>  if (event.path("type").asText().equals("item.completed")</span>
+</span><span><span>      &amp;&amp; item.path("type").asText().equals("command_execution")</span>
+</span><span><span>      &amp;&amp; item.path("status").asText().equals("completed")</span>
+</span><span><span>      &amp;&amp; item.has("exit_code")</span>
+</span><span><span>      &amp;&amp; item.path("exit_code").asInt(-1) == 0</span>
+</span><span><span>      &amp;&amp; item.path("command").asText().contains("npm install")) ranNpmInstall = true;</span>
+</span><span><span>}</span>
+</span><span><span>var summary =</span>
+</span><span><span>    Map.of(</span>
+</span><span><span>        "ranNpmInstall",</span>
+</span><span><span>        ranNpmInstall,</span>
+</span><span><span>        "hasPackageJson",</span>
+</span><span><span>        Files.exists(repository.resolve("demo-app/package.json")));</span>
+</span><span><span>String printed = json.writeValueAsString(summary) + "\n";</span>
+</span><span><span>System.out.print(printed);</span></span></code></pre></div><div><pre><code><span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span><span>using System;</span>
+</span><span><span>using System.Diagnostics;</span>
+</span><span><span>using System.IO;</span>
+</span><span><span>using System.Text.Json;</span>
+</span><span><span>using System.Threading;</span>
+</span><span><span>using System.Threading.Tasks;</span>
+</span><span>
+</span><span><span>static (bool RanNpmInstall, bool HasPackageJson) Summarize(string tracePath, string repository)</span>
+</span><span><span>{</span>
+</span><span><span>    int completed = 0;</span>
+</span><span><span>    bool installed = false;</span>
+</span><span><span>    string answer = "";</span>
+</span><span><span>    foreach (string line in File.ReadLines(tracePath))</span>
+</span><span><span>    {</span>
+</span><span><span>        if (string.IsNullOrWhiteSpace(line)) continue;</span>
+</span><span><span>        using var document = JsonDocument.Parse(line);</span>
+</span><span><span>        JsonElement entry = document.RootElement;</span>
+</span><span><span>        string? type = entry.GetProperty("type").GetString();</span>
+</span><span><span>        if (type is "turn.failed" or "error")</span>
+</span><span><span>            throw new InvalidOperationException($"Codex reported failure: {line}");</span>
+</span><span><span>        if (type == "turn.completed")</span>
+</span><span><span>        {</span>
+</span><span><span>            completed++;</span>
+</span><span><span>            JsonElement usage = entry.GetProperty("usage");</span>
+</span><span><span>            if (usage.GetProperty("input_tokens").GetInt64() &lt;= 0</span>
+</span><span><span>                || usage.GetProperty("output_tokens").GetInt64() &lt;= 0)</span>
+</span><span><span>                throw new InvalidOperationException("Completed turn omitted model usage");</span>
+</span><span><span>        }</span>
+</span><span><span>        if (type != "item.completed") continue;</span>
+</span><span><span>        JsonElement item = entry.GetProperty("item");</span>
+</span><span><span>        string? itemType = item.GetProperty("type").GetString();</span>
+</span><span><span>        if (itemType == "agent_message") answer = item.GetProperty("text").GetString() ?? "";</span>
+</span><span><span>        if (itemType == "command_execution"</span>
+</span><span><span>            &amp;&amp; (item.GetProperty("command").GetString() ?? "").Contains("npm install", StringComparison.Ordinal))</span>
+</span><span><span>        {</span>
+</span><span><span>            bool success = item.GetProperty("status").GetString() == "completed"</span>
+</span><span><span>                &amp;&amp; item.TryGetProperty("exit_code", out var code)</span>
+</span><span><span>                &amp;&amp; code.TryGetInt32(out int exitCode) &amp;&amp; exitCode == 0;</span>
+</span><span><span>            installed |= success;</span>
+</span><span><span>        }</span>
+</span><span><span>    }</span>
+</span><span><span>    if (completed != 1 || string.IsNullOrWhiteSpace(answer))</span>
+</span><span><span>        throw new InvalidOperationException("Expected one completed turn with actual model output");</span>
+</span><span><span>    return (installed, File.Exists(Path.Combine(repository, "demo-app", "package.json")));</span>
+</span><span><span>}</span>
+</span><span>
+</span><span><span>static async Task RunCodexAsync(string repository, Stream trace, CancellationToken token)</span>
+</span><span><span>{</span>
+</span><span><span>    var start = new ProcessStartInfo("codex")</span>
+</span><span><span>    {</span>
+</span><span><span>        WorkingDirectory = repository,</span>
+</span><span><span>        UseShellExecute = false,</span>
+</span><span><span>        RedirectStandardInput = true,</span>
+</span><span><span>        RedirectStandardOutput = true</span>
+</span><span><span>    };</span>
+</span><span><span>    foreach (string argument in new[]</span>
+</span><span><span>    {</span>
+</span><span><span>        "exec", "--json", "--sandbox", "workspace-write",</span>
+</span><span><span>        "Create a demo app named demo-app using the $setup-demo-app skill"</span>
+</span><span><span>    }) start.ArgumentList.Add(argument);</span>
+</span><span><span>    using var process = Process.Start(start) ?? throw new InvalidOperationException("Codex did not start");</span>
+</span><span><span>    process.StandardInput.Close();</span>
+</span><span><span>    // Copy concurrently so a full pipe cannot stall the CLI. Stderr inherits the terminal.</span>
+</span><span><span>    Task copy = process.StandardOutput.BaseStream.CopyToAsync(trace, CancellationToken.None);</span>
+</span><span><span>    try</span>
+</span><span><span>    {</span>
+</span><span><span>        await Task.WhenAll(copy, process.WaitForExitAsync(token)).WaitAsync(token);</span>
+</span><span><span>        if (process.ExitCode != 0)</span>
+</span><span><span>            throw new InvalidOperationException($"Codex exited with status {process.ExitCode}; inspect the retained trace");</span>
+</span><span><span>    }</span>
+</span><span><span>    finally</span>
+</span><span><span>    {</span>
+</span><span><span>        if (!process.HasExited) process.Kill(entireProcessTree: true);</span>
+</span><span><span>        await process.WaitForExitAsync(CancellationToken.None);</span>
+</span><span><span>        await copy;</span>
+</span><span><span>    }</span>
+</span><span><span>}</span>
+</span><span>
+</span><span><span>string repository = Directory.GetCurrentDirectory();</span>
+</span><span><span>if (!Directory.Exists(Path.Combine(repository, ".git")) &amp;&amp; !File.Exists(Path.Combine(repository, ".git")))</span>
+</span><span><span>    throw new InvalidOperationException("Use a Git checkout");</span>
+</span><span><span>string app = Path.Combine(repository, "demo-app");</span>
+</span><span><span>if (Path.Exists(app)) throw new IOException("demo-app already exists; use a fresh evaluation checkout");</span>
+</span><span><span>string tracePath = Path.Combine(repository, "evals", "artifacts", "test-01.jsonl");</span>
+</span><span><span>Directory.CreateDirectory(Path.GetDirectoryName(tracePath)!);</span>
+</span><span><span>using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));</span>
+</span><span><span>// Exclusive creation preserves evidence from earlier runs.</span>
+</span><span><span>await using (var trace = new FileStream(tracePath, FileMode.CreateNew, FileAccess.Write))</span>
+</span><span><span>    await RunCodexAsync(repository, trace, timeout.Token);</span>
+</span><span><span>var result = Summarize(tracePath, repository);</span>
+</span><span><span>var summary = new { ranNpmInstall = result.RanNpmInstall, hasPackageJson = result.HasPackageJson };</span>
+</span><span><span>string printed = JsonSerializer.Serialize(summary) + "\n";</span>
+</span><span><span>await File.WriteAllTextAsync(Path.ChangeExtension(tracePath, ".summary.json"), printed, timeout.Token);</span>
+</span><span><span>Console.Write(printed);</span>
+</span><span><span>if (!result.RanNpmInstall || !result.HasPackageJson)</span>
+</span><span><span>    throw new InvalidOperationException("Evaluation failed: installation or package.json is missing");</span></span></code></pre></div><div><pre><code><span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span><span><span>require "fileutils"</span>
+</span><span><span>require "json"</span>
+</span><span><span>require "open3"</span>
+</span><span>
+</span><span><span>def run_codex(prompt, trace_path)</span>
+</span><span><span>  output, errors, status = Open3.capture3("codex", "exec", "--json", "--sandbox", "workspace-write", prompt)</span>
+</span><span><span>  FileUtils.mkdir_p(File.dirname(trace_path))</span>
+</span><span><span>  File.write(trace_path, output)</span>
+</span><span><span>  {</span>
+</span><span><span>    exit_code: status.exitstatus,</span>
+</span><span><span>    stderr: errors</span>
+</span><span><span>  }</span>
+</span><span><span>end</span>
+</span><span>
+</span><span><span>def parse_jsonl(text)</span>
+</span><span><span>  text.lines.reject { |line| line.strip.empty? }.map { |line| JSON.parse(line) }</span>
+</span><span><span>end</span>
+</span><span>
+</span><span><span>def ran_npm_install?(events)</span>
+</span><span><span>  events.any? do |event|</span>
+</span><span><span>    item = event["item"]</span>
+</span><span><span>    event["type"] == "item.completed" &amp;&amp; item.is_a?(Hash) &amp;&amp;</span>
+</span><span><span>      item["type"] == "command_execution" &amp;&amp; item["status"] == "completed" &amp;&amp;</span>
+</span><span><span>      item["exit_code"] == 0 &amp;&amp; item["command"].is_a?(String) &amp;&amp; item["command"].include?("npm install")</span>
+</span><span><span>  end</span>
+</span><span><span>end</span>
+</span><span>
+</span><span><span>project_dir = Dir.pwd</span>
+</span><span><span>trace_path = File.join(project_dir, "evals", "artifacts", "test-01.jsonl")</span>
+</span><span><span>prompt = "Create a demo app named demo-app using the $setup-demo-app skill"</span>
+</span><span><span>result = run_codex(prompt, trace_path)</span>
+</span><span><span>raise "Codex exited with status #{result[:exit_code]}: #{result[:stderr]}" unless result[:exit_code] == 0</span>
+</span><span>
+</span><span><span>events = parse_jsonl(File.read(trace_path))</span>
+</span><span><span>summary = {</span>
+</span><span><span>  ranNpmInstall: ran_npm_install?(events),</span>
+</span><span><span>  hasPackageJson: File.file?(File.join(project_dir, "demo-app", "package.json"))</span>
+</span><span><span>}</span>
+</span><span><span>puts JSON.generate(summary)</span></span></code></pre></div></div></div><!--astro:end-->
+<p>The value here is that everything is <strong>deterministic and debuggable</strong>.</p>
+<p>If a check fails, you can open the JSONL file and see exactly what happened. Every command execution appears as an <code>item.*</code> event, in order. That makes regressions straightforward to explain and fix, which is exactly what you want at this stage.</p>
+<h2 id="6-conduct-qualitative-checks-with-codex-and-rubric-based-grading"><strong>6. Conduct qualitative checks with Codex and rubric-based grading</strong></h2>
+<p>Deterministic checks answer <em>“did it do the basics?”</em> but they don’t answer <em>“did it do it the way you wanted?”</em></p>
+<p>For skills like <code>setup-demo-app</code>, many requirements are qualitative: component structure, styling conventions, or whether Tailwind follows the intended configuration. These are hard to capture with basic file existence checks or command counts alone.</p>
+<p>A pragmatic solution is to add a second, model-assisted step to your eval pipeline:</p>
+<ol>
+<li>Run the setup skill (this writes code to disk)</li>
+<li>Run a <strong>read-only style check</strong> against the resulting repository</li>
+<li>Require a <strong>structured response</strong> that your harness can score consistently</li>
+</ol>
+<p>Codex supports this directly via <code>--output-schema</code>, which constrains the final response to a JSON Schema you define.</p>
+<h3 id="a-small-rubric-schema"><strong>A small rubric schema</strong></h3>
+<p>Start by defining a small schema that captures the checks you care about. For example, create <code>evals/style-rubric.schema.json</code>:</p>
+<pre><code><span><span>{</span></span>
+<span><span>  "type"</span><span>: </span><span>"object"</span><span>,</span></span>
+<span><span>  "properties"</span><span>: {</span></span>
+<span><span>    "overall_pass"</span><span>: { </span><span>"type"</span><span>: </span><span>"boolean"</span><span> },</span></span>
+<span><span>    "score"</span><span>: { </span><span>"type"</span><span>: </span><span>"integer"</span><span>, </span><span>"minimum"</span><span>: </span><span>0</span><span>, </span><span>"maximum"</span><span>: </span><span>100</span><span> },</span></span>
+<span><span>    "checks"</span><span>: {</span></span>
+<span><span>      "type"</span><span>: </span><span>"array"</span><span>,</span></span>
+<span><span>      "items"</span><span>: {</span></span>
+<span><span>        "type"</span><span>: </span><span>"object"</span><span>,</span></span>
+<span><span>        "properties"</span><span>: {</span></span>
+<span><span>          "id"</span><span>: { </span><span>"type"</span><span>: </span><span>"string"</span><span> },</span></span>
+<span><span>          "pass"</span><span>: { </span><span>"type"</span><span>: </span><span>"boolean"</span><span> },</span></span>
+<span><span>          "notes"</span><span>: { </span><span>"type"</span><span>: </span><span>"string"</span><span> }</span></span>
+<span><span>        },</span></span>
+<span><span>        "required"</span><span>: [</span><span>"id"</span><span>, </span><span>"pass"</span><span>, </span><span>"notes"</span><span>],</span></span>
+<span><span>        "additionalProperties"</span><span>: </span><span>false</span></span>
+<span><span>      }</span></span>
+<span><span>    }</span></span>
+<span><span>  },</span></span>
+<span><span>  "required"</span><span>: [</span><span>"overall_pass"</span><span>, </span><span>"score"</span><span>, </span><span>"checks"</span><span>],</span></span>
+<span><span>  "additionalProperties"</span><span>: </span><span>false</span></span>
+<span><span>}</span></span></code></pre>
+<p>This schema gives you stable fields (<code>overall_pass</code>, <code>score</code>, per-check results) that you can combine, diff, and track over time.</p>
+<h3 id="the-style-check-prompt"><strong>The style-check prompt</strong></h3>
+<p>Next, run a second <code>codex exec</code> that <em>only inspects the repository</em> and emits a rubric-compliant JSON response:</p>
+<pre><code><span><span>codex</span><span> exec</span><span> \</span></span>
+<span><span>  "Evaluate the demo-app repository against these requirements:</span></span>
+<span><span>   - Vite + React + TypeScript project exists</span></span>
+<span><span>   - Tailwind is configured via @tailwindcss/vite and CSS imports tailwindcss</span></span>
+<span><span>   - src/components contains Header.tsx and Card.tsx</span></span>
+<span><span>   - Components are functional and styled with Tailwind utility classes (no CSS modules)</span></span>
+<span><span>   Return a rubric result as JSON with check ids: vite, tailwind, structure, style."</span><span> \</span></span>
+<span><span>  --output-schema</span><span> ./evals/style-rubric.schema.json</span><span> \</span></span>
+<span><span>  -o</span><span> ./evals/artifacts/test-01.style.json</span></span></code></pre>
+<p>This is where <code>--output-schema</code> is handy. Instead of free-form text that’s hard to parse or compare, you get a predictable JSON object that your eval harness can score across many runs.</p>
+<p>If you later move this eval suite into CI, the Codex GitHub Action explicitly supports passing <code>--output-schema</code> through <code>codex-args</code>, so you can enforce the same structured output in automated workflows.</p>
+<h2 id="7-extending-your-evals-as-the-skill-matures"><strong>7. Extending your evals as the skill matures</strong></h2>
+<p>Once you have the core loop in place, you can extend your evals in the directions that matter most for your skill. Start small, then layer in deeper checks only where they add real confidence.</p>
+<p>Some examples include:</p>
+<ul>
+<li>
+<p><strong>Command count and thrashing:</strong> Count <code>command_execution</code> items in the JSONL trace to catch regressions where the agent starts looping or re-running commands. Token usage is also available in <code>turn.completed</code> events.</p>
+</li>
+<li>
+<p><strong>Token budget:</strong> Track <code>usage.input_tokens</code> and <code>usage.output_tokens</code> to spot accidental prompt bloat and compare efficiency across versions.</p>
+</li>
+<li>
+<p><strong>Build checks:</strong> Run <code>npm run build</code> after the skill completes. This acts as a stronger end-to-end signal and catches broken imports or incorrectly configured tooling.</p>
+</li>
+<li>
+<p><strong>Runtime smoke checks:</strong> Start <code>npm run dev</code> and hit the dev server with <code>curl</code>, or run a lightweight Playwright check if you already have one. Use this selectively. It adds confidence but costs time.</p>
+</li>
+<li>
+<p><strong>Repository cleanliness:</strong> Ensure the run generates no unwanted files and that <code>git status --porcelain</code> is empty (or matches an explicit allow list).</p>
+</li>
+<li>
+<p><strong>Sandbox and permission regressions:</strong> Verify the skill still works without escalating permissions beyond what you intended. Least-privilege defaults matter most once you automate.</p>
+</li>
+</ul>
+<p>The pattern is consistent: begin with fast checks that explain behavior, then add slower, heavier checks only when they reduce risk.</p>
+<h2 id="8-key-takeaways"><strong>8. Key takeaways</strong></h2>
+<p>This small <code>setup-demo-app</code> example shows the shift from “it feels better” to “proof”: run the agent, record what happened, and grade it with a small set of checks. Once that loop exists, every tweak becomes easier to confirm, and every regression becomes clear. Here are the key takeaways:</p>
+<ul>
+<li><strong>Measure what matters.</strong> Good evals make regressions clear and failures explainable.</li>
+<li><strong>Start from a checkable definition of done.</strong> Use <code>$skill-creator</code> to bootstrap, then tighten the instructions until success is unambiguous.</li>
+<li><strong>Ground evals in behavior.</strong> Capture JSONL with <code>codex exec --json</code> and write deterministic checks against <code>command_execution</code> events.</li>
+<li><strong>Use Codex where rules fall short.</strong> Add a structured, rubric-based pass with <code>--output-schema</code> to grade style and conventions reliably.</li>
+<li><strong>Let real failures drive coverage.</strong> Every manual fix is a signal. Turn it into a test so the skill keeps getting it right.</li>
+</ul> </article> </div> </div> </div> <div> </div> </article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

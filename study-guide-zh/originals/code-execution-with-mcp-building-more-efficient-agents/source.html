@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Code execution with MCP for efficient agents · Harness Engineering</title>
+  <link rel="stylesheet" href="../../site/assets/library.css">
+  
+  <script defer src="../../site/assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../../site/index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../site/04-tools-skills-protocols/code-execution-with-mcp-building-more-efficient-agents.html">中文详读</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">正文视图</p><h1>Code execution with MCP for efficient agents</h1><dl class="meta"><div><dt>发布</dt><dd>2025-11-04</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../site/04-tools-skills-protocols/code-execution-with-mcp-building-more-efficient-agents.html" class="btn">返回中文详读</a><a href="https://www.anthropic.com/engineering/code-execution-with-mcp">打开发布者页面</a><a href="https://www.anthropic.com/research/code-execution-with-mcp">当前发布页</a><a href="download.html.gz">下载归档快照</a></div></header><article class="source-body prose" lang="en"><div><article><span></span><div><div><div><h3><span><span>01</span><span><span><span>Excessive token consumption from tools makes agents less efficient</span></span></span></span><div></div></h3></div></div></div><div><h1><strong>Code execution with MCP<!-- -->: </strong><span>Building more efficient agents</span></h1></div><div><div></div></div><div><div><img alt="Code execution with MCP: Building more efficient agents" loading="lazy" src="https://assets.claude.com/08e48f43733d11682d390dd6f87dd17815c365c6.jpg?w=2560&amp;q=70&amp;fm=webp&amp;fit=max"/></div></div><div><dl><div><dt>Published</dt><dd>Nov 4, 2025</dd></div><div><dt>Team</dt><dd><a href="https://www.anthropic.com/engineering">Engineering</a></dd></div><div><dt>Topics</dt><dd><ul><li><a href="https://www.anthropic.com/search?topic=model-context-protocol">Model Context Protocol</a></li><li><a href="https://www.anthropic.com/search?topic=context-engineering">Context engineering</a></li><li><a href="https://www.anthropic.com/search?topic=agents">Agents</a></li><li><a href="https://www.anthropic.com/search?topic=tool-use">Tool use</a></li><li><a href="https://www.anthropic.com/search?topic=coding">Coding</a></li></ul>See more...</dd></div></dl></div><div><div></div><div><p><a href="https://modelcontextprotocol.io/" id="base-ui-_R_7k2rninpfiv9kcnnb_">The Model Context Protocol (MCP)</a> is an open standard for connecting AI agents to external systems. Connecting agents to tools and data traditionally requires a custom integration for each pairing, creating fragmentation and duplicated effort that makes it difficult to scale truly connected systems. MCP provides a universal protocol—developers implement MCP once in their agent and it unlocks an entire ecosystem of integrations.</p><p>Since launching MCP in November 2024, adoption has been rapid: the community has built thousands of <a href="https://github.com/modelcontextprotocol/servers" id="base-ui-_R_f84rninpfiv9kcnnb_">MCP servers</a>, <a href="https://modelcontextprotocol.io/docs/sdk" id="base-ui-_R_fg4rninpfiv9kcnnb_">SDKs</a> are available for all major programming languages, and the industry has adopted MCP as the de-facto standard for connecting agents to tools and data.</p><p>Today developers routinely build agents with access to hundreds or thousands of tools across dozens of MCP servers. However, as the number of connected tools grows, loading all tool definitions upfront and passing intermediate results through the context window slows down agents and increases costs.</p><p>In this blog we'll explore how code execution can enable agents to interact with MCP servers more efficiently, handling more tools while using fewer tokens.</p><h2 id="excessive-token-consumption-from-tools-makes-agents-less-efficient">Excessive token consumption from tools makes agents less efficient</h2><p>As MCP usage scales, there are two common patterns that can increase agent cost and latency:</p><ol><li>Tool definitions overload the context window;</li><li>Intermediate tool results consume additional tokens.</li></ol><h3 id="1-tool-definitions-overload-the-context-window">1. Tool definitions overload the context window</h3><p>Most MCP clients load all tool definitions upfront directly into context, exposing them to the model using a direct tool-calling syntax. These tool definitions might look like: </p><div><div><div><div><div></div><div><span>Copy</span></div></div><div><div><div><div><pre><code>gdrive.getDocument
+     Description: Retrieves a document from Google Drive
+     Parameters:
+                documentId (required, string): The ID of the document to retrieve
+                fields (optional, string): Specific fields to return
+     Returns: Document object with title, body content, metadata, permissions, etc.</code></pre></div></div></div></div></div></div></div><div><div><div><div><div></div><div><span>Copy</span></div></div><div><div><div><div><pre><code>salesforce.updateRecord
+    Description: Updates a record in Salesforce
+    Parameters:
+               objectType (required, string): Type of Salesforce object (Lead, Contact,      Account, etc.)
+               recordId (required, string): The ID of the record to update
+               data (required, object): Fields to update with their new values
+     Returns: Updated record object with confirmation</code></pre></div></div></div></div></div></div></div><p>Tool descriptions occupy more context window space, increasing response time and costs. In cases where agents are connected to thousands of tools, they’ll need to process hundreds of thousands of tokens before reading a request.</p><h3 id="2-intermediate-tool-results-consume-additional-tokens">2. Intermediate tool results consume additional tokens</h3><p>Most MCP clients allow models to directly call MCP tools. For example, you might ask your agent: "Download my meeting transcript from Google Drive and attach it to the Salesforce lead."</p><p>The model will make calls like:</p><div><div><div><div><div></div><div><span>Copy</span></div></div><div><div><div><div><pre><code>TOOL CALL: gdrive.getDocument(documentId: "abc123")
+        → returns "Discussed Q4 goals...\n[full transcript text]"
+           (loaded into model context)
+
+TOOL CALL: salesforce.updateRecord(
+			objectType: "SalesMeeting",
+			recordId: "00Q5f000001abcXYZ",
+  			data: { "Notes": "Discussed Q4 goals...\n[full transcript text written out]" }
+		)
+		(model needs to write entire transcript into context again)</code></pre></div></div></div></div></div></div></div><p>Every intermediate result must pass through the model. In this example, the full call transcript flows through twice. For a 2-hour sales meeting, that could mean processing an additional 50,000 tokens. Even larger documents may exceed context window limits, breaking the workflow.</p><p>With large documents or complex data structures, models may be more likely to make mistakes when copying data between tool calls.</p><div><figure><img alt="Image of how the MCP client works with the MCP server and LLM." loading="lazy" src="../media/4c744c9390ee5a4ff9.webp"/><figcaption><div>The MCP client loads tool definitions into the model's context window and orchestrates a message loop where each tool call and result passes through the model between operations.</div></figcaption></figure></div><h2 id="code-execution-with-mcp-improves-context-efficiency">Code execution with MCP improves context efficiency</h2><p>With code execution environments becoming more common for agents, a solution is to present MCP servers as code APIs rather than direct tool calls. The agent can then write code to interact with MCP servers. This approach addresses both challenges: agents can load only the tools they need and process data in the execution environment before passing results back to the model.</p><p>There are a number of ways to do this. One approach is to generate a file tree of all available tools from connected MCP servers. Here's an implementation using TypeScript:</p><div><div><div><div><div></div><div><span>Copy</span></div></div><div><div><div><div><pre><code>servers
+├── google-drive
+│   ├── getDocument.ts
+│   ├── ... (other tools)
+│   └── index.ts
+├── salesforce
+│   ├── updateRecord.ts
+│   ├── ... (other tools)
+│   └── index.ts
+└── ... (other servers)</code></pre></div></div></div></div></div></div></div><p>Then each tool corresponds to a file, something like:</p><div><div><div><div><div></div><div><span>Copy</span></div></div><div><div><div><div><pre><code>// ./servers/google-drive/getDocument.ts
+import { callMCPTool } from "../../../client.js";
+
+interface GetDocumentInput {
+  documentId: string;
+}
+
+interface GetDocumentResponse {
+  content: string;
+}
+
+/* Read a document from Google Drive */
+export async function getDocument(input: GetDocumentInput): Promise&lt;GetDocumentResponse&gt; {
+  return callMCPTool&lt;GetDocumentResponse&gt;('google_drive__get_document', input);
+}
+</code></pre></div></div></div></div></div></div></div><p>Our Google Drive to Salesforce example above becomes the code:</p><div><div><div><div><div></div><div><span>Copy</span></div></div><div><div><div><div><pre><code>// Read transcript from Google Docs and add to Salesforce prospect
+import * as gdrive from './servers/google-drive';
+import * as salesforce from './servers/salesforce';
+
+const transcript = (await gdrive.getDocument({ documentId: 'abc123' })).content;
+await salesforce.updateRecord({
+  objectType: 'SalesMeeting',
+  recordId: '00Q5f000001abcXYZ',
+  data: { Notes: transcript }
+});
+</code></pre></div></div></div></div></div></div></div><p>The agent discovers tools by exploring the filesystem: listing the <code>./servers/ </code>directory to find available servers (like <code>google-drive</code> and <code>salesforce</code>), then reading the specific tool files it needs (like <code>getDocument.ts</code> and <code>updateRecord.ts</code>) to understand each tool's interface. This lets the agent load only the definitions it needs for the current task. This reduces the token usage from 150,000 tokens to 2,000 tokens—a time and cost saving of 98.7%<strong>.</strong></p><p>Cloudflare <a href="https://blog.cloudflare.com/code-mode/" id="base-ui-_R_7pqrninpfiv9kcnnb_">published similar findings</a>, referring to code execution with MCP as “Code Mode." The core insight is the same: LLMs are adept at writing code and developers should take advantage of this strength to build agents that interact with MCP servers more efficiently.</p><h2 id="benefits-of-code-execution-with-mcp">Benefits of code execution with MCP</h2><p>Code execution with MCP enables agents to use context more efficiently by loading tools on demand, filtering data before it reaches the model, and executing complex logic in a single step. There are also security and state management benefits to using this approach.</p><h3 id="progressive-disclosure">Progressive disclosure</h3><p>Models are great at navigating filesystems. Presenting tools as code on a filesystem allows models to read tool definitions on-demand, rather than reading them all up-front.</p><p>Alternatively, a <code>search_tools</code> tool can be added to the server to find relevant definitions. For example, when working with the hypothetical Salesforce server used above, the agent searches for "salesforce" and loads only those tools that it needs for the current task. Including a detail level parameter in the <code>search_tools</code> tool that allows the agent to select the level of detail required (such as name only, name and description, or the full definition with schemas) also helps the agent conserve context and find tools efficiently.</p><h3 id="context-efficient-tool-results">Context efficient tool results</h3><p>When working with large datasets, agents can filter and transform results in code before returning them. Consider fetching a 10,000-row spreadsheet:</p><div><div><div><div><div></div><div><span>Copy</span></div></div><div><div><div><div><pre><code>// Without code execution - all rows flow through context
+TOOL CALL: gdrive.getSheet(sheetId: 'abc123')
+        → returns 10,000 rows in context to filter manually
+
+// With code execution - filter in the execution environment
+const allRows = await gdrive.getSheet({ sheetId: 'abc123' });
+const pendingOrders = allRows.filter(row =&gt; 
+  row["Status"] === 'pending'
+);
+console.log(`Found ${pendingOrders.length} pending orders`);
+console.log(pendingOrders.slice(0, 5)); // Only log first 5 for review</code></pre></div></div></div></div></div></div></div><p>The agent sees five rows instead of 10,000. Similar patterns work for aggregations, joins across multiple data sources, or extracting specific fields—all without bloating the context window.</p><h4 id="more-powerful-and-context-efficient-control-flow">More powerful and context-efficient control flow</h4><p>Loops, conditionals, and error handling can be done with familiar code patterns rather than chaining individual tool calls. For example, if you need a deployment notification in Slack, the agent can write:</p><div><div><div><div><div></div><div><span>Copy</span></div></div><div><div><div><div><pre><code>let found = false;
+while (!found) {
+  const messages = await slack.getChannelHistory({ channel: 'C123456' });
+  found = messages.some(m =&gt; m.text.includes('deployment complete'));
+  if (!found) await new Promise(r =&gt; setTimeout(r, 5000));
+}
+console.log('Deployment notification received');</code></pre></div></div></div></div></div></div></div><p>This approach is more efficient than alternating between MCP tool calls and sleep commands through the agent loop.</p><p>Additionally, being able to write out a conditional tree that gets executed also saves on “time to first token” latency: rather than having to wait for a model to evaluate an if-statement, the agent can let the code execution environment do this.</p><h3 id="privacy-preserving-operations">Privacy-preserving operations</h3><p>When agents use code execution with MCP, intermediate results stay in the execution environment by default. This way, the agent only sees what you explicitly log or return, meaning data you don’t wish to share with the model can flow through your workflow without ever entering the model's context.</p><p>For even more sensitive workloads, the agent harness can tokenize sensitive data automatically. For example, imagine you need to import customer contact details from a spreadsheet into Salesforce. The agent writes:</p><div><div><div><div><div></div><div><span>Copy</span></div></div><div><div><div><div><pre><code>const sheet = await gdrive.getSheet({ sheetId: 'abc123' });
+for (const row of sheet.rows) {
+  await salesforce.updateRecord({
+    objectType: 'Lead',
+    recordId: row.salesforceId,
+    data: { 
+      Email: row.email,
+      Phone: row.phone,
+      Name: row.name
+    }
+  });
+}
+console.log(`Updated ${sheet.rows.length} leads`);</code></pre></div></div></div></div></div></div></div><p>The MCP client intercepts the data and tokenizes PII before it reaches the model:</p><div><div><div><div><div></div><div><span>Copy</span></div></div><div><div><div><div><pre><code>// What the agent would see, if it logged the sheet.rows:
+[
+  { salesforceId: '00Q...', email: '[EMAIL_1]', phone: '[PHONE_1]', name: '[NAME_1]' },
+  { salesforceId: '00Q...', email: '[EMAIL_2]', phone: '[PHONE_2]', name: '[NAME_2]' },
+  ...
+]</code></pre></div></div></div></div></div></div></div><p>Then, when the data is shared in another MCP tool call, it is untokenized via a lookup in the MCP client. The real email addresses, phone numbers, and names flow from Google Sheets to Salesforce, but never through the model. This prevents the agent from accidentally logging or processing sensitive data. You can also use this to define deterministic security rules, choosing where data can flow to and from.</p><h3 id="state-persistence-and-skills">State persistence and skills</h3><p>Code execution with filesystem access allows agents to maintain state across operations. Agents can write intermediate results to files, enabling them to resume work and track progress:</p><div><div><div><div><div></div><div><span>Copy</span></div></div><div><div><div><div><pre><code>const leads = await salesforce.query({ 
+  query: 'SELECT Id, Email FROM Lead LIMIT 1000' 
+});
+const csvData = leads.map(l =&gt; `${l.Id},${l.Email}`).join('\n');
+await fs.writeFile('./workspace/leads.csv', csvData);
+
+// Later execution picks up where it left off
+const saved = await fs.readFile('./workspace/leads.csv', 'utf-8');</code></pre></div></div></div></div></div></div></div><p>Agents can also persist their own code as reusable functions. Once an agent develops working code for a task, it can save that implementation for future use:</p><div><div><div><div><div></div><div><span>Copy</span></div></div><div><div><div><div><pre><code>// In ./skills/save-sheet-as-csv.ts
+import * as gdrive from './servers/google-drive';
+export async function saveSheetAsCsv(sheetId: string) {
+  const data = await gdrive.getSheet({ sheetId });
+  const csv = data.map(row =&gt; row.join(',')).join('\n');
+  await fs.writeFile(`./workspace/sheet-${sheetId}.csv`, csv);
+  return `./workspace/sheet-${sheetId}.csv`;
+}
+
+// Later, in any agent execution:
+import { saveSheetAsCsv } from './skills/save-sheet-as-csv';
+const csvPath = await saveSheetAsCsv('abc123');</code></pre></div></div></div></div></div></div></div><p>This ties in closely to the concept of <a href="https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview" id="base-ui-_R_7rgrninpfiv9kcnnb_">Skills</a>, folders of reusable instructions, scripts, and resources for models to improve performance on specialized tasks. Adding a SKILL.md file to these saved functions creates a structured skill that models can reference and use. Over time, this allows your agent to build a toolbox of higher-level capabilities, evolving the scaffolding that it needs to work most effectively.</p><p>Note that code execution introduces its own complexity. Running agent-generated code requires a secure execution environment with appropriate <a href="https://www.anthropic.com/engineering/claude-code-sandboxing">sandboxing</a>, resource limits, and monitoring. These infrastructure requirements add operational overhead and security considerations that direct tool calls avoid. The benefits of code execution—reduced token costs, lower latency, and improved tool composition—should be weighed against these implementation costs.</p><h2 id="summary">Summary</h2><p>MCP provides a foundational protocol for agents to connect to many tools and systems. However, once too many servers are connected, tool definitions and results can consume excessive tokens, reducing agent efficiency.</p><p>Although many of the problems here feel novel—context management, tool composition, state persistence—they have known solutions from software engineering. Code execution applies these established patterns to agents, letting them use familiar programming constructs to interact with MCP servers more efficiently. If you implement this approach, we encourage you to share your findings with the <a href="https://modelcontextprotocol.io/community/communication" id="base-ui-_R_7rorninpfiv9kcnnb_">MCP community</a>.</p></div></div><section><div><div><div><div><h2><span>Acknowledgments</span></h2></div></div><div><div><div><div><div><p>This article was written by Adam Jones and Conor Kelly. Thanks to Jeremy Fox, Jerome Swannack, Stuart Ritchie, Molly Vorwerck, Matt Samuels, and Maggie Vo for feedback on drafts of this post.</p></div></div></div></div></div></div></div></section></article></div><!--$--><!--/$--></article>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

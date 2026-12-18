@@ -1,0 +1,24 @@
+{
+  "id": "how-my-agents-self-heal-in-production",
+  "source_id": "786",
+  "title": "How My Agents Self-Heal in Production",
+  "indexed_title": "How My Agents Self-Heal in Production",
+  "source_url": "https://blog.langchain.com/production-agents-self-heal/",
+  "read_url": "https://www.langchain.com/blog/how-my-agents-self-heal-in-production",
+  "module": "10-production-and-operations",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "10-production-and-operations/how-my-agents-self-heal-in-production.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [
+    {
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69d77b988a0b947a48e8de49_self-healing-flow.png",
+      "alt": "自动发现部署回归并提修复的流程",
+      "file": "45afc876103983e80c.png"
+    }
+  ],
+  "status": "archived",
+  "chars": 9252
+}

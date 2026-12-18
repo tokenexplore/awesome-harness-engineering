@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>追踪、调试与故障归因 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../cards.html">速记卡片</a><a href="../sources.html">来源状态</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">模块 07</p><h1>追踪、调试与故障归因</h1><p class="intro">能从一次任务的 trace 找到首次异常，区分配置、上下文、权限、工具和评分器的失误。</p></header><div class="reading-grid"><details class="toc" open><summary>模块目录</summary><nav aria-label="模块目录"><ul><li><a href="#section-1">按顺序读</a></li><li><a href="#section-2">练习与验收</a></li><li><a href="#section-3">资源索引</a></li><li><a href="#section-4">以分布式追踪还原调用链</a></li><li><a href="#section-5">观测平台、信号与事件工具</a></li><li><a href="#section-6">复现、定位根因与回放</a></li></ul></nav></details><article class="prose catalog"><p><a href="../index.html">学习索引</a> · <a href="../../cards.html">速记卡片</a></p>
+<p>能从一次任务的 trace 找到首次异常，区分配置、上下文、权限、工具和评分器的失误。</p>
+<h2 id="section-1">按顺序读</h2>
+<ol>
+<li><a href="distributed-tracing-for-agentic-workflows-with-opentelemetry.html">在代理、检索与工具之间传递 Trace Context</a></li>
+<li><a href="agentrx-systematic-debugging-for-ai-agents.html">从长轨迹定位第一处关键错误</a></li>
+<li><a href="an-update-on-recent-claude-code-quality-reports.html">Claude Code 质量下降的三条因果链</a></li>
+<li><a href="why-ai-coding-agents-actually-fail-it-s-not-the-model.html">从约四千条失败中区分提示冲突与难任务</a></li>
+</ol>
+<h2 id="section-2">练习与验收</h2>
+<p>给代理、工具与验收记录统一 run ID。让某个工具超时，定位失败的 span 及后续状态。</p>
+<p><strong>验收</strong>　仅凭日志可以定位首次失败、实际副作用、停止原因与复跑参数。</p>
+<h2 id="section-3">资源索引</h2>
+<ul>
+<li><a href="#tracing">以分布式追踪还原调用链</a></li>
+<li><a href="#telemetry">观测平台、信号与事件工具</a></li>
+<li><a href="#debugging">复现、定位根因与回放</a></li>
+</ul>
+<p><a id="tracing"></a></p>
+<h3 id="section-4">以分布式追踪还原调用链</h3>
+<ul>
+<li><a href="distributed-tracing-for-agentic-workflows-with-opentelemetry.html">在代理、检索与工具之间传递 Trace Context</a> · 中文笔记</li>
+<li><a href="building-observable-ai-agents-temporal-now-integrates-with-braintrust.html">把 Temporal 的执行历史和 Braintrust 的模型追踪关联</a> · 中文笔记</li>
+<li><a href="introducing-bigquery-agent-analytics.html">在 BigQuery 分析代理的交互和执行事件</a> · 中文笔记</li>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">OTel GenAI Semantic Conventions</a> · 已迁移规范。OpenTelemetry 将生成式 AI 的事件、指标及模型调用追踪约定迁移到独立仓库。 <a href="https://github.com/open-telemetry/semantic-conventions-genai">新版入口</a></li>
+<li><a href="https://github.com/traceloop/openllmetry">OpenLLMetry</a> · 仓库。Open-source observability for your GenAI or LLM application, based on OpenTelemetry</li>
+<li><a href="https://github.com/eunomia-bpf/agentsight">AgentSight / AgentPProf</a> · 仓库。lightweight system-level observability for AI Agents
+<ul>
+<li><a href="https://arxiv.org/abs/2609.20301">AgenticOS — companion paper</a> · 论文摘要。提出统一代理语义操作栈，将系统资源使用关联到执行轨迹。</li>
+</ul>
+</li>
+<li><a href="https://github.com/mikehasa/agentacct">agentacct</a> · 仓库。See what your coding agents did and what it cost. Breaks each task down into work steps — tools used, files changed, tests run, time and tokens spent. Local-first dashboard for Claude Code,…</li>
+<li><a href="https://github.com/Tencent/TraceMetis">TraceMetis</a> · 仓库。TraceMetis is a framework for understanding what agents do from raw traces</li>
+<li><a href="https://github.com/kerlenton/mcpsnoop">mcpsnoop</a> · 仓库。Wireshark for MCP. A transparent proxy between your AI client and MCP server. Watch every call live in your terminal, fail CI on what it finds, export OpenTelemetry spans.</li>
+</ul>
+<p><a id="telemetry"></a></p>
+<h3 id="section-5">观测平台、信号与事件工具</h3>
+<ul>
+<li><a href="https://github.com/antropos17/Aegis">AEGIS</a> · 仓库。Monitor AI coding agents on Windows. See processes, file activity and network connections for Claude Code, Codex, Cursor and more. Local monitoring with no plugins or subscription.</li>
+<li><a href="https://github.com/Arize-ai/phoenix">Arize Phoenix</a> · 仓库。AI Observability &amp; Evaluation</li>
+<li><a href="https://github.com/comet-ml/opik">Opik</a> · 仓库。Debug, evaluate, and monitor your LLM applications, RAG systems, and agentic workflows with comprehensive tracing, automated evaluations, and production-ready dashboards.</li>
+<li><a href="https://github.com/langfuse/langfuse">Langfuse</a> · 仓库。🪢 Open source AI engineering platform: AI Gateway, agent observability, evals, and prompt/skill management, built on OpenTelemetry. One open platform for every AI call and every agent.…</li>
+<li><a href="https://github.com/wandb/weave">Weights &amp; Biases Weave</a> · 仓库。Weave is a toolkit for developing AI-powered applications, built by Weights &amp; Biases.</li>
+<li><a href="https://github.com/pydantic/logfire">Pydantic Logfire</a> · 仓库。AI observability platform for production LLM and agent systems.</li>
+<li><a href="https://github.com/Helicone/helicone">Helicone</a> · 仓库。🧊 Open source LLM observability platform. One line of code to monitor, evaluate, and experiment. YC W23 🍓</li>
+<li><a href="https://openobserve.ai/">OpenObserve: Unified Observability for LLM Agents</a> · 项目入口。提供日志、指标及 traces 的集中收集与关联，可用于比较代理和基础设施侧的故障信号。</li>
+<li><a href="https://www.braintrust.dev">Braintrust</a> · 产品入口。将轨迹、多样本评估与发布前质量验证连在一起。</li>
+<li><a href="https://github.com/future-agi/future-agi">Future AGI</a> · 仓库。Open-source, end-to-end platform for evaluating, observing, and improving LLM and AI agent applications. Tracing · Evals · Simulations · Datasets · Gateway · Guardrails. Self-hostable. Apache 2.0.</li>
+<li><a href="https://github.com/AgentOps-AI/agentops">AgentOps</a> · 仓库。Python SDK for AI agent monitoring, LLM cost tracking, benchmarking, and more. Integrates with most LLMs and agent frameworks including CrewAI, Agno, OpenAI Agents SDK, Langchain, Autogen,…</li>
+<li><a href="https://github.com/matt1398/claude-devtools">claude-devtools</a> · 仓库。The missing DevTools for Claude Code — inspect session logs, tool calls, token usage, subagents, and context window in a visual UI. Free, open source.</li>
+<li><a href="https://github.com/evilmartians/agent-prism">AgentPrism</a> · 仓库。React components for visualizing traces from AI agents</li>
+</ul>
+<p><a id="debugging"></a></p>
+<h3 id="section-6">复现、定位根因与回放</h3>
+<ul>
+<li><a href="an-update-on-recent-claude-code-quality-reports.html">Claude Code 质量下降的三条因果链</a> · 中文笔记</li>
+<li><a href="agentrx-systematic-debugging-for-ai-agents.html">从长轨迹定位第一处关键错误</a> · 中文笔记</li>
+<li><a href="debugging-deep-agents-with-langsmith.html">在 LangSmith 追踪复杂代理的失败</a> · 中文笔记</li>
+<li><a href="why-ai-coding-agents-actually-fail-it-s-not-the-model.html">从约四千条失败中区分提示冲突与难任务</a> · 中文笔记</li>
+<li><a href="claude-code-doctor.html">用 Claude Code 的命令参考定位环境问题</a> · 中文笔记</li>
+<li><a href="more-visibility-into-copilot-coding-agent-sessions.html">在 Copilot 编码任务结束前后查看执行记录</a> · 中文笔记</li>
+<li><a href="https://github.com/Syncause/debug-skill">Syncause/debug-skill</a> · 仓库。Agent debugging skill. Stop AI debugging guesswork with runtime evidence.</li>
+<li><a href="https://arxiv.org/abs/2603.14688">AgentTrace: Causal Graph Tracing for Root Cause Analysis in Multi-Agent Systems</a> · 论文摘要。用因果图记录多代理轨迹，事后定位失败传播的起点。</li>
+<li><a href="https://arxiv.org/abs/2602.06875">TraceCoder: A Trace-Driven Multi-Agent Framework for Automated Debugging of LLM-Generated Code</a> · 论文摘要。通过观察、分析和修复角色，研究基于执行证据的自动调试。</li>
+<li><a href="https://arxiv.org/abs/2509.25370">Where LLM Agents Fail and How They Can Learn From Failures (AgentDebug)</a> · 论文摘要。建立涵盖记忆、规划、动作与反思的代理错误分类。</li>
+<li><a href="https://arxiv.org/abs/2603.06847">Characterizing Faults in Agentic AI</a> · 论文摘要。从公开项目的问题和 PR 归纳代理系统的症状与根因。</li>
+<li><a href="https://arxiv.org/abs/2602.06593">AgentStepper: Interactive Debugging of Software Development Agents</a> · 论文摘要。提供可断点和检查状态的交互式编码代理调试方法。</li>
+<li><a href="https://github.com/cosmtrek/mindwalk">mindwalk</a> · 仓库。A visualization tool that replays coding-agent sessions on a 3D map of your codebase.</li>
+<li><a href="https://github.com/QoderAI/better-harness">Better Harness</a> · 仓库。An open-source Harness Engineering platform for coding agents—define harnesses as code, run controlled experiments, inspect evidence, and compare outcomes. Turn task evidence into…</li>
+<li><a href="https://arxiv.org/abs/2606.06324">From Failed Trajectories to Reliable LLM Agents: Diagnosing and Repairing Harness Flaws</a> · 论文摘要。从失败轨迹诊断脚手架缺陷，并比较修复前后的任务表现。</li>
+</ul>
+<p><a href="../index.html">返回学习索引</a></p>
+</article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

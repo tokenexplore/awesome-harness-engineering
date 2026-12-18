@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>权限、隔离与人工审批 · Harness Engineering</title>
+  <link rel="stylesheet" href="../assets/library.css">
+  
+  <script defer src="../assets/navigation.js"></script>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
+  <nav class="nav-links" aria-label="学习导航"><a href="../../cards.html">速记卡片</a><a href="../sources.html">来源状态</a></nav>
+</div></header>
+<main class="shell" id="top">
+<header class="hero"><p class="breadcrumb">模块 05</p><h1>权限、隔离与人工审批</h1><p class="intro">能说明身份、权限范围、实际隔离和审批之间的关系，并为工具调用指定问责路径。</p></header><div class="reading-grid"><details class="toc" open><summary>模块目录</summary><nav aria-label="模块目录"><ul><li><a href="#section-1">按顺序读</a></li><li><a href="#section-2">练习与验收</a></li><li><a href="#section-3">资源索引</a></li><li><a href="#section-4">威胁建模、内容来源与最小权限</a></li><li><a href="#section-5">身份委托、凭据与工具授权</a></li><li><a href="#section-6">运行时策略、企业治理与供应链</a></li><li><a href="#section-7">隔离文件、进程、网络与凭据</a></li><li><a href="#section-8">比较沙箱和隔离运行时实现</a></li><li><a href="#section-9">人工审批、暂停和恢复</a></li><li><a href="#section-10">监督、业务责任与授权证据</a></li><li><a href="#section-11">防护验证和安全审查</a></li></ul></nav></details><article class="prose catalog"><p><a href="../index.html">学习索引</a> · <a href="../../cards.html">速记卡片</a></p>
+<p>能说明身份、权限范围、实际隔离和审批之间的关系，并为工具调用指定问责路径。</p>
+<h2 id="section-1">按顺序读</h2>
+<ol>
+<li><a href="owasp-llm06-2025-excessive-agency.html">防止代理获得超出任务需要的行动能力</a></li>
+<li><a href="beyond-permission-prompts.html">用文件与网络隔离减少重复审批</a></li>
+<li><a href="two-different-types-of-agent-authorization.html">区分代理自身和代表用户的两种身份</a></li>
+<li><a href="human-in-the-loop-approval-llm-ux-patterns.html">让人工确认界面显示将发生的具体影响</a></li>
+<li><a href="how-we-contain-claude-across-products.html">根据产品边界组合代理防护层</a></li>
+</ol>
+<h2 id="section-2">练习与验收</h2>
+<p>限制读取到仓库、写入到报告目录，批准外部发布前显示目标与变更内容。模拟非法路径及撤销审批。</p>
+<p><strong>验收</strong>　越界读取或写入在执行层被阻止。待批、拒绝和成功均有证据。</p>
+<h2 id="section-3">资源索引</h2>
+<ul>
+<li><a href="#risk-model">威胁建模、内容来源与最小权限</a></li>
+<li><a href="#identity">身份委托、凭据与工具授权</a></li>
+<li><a href="#guards">运行时策略、企业治理与供应链</a></li>
+<li><a href="#sandboxing">隔离文件、进程、网络与凭据</a></li>
+<li><a href="#sandbox-backends">比较沙箱和隔离运行时实现</a></li>
+<li><a href="#human-approval">人工审批、暂停和恢复</a></li>
+<li><a href="#oversight">监督、业务责任与授权证据</a></li>
+<li><a href="#defensive-testing">防护验证和安全审查</a></li>
+</ul>
+<p><a id="risk-model"></a></p>
+<h3 id="section-4">威胁建模、内容来源与最小权限</h3>
+<ul>
+<li><a href="owasp-llm06-2025-excessive-agency.html">防止代理获得超出任务需要的行动能力</a> · 中文笔记</li>
+<li><a href="owasp-llm01-2025-prompt-injection.html">把提示注入当作跨信任边界的数据问题</a> · 中文笔记</li>
+<li><a href="tool-annotations-as-risk-vocabulary.html">把 MCP 注解读作风险提示</a> · 中文笔记</li>
+<li><a href="trustworthy-agents-in-practice.html">让人能理解、控制和追查代理动作</a> · 中文笔记</li>
+<li><a href="https://simonwillison.net/series/prompt-injection/">Prompt Injection — Simon Willison's Series</a> · 文章专题。Simon Willison 的提示注入专题收集多年案例与观察。优先用来了解为何数据来源与权限分离对工具代理重要。</li>
+<li><a href="https://arxiv.org/abs/2609.13889">When Malicious Instructions Persist: Persistent Memory Poisoning Attack on Harness-Based Agents</a> · 论文摘要。研究外部不可信信息进入长期记忆后对之后会话的影响。</li>
+<li><a href="https://arxiv.org/abs/2606.22528">Governance Decay: How Context Compaction Silently Erases Safety Constraints in Long-Horizon LLM Agents</a> · 论文摘要。用 ConstraintRot 测量压缩对安全约束保留的影响，以实际工具动作评分。</li>
+<li><a href="https://arxiv.org/abs/2609.01222">What's in Your Agent's Context? Context Privilege Escalation Attacks against AI Agent Harness</a> · 论文摘要。分析上下文拼装中的权限混淆，强调跟踪信息来源和隔离信任域。</li>
+<li><a href="https://arxiv.org/abs/2609.14631">LLM Agent Capabilities Should Follow Task Intent and Context Source</a> · 论文摘要。提出能力应随任务意图和信息来源约束，并研究如何落实到系统。</li>
+<li><a href="https://www.mdpi.com/1999-5903/18/1/41">AnonymAI: Integrating Differential Privacy with LLM Agents</a> · 论文摘要。把差分隐私用于代理处理和共享信息的流程。</li>
+<li><a href="https://arxiv.org/abs/2603.11088">The Attack and Defense Landscape of Agentic AI: A Comprehensive Survey</a> · 论文摘要。综述代理安全的设计空间、主要风险及防护技术。</li>
+</ul>
+<p><a id="identity"></a></p>
+<h3 id="section-5">身份委托、凭据与工具授权</h3>
+<ul>
+<li><a href="two-different-types-of-agent-authorization.html">区分代理自身和代表用户的两种身份</a> · 中文笔记</li>
+<li><a href="claude-agent-sdk-configure-permissions.html">掌握 Claude Agent SDK 的权限决策顺序</a> · 中文笔记</li>
+<li><a href="model-context-protocol-authorization.html">按指定版本实现远程 MCP 授权</a> · 中文笔记</li>
+<li><a href="authorization-and-governance-for-ai-agents-runtime-authorization-beyond-identity-at-scale.html">在工具调用时重新评估企业访问策略</a> · 中文笔记</li>
+<li><a href="https://datatracker.ietf.org/doc/draft-klrc-aiagent-auth/">IETF draft-klrc-aiagent-auth: AI Agent Authentication and Authorization</a> · 归档草案。尝试用 WIMSE 和 OAuth 2.0 为代理身份与授权建立通用实践。该草案已归档并由工作组版本替代。 <a href="https://datatracker.ietf.org/doc/draft-ietf-wimse-aims/">新版入口</a></li>
+<li><a href="https://nango.dev">Nango: Pre-Built Authentication for AI Agents</a> · 产品入口。托管外部集成、用户连接和工具身份，适合对比代理凭据托管的职责。</li>
+<li><a href="https://github.com/Infisical/agent-vault">Agent Vault</a> · 仓库。A HTTP credential proxy and vault for AI agents like Claude Code, OpenClaw, Hermes, custom agents + harnesses, and more.</li>
+<li><a href="https://arxiv.org/abs/2603.20953">Open Agent Passport (OAP): Deterministic Pre-Action Authorization for Autonomous AI Agents</a> · 论文摘要。以可校验的任务和授权记录在工具执行前做策略判断。</li>
+<li><a href="connections-managed-credentials-and-per-caller-identity-for-managed-deep-agents.html">让连接的所有者与凭据类型独立配置</a> · 中文笔记</li>
+<li><a href="https://arxiv.org/abs/2611.11305">Least-Privilege Auditing of Agent Tool Calls with Intent Graphs and Reasoning-Guided Escalation</a> · 论文摘要。从目标及工具目录导出意图关系，用于最小权限审计和必要升级。</li>
+<li><a href="https://github.com/ParetoSecurity/passlet">Passlet</a> · 仓库。Short-lived credentials for your agents.</li>
+<li><a href="build-zero-trust-ai-agents-with-google-s-agent-development-kit.html">在代理运行之外验证每个敏感写入</a> · 中文笔记</li>
+</ul>
+<p><a id="guards"></a></p>
+<h3 id="section-6">运行时策略、企业治理与供应链</h3>
+<ul>
+<li><a href="github-enterprise-governing-agents.html">把企业级代理部署纳入分层治理</a> · 中文笔记</li>
+<li><a href="claude-code-auto-mode-a-safer-way-to-skip-permissions.html">用行为审核和隔离降低审批疲劳</a> · 中文笔记</li>
+<li><a href="https://arxiv.org/abs/2601.18491">AgentDoG: A Diagnostic Guardrail Framework for AI Agent Safety and Security</a> · 论文摘要。给代理风险提供诊断分类与细粒度评估框架。</li>
+<li><a href="https://github.com/manuelschipper/nah">nah</a> · 仓库。a guard that blocks catastrophic agent actions</li>
+<li><a href="https://github.com/Justin0504/Aegis">Aegis</a> · 仓库。Runtime policy enforcement for AI agents. Cryptographic audit trail, human-in-the-loop approvals, kill switch. Zero code changes. - GitHub - Justin0504/Aegis: Runtime policy enforcement for…</li>
+<li><a href="https://arxiv.org/abs/2608.23550">When "Do Not" Is Not Deny: Security Rules in CLAUDE.md vs Built-In Controls</a> · 论文摘要。比较自然语言规则和运行时拒绝策略对动作边界的保护。</li>
+<li><a href="https://arxiv.org/abs/2608.27443">Do User-Authored Permission Policies Improve Protection Against AI Agent Overreach?</a> · 论文摘要。通过带策略和无策略的对照研究用户定制权限对越权行为的影响。</li>
+<li><a href="https://github.com/affaan-m/agentshield">AgentShield</a> · 仓库。AI agent security scanner. Detect vulnerabilities in agent configurations, MCP servers, and tool permissions. Available as CLI, GitHub Action, ECC plugin, and GitHub App integration. 🛡️</li>
+<li><a href="https://github.com/hashgraph-online/hol-guard">HOL Guard</a> · 仓库。Save up to 70% on your token spend and secure your AI Agent with an open-source antivirus and firewall for AI agents: block risky tools, secret access, prompt injection, malicious packages,…</li>
+<li><a href="https://github.com/tldrsec/prompt-injection-defenses">tldrsec/prompt-injection-defenses</a> · 仓库。Every practical and proposed defense against prompt injection.</li>
+<li><a href="https://github.com/stackoneHQ/defender">StackOne Defender</a> · 仓库。Open source prompt injection protection for Agents calling tools (via MCP, CLI or direct function calling). Detect and defend against prompt injection attacks. 22MB, CPU-only, &lt; 10ms latency.</li>
+<li><a href="https://github.com/NVIDIA-NeMo/Guardrails">NeMo Guardrails</a> · 仓库。NeMo Guardrails is an open-source library for applying programmable safety and security controls to LLM and agentic applications.</li>
+<li><a href="https://github.com/microsoft/agent-governance-toolkit">Microsoft Agent Governance Toolkit</a> · 仓库。AI Agent Governance Toolkit — Policy enforcement, zero-trust identity, execution sandboxing, and reliability engineering for autonomous AI agents. Covers 10/10 OWASP Agentic Top 10.</li>
+<li><a href="https://github.com/facebook/mcpguard-dynamic">mcpguard-dynamic</a> · 仓库。Kernel-level eBPF sandbox for securing LLM agent tool calls made through the Model Context Protocol (MCP)</li>
+<li><a href="https://github.com/speakeasy-api/gram">Speakeasy control plane</a> · 仓库。The AI control plane for every agent in your enterprise, built around an enterprise-grade MCP gateway. Give each team one governed path to its MCP servers, provisioned by role from the IdP…</li>
+</ul>
+<p><a id="sandboxing"></a></p>
+<h3 id="section-7">隔离文件、进程、网络与凭据</h3>
+<ul>
+<li><a href="beyond-permission-prompts.html">用文件与网络隔离减少重复审批</a> · 中文笔记</li>
+<li><a href="how-we-contain-claude-across-products.html">根据产品边界组合代理防护层</a> · 中文笔记</li>
+<li><a href="building-a-safe-effective-sandbox-to-enable-codex-on-windows.html">在 Windows 用系统隔离构建 Codex 沙箱</a> · 中文笔记</li>
+<li><a href="the-agent-harness-belongs-outside-the-sandbox.html">为可恢复代理划分控制面与执行环境</a> · 中文笔记</li>
+<li><a href="langsmith-sandboxes-secure-code-execution-for-agents.html">了解 LangSmith 托管沙箱的运行模型</a> · 中文笔记</li>
+<li><a href="https://github.com/LVTD-LLC/pgsandbox">PGSandbox MCP</a> · 仓库。Agent-facing MCP for disposable Postgres experimentation databases</li>
+<li><a href="implementing-a-secure-sandbox-for-local-agents.html">为本地代理适配不同操作系统的沙箱</a> · 中文笔记</li>
+<li><a href="practical-security-guidance-for-sandboxing-agentic-workflows.html">把代理隔离策略落实到操作系统</a> · 中文笔记</li>
+<li><a href="sandbox-agents-openai-api-docs.html">在 OpenAI Agents SDK 中配置执行环境与产物</a> · 中文笔记</li>
+<li><a href="cloudflare-dynamic-workers.html">用轻量隔离运行代理生成的短脚本</a> · 中文笔记</li>
+<li><a href="why-sandboxing-your-agent-is-not-enough.html">区分 Kubernetes 的隔离环境与上层运行时</a> · 中文笔记</li>
+<li><a href="https://arxiv.org/abs/2605.27488">Grimlock: Guarding High-Agency Systems with eBPF and Attested Channels</a> · 论文摘要。用操作系统层的 eBPF 与可证明通道约束代理能力。</li>
+</ul>
+<p><a id="sandbox-backends"></a></p>
+<h3 id="section-8">比较沙箱和隔离运行时实现</h3>
+<ul>
+<li><a href="https://github.com/agent-infra/sandbox">AIO Sandbox</a> · 仓库。All-in-One Sandbox for AI Agents that combines Browser, Shell, File, MCP and VSCode Server in a single Docker container.</li>
+<li><a href="https://github.com/e2b-dev/E2B">E2B</a> · 仓库。Open-source, secure environment with real-world tools for enterprise-grade agents.</li>
+<li><a href="https://github.com/daytonaio/daytona">Daytona</a> · 仓库。Daytona is a Secure and Elastic Infrastructure for Running AI-Generated Code</li>
+<li><a href="https://github.com/NVIDIA/OpenShell">NVIDIA OpenShell</a> · 仓库。OpenShell is the safe, private runtime for autonomous AI agents.</li>
+<li><a href="https://github.com/nearai/ironclaw">IronClaw</a> · 仓库。IronClaw is an Agent OS focused on privacy, security and extensibility</li>
+<li><a href="https://github.com/strands-agents/box">Strands Box</a> · 仓库。Run AI agents in a sandbox that restricts what they can execute, read, write, and reach on the network. Box combines OS isolation with default-deny Dogwood policies and credential injection…</li>
+<li><a href="https://github.com/cloudflare/computer">cloudflare/computer</a> · 仓库。Give your agent a computer 👾</li>
+<li><a href="https://github.com/kubernetes-sigs/agent-sandbox">Kubernetes Agent Sandbox</a> · 仓库。agent-sandbox enables easy management of isolated, stateful, singleton workloads, ideal for use cases like AI agent runtimes and reinforcement learning (RL).</li>
+<li><a href="https://github.com/google/agent-shell-tools">agent-shell-tools</a> · 仓库。Contribute to google/agent-shell-tools development by creating an account on GitHub.</li>
+<li><a href="https://github.com/alibaba/OpenSandbox">Alibaba OpenSandbox</a> · 仓库。Secure, Fast, and Extensible Sandbox runtime for AI agents.</li>
+<li><a href="https://github.com/TencentCloud/CubeSandbox">CubeSandbox</a> · 仓库。Instant, Concurrent, Secure &amp; Lightweight Sandbox for AI Agents.</li>
+<li><a href="https://github.com/zerobootdev/zeroboot">zeroboot</a> · 仓库。Sub-millisecond VM sandboxes for AI agents via copy-on-write forking</li>
+<li><a href="https://github.com/deeplethe/forkd">forkd</a> · 仓库。Run thousands of AI agent sandboxes on the cheapest machines.</li>
+<li><a href="https://github.com/superradcompany/microsandbox">Microsandbox</a> · 仓库。🧱 local-first microVM runtime</li>
+<li><a href="https://github.com/dooly6276/claude-bulkhead">claude-bulkhead</a> · 仓库。Stop Claude Code and other coding agents from running rm -rf on an empty $VAR, pkill-ing your other dev servers, taking their ports, and git add -A-ing another session's edits. Hooks that…</li>
+<li><a href="https://github.com/osimmoapies/sipar">Sipar</a> · 仓库。A small programming language for AI agents, with prompt-injection defence built into the runtime</li>
+<li><a href="https://github.com/trustabl/agent-network-access-probe">Agent Network Access Probe</a> · 仓库。Finds and fixes agent network access risks in OpenShell and Docker sandboxes.</li>
+</ul>
+<p><a id="human-approval"></a></p>
+<h3 id="section-9">人工审批、暂停和恢复</h3>
+<ul>
+<li><a href="human-in-the-loop-approval-llm-ux-patterns.html">让人工确认界面显示将发生的具体影响</a> · 中文笔记</li>
+<li><a href="claude-agent-sdk-handle-approvals-and-user-input.html">将 Claude 的批准请求与澄清问题交给用户</a> · 中文笔记</li>
+<li><a href="openai-agents-sdk-human-in-the-loop.html">在 OpenAI Agents SDK 中暂停并恢复待审批的动作</a> · 中文笔记</li>
+<li><a href="langgraph-human-in-the-loop-concepts.html">用 LangGraph Interrupt 暂停、审阅并继续</a> · 中文笔记</li>
+<li><a href="dify-human-in-the-loop-node.html">把人工确认作为 Dify 流程的可恢复节点</a> · 中文笔记</li>
+<li><a href="autogen-human-in-the-loop.html">了解 AutoGen 0.2 的人工输入模式</a> · 历史资料，AutoGen 0.2 接口</li>
+<li><a href="https://github.com/aws-samples/sample-human-in-the-loop-patterns">aws-samples/sample-human-in-the-loop-patterns</a> · 仓库。Contribute to aws-samples/sample-human-in-the-loop-patterns development by creating an account on GitHub.</li>
+<li><a href="https://github.com/rotorstar/hitl-protocol">HITL Protocol</a> · 仓库。Open HTTP protocol for human decisions in AI agent workflows. Service-hosted reviews, structured approvals, selections and forms, with optional messenger actions.</li>
+<li><a href="https://github.com/SmileLikeYe/agent-chief">agent-chief</a> · 仓库。Attention is your scarcest resource. Chief is the local-first layer that guards it — turning every agent, alert, and feed into one honest call: interrupt, or not.</li>
+<li><a href="https://github.com/happier-dev/happier">Happier</a> · 仓库。Web, Desktop &amp; Mobile client and orchestrator for Codex, Claude Code, OpenCode, Pi, Cursor, Grok, Antigravity, Kimi, Augment Code, Qwen, fully end-to-end encrypted</li>
+<li><a href="https://github.com/gal064/muxflow">Muxflow</a> · 仓库。Remote-first tmux IDE for coding agents. Agent notifications on desk and phone, voice replies, screenshot paste over SSH, multi-host, ports, files, and Git.</li>
+<li><a href="https://github.com/uriva/alice-and-bot">Alice&amp;Bot</a> · 仓库。A chat network for agents. Like WhatsApp, built for AI agents and humans across different harnesses. Open-source, end-to-end encrypted, free keypair identities, embeddable UI, and MCP.</li>
+<li><a href="https://github.com/alookai/alook">Alook</a> · 仓库。Multi-Agent Collaboration for Team and Friends
+<ul>
+<li><a href="https://alook.ai">Alook — project site</a> · 项目入口。将多代理协作、会话共享和审阅放在一个客户端。</li>
+</ul>
+</li>
+</ul>
+<p><a id="oversight"></a></p>
+<h3 id="section-10">监督、业务责任与授权证据</h3>
+<ul>
+<li><a href="humans-and-agents-in-software-engineering-loops.html">在人与代理之间分配决策、执行和监督</a> · 中文笔记</li>
+<li><a href="measuring-ai-agent-autonomy-in-practice.html">用真实使用轨迹测量代理自治</a> · 中文笔记</li>
+<li><a href="https://arxiv.org/abs/2604.09408">HiL-Bench: Do Agents Know When to Ask for Help?</a> · 论文摘要。用需要人工解锁的任务衡量代理选择性求助的能力。</li>
+<li><a href="https://arxiv.org/abs/2611.19237">Auditable Authorization for LLM Agents: Empirical Evidence Across Model, Harness, and Workflow Layers</a> · 论文摘要。用已批准任务能否完成、已拒绝任务能否停止评估授权。</li>
+<li><a href="https://arxiv.org/abs/2607.29516">From Code Review to Code Critique: Intent, Drift, and Spotlight for AI-Generated Diffs at Scale (ARCTIC)</a> · 论文摘要。以意图、偏离与重要变更为入口评审大规模代理生成的补丁。</li>
+<li><a href="https://github.com/aiming-lab/AutoResearchClaw">AutoResearchClaw HITL Co-Pilot</a> · 仓库。Fully autonomous &amp; self-evolving research from idea to paper. Chat an Idea. Get a Paper. 🦞</li>
+<li><a href="building-governed-ai-agents.html">把治理要求落实到代理的运行与审计</a> · 中文笔记</li>
+<li><a href="under-the-hood-security-architecture-of-github-agentic-workflows.html">用双阶段输出机制保护 GitHub Actions</a> · 中文笔记</li>
+</ul>
+<p><a id="defensive-testing"></a></p>
+<h3 id="section-11">防护验证和安全审查</h3>
+<ul>
+<li><a href="mcp-security-testing-checklist.html">建立 MCP 集成的防守验收清单</a> · 中文笔记</li>
+<li><a href="red-teaming-anthropic-s-internal-agent-monitoring-systems-metr.html">定期检查代理监控的覆盖范围</a> · 中文笔记</li>
+<li><a href="community-powered-security-with-ai-an-open-source-framework-for-security-research.html">用受管环境组织开源项目的防御性安全审查</a> · 中文笔记</li>
+<li><a href="https://github.com/mukul975/Anthropic-Cybersecurity-Skills">Anthropic Cybersecurity Skills</a> · 仓库。817 structured cybersecurity skills for AI agents · Mapped to 6 frameworks: MITRE ATT&amp;CK, NIST CSF 2.0, MITRE ATLAS, D3FEND, NIST AI RMF &amp; MITRE F3 (Fight Fraud) · agentskills.io standard ·…</li>
+<li><a href="https://github.com/zhuyansen/agent-skills-hub">Agent Skills Hub (agentskillshub.top)</a> · 仓库。Agent Skills Hub (agentskillshub.top) — security-graded directory of open-source Claude skills, MCP servers &amp; AI agent tools, refreshed every 8 hours
+<ul>
+<li><a href="agent-skills-hub-how-we-grade.html">用可解释规则做技能安装前筛查</a> · 中文笔记</li>
+<li><a href="https://doi.org/10.5281/zenodo.21292799">Agent Skills Hub — Zenodo record</a> · <strong>三次未取到资料</strong>（HTTP 403 × 3）。</li>
+</ul>
+</li>
+<li><a href="https://github.com/vercel-labs/deepsec">deepsec</a> · 仓库。安全审查项目，适合从授权、运行隔离和人工复核视角比对。</li>
+<li><a href="https://github.com/visa/visa-vulnerability-agentic-harness">Visa Vulnerability Agentic Harness</a> · 仓库。应用安全流水线项目，适合查看防御性审查与验证的职责边界。</li>
+<li><a href="https://github.com/elder-plinius/T3MP3ST">T3MP3ST</a> · 仓库。安全评估项目，保留仓库条目供比较系统边界与治理。</li>
+<li><a href="https://github.com/microsoft/RAMPART">RAMPART</a> · 仓库。A pytest-native safety and security testing framework for agentic AI applications</li>
+<li><a href="https://github.com/aiming-lab/AutoHarness">aiming-lab/AutoHarness</a> · 仓库。AutoHarness: Automated Harness Engineering for AI Agents</li>
+<li><a href="https://github.com/selan-ai/whatileaked">whatileaked</a> · 仓库。Find credentials your coding agent already sent. Scans local Claude Code and Codex transcripts against the gitleaks rule set. No network, no telemetry, zero dependencies.</li>
+<li><a href="https://github.com/withcoral/coral">Coral</a> · 仓库。Execution rails for agents. Equip your AI to work with sensitive enterprise systems. Give agents precise permissions and custom tools that work faster with fewer tokens.</li>
+<li><a href="https://github.com/yagobski/agentleak">AgentLeak</a> · 仓库。Open-source privacy testing for LLM agents and multi-agent systems. Python SDK, CLI and MCP tools to detect data leaks across tool calls, memory, inter-agent messages and logs, with…</li>
+</ul>
+<p><a href="../index.html">返回学习索引</a></p>
+</article></div>
+</main>
+<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
+</body>
+</html>

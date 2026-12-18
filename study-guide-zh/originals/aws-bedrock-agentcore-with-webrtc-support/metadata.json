@@ -1,0 +1,18 @@
+{
+  "id": "aws-bedrock-agentcore-with-webrtc-support",
+  "source_id": "257",
+  "title": "Amazon Bedrock AgentCore Runtime adds WebRTC support for real-time bidirectional streaming - AWS",
+  "indexed_title": "AWS Bedrock AgentCore with WebRTC Support",
+  "source_url": "https://aws.amazon.com/about-aws/whats-new/2026/03/amazon-bedrock-webrtc/",
+  "read_url": "https://aws.amazon.com/about-aws/whats-new/2026/03/amazon-bedrock-webrtc/",
+  "module": "09-reference-implementations",
+  "archive_date": "2026-12-18",
+  "author": null,
+  "published": null,
+  "note": "09-reference-implementations/aws-bedrock-agentcore-with-webrtc-support.md",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "figures": [],
+  "status": "archived",
+  "chars": 1943
+}
