@@ -56,7 +56,7 @@ def main() -> None:
     (OUT / "search-index.json").write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
     (OUT / "source-status.json").write_text(json.dumps({"generated": date.today().isoformat(), "articles": [{k:v for k,v in r.items() if k != "text"} for r in records]}, ensure_ascii=False, indent=2), encoding="utf-8")
     cards = "".join(f'<section class="item" data-text="{esc((r["title"]+" "+r["module"]+" "+r["text"]).lower())}"><b>{esc(r["module"])}</b><h3>{esc(r["title"])}</h3><p class="muted">{esc(r["status"])}</p>{"<a href="+esc(r["id"])+".html>阅读原文 →</a>" if r["status"] == "archived" else "<span class=muted>原文尚未归档</span>"}</section>' for r in records)
-    body = ('<header><h1>Harness 学习路线</h1><p>按模块推进。搜索覆盖已归档原文及文章元信息；结果可直接进入原文阅读页。</p>'
+    body = ('<header><h1>Harness 学习路线</h1><p>按模块推进。搜索覆盖已归档原文及文章元信息；结果可直接进入原文阅读页。</p><p><a href="sample-article.html">查看 HTML 阅读页样式示例</a>（虚构样例）</p>'
             '<input id="q" type="search" placeholder="搜索标题、模块或原文内容"></header><div class="grid">'+cards+'</div>'
             '<script>const q=document.querySelector("#q"),items=[...document.querySelectorAll(".item")];q.oninput=()=>{const s=q.value.toLowerCase();items.forEach(x=>x.hidden=!x.dataset.text.includes(s))}</script>')
     (OUT / "index.html").write_text(page("Harness 学习路线与原文库", body), encoding="utf-8")
