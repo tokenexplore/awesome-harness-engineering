@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harness Engineering for Coding Agent Users · 核心信息卡片</title>
+<style>
+  :root{
+    --bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;
+    --text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);
+    --blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(30px,4.4vw,46px);font-weight:750;letter-spacing:-.02em;line-height:1.14;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.62em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  .tag{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.03em;padding:3px 9px;border-radius:6px;margin:2px 6px 2px 0;background:#232833;color:var(--muted);border:1px solid var(--border)}
+  .tag.good{color:var(--green);border-color:rgba(143,191,143,.35);background:rgba(143,191,143,.1)}
+  .tag.warn{color:var(--yellow);border-color:rgba(217,192,122,.35);background:rgba(217,192,122,.1)}
+  .tag.bad{color:var(--red);border-color:rgba(224,139,139,.35);background:rgba(224,139,139,.1)}
+  .tag.b{color:var(--blue);border-color:rgba(122,162,247,.35);background:rgba(122,162,247,.1)}
+  .tag.p{color:var(--purple);border-color:rgba(180,142,173,.35);background:rgba(180,142,173,.1)}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  .quote span{display:block;font-style:normal;color:var(--muted);font-size:12.5px;margin-top:4px}
+  /* agent equation */
+  .equation{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;margin:8px 0}
+  .eqbox{padding:14px 22px;border-radius:12px;text-align:center;border:1px solid var(--border);background:#1b2029}
+  .eqbox .t{font-weight:800;font-size:18px}
+  .eqbox .d{font-size:12px;color:var(--muted);margin-top:3px}
+  .eqbox.model{border-color:rgba(217,119,87,.5)}
+  .eqbox.model .t{color:var(--accent)}
+  .eqbox.harn{border-color:rgba(122,162,247,.5)}
+  .eqbox.harn .t{color:var(--blue)}
+  .eqsign{font-size:22px;color:var(--muted);font-weight:700}
+  /* concentric rings */
+  .rings{display:grid;place-items:center;margin:16px 0 6px}
+  .ring{border-radius:50%;display:grid;place-items:center;position:relative;padding:14px}
+  .ring.outer{border:2px dashed rgba(122,162,247,.5);background:rgba(122,162,247,.05)}
+  .ring.mid{border:2px dashed rgba(143,191,143,.45);background:rgba(143,191,143,.05)}
+  .ring.core{border:2px solid rgba(217,119,87,.55);background:rgba(217,119,87,.1)}
+  .rlabel{position:absolute;font-size:11.5px;letter-spacing:.02em}
+  .ring.outer .rlabel{top:6px;color:var(--blue)}
+  .ring.mid .rlabel{top:-8px;color:var(--green)}
+  .ring.core .rlabel{top:6px;color:var(--accent)}
+  .ring .inner{padding-top:10px}
+  .ringtext{font-size:12px;color:var(--muted);text-align:center}
+  /* ff/fb */
+  .ff{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .ff .card.guide{border-color:rgba(122,162,247,.4)}
+  .ff .card.sensor{border-color:rgba(143,191,143,.4)}
+  /* lifecycle flow */
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin:6px 0}
+  .node{min-width:100px;text-align:center;padding:10px 12px;border-radius:10px;background:#1b2029;border:1px solid var(--border)}
+  .node .t{font-weight:700;font-size:12.5px}
+  .node .d{font-size:10.5px;color:var(--muted);margin-top:2px}
+  .node.ff{border-color:rgba(122,162,247,.45);background:rgba(122,162,247,.06)}
+  .node.fb{border-color:rgba(143,191,143,.45);background:rgba(143,191,143,.06)}
+  .node.human{border-color:rgba(217,192,122,.45)}
+  .arrow{color:var(--muted);font-size:15px}
+  .chain-note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px}
+  /* table */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  .tbl-scroll{overflow-x:auto}
+  .ff-tag{color:var(--blue);font-weight:700}
+  .fb-tag{color:var(--green);font-weight:700}
+  .prin-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .prin-head .badge{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(217,119,87,.4)}
+  .prin-head h3{margin:0;font-size:16.5px}
+  /* cybernetic loop */
+  .loopvis{display:grid;place-items:center;gap:6px;margin:6px 0}
+  .looprow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">martinfowler.com · Generative AI · Thoughtworks</div>
+    <h1>
+      面向 Coding Agent 用户的 Harness 工程
+      <span class="en">Harness engineering for coding agent users</span>
+    </h1>
+    <div class="meta">
+      <span>作者：<b>Birgitta Böckeler</b>（Distinguished Engineer @ Thoughtworks）</span>
+      <span>发布：<b>2026-04-02</b></span>
+      <span>原文：<a href="https://martinfowler.com/articles/harness-engineering.html" target="_blank" rel="noopener">martinfowler.com/articles/harness-engineering.html</a></span>
+    </div>
+  </header>
+
+  <div class="callout">
+    <div class="qicon">❝</div>
+    <p>要让 coding agent 在更少监督下工作，就要提高对结果的信心。工程师对 AI 生成代码有天然的信任屏障——LLM <b>非确定性、不懂你的上下文、并不真正理解代码（它们以 token 思考）</b>。本文提出一个心理模型，把 context engineering 与 harness engineering 的新兴概念结合起来建立信任。</p>
+  </div>
+
+  <!-- 01 术语 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>术语与同心圆</h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="equation">
+        <div class="eqbox model"><div class="t">Model</div><div class="d">模型本身</div></div>
+        <div class="eqsign">+</div>
+        <div class="eqbox harn"><div class="t">Harness</div><div class="d">除模型之外的一切</div></div>
+        <div class="eqsign">=</div>
+        <div class="eqbox"><div class="t">Agent</div><div class="d">完整智能体</div></div>
+      </div>
+      <p style="text-align:center;color:var(--muted);font-size:13px;margin-top:6px">「harness」已成简写，指 agent 中除模型外的一切<br>（<code>Agent = Model + Harness</code>，from LangChain）</p>
+    </div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>限定到 coding agent 的上下文</div>
+        <p>定义太宽，需收窄。coding agent 中<b>部分 harness 已内建</b>：系统提示、代码检索机制、甚至复杂的编排系统。但 coding agent 也给<b>用户</b>提供很多功能，来构建专为自己用例与系统的<b>外层 harness（outer harness）</b>。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>隐喻的边界</h3>
+        <div class="quote" style="margin:4px 0">有人指出：harnesses 套 harnesses 讲不通——「你试过往狗<em>里面</em>套挽具吗？」</div>
+        <p>隐喻被拉伸，但只要有助于理解这个词的用法，作者乐于接受。</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3><span class="dot"></span>三层同心圆</h3>
+      <div class="rings">
+        <div class="ring outer" style="width:min(100%,640px)">
+          <span class="rlabel">User Harness · coding agent 的用户 harness（最外层，用户可构建）</span>
+          <div class="inner">
+            <div class="ring mid" style="width:min(100%,440px)">
+              <span class="rlabel" style="top:-8px">Builder Harness · agent 构建方内建</span>
+              <div class="inner">
+                <div class="ring core" style="width:min(100%,240px)">
+                  <span class="rlabel">Model · 核心</span>
+                  <div class="inner"><div class="ringtext">被驾驭的最终对象</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin-top:12px;text-align:center">好的外层 harness 服务<b>两个目标</b>：① 提高 agent <b>第一次就做对</b>的概率；② 提供<b>反馈循环</b>，在问题到达人眼前尽可能自我纠正。最终减少 review 繁琐、提高系统质量，附带少浪费 token。</p>
+    </div>
+  </section>
+
+  <!-- 02 前馈与反馈 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>前馈与反馈 <small>Feedforward &amp; Feedback</small></h2></div>
+    <div class="ff">
+      <div class="card guide">
+        <h3><span class="dot" style="background:var(--blue);box-shadow:0 0 0 4px rgba(122,162,247,.14)"></span>Guides · 前馈控制</h3>
+        <p>预见 agent 行为，在它<b>行动之前</b>引导。提高 agent <b>第一次就产出好结果</b>的概率。</p>
+      </div>
+      <div class="card sensor">
+        <h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>Sensors · 反馈控制</h3>
+        <p>在 agent 行动<b>之后</b>观察，帮它自我纠正。当产出<b>为 LLM 消费优化的信号</b>时特别强大——如自定义 linter 消息含自纠正指令，一种正向的 prompt injection。</p>
+      </div>
+    </div>
+    <div class="quote" style="margin-top:16px">单独使用会走偏：<b>只有反馈</b> → agent 反复犯同样的错误；<b>只有前馈</b> → agent 编码了规则，却永远不知道是否奏效。</div>
+    <p style="color:var(--muted);font-size:13.5px;margin-top:10px"><span class="tag b">与 context engineering 的关系</span>Context engineering 提供让 guides 和 sensors 对 agent <b>可用</b>的手段；为 coding agent 设计用户 harness，是 context engineering 的一种<b>特定形式</b>。</p>
+  </section>
+
+  <!-- 03 计算型 vs 推断型 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>计算型 vs 推断型 <small>两种执行类型</small></h2></div>
+    <div class="grid cols-2" style="margin-bottom:16px">
+      <div class="card">
+        <h3><span class="dot" style="background:var(--blue);box-shadow:0 0 0 4px rgba(122,162,247,.14)"></span>Computational · 计算型</h3>
+        <ul class="clean">
+          <li><b>确定性且快</b>，由 CPU 运行</li>
+          <li>测试、linter、类型检查器、结构分析</li>
+          <li>毫秒到秒级，<b>结果可靠</b></li>
+          <li>计算型 guides 用确定性工具提高好结果概率；计算型 sensors 便宜快，可每次改动都跑</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background:var(--purple);box-shadow:0 0 0 4px rgba(180,142,173,.14)"></span>Inferential · 推断型</h3>
+        <ul class="clean">
+          <li>语义分析、AI 代码审查、"LLM as judge"</li>
+          <li>通常由 GPU/NPU 运行，<b>更慢更贵</b>，结果更非确定性</li>
+          <li>能同时提供<b>丰富指导</b>和额外的语义判断</li>
+          <li>尽管非确定性，配合<b>适合任务的强模型</b>使用时能特别增加信任</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <h3><span class="dot"></span>示例一览</h3>
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>方向</th><th>类型</th><th>示例实现</th></tr></thead>
+        <tbody>
+          <tr><td>编码约定</td><td><span class="ff-tag">前馈</span></td><td>推断型 · <code>AGENTS.md</code>、Skills</td></tr>
+          <tr><td>如何 bootstrap 新项目的说明</td><td><span class="ff-tag">前馈</span></td><td>两者 · 含说明与 bootstrap 脚本的 Skill</td></tr>
+          <tr><td>Code mods</td><td><span class="ff-tag">前馈</span></td><td>计算型 · 能访问 OpenRewrite recipes 的工具</td></tr>
+          <tr><td>结构测试</td><td><span class="fb-tag">反馈</span></td><td>计算型 · pre-commit hook 跑 ArchUnit 测试检查模块边界违规</td></tr>
+          <tr><td>如何审查的说明</td><td><span class="fb-tag">反馈</span></td><td>推断型 · Skills</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 转向循环 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>转向循环 <small>The steering loop — 人的职责</small></h2></div>
+    <div class="card">
+      <p>人的工作是 <b>steer（转向）</b>——通过迭代 harness 来引导 agent。<b>每当一个问题多次发生，就该改进前馈和反馈控制</b>，让该问题未来更不可能发生、甚至被阻止。</p>
+      <div class="grid cols-2" style="margin-top:14px">
+        <div>
+          <div class="sub" style="color:var(--green)">也可用 AI 改进 harness</div>
+          <ul class="clean">
+            <li>coding agent 让构建<b>更多自定义控制和静态分析</b>便宜得多</li>
+            <li>Agent 能帮写结构测试、从观察到的模式<b>生成规则草案</b>、脚手架自定义 linter、从代码考古创建 how-to 指南</li>
+          </ul>
+        </div>
+        <div class="loopvis">
+          <div class="looprow">
+            <div class="node ff"><div class="t">Guides</div><div class="d">前馈</div></div>
+            <span class="arrow">→</span>
+            <div class="node"><div class="t">Agent 行动</div><div class="d">产出</div></div>
+            <span class="arrow">→</span>
+            <div class="node fb"><div class="t">Sensors</div><div class="d">反馈</div></div>
+          </div>
+          <div class="chain-note">↺ 人迭代改进 guides/sensors，把反复出现的问题「关掉」</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 时机 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>时机：把质量左移 <small>Keep quality left</small></h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <p>检查越靠<b>左</b>（越接近生产路径起点）越好——<b>越早发现问题越便宜修复</b>。反馈 sensors（含新的推断型）需按成本、速度、关键性分布到整个生命周期。</p>
+    </div>
+    <div class="grid cols-2" style="margin-bottom:16px">
+      <div class="card">
+        <h3><span class="dot" style="background:var(--blue);box-shadow:0 0 0 4px rgba(122,162,247,.14)"></span>集成前 / commit 前</h3>
+        <p>什么足够快、应在<b>集成前甚至 commit 前</b>就跑？<br><span style="color:var(--muted);font-size:13.5px">linter、快速测试套件、基础代码审查 agent。</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background:var(--yellow);box-shadow:0 0 0 4px rgba(217,192,122,.14)"></span>集成后（pipeline）</h3>
+        <p>什么更贵、只应在<b>集成后的 pipeline</b> 跑，同时重复快控制？<br><span style="color:var(--muted);font-size:13.5px">变异测试、能考虑更大图景的更广代码审查。</span></p>
+      </div>
+    </div>
+    <div class="card">
+      <h3><span class="dot"></span>变更生命周期中的前馈与反馈</h3>
+      <div class="flow" style="margin-top:10px">
+        <div class="node ff"><div class="t">前馈</div><div class="d">LSP · architecture.md · AGENTS.md · Skills · MCP · API-docs</div></div>
+        <span class="arrow">→</span>
+        <div class="node"><div class="t">Agent 生成</div><div class="d">初始产出</div></div>
+        <span class="arrow">→</span>
+        <div class="node fb"><div class="t">自我纠正 sensor</div><div class="d">/code-review · eslint · semgrep · coverage · dep-cruiser</div></div>
+        <span class="arrow">→</span>
+        <div class="node human"><div class="t">人工审查</div><div class="d">额外反馈 sensor</div></div>
+        <span class="arrow">→</span>
+        <div class="node"><div class="t">集成</div><div class="d">post-integration pipeline</div></div>
+        <span class="arrow">→</span>
+        <div class="node fb"><div class="t">更贵 sensor</div><div class="d">/architecture-review · /detailed-review · mutation testing</div></div>
+      </div>
+      <div class="chain-note">↺ 反馈可导致 agent 或人的新 commit；集成后 pipeline 会重跑所有之前的快 sensor</div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3><span class="dot" style="background:var(--purple);box-shadow:0 0 0 4px rgba(180,142,173,.14)"></span>持续漂移与健康 sensors</h3>
+      <div class="grid cols-2" style="margin-top:8px">
+        <div>
+          <div class="sub" style="color:var(--purple)">代码库持续漂移</div>
+          <p>在变更生命周期<b>之外</b>对代码库持续运行：死代码检测、测试覆盖质量分析、依赖扫描器。</p>
+        </div>
+        <div>
+          <div class="sub" style="color:var(--purple)">运行时反馈</div>
+          <p>agent 可监控：查找恶化的 <b>SLO</b> 并建议改进，或 AI judge 持续采样响应质量并标记日志异常。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 三个调节类别 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>三个调节类别 <small>Regulation categories</small></h2></div>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:16px">Agent harness 像<b>控制论的调节器（cybernetic governor）</b>，组合前馈与反馈把代码库调节到期望状态。区分维度可 harness 性与复杂度各异，也让「harness」一词更精确。</p>
+    <div class="grid" style="gap:16px">
+      <div class="card">
+        <div class="prin-head"><div class="badge">1</div><h3>Maintainability Harness · 可维护性</h3></div>
+        <p>文章多数例子都属于此类——调节<b>内部代码质量与可维护性</b>。目前<b>最容易</b>，因为有很多现成工具可用。把常见失败模式映射过来：</p>
+        <div class="grid cols-3" style="margin-top:12px">
+          <div>
+            <div class="sub" style="color:var(--green)">计算型可靠捕捉</div>
+            <p style="font-size:13.5px">重复代码、圈复杂度、缺测试覆盖、架构漂移、风格违规——便宜、成熟、确定性。</p>
+          </div>
+          <div>
+            <div class="sub" style="color:var(--yellow)">LLM 部分解决</div>
+            <p style="font-size:13.5px">语义重复代码、冗余测试、暴力修复、过度工程——但昂贵、概率性，<b>不是每次 commit</b>。</p>
+          </div>
+          <div>
+            <div class="sub" style="color:var(--red)">两者都抓不可靠</div>
+            <p style="font-size:13.5px">误诊问题、过度工程/多余功能、误解指令——有时能抓，但不够可靠到减少监督。</p>
+          </div>
+        </div>
+        <div class="quote" style="margin-top:12px">正确性超出任何 sensor 的职责范围——<b>如果人类一开始没有清楚说明想要什么</b>。</div>
+      </div>
+
+      <div class="card">
+        <div class="prin-head"><div class="badge">2</div><h3>Architecture Fitness Harness · 架构适应度</h3></div>
+        <p>定义并检查应用的<b>架构特征</b>——基本上是 <b>Fitness Functions（适应度函数）</b>。示例：</p>
+        <ul class="clean" style="margin-top:8px">
+          <li>前馈<b>性能需求</b>的 Skills + 反馈性能测试（告诉 agent 性能改善还是退化）</li>
+          <li>描述更好<b>可观测性</b>编码约定（如日志标准）的 Skills + 让 agent 反思可用日志质量的调试指令</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="prin-head"><div class="badge">3</div><h3>Behaviour Harness · 行为 <span class="tag bad" style="margin-left:6px">房间里的大象</span></h3></div>
+        <p>如何引导和感知应用<b>功能行为</b>是否符合需要？目前，给 coding agent 高自主权的人大多这么做：</p>
+        <div class="grid cols-2" style="margin-top:10px">
+          <div>
+            <div class="sub" style="color:var(--blue)">前馈</div>
+            <p style="font-size:13.5px">功能规格（详细程度不一，从短 prompt 到多文件描述）。</p>
+          </div>
+          <div>
+            <div class="sub" style="color:var(--green)">反馈</div>
+            <p style="font-size:13.5px">检查 AI 生成的测试套件是否绿、覆盖率是否合理高（有些还用变异测试），再结合<b>手动测试</b>。</p>
+          </div>
+        </div>
+        <div class="quote" style="margin-top:12px">这等于对 AI 生成的测试寄予太多信任，<b>还不够好</b>。有同事用 <b>approved fixtures</b> 模式有不错结果，但只在适合处选择性使用，并非整体答案。对功能行为构建足够可信的 harness，还有大量工作要做。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 Harnessability -->
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>可 Harness 性 <small>Harnessability &amp; Ambient Affordances</small></h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>并非所有代码库都同样适合</h3>
+        <ul class="clean">
+          <li>强类型语言天然把<b>类型检查</b>作为 sensor</li>
+          <li>清晰可定义的模块边界提供<b>架构约束规则</b></li>
+          <li>Spring 等框架抽象掉 agent 不必操心的细节，<b>隐式提高</b>成功几率</li>
+          <li>没有这些属性，这些控制就<b>建不出来</b></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>Ambient Affordances · 环境可供性</h3>
+        <p>同事 Ned Letcher 造词，指让 agent 环境更可 harness 的属性：</p>
+        <div class="quote">「环境本身的结构属性，使它对在其中运行的 agent <b>易读、可导航、可处理</b>。」</div>
+        <p><b>Greenfield</b> 团队可从第一天内置 harnessability——技术决策和架构选择决定代码库有多可治理。<b>Legacy</b> 团队面临更难的问题：<b>最需要 harness 的地方，恰恰最难构建</b>。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 Harness templates -->
+  <section>
+    <div class="sec-head"><span class="sec-num">08</span><h2>Harness 模板 <small>Harness templates &amp; Ashby 定律</small></h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>从服务模板到 harness 模板</h3>
+        <ul class="clean">
+          <li>多数企业有几种常见服务拓扑覆盖 80% 需求：<b>API 业务服务、事件处理服务、数据仪表盘</b></li>
+          <li>成熟组织中这些拓扑已在<b>服务模板</b>中编码，未来可能演化为 <b>harness templates</b>：一组 guides 和 sensors，把 agent 拴到某拓扑的结构、约定与技术栈上</li>
+          <li>团队可能开始<b>部分基于已有 harness</b> 来选择技术栈与结构</li>
+          <li>会面临与服务模板类似的版本/贡献问题，非确定性的 guides/sensors 更难测试</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background:var(--purple);box-shadow:0 0 0 4px rgba(180,142,173,.14)"></span>Ashby 定律（必要多样性）</h3>
+        <p>调节器必须至少有它所治理系统的<b>多样性</b>，且<b>只能调节它有模型的东西</b>。</p>
+        <div class="quote">LLM coding agent 几乎能产出任何东西，但<b>承诺一个拓扑缩小了空间</b>，使全面 harness 更可实现。定义拓扑是<b>减少多样性</b>的举动。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 人的角色 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">09</span><h2>人的角色 <small>The role of the human</small></h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>人类开发者 = 隐式 harness</h3>
+        <ul class="clean">
+          <li>吸收了约定与良好实践，感受过复杂度的<b>认知痛苦</b></li>
+          <li>知道自己的名字在 commit 上（<b>社会问责</b>）</li>
+          <li>承载<b>组织对齐</b>：团队想达成什么、哪些技术债因业务原因被容忍、此上下文里「好」是什么样</li>
+          <li>小步走、以人类节奏，创造了让经验被触发与应用的空间</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background:var(--red);box-shadow:0 0 0 4px rgba(224,139,139,.14)"></span>Coding agent 什么都没有</h3>
+        <ul class="clean">
+          <li>没有社会问责</li>
+          <li>对 300 行函数没有<b>审美厌恶</b></li>
+          <li>没有「我们这里不这么做」的直觉</li>
+          <li>没有组织记忆——不知道哪个约定是<b>承重的</b>、哪个只是习惯，技术正确的方案是否符合团队想做的</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px">
+      <div class="qicon">◈</div>
+      <p>Harnesses 试图把人类开发者经验带来的东西<b>外化并显式化</b>，但只能走这么远。构建连贯的 guides/sensors/自纠正循环系统很贵，因此要有清晰目标地优先：<b>好的 harness 不应追求完全消除人类输入，而应把我们的输入引导到最重要的地方。</b></p>
+    </div>
+  </section>
+
+  <!-- 10 起点与开放问题 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">10</span><h2>起点与开放问题</h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <p>这个心理模型的目标是<b>把对话提升到功能层面之上</b>——从 skills 和 MCP servers，上升到如何<b>战略性设计一个控制系统</b>，让我们对 agent 产出有真正的信心。</p>
+    </div>
+    <div class="grid cols-2" style="margin-bottom:16px">
+      <div class="card">
+        <h3><span class="dot"></span>业界实践</h3>
+        <ul class="clean">
+          <li><b>OpenAI</b>：分层架构由自定义 linter 和结构测试强制，定期「垃圾回收」扫描漂移并让 agent 建议修复。结论：「我们最困难的挑战现在是设计<b>环境、反馈循环和控制系统</b>」</li>
+          <li><b>Stripe</b>：pre-push hook 按启发式跑相关 linter，强调「shift feedback left」，用 blueprints 把反馈 sensor 集成进 agent 工作流</li>
+          <li>变异测试和结构测试作为计算型反馈 sensor <b>复苏</b></li>
+          <li>coding agent 中集成 <b>LSP 和代码智能</b> 的讨论增多——计算型前馈 guide</li>
+          <li>Thoughtworks 团队用<b>计算型 + 推断型 sensor</b> 处理架构漂移；用「janitor army」提高代码质量</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background:var(--yellow);box-shadow:0 0 0 4px rgba(217,192,122,.14)"></span>开放问题</h3>
+        <ul class="clean">
+          <li>harness 增长时如何保持<b>连贯</b>——guides 和 sensors 同步、不互相矛盾？</li>
+          <li>当指令与反馈信号指向不同方向，能多大程度信任 agent 做明智权衡？</li>
+          <li>如果 sensors <b>从不触发</b>，是高质量、还是检测机制不足的信号？</li>
+          <li>需要一种评估 <b>harness 覆盖率与质量</b> 的方法，类似代码覆盖率/变异测试对测试做的事</li>
+          <li>前馈/反馈控制散落在各交付步骤，需要工具来<b>配置、同步、作为系统推理</b>它们</li>
+        </ul>
+        <div class="quote">构建这个外层 harness 正在成为一种<b>持续的工程实践，而非一次性配置</b>。</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>核心信息提炼自 martinfowler.com 原文 · 仅供内部学习参考</span>
+    <span>生成日期：2026-11-02</span>
+  </footer>
+
+</div>
+</body>
+</html>

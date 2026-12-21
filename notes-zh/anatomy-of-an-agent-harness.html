@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Anatomy of an Agent Harness · 核心信息卡片</title>
+<style>
+  :root{
+    --bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;
+    --text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);
+    --blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(30px,4.4vw,46px);font-weight:750;letter-spacing:-.02em;line-height:1.14;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.62em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  .tag{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.03em;padding:3px 9px;border-radius:6px;margin:2px 6px 2px 0;background:#232833;color:var(--muted);border:1px solid var(--border)}
+  .tag.good{color:var(--green);border-color:rgba(143,191,143,.35);background:rgba(143,191,143,.1)}
+  .tag.warn{color:var(--yellow);border-color:rgba(217,192,122,.35);background:rgba(217,192,122,.1)}
+  .tag.bad{color:var(--red);border-color:rgba(224,139,139,.35);background:rgba(224,139,139,.1)}
+  .tag.b{color:var(--blue);border-color:rgba(122,162,247,.35);background:rgba(122,162,247,.1)}
+  .tag.p{color:var(--purple);border-color:rgba(180,142,173,.35);background:rgba(180,142,173,.1)}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  .quote span{display:block;font-style:normal;color:var(--muted);font-size:12.5px;margin-top:4px}
+  .equation{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:14px;margin:8px 0}
+  .eqbox{padding:14px 22px;border-radius:12px;text-align:center;border:1px solid var(--border);background:#1b2029}
+  .eqbox .t{font-weight:800;font-size:18px}
+  .eqbox .d{font-size:12px;color:var(--muted);margin-top:3px}
+  .eqbox.model{border-color:rgba(217,119,87,.5)}
+  .eqbox.model .t{color:var(--accent)}
+  .eqbox.harn{border-color:rgba(122,162,247,.5)}
+  .eqbox.harn .t{color:var(--blue)}
+  .eqsign{font-size:22px;color:var(--muted);font-weight:700}
+  /* behavior -> design mapping */
+  .comp{position:relative;overflow:hidden}
+  .comp::after{content:attr(data-idx);position:absolute;right:14px;top:6px;font-size:48px;font-weight:800;color:rgba(255,255,255,.04);letter-spacing:-.04em}
+  .comp .want{
+    font-size:13px;color:var(--muted);border-left:2px solid var(--accent);
+    padding-left:10px;margin:0 0 12px;
+  }
+  .comp .want b{color:var(--accent);font-weight:600}
+  .comp .design{font-size:14px;color:#cfd4dd}
+  .prin-head{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+  .prin-head .badge{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(217,119,87,.4)}
+  .prin-head h3{margin:0;font-size:16.5px}
+  .panel{border-color:rgba(217,119,87,.35);background:linear-gradient(180deg,rgba(217,119,87,.06),transparent)}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+  .tbl-scroll{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">LangChain Blog · Agent Architecture</div>
+    <h1>
+      Agent Harness 的解剖
+      <span class="en">The Anatomy of an Agent Harness</span>
+    </h1>
+    <div class="meta">
+      <span>作者：<b>Vivek Trivedy</b>（LangChain）</span>
+      <span>发布：<b>2026-03-10</b></span>
+      <span>阅读：<b>约 12 分钟</b></span>
+      <span>原文：<a href="https://www.langchain.com/blog/the-anatomy-of-an-agent-harness" target="_blank" rel="noopener">langchain.com/blog/the-anatomy-of-an-agent-harness</a></span>
+    </div>
+  </header>
+
+  <div class="callout">
+    <div class="qicon">❝</div>
+    <p><b>Agent = Model + Harness。</b>模型包含智能，harness 是<b>让那智能变得有用的系统</b>。Harness engineering 就是围绕模型智能设计系统，把它变成「工作引擎」——本文从模型的原始能力出发，「<b>倒推</b>」出今天与未来 agent 所需的每个核心组件。</p>
+  </div>
+
+  <!-- 01 定义 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>什么是 Harness <small>如果你不是模型，你就是 harness</small></h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="equation">
+        <div class="eqbox model"><div class="t">Model</div><div class="d">智能本身</div></div>
+        <div class="eqsign">+</div>
+        <div class="eqbox harn"><div class="t">Harness</div><div class="d">让它有用的系统</div></div>
+        <div class="eqsign">=</div>
+        <div class="eqbox"><div class="t">Agent</div><div class="d">工作引擎</div></div>
+      </div>
+      <p style="text-align:center;color:var(--muted);font-size:13.5px">裸模型不是 agent；当 harness 给它<b>状态、工具执行、反馈循环、可强制约束</b>时，它才成为 agent。</p>
+    </div>
+    <div class="card">
+      <h3><span class="dot"></span>Harness 包含什么</h3>
+      <ul class="clean">
+        <li><b>System Prompts</b></li>
+        <li><b>Tools、Skills、MCPs</b> 及其描述</li>
+        <li><b>Bundled Infrastructure</b>：文件系统、沙箱、浏览器</li>
+        <li><b>Orchestration Logic</b>：subagent 派生、handoff、模型路由</li>
+        <li><b>Hooks / Middleware</b>（确定性执行）：compaction、continuation、lint 检查</li>
+      </ul>
+      <div class="quote">这是最干净的定义，因为它迫使我们思考「<b>围绕模型智能设计系统</b>」。</div>
+    </div>
+  </section>
+
+  <!-- 02 为什么需要 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>为什么需要 Harness <small>从模型视角倒推</small></h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot" style="background:var(--red);box-shadow:0 0 0 4px rgba(224,139,139,.14)"></span>模型开箱做不到的</h3>
+        <p>模型（多数）接收文本/图像/音频/视频，输出文本——就这些。开箱<b>不能</b>：</p>
+        <ul class="clean" style="margin-top:8px">
+          <li>跨交互维护<b>持久状态</b></li>
+          <li><b>执行代码</b></li>
+          <li>访问<b>实时知识</b></li>
+          <li>搭建环境、安装包来完成任务</li>
+        </ul>
+        <p style="margin-top:8px;color:var(--muted);font-size:13.5px">这些都是 <b>harness 层特性</b>——LLM 的结构需要某种机器包裹才能做有用工作。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>倒推设计模式</h3>
+        <div class="quote">「聊天」这种 UX 其实就是把模型包进一个 while 循环，跟踪历史消息、追加新用户消息——你早就用过这种 harness。</div>
+        <p>Harness Engineering 帮人类<b>注入有用的先验</b>来引导 agent 行为。随模型变强，harness 被用来<b>外科手术式地扩展和修正</b>模型，完成以前不可能的任务。</p>
+        <p style="margin-top:10px;text-align:center"><span class="tag b">我们想要（或想修复）的行为</span> → <span class="tag good">帮模型实现它的 Harness 设计</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 六大组件 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>六大核心组件 <small>从「想要的行为」推导</small></h2></div>
+    <div class="grid" style="gap:16px">
+
+      <!-- 1 文件系统 -->
+      <div class="card comp" data-idx="1">
+        <div class="prin-head"><div class="badge">1</div><h3>Filesystem · 文件系统：持久存储与上下文管理</h3></div>
+        <div class="want"><b>想要：</b>agent 有持久存储来对接真实数据、卸载放不进 context 的信息、跨会话持久化工作。</div>
+        <div class="design">
+          <p>模型只能直接操作 context window 内的知识。文件系统之前用户得手动复制粘贴——笨拙且不适合自主 agent。而世界本就用文件系统做事，模型被训练了数十亿 token 的用法。自然解法：<b>harness 自带文件系统抽象和 fs-ops 工具</b>。</p>
+          <ul class="clean" style="margin-top:10px">
+            <li>agent 获得读写数据、代码、文档的<b>工作区</b></li>
+            <li>工作可<b>增量添加和卸载</b>，中间输出与状态可超出单会话</li>
+            <li><b>文件系统是天然的协作面</b>——多 agent 与人类通过共享文件协调，Agent Teams 架构依赖于此</li>
+            <li><b>Git</b> 给文件系统加版本控制：跟踪工作、回滚错误、分支实验</li>
+          </ul>
+          <p style="margin-top:10px"><span class="tag good">最基础的原语</span>它解锁了后续多个特性。</p>
+        </div>
+      </div>
+
+      <!-- 2 bash -->
+      <div class="card comp" data-idx="2">
+        <div class="prin-head"><div class="badge">2</div><h3>Bash + Code · 通用工具</h3></div>
+        <div class="want"><b>想要：</b>agent 自主解决问题，无需人类预先设计每个工具。</div>
+        <div class="design">
+          <p>主流的 agent 执行模式是 <b>ReAct loop</b>：推理 → 工具调用行动 → 观察结果 → while 循环。但 harness 只能执行它有逻辑的工具。与其逼用户为每个可能动作建工具，不如给一个通用工具 <b>bash</b>。</p>
+          <div class="quote">Bash + 代码执行是<b>给模型一台计算机</b>、让它自己搞定其余的一大步。模型可通过代码<b>即时设计自己的工具</b>，而非被固定的一套预配置工具约束。</div>
+          <p style="color:var(--muted);font-size:13.5px">Harness 仍自带其他工具，但<b>代码执行已成为自主解决问题的默认通用策略</b>。</p>
+        </div>
+      </div>
+
+      <!-- 3 沙箱 -->
+      <div class="card comp" data-idx="3">
+        <div class="prin-head"><div class="badge">3</div><h3>Sandboxes &amp; Tools · 执行与验证</h3></div>
+        <div class="want"><b>想要：</b>agent 有带正确默认值的环境，能安全行动、观察结果、取得进展。</div>
+        <div class="design">
+          <ul class="clean">
+            <li><b>沙箱给 agent 安全的运行环境</b>：不在本地执行，harness 连接沙箱跑代码、检查文件、装依赖。可白名单命令、强制网络隔离</li>
+            <li>沙箱也<b>解锁规模</b>：环境按需创建、扇出到多任务、完工后拆除</li>
+            <li><b>好环境自带好默认工具</b>：预装语言运行时与包、git/测试的 CLI、用于 web 交互与验证的浏览器</li>
+            <li>浏览器、日志、截图、测试运行器让 agent <b>观察和分析自己的工作</b>，形成<b>自验证循环</b>——写代码、跑测试、查日志、修错误</li>
+          </ul>
+          <p style="margin-top:8px;color:var(--muted);font-size:13.5px">在哪跑、有哪些工具、能访问什么、如何验证——全是 harness 层设计决策。</p>
+        </div>
+      </div>
+
+      <!-- 4 memory -->
+      <div class="card comp" data-idx="4">
+        <div class="prin-head"><div class="badge">4</div><h3>Memory &amp; Search · 持续学习</h3></div>
+        <div class="want"><b>想要：</b>agent 记住它见过的、访问它被训练时不存在的信息。</div>
+        <div class="design">
+          <p>模型除权重和当前 context 外没有额外知识；没有编辑权重的手段，<b>「添加知识」的唯一方式是 context 注入</b>。文件系统又是核心原语。</p>
+          <ul class="clean" style="margin-top:8px">
+            <li>harness 支持记忆文件标准如 <b>AGENTS.md</b>，agent 启动时注入 context；agent 增删改后加载更新版——这是一种<b>持续学习</b></li>
+            <li>知识截止：<b>Web Search 和 MCP 工具（如 Context7）</b>帮 agent 访问新库版本、训练停止时不存在的数据</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 5 context rot -->
+      <div class="card comp" data-idx="5" style="border-color:rgba(217,119,87,.45)">
+        <div class="prin-head"><div class="badge">5</div><h3>Battling Context Rot · 对抗上下文腐烂</h3></div>
+        <div class="want"><b>想要：</b>agent 表现不随工作推进而下降（Context Rot：模型随 context 填满而推理变差）。</div>
+        <div class="design">
+          <p style="margin-bottom:10px"><b>今天的 harness 很大程度上是「良好 context engineering 的交付机制」。</b>三大策略：</p>
+          <div class="grid cols-3" style="gap:12px">
+            <div style="border:1px solid var(--border);border-radius:10px;padding:12px">
+              <div class="sub" style="color:var(--blue)">Compaction · 压缩</div>
+              <p style="font-size:13.5px">context 快满时，智能地<b>卸载并总结</b>现有窗口让 agent 继续（否则 API 直接报错）。</p>
+            </div>
+            <div style="border:1px solid var(--accent);border-radius:10px;padding:12px;background:rgba(217,119,87,.06)">
+              <div class="sub" style="color:var(--accent)">Tool Call Offloading · 工具输出卸载</div>
+              <p style="font-size:13.5px">对巨大工具输出，<b>保留头/尾 tokens</b>，超过阈值把<b>全量卸载到文件系统</b>，模型按需访问。</p>
+            </div>
+            <div style="border:1px solid var(--border);border-radius:10px;padding:12px">
+              <div class="sub" style="color:var(--green)">Skills · 渐进式披露</div>
+              <p style="font-size:13.5px">解决启动时加载太多工具/MCP 就降低性能的问题——通过 <b>progressive disclosure</b> 保护模型。</p>
+            </div>
+          </div>
+          <p style="margin-top:10px;color:var(--muted);font-size:13px">↑ 高亮框即上一轮讨论的那句「tool call offloading」的出处。</p>
+        </div>
+      </div>
+
+      <!-- 6 long horizon -->
+      <div class="card comp" data-idx="6">
+        <div class="prin-head"><div class="badge">6</div><h3>Long Horizon Execution · 长时程自主执行</h3></div>
+        <div class="want"><b>想要：</b>agent 自主、正确、长时间地完成复杂工作。模型有早停、难分解、跨窗口不一致的问题——这里是前面原语<b>开始复利</b>的地方。</div>
+        <div class="design">
+          <ul class="clean">
+            <li><b>文件系统 + git 跨会话跟踪工作</b>：长任务产生数百万 token，文件系统持久捕获进度；git 让新 agent 快速了解最新工作与历史；多 agent 时充当<b>共享工作账本</b></li>
+            <li><b>Ralph Loops 继续工作</b>：用 hook 拦截模型的退出尝试，在<b>干净 context</b> 中重新注入原始 prompt，迫使 agent 朝完成目标继续。文件系统使每次迭代「新 context 起步、读上一迭代状态」成为可能</li>
+            <li><b>规划 + 自验证保持正轨</b>：规划=把目标分解成步骤，harness 通过 prompt 与「计划文件」提醒支持；每步完成后自验证——hook 跑测试套件、失败带错误消息循环回模型，验证把解锚定在测试上、创造自我改进信号</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 04 未来 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>Harness 的未来</h2></div>
+    <div class="grid cols-2">
+      <div class="card panel">
+        <h3><span class="dot"></span>模型训练与 Harness 设计的耦合</h3>
+        <ul class="clean">
+          <li>Claude Code、Codex 等产品是<b>模型与 harness 在环中一起后训练</b>的，帮模型在 harness 设计者认为应天生擅长的动作上改进（文件操作、bash、规划、用 subagent 并行）</li>
+          <li>这形成反馈循环：有用原语被发现 → 加入 harness → 用于训练下一代模型</li>
+          <li><b>副作用（过拟合泛化）</b>：改工具逻辑会导致模型性能变差（如 Codex 的 <code>apply_patch</code> 逻辑）</li>
+        </ul>
+      </div>
+      <div class="card panel">
+        <h3><span class="dot"></span>但「不是」用训练时的 harness 最好</h3>
+        <ul class="clean">
+          <li>Terminal Bench 2.0 排行榜：<b>Opus 4.6 在 Claude Code 里得分远低于在其他 harness 里</b></li>
+          <li>作者之前仅<b>改 harness</b> 就把编码 agent 从 Top 30 提升到 <b>Top 5</b></li>
+          <li><b>为你任务优化 harness 有很大可榨取的汁</b></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3><span class="dot"></span>走向</h3>
+      <p>随模型变强，今天活在 harness 里的一些东西会被<b>吸收进模型</b>（原生更擅长规划、自验证、长时程一致性）。但正如 prompt engineering 今天仍有价值，<b>harness engineering 很可能继续有用</b>——harness 既补丁式掩盖缺陷，也工程化系统让任何模型更高效。</p>
+      <div class="sub" style="margin-top:14px;color:var(--muted)">LangChain 正在探索的开放问题</div>
+      <div class="grid cols-3" style="gap:12px;margin-top:6px">
+        <ul class="clean"><li>编排<b>数百个 agent</b> 在共享代码库上并行工作</li></ul>
+        <ul class="clean"><li>agent 分析自己的 traces，识别并修复 <b>harness 层失败模式</b></li></ul>
+        <ul class="clean"><li>harness 为任务<b>即时动态组装</b>对的工具与 context，而非预配置</li></ul>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:16px">
+      <div class="qicon">◈</div>
+      <p>结语：<b>模型包含智能，harness 是让那智能变得有用的系统。</b></p>
+    </div>
+  </section>
+
+  <footer>
+    <span>核心信息提炼自 LangChain 原文 · 仅供内部学习参考</span>
+    <span>生成日期：2026-11-02</span>
+  </footer>
+
+</div>
+</body>
+</html>

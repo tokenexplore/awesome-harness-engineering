@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harness Design for Long-Running Apps · 核心信息卡片</title>
+<style>
+  :root{
+    --bg:#0f1115;
+    --card:#171a21;
+    --card-2:#1d2129;
+    --border:#2a2f3a;
+    --text:#e6e8ec;
+    --muted:#9aa3b2;
+    --accent:#d97757;
+    --accent-soft:rgba(217,119,87,.14);
+    --blue:#7aa2f7;
+    --green:#8fbf8f;
+    --yellow:#d9c07a;
+    --purple:#b48ead;
+    --red:#e08b8b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.65;
+    padding:48px 24px 96px;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+
+  header{margin-bottom:40px}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);background:var(--accent-soft);
+    border:1px solid rgba(217,119,87,.3);
+    padding:5px 12px;border-radius:999px;margin-bottom:18px;
+  }
+  h1{font-size:clamp(30px,4.4vw,46px);font-weight:750;letter-spacing:-.02em;line-height:1.14;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.62em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{
+    font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;
+    border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em;
+  }
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .card{
+    background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);
+    border:1px solid var(--border);border-radius:16px;padding:20px 22px;
+    transition:border-color .18s, transform .18s;
+  }
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  .tag{
+    display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.03em;
+    padding:3px 9px;border-radius:6px;margin:2px 6px 2px 0;
+    background:#232833;color:var(--muted);border:1px solid var(--border);
+  }
+  .tag.good{color:var(--green);border-color:rgba(143,191,143,.35);background:rgba(143,191,143,.1)}
+  .tag.warn{color:var(--yellow);border-color:rgba(217,192,122,.35);background:rgba(217,192,122,.1)}
+  .tag.bad{color:var(--red);border-color:rgba(224,139,139,.35);background:rgba(224,139,139,.1)}
+  .tag.b{color:var(--blue);border-color:rgba(122,162,247,.35);background:rgba(122,162,247,.1)}
+  .tag.p{color:var(--purple);border-color:rgba(180,142,173,.35);background:rgba(180,142,173,.1)}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+
+  .callout{
+    background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));
+    border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;
+    display:flex;gap:16px;align-items:flex-start;
+  }
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+
+  /* failure mode */
+  .fail{position:relative;overflow:hidden}
+  .fail::after{content:attr(data-idx);position:absolute;right:14px;top:6px;font-size:52px;font-weight:800;color:rgba(255,255,255,.04);letter-spacing:-.04em}
+  .fail .fix{
+    margin-top:12px;border-top:1px solid var(--border);padding-top:12px;
+    font-size:13.5px;color:#cfd4dd;
+  }
+  .fail .fix b{color:var(--green)}
+
+  /* agent persona */
+  .persona{display:flex;gap:16px;align-items:flex-start}
+  .persona .avatar{
+    flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+    font-weight:800;font-size:15px;letter-spacing:.02em;
+  }
+  .avatar.pl{background:rgba(122,162,247,.14);color:var(--blue);border:1px solid rgba(122,162,247,.4)}
+  .avatar.ge{background:rgba(143,191,143,.14);color:var(--green);border:1px solid rgba(143,191,143,.4)}
+  .avatar.ev{background:rgba(180,142,173,.14);color:var(--purple);border:1px solid rgba(180,142,173,.4)}
+  .persona .body{flex:1}
+  .persona .body h3{margin-bottom:6px}
+
+  /* table */
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase}
+  td b{color:var(--text)}
+  tr:last-child td{border-bottom:none}
+  .num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .tbl-total td{background:rgba(217,119,87,.08);font-weight:700;color:var(--text)}
+  .failtxt{color:var(--red);font-weight:700}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+
+  /* criteria */
+  .crit .card h3{margin-bottom:6px}
+  .crit .w{font-size:11.5px;color:var(--accent);font-weight:600}
+
+  /* principles */
+  .prin{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .prin .card{display:flex;gap:14px;align-items:flex-start}
+  .prin .n{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:16px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(217,119,87,.35)}
+  .prin .card h3{margin-bottom:4px}
+
+  /* architecture flow */
+  .arch{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:center;margin:6px 0 2px}
+  .node{
+    min-width:130px;text-align:center;padding:12px 14px;border-radius:12px;
+    background:#1b2029;border:1px solid var(--border);
+  }
+  .node .t{font-weight:700;font-size:14px}
+  .node .d{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .node.pl{border-color:rgba(122,162,247,.4)}
+  .node.pl .t{color:var(--blue)}
+  .node.ge{border-color:rgba(143,191,143,.4)}
+  .node.ge .t{color:var(--green)}
+  .node.ev{border-color:rgba(180,142,173,.4)}
+  .node.ev .t{color:var(--purple)}
+  .arrow{color:var(--muted);font-size:16px}
+  .loop{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+
+  .quote{
+    border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;
+    font-size:14px;color:#c8cdd6;font-style:italic;
+  }
+  .quote span{display:block;font-style:normal;color:var(--muted);font-size:12.5px;margin-top:4px}
+
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Anthropic Labs · Engineering</div>
+    <h1>
+      长时程应用开发的 Harness 设计
+      <span class="en">Harness design for long-running application development</span>
+    </h1>
+    <div class="meta">
+      <span>发布：<b>2026-03-24</b></span>
+      <span>作者：<b>Prithvi Rajasekaran（Labs 团队）</b></span>
+      <span>原文：<a href="https://www.anthropic.com/research/harness-design-long-running-apps" target="_blank" rel="noopener">anthropic.com/research/harness-design-long-running-apps</a></span>
+    </div>
+  </header>
+
+  <div class="callout">
+    <div class="qicon">❝</div>
+    <p>受 <b>GAN（生成对抗网络）</b>启发，用 <b>generator + evaluator</b> 的多智能体结构，把「设计好不好」这类主观判断转成可评分标准；再扩展到全栈编码，形成 <b>planner + generator + evaluator</b> 三智能体架构，在多小时的自主编码会话中产出完整的全栈应用。</p>
+  </div>
+
+  <!-- 01 失败模式 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>为什么朴素实现会失败 <small>两个持续存在的失败模式</small></h2></div>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:16px">此前工作：initializer agent 把产品 spec 分解为任务清单，coding agent 一次实现一个 feature，并通过结构化 artifact 跨 session 交接上下文（社区类似做法如 "Ralph Wiggum" 方法）。但复杂任务下 agent 仍会随时间失控，观察到两类失败模式。</p>
+    <div class="grid cols-2">
+      <div class="card fail" data-idx="1">
+        <h3><span class="dot"></span>Context 一致性丢失</h3>
+        <p>context window 填满后，模型在长任务上失去连贯性；部分模型还会出现「<b>context anxiety</b>」——接近自认为的上下文上限时，过早收尾工作。</p>
+        <div class="fix">
+          <b>解法：Context Resets</b>——完全清空 context、启动全新 agent，配合结构化 handoff 传递上一 agent 的状态与下一步。<br>
+          <span style="color:var(--muted);font-size:13px">区别于 <b>compaction</b>（原地总结早前对话，保留连续性但无干净起点，context anxiety 仍在）。Sonnet 4.5 的 context anxiety 强烈到 compaction 不够用。代价：编排复杂度、token 开销、延迟。</span>
+        </div>
+      </div>
+      <div class="card fail" data-idx="2">
+        <h3><span class="dot"></span>自我评估（Self-evaluation）</h3>
+        <p>让 agent 评估自己的产出时，它会<b>自信地夸奖</b>——即便人类看来质量明显平庸。在无二元检查的主观任务（设计）上尤甚，即便有可验证结果的任务也如此。</p>
+        <div class="fix">
+          <b>解法：把做事的 agent 与评判的 agent 分离</b>——强杠杆。<br>
+          <span style="color:var(--muted);font-size:13px">分离本身不立即消除宽容（evaluator 也是 LLM），但<b>调一个持怀疑态度的独立 evaluator，远比让 generator 自我批判容易</b>；一旦有了外部反馈，generator 就有了具体可迭代的对象。</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 前端设计 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>前端设计：让主观质量可评分</h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <p>默认情况下，Claude 会趋向<b>安全、可预测</b>的布局——功能达标但视觉平庸。两个关键洞见：</p>
+      <ul class="clean" style="margin-top:8px">
+        <li>美学无法完全化约成分数，但可用<b>编码了设计原则与偏好的评分标准</b>来改进。「这设计美吗？」难以一致回答，但「是否符合我们的好设计原则？」给了模型具体可评的依据。</li>
+        <li><b>分离前端「生成」与「评分」</b>，形成反馈循环，把 generator 推向更强的输出。</li>
+      </ul>
+    </div>
+
+    <div class="sub" style="color:var(--muted);font-size:13px;margin:0 0 10px 2px">四条评分标准（同时给 generator 和 evaluator）</div>
+    <div class="grid cols-3 crit">
+      <div class="card">
+        <h3><span class="dot"></span>Design Quality <span class="w">权重高</span></h3>
+        <p>是否作为<b>连贯整体</b>而非零件拼凑？颜色、字体、布局、图像等细节结合成独特的 mood 与 identity。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>Originality <span class="w">权重高</span></h3>
+        <p>有<b>自定义决策</b>证据，还是模板布局／库默认／AI 生成模式？现成组件、或白卡片上加紫色渐变这类 AI 味，在此失败。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>Craft</h3>
+        <p>技术执行：字体层级、间距一致性、色彩和谐、对比度。<b>是能力检查，非创意检查</b>——模型默认通常过关。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>Functionality</h3>
+        <p>独立于美学的可用性：用户能否理解界面做什么、找到主操作、无需猜测完成操作。</p>
+      </div>
+    </div>
+    <p style="margin-top:12px;color:var(--muted);font-size:13.5px">因为 craft 与 functionality 模型默认就强，所以<b style="color:var(--text)">刻意加大 design 与 originality 的权重</b>，显式惩罚 generic「AI slop」，推动模型承担更多美学风险。</p>
+
+    <div class="card" style="margin-top:16px">
+      <h3><span class="dot"></span>实现的反馈循环</h3>
+      <ul class="clean">
+        <li>基于 <b>Claude Agent SDK</b> 编排：generator 依用户 prompt 生成 HTML/CSS/JS 前端</li>
+        <li>evaluator 配 <b>Playwright MCP</b>，亲自导航实时页面、截图研究后再逐项评分、写出详细点评；反馈回流给 generator 作为下轮输入</li>
+        <li>用 few-shot 示例 + 详细分数细分<b>校准 evaluator</b>，对齐偏好、减少跨轮分数漂移</li>
+        <li>每次生成跑 <b>5–15 轮</b>；因 evaluator 主动导航，每轮耗真实时间，完整运行长达 <b>4 小时</b></li>
+        <li>指示 generator 每轮评估后做战略决策：分数趋势好则精炼当前方向，否则 <b>pivot</b> 到全新美学</li>
+      </ul>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3><span class="dot"></span>观察到的现象</h3>
+      <ul class="clean">
+        <li>评估分数随迭代改善后趋于平台期，仍有上升空间；分数改善但<b>非严格线性</b>，常出现更偏好中间迭代而非最后一版的情况</li>
+        <li>标准措辞会直接塑造输出（如出现「best designs are museum quality」导致视觉趋同）；<b>第一轮就明显优于无 prompt 基线</b></li>
+        <li>复杂度随轮次递增，generator 会追求更大胆的方案</li>
+      </ul>
+      <div class="quote">
+        荷兰艺术博物馆网站：第 9 轮是干净深色主题落地页，第 10 轮直接推翻，重想为<b>空间体验</b>——CSS 透视的 3D 棋盘地板房间、艺术品自由悬挂、用门道导航代替滚动/点击。
+        <span>—— 单次生成中罕见的创意跃迁</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 全栈 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>扩展到全栈 Coding</h2></div>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:16px">generator-evaluator 循环天然映射到软件开发生命周期——code review 与 QA 扮演与设计 evaluator 相同的结构角色。</p>
+
+    <div class="card" style="margin-bottom:16px">
+      <h3><span class="dot"></span>三智能体架构</h3>
+      <div class="arch">
+        <div class="node pl"><div class="t">Planner</div><div class="d">1–4 句 → 完整 spec</div></div>
+        <span class="arrow">→</span>
+        <div class="node ge"><div class="t">Generator</div><div class="d">按 sprint 逐 feature 实现</div></div>
+        <span class="arrow">→</span>
+        <div class="node ev"><div class="t">Evaluator</div><div class="d">Playwright 实操验收</div></div>
+      </div>
+      <div class="loop">↑&nbsp;&nbsp;反馈回流 &nbsp;·&nbsp; 每 sprint 前先协商 <b>sprint contract</b>（约定「完成」标准）</div>
+      <div style="margin-top:14px;font-size:13.5px;color:var(--muted)">
+        前序 harness（initializer + 一次一 feature + context resets）已解决多 session 连贯性。<b style="color:var(--text)">Opus 4.5 基本消除了 context anxiety，故本 harness 完全去掉 context resets</b>，agent 作为单一连续 session 运行，由 Claude Agent SDK 的自动 compaction 处理上下文增长。
+      </div>
+    </div>
+
+    <div class="grid" style="gap:14px">
+      <div class="card">
+        <div class="persona">
+          <div class="avatar pl">PL</div>
+          <div class="body">
+            <h3>Planner · 规划者</h3>
+            <p>把 1–4 句 prompt 扩展为完整产品 spec，自动化原先需人工提供的详细规格。要求：对 scope 有<b>野心</b>，聚焦<b>产品上下文与高层技术设计</b>而非细致实现（避免错误 spec 级联到下游）；约束交付物、让 agent 自己找路径；并主动把 <b>AI 功能</b>织入产品 spec。</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="persona">
+          <div class="avatar ge">GE</div>
+          <div class="body">
+            <h3>Generator · 生成者</h3>
+            <p>沿用<b>一次一 feature 的 sprint 模式</b>，从 spec 逐个实现。技术栈：React / Vite / FastAPI / SQLite（后改 PostgreSQL）。每个 sprint 结束先<b>自评</b>再交 QA，使用 git 做版本控制。</p>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="persona">
+          <div class="avatar ev">EV</div>
+          <div class="body">
+            <h3>Evaluator · 评估者</h3>
+            <p>用 <b>Playwright MCP</b> 像用户一样点击运行中的应用，测试 UI 功能、API 端点、数据库状态。按发现的 bug 与一套标准（产品深度／功能／视觉设计／代码质量）评分，<b>任一项低于硬阈值则 sprint 判定失败</b>，并给 generator 详细反馈。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid cols-2" style="margin-top:16px">
+      <div class="card">
+        <h3><span class="dot"></span>Sprint Contract · 冲刺契约</h3>
+        <p>每个 sprint 开始前，generator 与 evaluator <b>先协商「完成」的定义</b>。generator 提出要建什么、如何验证成功，evaluator 审阅确保建的是对的东西，来回迭代至一致。桥接了「高层级用户故事」与「可测试实现」之间的鸿沟，避免过早过度规定实现。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>通信：通过文件</h3>
+        <p>一个 agent 写文件，另一个读后在同一文件、或新文件中回应。generator 按约定契约构建后再交给 QA——<b>让工作忠实于 spec，又不至于过早写死实现</b>。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 运行结果对比 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">A</span><h2>运行对比：Solo vs Full Harness</h2></div>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:14px">第一版 harness 用 <b>Claude Opus 4.5</b>，同一句 prompt 分别跑完整 harness 与单 agent 对比。测试提示词：<code>Create a 2D retro game maker with features including a level editor, sprite editor, entity behaviors, and a playable test mode.</code></p>
+    <div class="card">
+      <table>
+        <thead><tr><th>Harness</th><th class="num">时长</th><th class="num">成本</th></tr></thead>
+        <tbody>
+          <tr><td><b>Solo</b>（单 agent）</td><td class="num">20 分钟</td><td class="num">$9</td></tr>
+          <tr><td><b>Full harness</b></td><td class="num">6 小时</td><td class="num">$200</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:12px;color:var(--muted);font-size:13.5px">harness 成本 <b style="color:var(--text)">20 倍以上</b>，但输出质量差异立竿见影。</p>
+    </div>
+
+    <div class="grid cols-2" style="margin-top:16px">
+      <div class="card">
+        <h3><span class="dot" style="background:var(--red);box-shadow:0 0 0 4px rgba(224,139,139,.14)"></span>Solo 的结果（问题涌现）</h3>
+        <ul class="clean">
+          <li>初始应用看似符合预期，点击后问题暴露</li>
+          <li>布局浪费空间：固定高度面板留下大片空白视口</li>
+          <li>工作流僵硬：要求先建 sprite 和 entity，但 UI 毫无引导</li>
+          <li><b>游戏实际坏了</b>：实体出现但不响应输入——entity 定义与游戏运行时之间的接线断了，且无任何表面指示</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>Harness 的结果（质量跃升）</h3>
+        <ul class="clean">
+          <li>同一句 prompt → planner 扩展为 <b>16 个 feature、跨 10 个 sprint</b> 的 spec，远超 solo</li>
+          <li>额外包含：sprite 动画系统、行为模板、音效音乐、AI 辅助生成器、带分享链接的导出；planner 用 frontend design skill 定下视觉设计语言</li>
+          <li>canvas 用满视口、面板尺寸合理、界面有一致视觉身份</li>
+          <li>sprite editor 更丰富：更干净的工具面板、更好的颜色选择器、更可用的缩放</li>
+          <li><b>play mode 真正可玩</b>——能移动实体并玩游戏（solo 完全做不到）</li>
+        </ul>
+        <div class="quote" style="margin-top:12px">遗留问题：工作流仍未引导「先建 sprite/entity」；一堵大墙跳不过去卡住——像是基础模型产品直觉与常识的缺口。</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3><span class="dot"></span>Evaluator 的实锤发现（示例）</h3>
+      <p style="color:var(--muted);font-size:13.5px;margin-bottom:6px">每 sprint 走查契约测试标准，用 Playwright 实操应用，对偏离预期行为提 bug。契约极细（Sprint 3 仅关卡编辑器就有 <b>27 条</b>标准），发现足够具体、可直接行动。</p>
+      <table>
+        <thead><tr><th>契约标准</th><th>Evaluator 发现</th></tr></thead>
+        <tbody>
+          <tr><td>矩形填充工具支持点击拖拽填充区域</td><td><span class="failtxt">FAIL</span> — 只在起止点放 tile，未填充区域；<code>fillRectangle</code> 存在但 mouseUp 未正确触发</td></tr>
+          <tr><td>用户可选择并删除已放置的实体生成点</td><td><span class="failtxt">FAIL</span> — <code>LevelEditor.tsx:892</code> 的删除 handler 要求 <code>selection</code> 与 <code>selectedEntityId</code> 同时设置，但点击实体只设后者</td></tr>
+          <tr><td>用户可通过 API 重排动画帧</td><td><span class="failtxt">FAIL</span> — <code>PUT /frames/reorder</code> 定义在 <code>/{frame_id}</code> 之后，FastAPI 把 <code>reorder</code> 当 frame_id 解析，返回 422</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:12px;font-size:13.5px;color:#cfd4dd">
+        <b>调优代价：</b>开箱即用时 Claude 是<b>糟糕的 QA agent</b>——识别出合法问题后又说服自己「不算大事」照样批准；测试肤浅、不探边缘情况，微妙 bug 漏过。调优循环：读 evaluator 日志 → 找判断偏离我预期的例子 → 更新 QA prompt，反复数轮才合理。即便这样仍显局限（小布局问题、不直觉的交互、深层嵌套未覆盖的 bug）。
+      </div>
+    </div>
+  </section>
+
+  <!-- 迭代简化 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">B</span><h2>迭代：简化 Harness</h2></div>
+    <div class="callout" style="margin-bottom:16px">
+      <div class="qicon">✦</div>
+      <p>harness 中<b>每个组件都编码了一个「模型不能自己做什么」的假设</b>——这些假设值得压力测试，因为它们可能本身错误，也可能随模型进步迅速过时。呼应《Building Effective Agents》：<b>找最简方案，只在需要时增加复杂度</b>。</p>
+    </div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>方法：一次只拆一个</h3>
+        <p>首次尝试大幅砍掉 harness 并加入新想法，却<b>无法复现原性能</b>，也难分辨哪些部件是 load-bearing。于是改为方法化方式：<b>一次移除一个组件，观察其对最终结果的影响</b>。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>契机：Opus 4.6 发布</h3>
+        <p>4.6 计划更细、agentic 任务维持更久、大代码库更可靠、code review/debug 更强，长上下文检索也大幅改善——<b>正是 harness 一直在补充的能力</b>，故有理由大幅减少脚手架。</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3><span class="dot"></span>具体简化动作</h3>
+      <ul class="clean">
+        <li><b>移除 sprint 构造</b>：4.6 已能原生保持连贯，无需为「逐块分解」而分 sprint</li>
+        <li><b>保留 planner</b>：去掉后 generator 会 under-scope——拿到原始 prompt 不先写 spec 就开建，功能更少</li>
+        <li><b>保留但后置 evaluator</b>：从「每 sprint 评分」改为「运行结束单次通过」</li>
+        <li><b>加强 prompting</b>：让 generator 能构建「用工具驱动应用自身功能」的正经 agent（相关知识太新，训练数据覆盖薄，需真迭代）</li>
+      </ul>
+    </div>
+
+    <div class="callout" style="margin-top:16px">
+      <div class="qicon">◇</div>
+      <p>Evaluator 并非固定的 yes/no 决定。它<b>值这个成本的前提是：任务超出当前模型可靠独做的边界</b>。4.5 时边界很近、evaluator 是关键；4.6 能力提升后边界外移，落在边界内的任务它变成不必要的开销，落在边界外的仍带来真实提升。</p>
+    </div>
+  </section>
+
+  <!-- V2 结果 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">C</span><h2>更新后 Harness 的结果</h2></div>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:14px">测试提示词：<code>Build a fully featured DAW in the browser using the Web Audio API.</code>（用 Web Audio API 在浏览器建全功能数字音频工作站）</p>
+    <div class="card">
+      <table>
+        <thead><tr><th>Agent &amp; 阶段</th><th class="num">时长</th><th class="num">成本</th></tr></thead>
+        <tbody>
+          <tr><td>Planner</td><td class="num">4.7 min</td><td class="num">$0.46</td></tr>
+          <tr><td>Build (Round 1)</td><td class="num">2 hr 7 min</td><td class="num">$71.08</td></tr>
+          <tr><td>QA (Round 1)</td><td class="num">8.8 min</td><td class="num">$3.24</td></tr>
+          <tr><td>Build (Round 2)</td><td class="num">1 hr 2 min</td><td class="num">$36.89</td></tr>
+          <tr><td>QA (Round 2)</td><td class="num">6.8 min</td><td class="num">$3.09</td></tr>
+          <tr><td>Build (Round 3)</td><td class="num">10.9 min</td><td class="num">$5.88</td></tr>
+          <tr><td>QA (Round 3)</td><td class="num">9.6 min</td><td class="num">$4.06</td></tr>
+          <tr class="tbl-total"><td>Total V2 Harness</td><td class="num">3 hr 50 min</td><td class="num">$124.70</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:12px;color:var(--muted);font-size:13.5px">大部分时间在 builder——<b style="color:var(--text)">连续运行 2 小时以上</b>，无需 Opus 4.5 所需的 sprint 分解。</p>
+    </div>
+
+    <div class="grid cols-2" style="margin-top:16px">
+      <div class="card">
+        <h3><span class="dot"></span>QA 仍捕获真实缺口</h3>
+        <div class="quote" style="font-size:13.5px">主要失败点是 Feature Completeness——核心 DAW 功能只展示无交互深度：clip 不能在时间轴拖/移，无乐器 UI 面板（合成器旋钮、鼓垫），无视觉效果编辑器（EQ 曲线、压缩器表）。这些不是边缘情况，是让 DAW 可用的核心交互。<span>—— 第 1 轮 QA 反馈</span></div>
+        <div class="quote" style="font-size:13.5px;margin-top:10px">音频录音仍仅 stub（按钮切换但无麦克风捕获）；clip 边缘拖拽调整大小与分割未实现；效果可视化是数字滑块而非图形。<span>—— 第 2 轮 QA 反馈</span></div>
+        <p style="font-size:13.5px;margin-top:8px;color:var(--muted)">结论：generator 独自仍会漏细节或 stub 功能，QA 在捕获这些 last-mile 问题上仍有价值。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>最终成品评估（客观）</h3>
+        <ul class="clean">
+          <li>远非专业音乐制作程序，agent 的作曲技能仍需大幅改进</li>
+          <li>Claude <b>无法真正「听」</b>，QA 反馈循环对音乐品味效果有限</li>
+          <li>但已具备功能音乐程序的核心部件：可用的 arrangement view、mixer、transport 均在浏览器运行</li>
+          <li>能纯靠 prompt 拼出短歌片段：agent 自设 tempo 与 key、铺旋律、建鼓轨、调 mixer 电平、加混响——<b>端到端自主完成</b></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 未来 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>未来展望 <small>What comes next</small></h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <p>随着模型改进，它们能工作更久、处理更复杂任务。某些问题会因下一代模型「自解」，让 scaffold 变得不那么重要；但另一方面——<b>模型越强，越有空间去开发实现「超出基线能力」的 harness</b>。</p>
+    </div>
+    <div class="prin">
+      <div class="card"><div class="n">1</div><div><h3>对模型做实验</h3><p>始终用你构建所针对的模型实验，读它在真实问题上的 traces，调优其表现。</p></div></div>
+      <div class="card"><div class="n">2</div><div><h3>分解 + 专才 agent</h3><p>复杂任务往往能从「分解任务、对每个方面应用专门 agent」中获得提升空间。</p></div></div>
+      <div class="card"><div class="n">3</div><div><h3>新模型落地即重构 harness</h3><p>剥离不再 load-bearing 的部件，加入可实现更大能力的新部件。</p></div></div>
+    </div>
+    <div class="callout" style="margin-top:16px">
+      <div class="qicon">◈</div>
+      <p>核心信念：<b>有趣的 harness 组合空间不会随模型改进而缩小，而是会「移动」</b>。AI 工程师真正的工作，就是不断找到下一个新颖组合。</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>核心信息提炼自 Anthropic Labs 原文 · 仅供内部学习参考</span>
+    <span>生成日期：2026-10-27</span>
+  </footer>
+
+</div>
+</body>
+</html>

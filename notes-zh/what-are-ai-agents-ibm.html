@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>什么是 AI 智能体？· 核心信息卡片</title>
+<style>
+  :root{
+    --bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;
+    --text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);
+    --blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(30px,4.4vw,46px);font-weight:750;letter-spacing:-.02em;line-height:1.14;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.62em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  .tag{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.03em;padding:3px 9px;border-radius:6px;margin:2px 6px 2px 0;background:#232833;color:var(--muted);border:1px solid var(--border)}
+  .tag.good{color:var(--green);border-color:rgba(143,191,143,.35);background:rgba(143,191,143,.1)}
+  .tag.warn{color:var(--yellow);border-color:rgba(217,192,122,.35);background:rgba(217,192,122,.1)}
+  .tag.bad{color:var(--red);border-color:rgba(224,139,139,.35);background:rgba(224,139,139,.1)}
+  .tag.b{color:var(--blue);border-color:rgba(122,162,247,.35);background:rgba(122,162,247,.1)}
+  .tag.p{color:var(--purple);border-color:rgba(180,142,173,.35);background:rgba(180,142,173,.1)}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  .quote span{display:block;font-style:normal;color:var(--muted);font-size:12.5px;margin-top:4px}
+  /* stage steps */
+  .steps{position:relative;padding-left:8px}
+  .step{position:relative;padding-left:34px;padding-bottom:22px;border-left:2px solid var(--border);margin-left:10px}
+  .step:last-child{border-left:2px solid transparent;padding-bottom:0}
+  .step .num{position:absolute;left:-15px;top:-2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(217,119,87,.4)}
+  .step h3{font-size:16px;font-weight:680;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  /* agent types ladder */
+  .ladder{display:grid;gap:12px}
+  .type{display:flex;gap:14px;align-items:flex-start;position:relative}
+  .type .lvl{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:14px;border:1px solid var(--border);background:#232833;color:var(--muted)}
+  .type .lvl.l1{color:#9aa3b2}.type .lvl.l2{color:var(--blue);border-color:rgba(122,162,247,.4)}
+  .type .lvl.l3{color:var(--green);border-color:rgba(143,191,143,.4)}.type .lvl.l4{color:var(--yellow);border-color:rgba(217,192,122,.4)}
+  .type .lvl.l5{color:var(--purple);border-color:rgba(180,142,173,.4)}
+  .type .body{flex:1}
+  .type .body h4{font-size:15px;font-weight:680;margin-bottom:4px}
+  .type .body p{font-size:14px;color:#cfd4dd}
+  .type .body .eg{font-size:13px;color:var(--muted);margin-top:6px;padding-top:6px;border-top:1px dashed var(--border)}
+  .type .body .eg b{color:var(--green);font-weight:600}
+  /* compare table */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  .prin-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .prin-head .badge{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(217,119,87,.4)}
+  .prin-head h3{margin:0;font-size:16.5px}
+  .goodbox{border-color:rgba(143,191,143,.35);background:linear-gradient(180deg,rgba(143,191,143,.06),transparent)}
+  .riskbox{border-color:rgba(224,139,139,.35);background:linear-gradient(180deg,rgba(224,139,139,.06),transparent)}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+  .tbl-scroll{overflow-x:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">IBM Think · 综述 · AI 智能体</div>
+    <h1>
+      什么是 AI 智能体？
+      <span class="en">What are AI agents?</span>
+    </h1>
+    <div class="meta">
+      <span>作者：<b>Anna Gutowska</b>（AI Engineer / Developer Advocate @ IBM）</span>
+      <span>来源：<a href="https://www.ibm.com/cn-zh/think/topics/ai-agents" target="_blank" rel="noopener">ibm.com/cn-zh/think/topics/ai-agents</a></span>
+    </div>
+  </header>
+
+  <div class="callout">
+    <div class="qicon">❝</div>
+    <p>AI 智能体是<b>通过使用可用工具设计工作流来自主执行任务的系统</b>。它的能力远超自然语言处理——涵盖<b>决策制定、问题求解、与外部环境交互、执行操作</b>。核心是一个 LLM，因此也常被称为 LLM 智能体。</p>
+  </div>
+
+  <!-- 01 定义 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>定义与定位</h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>能做什么</h3>
+        <ul class="clean">
+          <li>解决企业应用中的复杂任务：<b>软件设计、IT 自动化、代码生成、对话协助</b></li>
+          <li>用 LLM 的先进 NLP 技术逐步理解并响应用户输入，并<b>判断何时调用外部工具</b></li>
+          <li>功能范围：决策制定、问题求解、与环境交互、执行各类操作</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>实战案例：Dynamiq 法律研究助手</h3>
+        <p>用 <b>IBM watsonx Orchestrate</b> 为保险客户构建多智能体法律研究助手：先用低成本的 <b>Granite 分类器</b>对法律查询做路由，只把复杂案件升级给更强的研究智能体。</p>
+        <div class="quote">合同审查时间 <b>90 分钟 → 45 分钟</b>，同时每项决策均可审计且具成本效益。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 工作原理 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>工作原理 <small>传统 LLM vs 智能体，三阶段</small></h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <p><b>传统 LLM</b> 只根据训练数据生成响应，受知识与推理限制；<b>智能体技术</b>通过<b>工具调用</b>在后台获取最新信息、优化工作流、自主创建子任务，从而实现复杂目标。它还能把过往交互存入<b>记忆</b>、规划未来行动，提供个性化体验。这些工具调用可<b>无需人工干预</b>地完成。</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="num">1</div>
+        <h3>目标初始化与规划</h3>
+        <p style="color:#cfd4dd;font-size:14.5px">决策流程自主，但需要<b>人工确定的目标与预定义规则</b>。三个主要影响因素：开发团队、部署团队、用户（提供具体目标并建立可用工具）。<br>
+        智能体会做<b>任务分解</b>——创建含特定任务与子任务的计划来实现复杂目标。<span style="color:var(--muted)">简单任务不需要规划，可迭代反映响应并改进，无需规划后续步骤。</span></p>
+      </div>
+      <div class="step">
+        <div class="num">2</div>
+        <h3>用可用工具进行推理</h3>
+        <p style="color:#cfd4dd;font-size:14.5px">智能体常缺处理每个子任务所需的全部知识，于是求助于工具：<b>外部数据集、网络搜索、API，甚至其他智能体</b>。收集到缺失信息后更新知识库并<b>自主推理</b>，不断重新评估行动计划并<b>自我修正</b>。</p>
+        <div class="quote">希腊冲浪假期例：LLM 不专用于天气 → 从外部数据库收集希腊历年天气 → 仍无法确定冲浪条件 → 创建子任务，与专门的冲浪智能体通信 → 得知"涨潮 + 阳光 + 少雨 = 最佳" → 组合信息识别模式 → 预测明年哪一周。</div>
+      </div>
+      <div class="step">
+        <div class="num">3</div>
+        <h3>学习与反思</h3>
+        <p style="color:#cfd4dd;font-size:14.5px">用其他 AI 智能体与 <b>HITL（人在回路）</b>等反馈机制提高准确性。冲浪例继续：形成响应后，把学到的信息与用户反馈一同存储，以改进性能、贴合偏好。<b>多智能体反馈</b>在缩短人类指导时间上尤其有用；反馈机制提升推理与准确性，即<b>迭代改进</b>。还会存储障碍解决方案的数据，避免重复犯错。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 对比 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>智能体 vs 非智能体聊天机器人</h2></div>
+    <div class="card">
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>维度</th><th>非智能体聊天机器人</th><th>智能体 AI 聊天机器人</th></tr></thead>
+        <tbody>
+          <tr><td><b>本质</b></td><td>一种<b>模式</b>，用会话式 AI（NLP）理解问题并自动回复</td><td>一种<b>技术框架</b></td></tr>
+          <tr><td><b>工具/记忆/推理</b></td><td>缺少可用的工具、记忆与推理能力</td><td>具备，并可评估工具、用可用资源填补信息空白</td></tr>
+          <tr><td><b>规划能力</b></td><td>只能实现短期目标，无法提前规划，需用户持续输入才响应</td><td>可创建无人工干预的子任务、考虑不同计划，计划可按需自我更正与更新</td></tr>
+          <tr><td><b>学习能力</b></td><td>无记忆，回复不满意时也无法从错误中吸取教训</td><td>随时间学习适应用户期望，提供更个性化、更全面的响应</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 推理范式 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>推理范式 <small>无标准架构</small></h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>ReAct · 推理与行动</h3>
+        <ul class="clean">
+          <li>指示智能体在每次行动和工具响应后「思考」并计划，决定下一步用哪个工具</li>
+          <li>这些循环称为「<b>思考-行动-观察</b>」循环，逐步解决问题、迭代改进响应</li>
+          <li>通过提示结构指示 agent 缓慢推理、显示每个「想法」，可洞察其输出过程</li>
+          <li>根据新推理不断更新上下文，可视为<b>思路链提示</b>的一种形式</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background:var(--purple);box-shadow:0 0 0 4px rgba(180,142,173,.14)"></span>ReWOO · 无观察推理</h3>
+        <ul class="clean">
+          <li>消除行动规划对工具输出的依赖——智能体<b>提前制定计划</b>，收到初始提示后即预测使用哪些工具，避免重复使用工具</li>
+          <li>以人为本：用户可在执行计划<b>之前</b>确认计划</li>
+          <li>三个模块：<b>计划</b>（预测后续步骤）→ <b>收集</b>工具输出 → <b>配对</b>初始计划与工具输出制定响应</li>
+          <li>提前计划可大幅降低 <b>token 使用与计算复杂性</b>，并降低中间工具故障的影响</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 五种类型 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>五种智能体类型 <small>从最简单到最先进</small></h2></div>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:14px">简单目标可优先用简单智能体，以限制不必要的计算复杂性。</p>
+    <div class="ladder">
+      <div class="card type">
+        <div class="lvl l1">1</div>
+        <div class="body">
+          <h4>简单反射智能体（Simple Reflex）</h4>
+          <p>最简单的形式，仅根据<b>当前感知</b>制定行动。无记忆、不与其他智能体交互，基于一组<b>反射/规则</b>工作（预编程执行与特定条件对应的动作）。遇未准备的情况无法适当响应，适合<b>完全可观察</b>环境。</p>
+          <div class="eg"><b>示例：</b>每晚 8 点自动开启供暖的恒温器。</div>
+        </div>
+      </div>
+      <div class="card type">
+        <div class="lvl l2">2</div>
+        <div class="body">
+          <h4>基于模型的反射智能体（Model-Based Reflex）</h4>
+          <p>用当前感知<b>与记忆</b>维护世界的<b>内部模型</b>，随新信息更新。行为取决于模型、反射、先前感知与当前状态。可存信息、用于<b>部分可观察和变化</b>的环境，但仍受规则限制。</p>
+          <div class="eg"><b>示例：</b>扫地机器人——感知家具等障碍并调整，存储已清洁区域模型避免重复清洁。</div>
+        </div>
+      </div>
+      <div class="card type">
+        <div class="lvl l3">3</div>
+        <div class="body">
+          <h4>基于目标的智能体（Goal-Based）</h4>
+          <p>有内部世界模型 + 一个或一组<b>目标</b>。会<b>搜索达到目标的行动序列</b>，并在行动前规划。相比前两类，搜索与规划能力提高其有效性。</p>
+          <div class="eg"><b>示例：</b>导航系统推荐到达目的地的最快路线。</div>
+        </div>
+      </div>
+      <div class="card type">
+        <div class="lvl l4">4</div>
+        <div class="body">
+          <h4>基于效用的智能体（Utility-Based）</h4>
+          <p>不止选择能达到目标的动作序列，还要<b>最大化效用/奖励</b>。效用函数按一组固定标准为每个场景分配效用值（衡量指标可含实现目标的进度、时间要求、计算复杂性）。选择使<b>预期效用最大化</b>的行动——当多个场景都能达成目标、必须选最佳时很有用。</p>
+          <div class="eg"><b>示例：</b>导航推荐优化燃油效率、最小化交通时间与过路费用的路线。</div>
+        </div>
+      </div>
+      <div class="card type">
+        <div class="lvl l5">5</div>
+        <div class="body">
+          <h4>学习智能体（Learning Agent）</h4>
+          <p>具备其他类型的功能，但<b>学习能力独特</b>：新体验会<b>自主</b>加入知识库，增强在不熟悉环境中工作的能力。推理可基于效用或目标，由四要素组成：</p>
+          <ul class="clean" style="margin-top:6px">
+            <li><b>学习</b>：通过环境规则与传感器学习，提升知识水平</li>
+            <li><b>批评者</b>：向智能体反馈回复质量是否符合性能标准</li>
+            <li><b>执行</b>：学习后选择行动</li>
+            <li><b>问题生成器</b>：生成各种可采取的行动方案</li>
+          </ul>
+          <div class="eg"><b>示例：</b>电商个性化推荐——跟踪用户活动与偏好，持续存储以供学习，不断提高准确性。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 用例 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>典型用例</h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>客户体验</h3>
+        <p>集成到网站和应用中，充当虚拟助理、提供心理健康支持、模拟面试等。已有<b>无代码模板</b>可用。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>医疗保健</h3>
+        <p><b>多智能体系统</b>适用于此类环境——从急诊科治疗计划到药物流程管理，为专业人员节省时间。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>应急响应</h3>
+        <p>用<b>深度学习</b>算法从社交媒体检索需救援用户的信息，绘制位置图协助救援服务更快救更多人。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>财务与供应链</h3>
+        <p>分析实时财务数据、预测市场趋势、优化供应链管理。处理财务数据时须落实<b>数据隐私安全措施</b>。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 优点 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>优点</h2></div>
+    <div class="grid cols-3">
+      <div class="card goodbox">
+        <h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>任务自动化</h3>
+        <p>自动执行原需人力的复杂任务，经济、快速、大规模。人类客服不必再为 AI 助手提供创建和浏览任务的指示。</p>
+      </div>
+      <div class="card goodbox">
+        <h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>更高的性能</h3>
+        <p><b>多智能体框架往往优于单个智能体</b>——可用行动计划越多，学习和反思越多。从专业 AI 智能体获取知识与反馈对信息合成很有用。</p>
+      </div>
+      <div class="card goodbox">
+        <h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>响应质量</h3>
+        <p>相比传统 AI 模型，更全面、准确、个性化。通过与其他智能体交换信息、使用工具、更新记忆流实现；这些行为<b>自行涌现，而非预设</b>。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 风险 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">08</span><h2>风险与限制</h2></div>
+    <div class="grid cols-2">
+      <div class="card riskbox">
+        <h3><span class="dot" style="background:var(--red);box-shadow:0 0 0 4px rgba(224,139,139,.14)"></span>多智能体依赖关系</h3>
+        <p>复杂任务需多个智能体的知识，其<b>编排存在故障风险</b>。多智能体系统（常基于相同基础模型构建）可能面临<b>共同缺陷</b>，导致全系统瘫痪或暴露弱点——凸显<b>数据治理</b>的重要性。</p>
+      </div>
+      <div class="card riskbox">
+        <h3><span class="dot" style="background:var(--red);box-shadow:0 0 0 4px rgba(224,139,139,.14)"></span>无限反馈回路</h3>
+        <p>无法制定全面计划或反思发现的智能体可能<b>反复调用相同工具</b>，导致无限反馈循环。避免冗余可能需要某种程度的<b>实时人工监控</b>。</p>
+      </div>
+      <div class="card riskbox">
+        <h3><span class="dot" style="background:var(--red);box-shadow:0 0 0 4px rgba(224,139,139,.14)"></span>计算复杂性</h3>
+        <p>从零构建既耗时又可能计算成本高；训练高性能智能体所需资源很多。按任务复杂程度，智能体可能需<b>数天</b>才能完成。</p>
+      </div>
+      <div class="card riskbox">
+        <h3><span class="dot" style="background:var(--red);box-shadow:0 0 0 4px rgba(224,139,139,.14)"></span>数据隐私</h3>
+        <p>若管理不善，与业务流程/客户系统整合会引发安全问题（如无人工监督或防护措施地主导开发或定价）。AI 提供商须实施广泛安全协议、坚持<b>负责任的部署实践</b>。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 最佳实践 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">09</span><h2>最佳实践</h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>活动日志</h3>
+        <p>向用户提供智能体<b>行动日志</b>的访问权限（含外部工具使用、所涉外部智能体）。透明度让用户洞察迭代决策流程、发现错误的机会并建立信任。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>中断（可中断性）</h3>
+        <p>防止自主智能体运行过长时间（尤其出现无限反馈循环、工具访问权限变化、设计缺陷时）。是否/何时中断需深思熟虑——<b>某些终止可能弊大于利</b>（如故障智能体继续协助应对危及生命的应急，可能比直接关掉更安全）。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>独特的智能体标识符</h3>
+        <p>降低智能体被恶意使用的风险。访问外部系统时要求标识符，便于追踪开发者、部署者、使用者的来源，增加<b>问责机制与可追溯性</b>。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>人工监督（HITL）</h3>
+        <p>提高学习过程，尤其新环境早期阶段。此外，在智能体采取<b>极具影响力的行动前要求人工批准</b>——如群发邮件、金融交易；高风险领域需一定程度的人工监控。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>核心信息提炼自 IBM Think 原文 · 仅供内部学习参考</span>
+    <span>生成日期：2026-10-29</span>
+  </footer>
+
+</div>
+</body>
+</html>

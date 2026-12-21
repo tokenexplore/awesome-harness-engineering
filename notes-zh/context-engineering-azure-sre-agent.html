@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Context Engineering · Azure SRE Agent · 核心信息卡片</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;--text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);--blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(28px,4.2vw,44px);font-weight:750;letter-spacing:-.02em;line-height:1.14;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.6em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#12151b;border:1px solid var(--border);border-radius:10px;padding:14px 16px;color:#d7c1b0;overflow-x:auto;margin:8px 0;line-height:1.6}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  .quote span{display:block;font-style:normal;color:var(--muted);font-size:12.5px;margin-top:4px}
+  /* insight banner */
+  .insight{background:linear-gradient(135deg,rgba(122,162,247,.14),rgba(122,162,247,.03));border:1px solid rgba(122,162,247,.35);border-radius:14px;padding:16px 20px;margin:14px 0;display:flex;gap:14px;align-items:flex-start}
+  .insight .tag{flex:none;font-size:11px;font-weight:800;color:var(--blue);border:1px solid rgba(122,162,247,.4);border-radius:6px;padding:3px 8px;margin-top:2px;letter-spacing:.03em}
+  .insight p{font-size:15px;color:#eef0f3;font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  .tbl-scroll{overflow-x:auto}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .stat{text-align:center;padding:16px 10px;border:1px solid var(--border);border-radius:14px;background:#1b2029}
+  .stat .big{font-size:26px;font-weight:800;color:var(--accent);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat .lbl{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin:8px 0}
+  .node{min-width:96px;text-align:center;padding:9px 12px;border-radius:10px;background:#1b2029;border:1px solid var(--border)}
+  .node .t{font-weight:700;font-size:12px}
+  .node.m{border-color:rgba(217,119,87,.45);background:rgba(217,119,87,.06)}
+  .node.tool{border-color:rgba(122,162,247,.4)}
+  .node.scr{border-color:rgba(143,191,143,.5);background:rgba(143,191,143,.06)}
+  .arrow{color:var(--muted);font-size:14px}
+  .chain-note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:6px}
+  .failbox{border-color:rgba(224,139,139,.35);background:linear-gradient(180deg,rgba(224,139,139,.06),transparent)}
+  .goodbox{border-color:rgba(143,191,143,.3)}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Microsoft · Apps on Azure Blog · Context Engineering</div>
+    <h1>
+      构建 Azure SRE Agent 的上下文工程经验
+      <span class="en">Context Engineering Lessons from Building Azure SRE Agent</span>
+    </h1>
+    <div class="meta">
+      <span>作者：<b>sanchitmehta</b>（+ visagarwal）· Microsoft</span>
+      <span>发布：<b>2025-12-26</b>（2026-01-11 更新）</span>
+      <span>原文：<a href="https://techcommunity.microsoft.com/blog/appsonazureblog/context-engineering-lessons-from-building-azure-sre-agent/4481200/" target="_blank" rel="noopener">techcommunity.microsoft.com/…/4481200</a></span>
+    </div>
+  </header>
+
+  <div class="callout">
+    <div class="qicon">❝</div>
+    <p>起点是 <b>100+ 工具、50+ 专门 agent</b>；终点是 <b>5 个核心工具 + 一小撮通才</b>——而 agent <b>更可靠了</b>。真正的突破不是更强模型，而是开始在意：往 context 里加<b>什么、何时、以什么形式</b>。这就是 context engineering。</p>
+  </div>
+
+  <section>
+    <div class="card" style="margin-bottom:16px">
+      <div class="stats">
+        <div class="stat"><div class="big">100+ → 5</div><div class="lbl">工具收敛</div></div>
+        <div class="stat"><div class="big">50+ → 少数</div><div class="lbl">专门 agent → 通才</div></div>
+        <div class="stat"><div class="big">60–70%</div><div class="lbl">工具链降低的 context 开销</div></div>
+        <div class="stat"><div class="big">0</div><div class="lbl">代码解释器后的指标分析失败</div></div>
+      </div>
+      <div class="quote" style="margin-top:14px">每个 context 决策都有权衡：延迟、自主性（不询问走多远）、用户监督、前置工作（回答前检索/验证/计算）、如何判断证据充分、出错的成本。<b>压一个维度，通常要在别处付出代价。</b></div>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>工具爆炸，缺乏推理 <small>Tool Explosion, Under-Reasoned</small></h2></div>
+    <div class="grid cols-2">
+      <div class="card failbox">
+        <h3><span class="dot" style="background:var(--red);box-shadow:0 0 0 4px rgba(224,139,139,.14)"></span>笨拙的起步</h3>
+        <ul class="clean">
+          <li>一开始<strong>不信任模型</strong>：scoped tools + 处方式的 prompt，每个动作一个工具，每个工具一套护栏</li>
+          <li>Azure 数百服务，<strong>2 周内 100+ 工具</strong>，prompt 像政策手册</li>
+          <li>裂缝快速显现：遇边缘情况→加工具；工具被误用→加护栏；护栏太严→加例外——backlog 增长快过关闭速度</li>
+          <li>更糟：agent <strong>无法泛化</strong>，对已编码场景称职、其余处脆弱</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="quote">我们没有建成一个 agent——我们建了一个<b>把 LLM 硬贴上去的 workflow</b>。</div>
+        <div class="insight" style="margin-bottom:0">
+          <div class="tag">Insight 1</div>
+          <p>如果你不信任模型去推理，你会建出脆弱的 workflow，而不是 agent。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>宽工具胜过许多工具 <small>Wide tools beat many tools</small></h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <p>第一个突破来自换一个问法：与其 100 个窄工具，不如给模型<b>两个宽工具</b>——把 <code>az</code> 和 <code>kubectl</code> 作为一等工具。它们不只是工具，而是完整的命令行生态；但对模型而言只是两个入口。</p>
+      <div class="grid cols-3" style="margin-top:12px">
+        <div><div class="sub" style="color:var(--green)">上下文压缩</div><p style="font-size:13.5px">三个工具替代数百个，恢复大量 headroom。</p></div>
+        <div><div class="sub" style="color:var(--green)">能力扩展</div><p style="font-size:13.5px">可访问整个 az/kubectl 表面，而非我们包装的子集。</p></div>
+        <div><div class="sub" style="color:var(--green)">更好的推理</div><p style="font-size:13.5px">LLM 从训练数据就"懂"这些 CLI；藏在自定义抽象后面是在<b>对抗其先验</b>。</p></div>
+      </div>
+      <p style="margin-top:10px;color:var(--muted);font-size:13.5px">CLI 自描述（<code>--help</code>、一致子命令）+ 高信号输出/错误 → 紧密的 run → read → fix 循环。</p>
+    </div>
+    <div class="insight">
+      <div class="tag">Insight 2</div>
+      <p>不要对抗模型已有的知识——依靠它。</p>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>多 Agent 架构：希望、痛苦与转向 <small>Promise, Pain, and the Pivot</small></h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <p>借通用工具的成功，进一步建了带 <b>handoff</b> 的完整多 agent 系统（handoff = 一个 agent 显式把控制权 + 运行上下文 + 中间结果转给另一个）。镜像人类团队：专门 sub-agents 各拥有一个 Azure 服务，跨边界时交接。</p>
+      <p style="margin-top:8px">理论优雅——<b>惰性工具加载</b>：orchestrator 只知道 sub-agents，问 K8s 就交给 K8s agent，每个 agent 只加载自己的工具。小规模工作得很好，<b>涨到 50+ sub-agents 就崩了</b>。</p>
+      <div class="quote">结果呈<b>双峰分布</b>：handoff 成功时一切成功，失败时 agent 迷失。<b>超过 4 次 handoff 的问题几乎总失败</b>——一道明确的断崖。</div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3><span class="dot" style="background:var(--red);box-shadow:0 0 0 4px rgba(224,139,139,.14)"></span>四个失败模式</h3>
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>模式</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><b>发现难题</b></td><td>每个 sub-agent 只知道它可直接调用的那些。用户问合理问题却被告知"我不知道怎么帮"——不是能力不存在，而是正确的 sub-agent 埋在<b>三跳之外</b>。</td></tr>
+          <tr><td><b>系统提示脆弱</b></td><td>每个 sub-agent 有自己的 system prompt。调不好的一个不只局部失败，还会用冲突指令污染整条推理链——orchestrator 的 context 被困惑的中间输出污染，<b>一个坏 agent 拖垮整个交互</b>。</td></tr>
+          <tr><td><b>无限循环</b></td><td>agent 互相抛工作没进展：orchestrator 调 sub-agent，sub-agent 推回去……"你处理／不，你处理"的循环烧 token 和延迟。hop 限制与循环检测有帮助，但也削弱了原本干净的架构。</td></tr>
+          <tr><td><b>隧道视野</b></td><td>人类专家域<b>有重叠</b>（K8s 工程师懂足够网络以怀疑路由、懂足够存储以排除它），这让 handoff 智能。我们的 agent 是<b>硬边界</b>：要么过早投降，要么在自己域里追症状而根因在别处。</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <div class="insight">
+      <div class="tag">Insight 3</div>
+      <p>多 agent 系统难以扩展——协调才是真正的工作。</p>
+    </div>
+    <div class="card" style="margin-top:14px;margin-bottom:16px">
+      <h3><span class="dot"></span>同样的过度纠正，不同的层</h3>
+      <div class="grid cols-2" style="gap:12px;margin-top:6px">
+        <div style="border:1px solid var(--border);border-radius:10px;padding:12px"><div class="sub" style="color:var(--yellow)">窄工具 → 约束了「能做什么」</div><p style="font-size:13.5px">付出<b>覆盖缺口</b>的代价。</p></div>
+        <div style="border:1px solid var(--border);border-radius:10px;padding:12px"><div class="sub" style="color:var(--yellow)">域限定 agent → 约束了「能探索什么」</div><p style="font-size:13.5px">付出<b>协调开销</b>的代价。</p></div>
+      </div>
+      <p style="margin-top:12px">修复：把几十个专家<b>坍缩为一小撮通才</b>（因为已有通用工具才可能）；并把领域知识从 system prompts 移到 <b>按需读取的文件</b>（后演化为 agent skills，受 Anthropic 启发）。系统演进为：<b>更少 agent、更宽工具、按需知识</b>，取代脆弱路由和刚性边界。</p>
+    </div>
+    <div class="insight">
+      <div class="tag">Insight 4</div>
+      <p>把 context 预算花在能力上，而非约束上。</p>
+    </div>
+    <div class="card goodbox" style="margin-top:14px">
+      <h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>真实案例：agent 自己调试自己</h3>
+      <p>我们的 Azure OpenAI 基础设施部署开始失败，让 SRE agent 去调。<b>没有任何预定义工作流</b>，它检查部署日志 → 发现配额错误 → 查订阅限额 → 找到正确的支持请求类别 → 向支持团队开了工单。第二天早上收到配额提升确认邮件。</p>
+      <div class="quote" style="margin-bottom:0">旧架构做不到——没有 Cognitive Services sub-agent、没有支持请求工具。但有了 <code>az</code> 作为宽工具 + 跨域知识，模型能像人一样穿越 Azure 表面。<b>我们从未预料这个场景，也正因如此——通才 + 宽工具，我们不需要预料。</b></div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>深 Agent 的上下文管理技巧</h2></div>
+
+    <!-- code interpreter -->
+    <div class="card" style="margin-bottom:16px">
+      <h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>① 代码解释器的启示</h3>
+      <p>指标分析最初很 naive：把所有指标倒进 context 让模型找异常。<b>这是反的</b>——把确定性、结构化数据推过概率系统，让 LLM 做 Pandas 一行能做的事，付出 token、延迟、准确性代价（模型不喜欢零值指标）。更糟的是它<em>有点</em>能工作（短窗口、简单查询），刚好足够成功来掩盖方法的根本错误——典型"demo 能跑，生产失败"。</p>
+      <div class="quote">修复：<b>让模型写代码</b>。不把 50K tokens 指标送进 context，而是送到代码解释器，让模型写 pandas/numpy 分析、执行，<b>只返回结果与分析</b>。</div>
+      <p><span class="tag" style="display:inline-block;background:#232833;border:1px solid var(--border);border-radius:6px;padding:2px 8px;font-size:11.5px;color:var(--green)">效果</span> 指标分析曾是我们工具失败的最大来源，改后 <b>零失败</b>；还因不再付 token 税，时间范围可扩展一个数量级。</p>
+    </div>
+    <div class="insight">
+      <div class="tag">Insight 5</div>
+      <p>LLM 是编排者，不是计算器。用它决定「跑什么计算」，再让真正的代码去算。</p>
+    </div>
+
+    <!-- planning compaction -->
+    <div class="card" style="margin-top:14px;margin-bottom:16px">
+      <h3><span class="dot"></span>② 规划与压缩</h3>
+      <div class="grid cols-2" style="gap:12px;margin-top:6px">
+        <div><div class="sub" style="color:var(--blue)">Todo planner</div><p style="font-size:13.5px">把计划表示为模型 context <b>之外</b>的显式清单，让模型更新它，而不是每轮重新推导工作流。</p></div>
+        <div><div class="sub" style="color:var(--blue)">Compaction</div><p style="font-size:13.5px">持续把历史压缩成摘要与结构化状态（如关键事件事实），让 context 保持小工作集，而非不断增长的日志。</p></div>
+      </div>
+    </div>
+    <div class="insight">
+      <div class="tag">Insight 6</div>
+      <p>外化计划 + 压缩历史，实际上「拉伸」了可用的 context window。</p>
+    </div>
+
+    <!-- files -->
+    <div class="card" style="margin-top:14px;margin-bottom:16px">
+      <h3><span class="dot" style="background:var(--purple);box-shadow:0 0 0 4px rgba(180,142,173,.14)"></span>③ 用文件做渐进式披露</h3>
+      <p>代码解释器奏效后，撞上下一堵墙：工具调用返回荒谬数量的数据。<b>真实例子</b>：内部 App Service Control Plane 日志表，因遥测 bug 有约 <b>3000 列</b>；用户一发 <code>SELECT *</code> 式查询，单条日志就膨胀到 <b>200K+ tokens</b>——context window 没了、模型窒息、用户报错。</p>
+      <p style="margin-top:8px">解法：<b>基于会话的拦截</b>。可能返回大 payload 的工具调用从不直接进 context，而是写成一个"文件"到沙盒环境，数据可被：</p>
+      <div class="grid cols-2" style="gap:8px 20px;margin-top:8px">
+        <ul class="clean">
+          <li><b>检查</b>（"有哪些列？"）</li>
+          <li><b>过滤</b>（"只显示错误相关列"）</li>
+        </ul>
+        <ul class="clean">
+          <li><b>用代码分析</b>（"找 latency &gt; p99 的行"）</li>
+          <li>进入模型 context <b>之前先总结</b></li>
+        </ul>
+      </div>
+      <div class="quote" style="margin-bottom:0">模型从不见原始 200K tokens，只见一个<b>会话引用 + 与之交互的一组工具</b>：把无界 context 爆炸变成有界、交互式的探索。</div>
+    </div>
+    <div class="insight">
+      <div class="tag">Insight 7</div>
+      <p>把大工具输出当作数据源，而非 context。</p>
+    </div>
+
+    <!-- tool chaining -->
+    <div class="card" style="margin-top:14px">
+      <h3><span class="dot" style="background:var(--blue);box-shadow:0 0 0 4px rgba(122,162,247,.14)"></span>④ 下一步：工具调用链 <span style="font-size:12px;color:var(--muted);font-weight:400">Tool Call Chaining</span></h3>
+      <p>很多 agent 工作流可预测："跑查询、取日志、切片数据、总结结果"。今天常逼模型一次一个工具走完：</p>
+      <pre>今天：   Model → Tool A → Model → Tool B → Model → Tool C → Model → … → Response
+替代：   Model → [ Script: Tool A → Tool B → Tool C → … → Final Output ] → Model → Response</pre>
+      <p>模型写一个小脚本把工具串起来，平台执行脚本返回合并结果——<b>三次往返变一次，context 开销降 60–70%</b>。还解锁一个微妙的东西：<b>概率系统内的确定性工作流</b>——必须按特定顺序发生的长操作可编码为脚本。<b>模型决定「该发生什么」，脚本保证「如何发生」。</b>（Anthropic 近期也发布了类似能力：Programmatic tool calling。）</p>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>元教训 <small>The Meta Lesson</small></h2></div>
+    <div class="card">
+      <div class="quote">六个月前，我们以为在建一个 SRE agent。实际上，我们建的是一个<b>恰好做 SRE 的 context engineering 系统</b>。</div>
+      <p>更好的模型是入场券，但真正推动进展的是我们<b>能控制的东西</b>：通才能力 + 有纪律的上下文管理。</p>
+      <p style="margin-top:10px">Karpathy 的类比：如果 context window 是 agent 的「RAM」，那么 context engineering 就是<b>内存管理</b>——加载什么、压缩什么、换出什么、什么放到外部计算。填满时模型质量常<b>非线性下降</b>：「lost in the middle」、「不遵守指令」、长上下文退化，都在触达宣称上限前很久就出现。<b>更多 token 不只花延迟，还悄悄侵蚀准确性。</b></p>
+      <div class="callout" style="margin:16px 0 0">
+        <div class="qicon">◈</div>
+        <p>贯穿线很简单：<b>给模型更少、更干净的选择，把精力花在让它看到的 context 更小、更结构化、更易于操作。</b></p>
+      </div>
+    </div>
+    <div class="grid cols-3" style="margin-top:16px">
+      <div class="card goodbox"><h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>宽工具</h3><p>用 CLI 生态替代海量窄工具。</p></div>
+      <div class="card goodbox"><h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>代码执行</h3><p>让模型写代码做计算，而非自己算。</p></div>
+      <div class="card goodbox"><h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>上下文压缩</h3><p>外化计划、压缩历史。</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>核心信息提炼自 Microsoft 原文（经 Web Archive 获取；原文配图未嵌入）· 仅供内部学习参考</span>
+    <span>生成日期：2026-11-05</span>
+  </footer>
+
+</div>
+</body>
+</html>

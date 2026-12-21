@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code 中的动态工作流（Dynamic Workflows）</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;--text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);--blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(28px,4.2vw,44px);font-weight:750;letter-spacing:-.02em;line-height:1.15;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.58em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  pre{background:#12151b;border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:10px 0;font-size:12.5px;line-height:1.55}
+  pre code{background:none;border:none;padding:0;color:#c9d1dc;display:block;white-space:pre}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  .tbl-scroll{overflow-x:auto}
+  .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#d7c1b0}
+  .taggood{color:var(--green);font-weight:700}
+  .tagwarn{color:var(--yellow);font-weight:700}
+  .tagbad{color:var(--red);font-weight:700}
+  .chip{display:inline-block;font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 7px;border-radius:999px;border:1px solid var(--border);background:#1b2029;color:#c9d1dc;margin:2px 3px 2px 0}
+  .imgfig{margin:14px 0;border:1px solid var(--border);border-radius:12px;background:#f4f5f7;padding:10px;text-align:center}
+  .imgfig img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:6px}
+  .imgfig figcaption{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+  .testimonial{background:linear-gradient(180deg,var(--card-2),var(--card));border:1px solid var(--border);border-radius:16px;padding:18px 22px;font-size:14.5px;color:#cfd4dd}
+  .testimonial .who{margin-top:8px;font-size:12.5px;color:var(--muted)}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Anthropic · Claude Code · Product updates</div>
+    <h1>
+      Claude Code 中的动态工作流
+      <span class="en">Introducing dynamic workflows in Claude Code</span>
+    </h1>
+    <div class="meta">
+      <span>来源：<a href="https://claude.com/resources/articles/introducing-dynamic-workflows-in-claude-code" target="_blank" rel="noopener">claude.com/resources/articles/introducing-dynamic-workflows-in-claude-code</a></span>
+      <span>分类：<b>Product updates</b></span>
+      <span>产品：<b>Claude Code</b></span>
+      <span>发布：<b>2026-05-28</b></span>
+      <span>阅读：<b>3 min</b></span>
+      <span>整理日期：<b>2026-12-21</b></span>
+    </div>
+  </header>
+
+  <div class="callout">
+    <div class="qicon">❝</div>
+    <p>动态工作流让 Claude <b>端到端</b>承担最艰巨的任务：Claude <b>动态编写编排脚本</b>，在<b>单个会话</b>里跑<b>数十到数百个并行子智能体</b>，并在任何结果交到你手上之前<b>先自查</b>。<br><span style="font-size:13.5px;color:#c8cdd6">原本按季度规划的工作，现在几天就能完成。</span></p>
+  </div>
+
+  <div class="warnbox" style="background:linear-gradient(135deg,rgba(143,191,143,.14),rgba(143,191,143,.03));border:1px solid rgba(143,191,143,.4);border-radius:16px;padding:16px 22px">
+    <p style="font-size:14.5px;color:#d6dade"><b>更新：</b>动态工作流现已<b>正式可用（generally available）</b>。</p>
+  </div>
+
+  <!-- 01 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>解决什么 <small>单次单智能体搞不定的问题</small></h2></div>
+    <div class="card">
+      <ul class="clean">
+        <li>有些问题太大了：尤其复杂遗留代码库——<b>整个服务范围的 bug 追猎</b>、<b>触及数百文件的迁移</b>、<b>想在拍板前从各个角度压测的计划</b></li>
+        <li>动态工作流可以端到端处理这些</li>
+      </ul>
+      <figure class="imgfig">
+        <img src="https://assets.claude.com/60506cfb5eb2692bedfbf445234d3958787966e5.png" alt="Dynamic workflows 示意图" loading="lazy">
+        <figcaption>Dynamic workflows（原图来自 Anthropic 原文）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>可用性 &amp; 用量提醒</h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>在哪能用</h3>
+        <ul class="clean">
+          <li>Claude Code <b>CLI、Desktop、VS Code 扩展</b></li>
+          <li>套餐：<b>Pro、Max、Ultra、Team、Enterprise</b></li>
+          <li>以及 <b>Claude API、Amazon Bedrock、Vertex AI、Microsoft Foundry</b></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>用量注意事项</h3>
+        <ul class="clean">
+          <li><span class="tagwarn">可能消耗明显更多 token</span>：建议先在<b>范围受限的任务</b>上试，摸清用量</li>
+          <li>推荐配合 <b>auto mode</b> 获得最佳体验</li>
+          <li>首次触发时，Claude Code 会<b>展示将要运行的内容并请你确认</b></li>
+          <li>组织管理员可通过 <b>managed settings</b> 选择禁用工作流</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>两种启动方式 <small>怎么触发</small></h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>① 直接要求</h3>
+        <p>让 Claude 直接创建一个工作流，例如：<code>Create a workflow</code>。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>② 打开 <code>ultracode</code> 设置</h3>
+        <ul class="clean">
+          <li>Claude Code 专属设置，可从 <b>effort 菜单</b>进入</li>
+          <li>把 effort 档位设为 <b>xhigh</b></li>
+          <li>让 Claude <b>自行决定</b>何时用工作流处理你的任务</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>典型用例 <small>早期用户与 Anthropic 内部团队在用</small></h2></div>
+    <div class="grid cols-3">
+      <div class="card">
+        <h3><span class="dot"></span>全代码库排查</h3>
+        <p>并行搜索服务/仓库，再对 <b>每个发现做独立验证</b>，确保报告呈现的是真问题；同样形态适用于加固：auth 检查、输入校验、不安全模式。</p>
+        <p class="sub" style="margin-top:8px">如 bug 追猎、profiler 导向的优化审计、安全审计。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>大型迁移与现代化</h3>
+        <p>端到端处理<b>框架替换</b>、<b>API 弃用</b>、<b>跨数千文件的语言移植</b>。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>必须复核的关键工作</h3>
+        <p>答错的代价高时：给 Claude <b>独立多次尝试</b>，并派<b>对抗性 agent</b> 专门试图破坏结果，然后才交给你。</p>
+      </div>
+    </div>
+    <div class="grid cols-2" style="margin-top:16px">
+      <div class="testimonial">
+        <p>“Dynamic workflows have been especially valuable for <b>discovery and review tasks across large codebases</b>. We’ve seen strong results using it to identify dead code and surface cleanup opportunities that traditional static analysis missed, helping our engineers move faster on maintenance and refactoring work.”</p>
+        <div class="who">— Klarna · Alessio Vallero, Senior Engineering Manager</div>
+      </div>
+      <div class="testimonial">
+        <p>“Dynamic workflows <b>fill the gap between firing off a single subagent and building out a full agent team</b>. Plan to implementation just flows, so we can trust longer runs without losing visibility.”</p>
+        <div class="who">— CyberAgent · Ken Takao, Lead Systems Engineer</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>案例：用动态工作流重写 Bun <small>Zig → Rust</small></h2></div>
+    <div class="card">
+      <ul class="clean">
+        <li>Jarred Sumner 用动态工作流把 <b>Bun 从 Zig 移植到 Rust</b>：<b>99.8% 现有测试通过</b>、约 <b>750,000 行 Rust</b>、<b>从首次提交到合并共 11 天</b></li>
+        <li>流程：</li>
+      </ul>
+      <div class="tbl-scroll" style="margin-top:8px">
+      <table>
+        <thead><tr><th>工作流</th><th>做了什么</th></tr></thead>
+        <tbody>
+          <tr><td>① 映射</td><td>为 Zig 代码库中每个 struct field 映射出正确的 Rust lifetime</td></tr>
+          <tr><td>② 移植</td><td>把每个 <code>.rs</code> 写成与其 <code>.zig</code> 对应物<b>行为等价</b>的移植：数百个 agent 并行，<b>每个文件两名 reviewer</b></td></tr>
+          <tr><td>③ 修复循环</td><td>驱动构建与测试套件，直到两者都跑干净</td></tr>
+          <tr><td>④ 收尾</td><td>移植落地后，夜间工作流处理不必要的数据拷贝，并为每处各开一个 PR 供最终评审</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:10px;font-size:13px;color:var(--muted)">（尚未进入生产；全部由动态工作流完成。）</p>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>工作原理 <small>How it works</small></h2></div>
+    <div class="card">
+      <ul class="clean">
+        <li>工作流启动时，Claude <b>根据提示词动态规划</b> → 拆成子任务 → <b>扇出</b>到并行运行的子智能体</li>
+        <li>结果<b>先被检查</b>再被并入，最后回到你面前的是<b>单一、协调一致的答案</b></li>
+        <li>智能体从<b>独立角度</b>攻问题，另一些智能体<b>试图反驳</b>其发现；运行持续迭代直到答案<b>收敛</b>——这就是单次过一遍做不到的</li>
+        <li>为<b>并行、长时运行</b>设计：可延伸到数小时乃至数天，处理以前要数周的最复杂工程</li>
+        <li><b>进度随运行保存</b>：被中断的作业从断点继续，而非重来</li>
+        <li><b>协调发生在对话之外</b>：任务再大，计划也不跑偏</li>
+        <li><span class="tagwarn">消耗明显多于普通 Claude Code 会话</span>；首次触发先展示并确认</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>Getting started <small>怎么开</small></h2></div>
+    <div class="card">
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>范围</th><th>默认状态</th><th>如何启用</th></tr></thead>
+        <tbody>
+          <tr><td><b>Max / Ultra / Team / Enterprise</b></td><td class="taggood">默认开启</td><td>—</td></tr>
+          <tr><td><b>Claude API</b> 使用 Claude Code</td><td class="taggood">默认开启</td><td>—</td></tr>
+          <tr><td><b>Pro</b></td><td class="tagwarn">需手动开启</td><td>在 <code>/config</code> 中启用</td></tr>
+          <tr><td><b>管理员</b></td><td>—</td><td>在 <a href="https://code.claude.com/docs/en/settings" target="_blank" rel="noopener">settings</a> 中管理可用性（可禁用）</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:10px;font-size:13.5px;color:var(--muted)">开始方式：让 Claude 创建工作流，或打开 <code>ultracode</code> 设置。详见 <a href="https://code.claude.com/docs/en/workflows" target="_blank" rel="noopener">文档</a>。</p>
+    </div>
+  </section>
+
+  <!-- 术语 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">08</span><h2>术语速查</h2></div>
+    <div class="grid cols-2">
+      <div class="card"><h3><span class="dot"></span>Dynamic workflow</h3><p>Claude 动态编排的并行多子智能体运行：拆任务、并行扇出、检查结果、收敛成单一答案。</p></div>
+      <div class="card"><h3><span class="dot"></span>ultracode</h3><p>Claude Code 设置项（effort 菜单）：把 effort 设为 xhigh，并让 Claude 自行决定何时用工作流。</p></div>
+      <div class="card"><h3><span class="dot"></span>auto mode</h3><p>官方推荐搭配使用的模式，让工作流不中断地运行。</p></div>
+      <div class="card"><h3><span class="dot"></span>adversarial agents</h3><p>对抗性智能体：专门试图反驳/破坏其他 agent 的结果，用于「必须复核」的关键工作。</p></div>
+      <div class="card"><h3><span class="dot"></span>subagent</h3><p>受主 agent 调度的子智能体；工作流可一次跑数十到数百个。</p></div>
+      <div class="card"><h3><span class="dot"></span>effort / xhigh</h3><p>推理深度档位；ultracode 会把 effort 调到 xhigh。</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>核心内容提炼自 Anthropic 原文「Introducing dynamic workflows in Claude Code」· 图片来自原文 CDN · 仅供内部学习参考</span>
+    <span>整理日期：2026-12-21</span>
+  </footer>
+
+</div>
+</body>
+</html>

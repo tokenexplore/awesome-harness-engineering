@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReAct 论文 · 核心信息卡片</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;--text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);--blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(28px,4.2vw,44px);font-weight:750;letter-spacing:-.02em;line-height:1.14;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.6em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  .card code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  .tbl-scroll{overflow-x:auto}
+  .hl{color:var(--green);font-weight:700}
+  .warn{color:var(--yellow);font-weight:700}
+  .bad{color:var(--red);font-weight:700}
+  /* loop visual */
+  .loop{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:16px 0}
+  .lstep{padding:12px 16px;border-radius:12px;border:1px solid var(--border);background:#1b2029;text-align:center;min-width:120px}
+  .lstep .t{font-weight:700;font-size:13.5px}
+  .lstep .d{font-size:11px;color:var(--muted);margin-top:2px}
+  .lstep.thought{border-color:rgba(180,142,173,.5);background:rgba(180,142,173,.08)}
+  .lstep.thought .t{color:var(--purple)}
+  .lstep.act{border-color:rgba(122,162,247,.5);background:rgba(122,162,247,.08)}
+  .lstep.act .t{color:var(--blue)}
+  .lstep.obs{border-color:rgba(143,191,143,.5);background:rgba(143,191,143,.08)}
+  .lstep.obs .t{color:var(--green)}
+  .arrow{color:var(--muted);font-size:16px}
+  .loopnote{text-align:center;font-size:12.5px;color:var(--muted);margin-top:4px}
+  /* compare 2x2 */
+  .ax{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+  .axc{border:1px solid var(--border);border-radius:14px;padding:16px;background:#1b2029}
+  .axc h4{font-size:14.5px;font-weight:700;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .axc p{font-size:13.5px;color:#cfd4dd}
+  .axc .pill{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:5px;border:1px solid var(--border);color:var(--muted)}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">论文精读 · arXiv 2210.03629 · ICLR 2023</div>
+    <h1>
+      ReAct：让语言模型「推理」与「行动」协同
+      <span class="en">ReAct: Synergizing Reasoning and Acting in Language Models</span>
+    </h1>
+    <div class="meta">
+      <span>作者：<b>Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, Yuan Cao</b></span>
+      <span>Princeton · Google Research</span>
+      <span>原文：<a href="https://arxiv.org/html/2210.03629v3" target="_blank" rel="noopener">arxiv.org/html/2210.03629v3</a></span>
+    </div>
+  </header>
+
+  <div class="callout">
+    <div class="qicon">❝</div>
+    <p>一句话：<b>让 LLM 交替生成「推理轨迹（Thought）」和「任务动作（Action）」</b>，把此前被分开研究的「会推理」和「会行动」缝到一起——<b>用推理去决定该做什么，用行动去获取信息来支撑推理</b>。今天几乎所有 agent 的 <code>Thought → Action → Observation</code> 循环都源自这里。</p>
+  </div>
+
+  <!-- 01 问题 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>问题：推理与行动，此前是割裂的</h2></div>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:14px">人类做事的独特之处，是在「动作」之间用语言推理：切完菜会想"水该烧了"、没盐会想"用酱油代替"、需要外部信息会想"上网搜"。而 LLM 的两种能力此前各自为战：</p>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot" style="background:var(--purple);box-shadow:0 0 0 4px rgba(180,142,173,.14)"></span>只有推理：思维链 CoT</h3>
+        <ul class="clean">
+          <li>能让模型分步推理，但它是「<b>静态黑盒</b>」——用内部表示生成想法，<b>不接地于外部世界</b></li>
+          <li>无法反应式推理、无法更新知识</li>
+          <li>后果：<b>事实幻觉 + 误差传播</b>（一步编造，后面顺着错下去）</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background:var(--blue);box-shadow:0 0 0 4px rgba(122,162,247,.14)"></span>只有行动：Act-only</h3>
+        <ul class="clean">
+          <li>靠语言先验预测动作/计划，把观测转成文本再生成动作</li>
+          <li>但<b>不用 LLM 做抽象推理、不维护工作记忆</b></li>
+          <li>后果：无法分解目标、跟踪不了状态；信息缺失时只会<b>继续幻觉动作</b></li>
+        </ul>
+      </div>
+    </div>
+    <p style="margin-top:14px;color:#cfd4dd;font-size:14.5px">论文要回答的核心问题：<b>把推理和行动以协同的方式结合，能否带来系统性的增益，而不只是各做各的？</b></p>
+  </section>
+
+  <!-- 02 方法 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>方法：ReAct 怎么做</h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <h3><span class="dot"></span>核心一招：把「语言」并进动作空间</h3>
+      <p>把 agent 的动作空间扩充为 <code>Â = A ∪ L</code>（动作空间 <b>并上</b> 语言空间）。语言空间里的动作叫 <b>Thought（想法/推理轨迹）</b>：</p>
+      <ul class="clean" style="margin-top:8px">
+        <li><b>不改变外部环境、不产生观测反馈</b>——它只是把当前上下文推理成有用信息，并更新上下文，以支持后续的推理或行动</li>
+        <li>想法可以是很多种：分解目标做计划 · 注入常识 · 从观测里抽取要点 · 追踪进度/切换子目标 · 处理异常并调整计划</li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3><span class="dot"></span>运行机制：交错的循环</h3>
+      <div class="loop">
+        <div class="lstep thought"><div class="t">Thought</div><div class="d">推理：我该做什么</div></div>
+        <span class="arrow">→</span>
+        <div class="lstep act"><div class="t">Action</div><div class="d">行动：调用工具/环境</div></div>
+        <span class="arrow">→</span>
+        <div class="lstep obs"><div class="t">Observation</div><div class="d">观测：环境返回</div></div>
+        <span class="arrow">→</span>
+        <div class="lstep thought"><div class="t">Thought</div><div class="d">…循环，直到 Finish</div></div>
+      </div>
+      <div class="loopnote">↺ 唯一的「真值」来自环境观测（Observation），推理据此修正——这正是它比 CoT 更少幻觉的原因</div>
+    </div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>两种节奏</h3>
+        <ul class="clean">
+          <li><b>推理为主的任务</b>（问答/事实验证）：<b>密集</b>交错，几乎每步都先 Thought 再 Action</li>
+          <li><b>决策任务</b>（动作很多）：Thought <b>稀疏</b>地出现在最相关的位置，由模型自己决定何时"想一下"</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>怎么教它：少样本提示</h3>
+        <ul class="clean">
+          <li>冻结模型（不改权重），只用 <b>1–6 条人类轨迹</b>作为上下文示例</li>
+          <li>示例 = 一条条 <code>Thought → Action → Observation</code> 的人类解法轨迹</li>
+          <li>标注很直观：标注者只需在动作上方写下想法，无需专门格式设计</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 四大特性 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>四大特性</h2></div>
+    <div class="ax">
+      <div class="axc"><h4><span class="pill">A</span>直观易设计</h4><p>标注者直接在动作上方写下想法即可，无需特别的格式、想法设计或示例挑选。</p></div>
+      <div class="axc"><h4><span class="pill">B</span>通用灵活</h4><p>灵活的想法空间 + 想法/动作的自由出现形式，适配不同动作空间与推理需求的多种任务。</p></div>
+      <div class="axc"><h4><span class="pill">C</span>强且稳健</h4><p>仅凭 1–6 个示例，跨不同领域稳定超过"只用推理"或"只用行动"的基线。</p></div>
+      <div class="axc"><h4><span class="pill">D</span>人类对齐可控</h4><p>过程可解释、可追责；还能随时「<b>编辑想法</b>」纠正 agent（人在回路），如 ALFWorld 实验所示。</p></div>
+    </div>
+  </section>
+
+  <!-- 04 知识推理 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>实验一：知识密集推理 <small>HotpotQA 多跳问答 · FEVER 事实验证</small></h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <p>动作空间是一个简单的 Wikipedia API：<code>search[entity]</code>（搜实体）、<code>lookup[string]</code>（页内找下一句，模拟 Ctrl+F）、<code>finish[answer]</code>（作答）。<b>故意做得很弱</b>——只能按精确页名取一小段，远弱于成熟检索器——目的是逼模型用<b>显式的语言推理</b>来检索。</p>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3><span class="dot"></span>结果对比（PaLM-540B，HotpotQA 用 EM / FEVER 用 Acc）</h3>
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>方法</th><th>HotpotQA (EM)</th><th>FEVER (Acc)</th></tr></thead>
+        <tbody>
+          <tr><td>Standard（仅直接作答）</td><td>28.7</td><td>57.1</td></tr>
+          <tr><td>CoT（仅推理）</td><td>29.4</td><td>56.3</td></tr>
+          <tr><td>CoT-SC（自洽采样）</td><td>33.4</td><td>60.4</td></tr>
+          <tr><td>Act（仅行动）</td><td>25.7</td><td>58.9</td></tr>
+          <tr><td><b>ReAct</b>（推理+行动）</td><td>27.4</td><td><b>60.9</b></td></tr>
+          <tr><td>CoT-SC → ReAct（回退）</td><td>34.2</td><td class="hl">64.6</td></tr>
+          <tr><td>ReAct → CoT-SC（回退）</td><td class="hl">35.1</td><td>62.0</td></tr>
+          <tr><td>有监督 SOTA（作参照）</td><td>67.5</td><td>89.5</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <ul class="clean" style="margin-top:12px">
+        <li><b>ReAct 一致优于 Act</b>——证明「推理对行动有价值」，尤其体现在综合最终答案上</li>
+        <li><b>ReAct vs CoT</b>：FEVER 上 ReAct 更好（60.9 &gt; 56.3），HotpotQA 上略逊（27.4 &lt; 29.4）</li>
+        <li><b>最佳 = 两者结合</b>：HotpotQA 上 <code>ReAct → CoT-SC</code> 最好，FEVER 上 <code>CoT-SC → ReAct</code> 最好。用 3–5 个样本就能达到 CoT-SC 用 21 个样本的效果</li>
+      </ul>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3><span class="dot" style="background:var(--yellow);box-shadow:0 0 0 4px rgba(217,192,122,.14)"></span>为什么？——人工标注的成败模式（HotpotQA 200 例）</h3>
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>类型</th><th>ReAct</th><th>CoT</th></tr></thead>
+        <tbody>
+          <tr><td><b>成功</b>·真阳性（推理与事实都正确）</td><td class="hl">94%</td><td>86%</td></tr>
+          <tr><td><b>成功</b>·假阳性（推理或事实幻觉）</td><td class="hl">6%</td><td>14%</td></tr>
+          <tr><td><b>失败</b>·推理错误（含卡在重复步骤出不来）</td><td class="warn">47%</td><td>16%</td></tr>
+          <tr><td><b>失败</b>·检索失败（结果空/无有用信息）</td><td class="warn">23%</td><td>—</td></tr>
+          <tr><td><b>失败</b>·幻觉（推理/事实编造）</td><td class="hl">0%</td><td class="bad">56%</td></tr>
+          <tr><td><b>失败</b>·标签歧义（答对但没匹配标签）</td><td>29%</td><td>28%</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <ul class="clean" style="margin-top:12px">
+        <li><b>幻觉是 CoT 的大问题</b>：占其失败模式的 <b>56%</b>；ReAct 因接入外部知识库，轨迹更接地、事实驱动、可信，幻觉 <b>0%</b></li>
+        <li>但 ReAct 的结构约束<b>降低了组织推理步骤的灵活性</b>，推理错误更高（47%），并有一种特有错误——重复生成上一步 Thoughts/Actions 卡在循环里</li>
+        <li>ReAct 特有的另一败因是<b>检索失败（23%）</b>：搜不到有用信息会让推理脱轨、难以恢复。这是「<b>事实性 vs 灵活性</b>」的权衡——也正是要结合两种方法的动机</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="dot"></span>微调也有用，甚至更强</h3>
+      <ul class="clean">
+        <li>小模型（PaLM-8/62B）上，<b>prompting ReAct 最差</b>——从示例里同时学「推理+行动」太难</li>
+        <li>但用 3000 条正确轨迹微调后，<b>ReAct 反成最佳</b>：PaLM-8B 微调 ReAct &gt; 所有 PaLM-62B prompting；PaLM-62B 微调 ReAct &gt; 所有 540B prompting</li>
+        <li>原因：微调 Standard/CoT 等于教模型<b>背（可能幻觉的）事实</b>；微调 ReAct/Act 教的是「（推理并）行动去取信息」——<b>更可泛化的技能</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 05 决策 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>实验二：交互决策 <small>ALFWorld 文本游戏 · WebShop 网购</small></h2></div>
+    <div class="grid cols-2" style="margin-bottom:16px">
+      <div class="card">
+        <h3><span class="dot"></span>ALFWorld</h3>
+        <p>家政文本游戏，需在高层目标下导航交互（如"在台灯下检查文件"）。任务可含 &gt;50 个地点、专家需 &gt;50 步，考验规划、跟踪子目标、以及常识（台灯大概在桌上/架上）。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>WebShop</h3>
+        <p>真实网购环境：<b>118 万商品、1.2 万人类指令</b>，充斥结构化与非结构化的噪声文本，需按指令（如"带抽屉、镍色、低于 $140"）完成选购。</p>
+      </div>
+    </div>
+    <div class="grid cols-2" style="margin-bottom:16px">
+      <div class="card">
+        <h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>ALFWorld 成功率（%）</h3>
+        <div class="tbl-scroll"><table>
+          <thead><tr><th>方法</th><th>全部任务</th></tr></thead>
+          <tbody>
+            <tr><td>Act（best of 6）</td><td>45</td></tr>
+            <tr><td>ReAct-IM（best of 6）</td><td>53</td></tr>
+            <tr><td><b>ReAct（best of 6）</b></td><td class="hl">71</td></tr>
+            <tr><td>BUTLER（best of 8，模仿学习）</td><td>37</td></tr>
+          </tbody>
+        </table></div>
+        <p style="margin-top:8px;color:var(--muted);font-size:13px">即使<b>最差</b>的 ReAct（48%）也超过其他方法最好款。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>WebShop（Score / 成功率）</h3>
+        <div class="tbl-scroll"><table>
+          <thead><tr><th>方法</th><th>Score</th><th>成功率</th></tr></thead>
+          <tbody>
+            <tr><td>Act</td><td>62.3</td><td>30.1</td></tr>
+            <tr><td><b>ReAct</b></td><td class="hl">66.6</td><td class="hl">40.0</td></tr>
+            <tr><td>IL（模仿学习）</td><td>59.9</td><td>29.1</td></tr>
+            <tr><td>IL+RL</td><td>62.4</td><td>28.7</td></tr>
+            <tr><td>人类专家</td><td>82.1</td><td>59.6</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h3><span class="dot" style="background:var(--accent);box-shadow:0 0 0 4px rgba(217,119,87,.14)"></span>最惊人的一点</h3>
+      <p>ReAct 只用 <b>1–2 个上下文示例</b>，就打败了用 <b>10³ ~ 10⁵ 个任务实例</b>训练的模仿学习 / 强化学习方法：ALFWorld 绝对提升 <b>34%</b>、WebShop 绝对提升 <b>10%</b> 成功率。</p>
+    </div>
+    <div class="card">
+      <h3><span class="dot" style="background:var(--purple);box-shadow:0 0 0 4px rgba(180,142,173,.14)"></span>关键论证：内部推理 vs 外部反馈</h3>
+      <p>与最接近的前作 <b>Inner Monologue (IM)</b> 对比——IM 的"内心独白"只限于「观测到的环境状态」和「目标还差什么」；而 ReAct 的推理轨迹<b>灵活、稀疏</b>，允许各种推理类型。结果是 <b>ReAct 71% vs ReAct-IM 53%</b>，6 类任务中 5 类占优。</p>
+      <div class="quote" style="margin-bottom:0">ReAct-IM 常搞错「子目标何时完成 / 下一步是什么」（缺高层次目标分解），也难判断物品可能在哪儿（缺常识推理）。<b>这说明：不是简单地对反馈做反应，内部推理的质量和量都很重要。</b></div>
+    </div>
+  </section>
+
+  <!-- 06 结论 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>结论与影响</h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <h3><span class="dot"></span>四项贡献</h3>
+      <ul class="clean">
+        <li>提出 <b>ReAct</b>：一个基于 prompt 的新范式，协同推理与行动，用于通用任务求解</li>
+        <li>跨多基准实验，展示 few-shot 下优于「单独推理」或「单独行动」的方法</li>
+        <li>系统消融与分析：论证<b>推理对行动任务的价值</b>、<b>行动对推理任务的价值</b></li>
+        <li>分析 prompting 下 ReAct 的局限（对推理/行动行为支持有限），并用初步微调实验展示随训练数据增长的潜力</li>
+      </ul>
+    </div>
+    <div class="callout">
+      <div class="qicon">◈</div>
+      <p>把复杂问题讲简单：<b>光会想（CoT）会活在幻觉里；光会做（Act）会瞎忙。ReAct 让「想」和「做」交替——想一步、做一步、看一眼结果，再想下一步。</b>外部观测是唯一的事实来源，推理负责决定下一步去哪取信息。这个朴素的循环，成了今天几乎所有 agent 的骨架。</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>核心信息提炼自 ReAct 论文（arXiv:2210.03629v3, ICLR 2023）· CC BY 4.0 · 仅供内部学习参考</span>
+    <span>生成日期：2026-11-06</span>
+  </footer>
+
+</div>
+</body>
+</html>

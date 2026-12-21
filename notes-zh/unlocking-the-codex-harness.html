@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unlocking the Codex Harness · App Server · 核心信息卡片</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;--text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);--blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(28px,4.2vw,44px);font-weight:750;letter-spacing:-.02em;line-height:1.14;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.6em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  .tbl-scroll{overflow-x:auto}
+  .imgfig{margin:14px 0;border:1px solid var(--border);border-radius:12px;background:#f4f5f7;padding:10px;text-align:center}
+  .imgfig img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:6px}
+  .imgfig figcaption{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+  .primhead{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+  .primhead .badge{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(217,119,87,.4)}
+  .primhead h3{margin:0;font-size:16px}
+  .lifecycle{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+  .lc{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:#1b2029;color:#d7c1b0}
+  .lc.s{border-color:rgba(122,162,247,.45);color:var(--blue)}
+  .lc.d{border-color:rgba(217,192,122,.45);color:var(--yellow)}
+  .lc.c{border-color:rgba(143,191,143,.45);color:var(--green)}
+  .arrow{color:var(--muted);font-size:14px}
+  .taggood{color:var(--green);font-weight:700}
+  .tagwarn{color:var(--yellow);font-weight:700}
+  .tagbad{color:var(--red);font-weight:700}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">OpenAI · Engineering · Codex Harness</div>
+    <h1>
+      解锁 Codex Harness：我们如何构建 App Server
+      <span class="en">Unlocking the Codex harness: how we built the App Server</span>
+    </h1>
+    <div class="meta">
+      <span>作者：<b>Celia Chen</b>（Member of Technical Staff）</span>
+      <span>发布：<b>2026-02-04</b></span>
+      <span>原文：<a href="https://openai.com/index/unlocking-the-codex-harness/" target="_blank" rel="noopener">openai.com/index/unlocking-the-codex-harness/</a></span>
+    </div>
+  </header>
+
+  <div class="callout">
+    <div class="qicon">❝</div>
+    <p>Codex 存在于 Web、CLI、IDE、macOS App 等多个界面，但底层都由<b>同一个 Codex harness</b>（agent loop 与逻辑）驱动。连接它们的那个关键件，就是 <b>Codex App Server</b>——一个对客户端友好、<b>双向的 JSON-RPC API</b>。</p>
+  </div>
+
+  <!-- 01 起源 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>起源：从一个复用小技巧，长成标准协议</h2></div>
+    <div class="card">
+      <ul class="clean">
+        <li>最初只是个实用办法——<b>跨产品复用 Codex harness</b>，后来逐渐演化成标准协议</li>
+        <li>Codex CLI 起初是 <b>TUI</b>（终端）。做 VS Code 扩展时，需要从 IDE UI 驱动<b>同一个 agent loop</b> 而不重写——这要求超越「请求/响应」的丰富交互：探索工作区、<b>流式展示推理进度</b>、发出 diff</li>
+        <li>先试过把 Codex 暴露为 <b>MCP server</b>，但为 VS Code 维护合理的 MCP 语义很难</li>
+        <li>于是引入一个<b>镜像 TUI 循环的 JSON-RPC 协议</b>，成为 App Server 的<b>非官方 v1</b>——当时没预期别的客户端会依赖它，所以没设计成稳定 API</li>
+        <li>随采用增长，内部团队与外部伙伴（JetBrains、Xcode 要 IDE 级体验；桌面 App 要并行编排多个 agent）都想嵌入同一 harness</li>
+        <li>这推动它变成<b>可长期安全依赖的平台面</b>，要求：<b>易集成 + 向后兼容</b>（能演进协议而不破坏现有客户端）</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 02 内部 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>Codex Harness 里有什么 <small>+ App Server 架构</small></h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <h3><span class="dot"></span>核心 agent loop 之外，完整 agent 体验还有三件事</h3>
+      <div class="grid cols-3" style="margin-top:6px">
+        <div><div class="sub" style="color:var(--blue)">① Thread 生命周期与持久化</div><p style="font-size:13.5px">thread = 用户与 agent 的 Codex 对话。创建/恢复/分叉/归档，并持久化<b>事件历史</b>，让客户端重连后渲染一致时间线。</p></div>
+        <div><div class="sub" style="color:var(--blue)">② 配置与认证</div><p style="font-size:13.5px">加载配置、管理默认值、运行认证流（如 Sign in with ChatGPT），含凭证状态。</p></div>
+        <div><div class="sub" style="color:var(--blue)">③ 工具执行与扩展</div><p style="font-size:13.5px">在<b>沙箱</b>执行 shell/文件工具；接入 MCP server 与 skills，让它们在<b>一致策略模型</b>下参与 agent loop。</p></div>
+      </div>
+      <p style="margin-top:12px;color:var(--muted);font-size:13.5px">以上都住在 Codex CLI 代码库的 <b>Codex core</b>——它<b>既是库</b>（所有 agent 代码）<b>又是运行时</b>（可启动跑 agent loop 并管理一个 thread 的持久化）。</p>
+    </div>
+
+    <div class="card">
+      <h3><span class="dot"></span>App Server：一个长驻进程 + 一套协议</h3>
+      <p>App Server <b>既是</b>客户端与服务器间的 JSON-RPC 协议，<b>也是</b>托管 Codex core threads 的长驻进程。一个进程有四个主要组件：</p>
+      <div class="grid cols-2" style="gap:10px 20px;margin-top:8px">
+        <ul class="clean">
+          <li><b>stdio reader</b>：读取客户端 JSON-RPC 消息</li>
+          <li><b>Codex message processor</b>：与每个 core session 通信</li>
+        </ul>
+        <ul class="clean">
+          <li><b>thread manager</b>：为每个 thread 启动一个 core session</li>
+          <li><b>core threads</b>：实际的 agent 运行</li>
+        </ul>
+      </div>
+      <ul class="clean" style="margin-top:8px">
+        <li><b>一个客户端请求可产生许多事件更新</b>——这些细粒度事件，正是能在 App Server 之上构建丰富 UI 的原因</li>
+        <li>stdio reader 与 message processor 是<b>翻译层</b>：把客户端 JSON-RPC 请求翻成 Codex core 操作，监听 core 内部事件流，再把底层事件转成<b>一小组稳定的、UI-ready 的通知</b></li>
+        <li>协议<b>完全双向</b>：典型 thread 是「1 个客户端请求 + 许多服务器通知」；服务器还能在 agent 需要输入时<b>主动发起请求</b>（如审批），并<b>暂停该 turn</b> 直到客户端响应</li>
+      </ul>
+      <figure class="imgfig">
+        <img src="https://images.ctfassets.net/kftzwdyauwt9/eErxEn4okb3oc65EvHHBM/b20e2d68b33dd7eb2fab590683bf5d09/OAI_Unlocking_the_Codex_harness_App_server_process_flow_desktop-light.svg?w=3840&q=90" alt="App Server 进程流：client → stdio reader → Codex message processor → thread manager / core thread → 返回响应" loading="lazy">
+        <figcaption>App Server 进程流：client 发 JSON-RPC → stdio reader 分发 → Codex message processor 与 thread manager / core thread 交互 → 返回响应</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 03 会话原语 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>会话原语 <small>为 agent loop 设计 API 的三个积木</small></h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <p>用户/agent 交互不是简单的请求/响应：一个用户请求会展开成需要客户端<b>忠实呈现</b>的结构化动作序列（用户输入、agent 增量进度、沿途产物如 diff）。为让它易集成、跨 UI 有韧性，定为三个边界与生命周期都清晰的原语：</p>
+    </div>
+    <div class="grid cols-3" style="margin-bottom:16px">
+      <div class="card">
+        <div class="primhead"><div class="badge">1</div><h3>Item · 原子单位</h3></div>
+        <p>输入/输出的<b>原子单位</b>，有类型（用户消息、agent 消息、工具执行、审批请求、diff），各有显式生命周期：</p>
+        <div class="lifecycle">
+          <span class="lc s">item/started</span>
+          <span class="arrow">→</span>
+          <span class="lc d">item/*/delta（可选）</span>
+          <span class="arrow">→</span>
+          <span class="lc c">item/completed</span>
+        </div>
+        <p style="margin-top:8px;font-size:13px;color:var(--muted)">客户端可在 started 立即渲染、delta 流式更新、completed 定稿。</p>
+      </div>
+      <div class="card">
+        <div class="primhead"><div class="badge">2</div><h3>Turn · 一个工作单元</h3></div>
+        <p>由用户输入发起的<b>一个 agent 工作单元</b>。从客户端提交输入开始，到 agent 完成该输入的输出结束。一个 turn 含一系列 item，代表沿途的中间步骤与输出。</p>
+      </div>
+      <div class="card">
+        <div class="primhead"><div class="badge">3</div><h3>Thread · 持久容器</h3></div>
+        <p>用户与 agent 持续会话的<b>持久容器</b>，含多个 turn。可创建/恢复/分叉/归档；历史持久化，客户端可重连并渲染一致时间线。</p>
+      </div>
+    </div>
+    <div class="card">
+      <h3><span class="dot"></span>这些原语如何串成一次对话</h3>
+      <ul class="clean">
+        <li><b>初始化握手</b>：客户端必须先发<b>单个 <code>initialize</code> 请求</b>再发任何其他方法，服务器确认——借此广播能力、双方就协议版本 / feature flags / 默认值达成一致</li>
+        <li><b>新请求</b>：先建 thread → 再建 turn → 服务器回 <code>thread/started</code>、<code>turn/started</code> 通知，并把输入登记为 item</li>
+        <li><b>工具调用</b>也作为 item 回传；服务器可在运行动作前<b>请求客户端审批</b>（如"允许运行 <code>pnpm test</code>？"），暂停 turn 直到客户端回 allow/deny</li>
+        <li><b>收尾</b>：服务器发 agent 消息（用 <code>agentMessage/delta</code> 流式回传碎片），最后 <code>turn/completed</code> 结束</li>
+      </ul>
+      <figure class="imgfig">
+        <img src="https://images.ctfassets.net/kftzwdyauwt9/6GFxYOY7QzdeoFtAV45izd/e821e0f39c72c78312f1a5dca030d983/OAI_Unlocking_the_Codex_harness_2_Thread_and_turn_lifecycle_desktop-light.svg?w=3840&q=90" alt="Thread 与 turn 生命周期：client 发 thread/start 和 turn/start，server 回 thread/started、turn/started、item/started、item/completed" loading="lazy">
+        <figcaption>Thread 与 Turn 生命周期：新请求先建 thread、再建 turn，服务器回 <code>started</code> / <code>completed</code> 系列通知</figcaption>
+      </figure>
+      <figure class="imgfig">
+        <img src="https://images.ctfassets.net/kftzwdyauwt9/7CGQX4E1muzjm8rJFn37Fv/2878164be54ef6f58bb3306e44ab5d4e/OAI_Unlocking_the_Codex_harness_3_Tool_execution_with_optional_approval_desktop-light.svg?w=3840&q=90" alt="带可选审批的工具执行消息流：server 发 item/commandExecution/requestApproval，client 回 allow/deny，server 再发 item/completed" loading="lazy">
+        <figcaption>带审批的工具执行：服务器<b>主动发起</b>审批请求（server request），turn 暂停直到客户端 allow/deny——体现协议的<b>双向性</b></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 04 集成 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>三种客户端集成模式</h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <p>三种传输都是 <b>JSON-RPC over stdio（JSONL）</b>。JSON-RPC 让你能用任意语言轻松建客户端绑定——Codex 界面与伙伴集成已用 <b>Go、Python、TypeScript、Swift、Kotlin</b> 实现过 App Server 客户端。</p>
+      <ul class="clean" style="margin-top:8px">
+        <li>TypeScript：<code>codex app-server generate-ts</code>（直接从 Rust 协议生成定义）</li>
+        <li>其他语言：<code>codex app-server generate-json-schema</code> 生成 JSON Schema，喂给你偏好的代码生成器</li>
+      </ul>
+      <figure class="imgfig">
+        <img src="https://images.ctfassets.net/kftzwdyauwt9/5O2eFULLX4nHN5I5YavV6z/da150bc8c6b5ce1e4d76ffea6a0a2fd2/OAI_Unlocking_the_Codex_harness_Integrated_Codex_clients_desktop-light.svg?w=3840&q=90" alt="Codex 客户端经 app server 接入 Codex harness：一方客户端（桌面 App、TUI/CLI、Web Runtime）与三方集成（JetBrains、VS Code、Xcode）都经 JSON-RPC 与 harness 通信" loading="lazy">
+        <figcaption>所有界面都经 App Server，用 JSON-RPC 与同一个 Codex harness 通信</figcaption>
+      </figure>
+    </div>
+    <div class="grid cols-3">
+      <div class="card">
+        <h3><span class="dot"></span>Local Apps &amp; IDEs</h3>
+        <ul class="clean">
+          <li>打包/获取平台特定的 App Server 二进制，作为<b>长驻子进程</b>启动，保持双向 stdio 通道</li>
+          <li>VS Code 扩展与桌面 App 的产物含平台特定二进制，<b>钉在测试过的版本</b>上</li>
+          <li>伙伴（如 Xcode）<b>解耦发布周期</b>：客户端保持稳定，需要时指向更新的服务器二进制——既采纳服务器端改进（更好的 auto-compaction、新配置键）与 bug 修复，又不用等客户端发布</li>
+          <li>JSON-RPC 面<b>向后兼容</b>，旧客户端可安全对话新服务器</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>Codex Web</h3>
+        <ul class="clean">
+          <li>用同一 harness，但跑在 <b>容器环境</b>里：worker 配置容器、在其中启动 App Server、维护长驻 stdio 通道</li>
+          <li>浏览器端经 <b>HTTP + SSE</b> 与后端通信，流式接收任务事件——UI 轻量，桌面与 web 运行时一致</li>
+          <li>web 会话是<b>短暂</b>的（关标签、断网），所以 web app 不能是长任务的真值来源；<b>状态与进度留在服务器</b>，标签消失工作仍在继续</li>
+          <li>流式协议 + 保存的 thread 会话让新会话轻松<b>重连续上</b>，无需重建状态</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>TUI / Codex CLI</h3>
+        <ul class="clean">
+          <li>历史上 TUI 是<b>"原生"客户端</b>：与 agent loop 同进程、直接对话 Rust core 类型，不走 app-server 协议——早期迭代快，但让 TUI 成了特例面</li>
+          <li>现在计划<b>重构 TUI 去用 App Server</b>，让它像任何客户端一样：启动子进程、说 JSON-RPC、渲染相同的流式事件与审批</li>
+          <li>解锁：TUI 可连接<b>远程机器</b>上的 Codex server，让 agent 靠近计算、<b>笔记本休眠/断开也继续</b>，本地仍给实时更新与控制</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 选型 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>如何选集成方式</h2></div>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:14px">App Server 将是未来维护的<b>一等集成方式</b>，默认推荐；但了解其他方法的优劣，有助于按需取舍。</p>
+    <div class="card" style="margin-bottom:16px">
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>方式</th><th>适合</th><th>代价 / 局限</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>Codex as an MCP server</b><br><span style="color:var(--muted);font-size:12px">codex mcp-server</span></td>
+            <td>已有 MCP 工作流，想把 Codex 当<b>可调用工具</b>（如 OpenAI Agents SDK）</td>
+            <td><span class="tagwarn">只能拿到 MCP 暴露的东西</span>；依赖更丰富会话语义的交互（如 diff 更新）可能映射不干净</td>
+          </tr>
+          <tr>
+            <td><b>跨提供商 agent harness 协议</b></td>
+            <td>想要一个可跨多模型/运行时的抽象来<b>协调多 agent</b></td>
+            <td><span class="tagwarn">常收敛到能力公共子集</span>，更难表达丰富交互（尤其提供商特定语义重要时）。领域演进快，预期出现更多通用标准（skills 是好例子）</td>
+          </tr>
+          <tr>
+            <td><b>Codex App Server</b></td>
+            <td>想拿<b>完整 harness</b> 作为稳定、UI 友好的事件流：完整 agent loop + Sign in with ChatGPT、模型发现、配置管理</td>
+            <td><span class="tagwarn">需要客户端集成工作</span>（写 JSON-RPC 绑定）；但把 schema 与文档喂给 Codex，它能干很多重活，很多团队很快做出可用集成</td>
+          </tr>
+          <tr>
+            <td><b>Codex Exec</b><br><span style="color:var(--muted);font-size:12px">轻量 CLI</span></td>
+            <td>一次性任务与 CI：单命令非交互跑完、流式结构化输出、清晰成功/失败退出码</td>
+            <td>非交互，面向自动化/流水线</td>
+          </tr>
+          <tr>
+            <td><b>Codex SDK</b><br><span style="color:var(--muted);font-size:12px">TypeScript 库</span></td>
+            <td>想在应用内<b>程序化控制本地 Codex agent</b>，要原生库接口而不建 JSON-RPC 客户端</td>
+            <td>发布早于 App Server，<span class="tagwarn">支持语言更少、面更小</span>；若开发者有兴趣，可能加更多 wrap App Server 的 SDK</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 展望 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>展望</h2></div>
+    <div class="card">
+      <p>本文分享了如何为「与 agent 交互」设计新标准，并如何把 Codex harness 变成<b>稳定、客户端友好的协议</b>：App Server 暴露 Codex core、让客户端驱动完整 agent loop、支撑包括 TUI、本地 IDE 集成、web runtime 的广泛界面。</p>
+      <div class="quote" style="margin-bottom:0">所有源码都在 Codex CLI 开源仓库。想试就试，欢迎反馈与需求。</div>
+    </div>
+    <div class="grid cols-2" style="margin-top:16px">
+      <div class="card">
+        <h3><span class="dot" style="background:var(--blue);box-shadow:0 0 0 4px rgba(122,162,247,.14)"></span>脚注 1：JSON-RPC "lite"</h3>
+        <p>保留请求/响应/通知的形状，但<b>省略 <code>"jsonrpc": "2.0"</code> 头</b>，并以 JSONL over stdio 分帧，而非严格 JSON-RPC 2.0。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot" style="background:var(--blue);box-shadow:0 0 0 4px rgba(122,162,247,.14)"></span>脚注 2：托管下的"stdio"</h3>
+        <p>托管部署中，容器内 app-server 的 stdin/stdout 常通过<b>持久网络连接（类 WebSocket）隧道</b>到容器运行时——所以行为像 stdio，即使不是字面本地管道。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>核心信息提炼自 OpenAI 原文（经 Web Archive 获取）· 图片来自原文 CDN · 仅供内部学习参考</span>
+    <span>生成日期：2026-11-06</span>
+  </footer>
+
+</div>
+</body>
+</html>

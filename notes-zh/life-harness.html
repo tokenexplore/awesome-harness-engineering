@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life-Harness (V2)：适配接口而非模型 · 确定性 LLM 智能体的运行时 Harness 适配</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;--text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);--blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(26px,4vw,40px);font-weight:750;letter-spacing:-.02em;line-height:1.16;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.56em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  pre{background:#12151b;border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:10px 0;font-size:12.5px;line-height:1.55}
+  pre code{background:none;border:none;padding:0;color:#c9d1dc;display:block;white-space:pre}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  .tbl-scroll{overflow-x:auto}
+  .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#d7c1b0}
+  .taggood{color:var(--green);font-weight:700}
+  .tagwarn{color:var(--yellow);font-weight:700}
+  .tagbad{color:var(--red);font-weight:700}
+  .tagblue{color:var(--blue);font-weight:700}
+  .chip{display:inline-block;font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 7px;border-radius:999px;border:1px solid var(--border);background:#1b2029;color:#c9d1dc;margin:2px 3px 2px 0}
+  .chip.g{border-color:rgba(143,191,143,.45);color:var(--green)}
+  .imgfig{margin:14px 0;border:1px solid var(--border);border-radius:12px;background:#f4f5f7;padding:10px;text-align:center}
+  .imgfig img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:6px}
+  .imgfig figcaption{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">GitHub · Research Repo · README 笔记</div>
+    <h1>
+      Life-Harness (V2)：适配接口，而非模型
+      <span class="en">Adapting the Interface, Not the Model: Runtime Harness Adaptation for Deterministic LLM Agents</span>
+    </h1>
+    <div class="meta">
+      <span>来源：<a href="https://github.com/Tianshi-Xu/Life-Harness" target="_blank" rel="noopener">github.com/Tianshi-Xu/Life-Harness</a></span>
+      <span>论文：<b>arXiv 2605.22166</b>（xu2026adapting）</span>
+      <span>作者：<b>Tianshi Xu、Huifeng Wen、Meng Li</b></span>
+      <span>整理日期：<b>2026-12-21</b>（仅依据 README.md）</span>
+    </div>
+  </header>
+
+  <div class="callout">
+    <div class="qicon">❝</div>
+    <p>核心主张：<b>不改 LLM 权重，只改运行时 harness 行为</b>（模型–环境接口），在<b>原生 benchmark 评分</b>下保持可比。论文报告：<b>7 个主环境 × 18 个开源 backbone，126 个设置中改善 116 个</b>；并附与 <b>Meta-Harness</b>、<b>AHE</b> 的对比复现。</p>
+  </div>
+
+  <!-- 01 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>为什么是 Life-Harness <small>改什么、固定什么、为什么重要</small></h2></div>
+    <div class="card">
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>改变的是？</th><th>保持固定的是？</th><th>为什么重要</th></tr></thead>
+        <tbody>
+          <tr><td><b>运行时 harness 行为</b></td><td>LLM 权重</td><td>无需微调模型即可适配</td></tr>
+          <tr><td><b>模型–环境接口</b></td><td>任务、环境转移、评分</td><td>原生 benchmark 评估保持可比</td></tr>
+          <tr><td><b>训练中得来的机制</b></td><td>held-out 评估时的<b>冻结 harness</b></td><td>TEST 结果不指导演化</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:10px;color:var(--muted);font-size:13.5px">关键词：<span class="chip">training-free</span><span class="chip">deterministic LLM agents</span><span class="chip">runtime harness adaptation</span></p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>V2 新增什么 <small>开源可复现的演化工作流 + 三方对比</small></h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>四个 V2 要点</h3>
+        <ul class="clean">
+          <li><b>从零演化</b>：从 <b>identity harness</b> 出发，在 <b>TRAIN</b> 任务上迭代，选出改进，再在冻结结果上评估 <b>TEST</b></li>
+          <li><b>对比三种方法</b>：<b>Life-Harness</b>、<b>Meta-Harness</b>、<b>AHE（Agentic Harness Engineering）</b>，用原生 benchmark 评分并记录各方法协议</li>
+          <li><b>追踪准确率与 token</b>：保留轮次结果、接受决策、最终 TEST 分与实际模型用量；缺失用量显式标记</li>
+          <li><b>评估与扩展</b>：在 <b>AgentBench、TauBench、AppWorld</b> 上评估，或用<b>扩展 API</b> 接新 benchmark</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>论文方法（一句话）</h3>
+        <p>Life-Harness 从观察到的 <b>TRAIN 失败</b>与<b>成功对照</b>中演化运行时机制 → 校验提议 → 在<b>同一完整训练批</b>上接受改进 → 接受的机制<b>冻结</b>后用于最终 TEST 评估。</p>
+      </div>
+    </div>
+    <figure class="imgfig">
+      <img src="https://raw.githubusercontent.com/Tianshi-Xu/Life-Harness/main/assets/overview.png" alt="Life-Harness overview" loading="lazy">
+      <figcaption>Life-Harness 总览（原图来自仓库 assets/overview.png）</figcaption>
+    </figure>
+  </section>
+
+  <!-- 03 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>方法：四层运行时机制 <small>H2–H5</small></h2></div>
+    <div class="card">
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>harness flag</th><th>论文层</th><th>运行时角色</th></tr></thead>
+        <tbody>
+          <tr><td class="k">h2</td><td><b>Action Realization</b></td><td>执行前<b>实现并校验</b>模型动作</td></tr>
+          <tr><td class="k">h3</td><td><b>Environment Contract</b></td><td>在接口处<b>暴露工具与环境约束</b></td></tr>
+          <tr><td class="k">h4</td><td><b>Trajectory Regulation</b></td><td><b>监控交互进度</b>并提供运行时引导</td></tr>
+          <tr><td class="k">h5</td><td><b>Procedural Skill</b></td><td>在任务初始化时<b>注入可复用的训练所得技能</b></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <ul class="clean" style="margin-top:10px">
+        <li><b>harness master switch</b> 控制这些层是否生效；<b>per-layer 开关</b>支持消融（ablation）</li>
+        <li>优化器接口、校验与 checkpoint 行为见仓库的 <code>evolution/life_evolve/README.md</code>（优化器指南）</li>
+      </ul>
+      <figure class="imgfig">
+        <img src="https://raw.githubusercontent.com/Tianshi-Xu/Life-Harness/main/assets/method.png" alt="Life-Harness lifecycle layers" loading="lazy">
+        <figcaption>Life-Harness 生命周期分层（原图来自仓库 assets/method.png）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>结果 <small>论文数字，非本机复现</small></h2></div>
+    <div class="card">
+      <ul class="clean">
+        <li>覆盖 <b>7 个主环境</b> × <b>18 个开源 backbone</b>；<b>126 个 model–environment 设置中改善 116 个</b>；另有 frontier 模型迁移与 AppWorld 附加实验</li>
+      </ul>
+      <p class="sub" style="margin-top:8px">以 <b>Qwen3-4B-Instruct</b> 为例，论文报告的对比（七环境平均）：</p>
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>对比</th><th>Life-Harness 平均准确率提升</th><th>演化 token 减少</th></tr></thead>
+        <tbody>
+          <tr><td>Life-Harness vs. <b>Meta-Harness</b></td><td class="taggood">+28.7 个百分点</td><td>8.5%</td></tr>
+          <tr><td>Life-Harness vs. <b>AHE</b></td><td class="taggood">+7.5 个百分点</td><td>68.4%</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:8px;font-size:13px;color:var(--muted)">以上为<b>论文结果</b>；新复现的分数与 token 用量写入下文运行目录。</p>
+      <figure class="imgfig">
+        <img src="https://raw.githubusercontent.com/Tianshi-Xu/Life-Harness/main/assets/result.png" alt="Life-Harness, Meta-Harness and AHE: accuracy vs cumulative optimization tokens on AgentBench and TauBench" loading="lazy">
+        <figcaption>Life-Harness / Meta-Harness / AHE：AgentBench 与 TauBench 上准确率 vs 累计优化 token（原图来自仓库 assets/result.png）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>基准与仓库结构 <small>Benchmarks</small></h2></div>
+    <div class="card">
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>套件</th><th>环境</th><th>本版本提供</th><th>入口</th></tr></thead>
+        <tbody>
+          <tr><td><b>AgentBench</b></td><td>ALFWorld、DBBench、WebShop、OS</td><td>Life-Harness 评估；Life-Harness / Meta-Harness / AHE 演化与对比</td><td class="k">AgentBench/README.md</td></tr>
+          <tr><td><b>TauBench</b>（τ-bench / τ²-bench）</td><td>Airline、Retail、Telecom</td><td>同上</td><td class="k">TauBench/README.md</td></tr>
+          <tr><td><b>AppWorld</b></td><td>多应用 API 操作</td><td>适配器、冻结策略、baseline/ablation 评估与运行时记录</td><td class="k">AppWorld/README.md</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:8px;font-size:13px;color:var(--muted)">AppWorld 是七主环境之外的<b>附加</b> benchmark；其固定策略评估与六轮 Life-Harness/Meta-Harness/AHE 对比控制器是分开的。</p>
+      <pre><code>Life-Harness/
+  AgentBench/                # ALFWorld, DBBench, OS and WebShop
+  TauBench/                  # Airline, Retail and Telecom
+  AppWorld/                  # Life-Harness adapter and frozen AppWorld policies
+  evolution/                 # Life-Harness/Meta-Harness evolution and native comparison controllers
+  integrations/ahe-native/   # Native AHE adapter and accounting
+  assets/                    # Method and result figures
+  scripts/                   # Tokenizer setup and frozen-input checks</code></pre>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>Quick Start <small>环境与复现</small></h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <h3><span class="dot"></span>准备什么</h3>
+      <ul class="clean">
+        <li>环境依赖与数据<b>按所选 benchmark 各自准备</b>；模型端点和凭据配在<b>本地进程环境</b></li>
+        <li>要点：<code>MR_API_KEY</code>、<code>MR_HOST</code>（优化器网关；<code>MR_HOST</code> 是 <code>/protocol/openai/v1</code> 之前的前缀）、<code>DASHSCOPE_API_KEY</code>（TauBench Airline/Retail 模拟器）</li>
+        <li>共享对比运行时：初始化固定上游源码并安装 TauBench</li>
+      </ul>
+      <pre><code>git submodule update --init --recursive
+cd TauBench &amp;&amp; uv sync --frozen &amp;&amp; cd ..
+export PYTHONPATH="$PWD:$PWD/integrations/ahe-native:$PWD/TauBench/src"
+TauBench/.venv/bin/python scripts/download_flash_tokenizer.py
+TauBench/.venv/bin/python scripts/check_reproduction.py</code></pre>
+      <p style="font-size:13px;color:var(--muted)">若是下载的匿名 GitHub 源码 ZIP：先按 <code>integrations/ahe-native/README.md</code> 的 ZIP 依赖设置，跳过 <code>git submodule update</code>（ZIP 无父仓库的 git 元数据）。</p>
+    </div>
+    <div class="card">
+      <h3><span class="dot"></span>启动演化 / 三种方法对比</h3>
+      <ul class="clean">
+        <li>统一 runner 从 <b>identity harness</b> 起步：Life-Harness 从空的 H2–H5 开始；Meta-Harness / AHE 不导入先前演化策略</li>
+        <li>原生对比为 <b>6 轮</b>，保留各方法自己的选择规则；<b>六轮不代表 token 消耗相同</b>（各自时间表与 token 预算都会记录）</li>
+      </ul>
+      <pre><code># 三种方法一起（Airline/Retail/Telecom）
+TauBench/.venv/bin/python -m evolution.reproduce \
+  --suite tau --method all --name tau_compare --launch
+
+# 三种方法一起（ALFWorld/DBBench/WebShop）
+TauBench/.venv/bin/python -m evolution.reproduce \
+  --suite agentbench --method all --name agentbench_compare --launch
+
+# 单独选方法：--method life | meta | ahe
+--suite agentbench --method life --name life_agentbench --launch</code></pre>
+      <ul class="clean">
+        <li><b>省掉 <code>--launch</code></b> = 只准备命令计划、不发模型调用；加上才启动优化与原生评估；<b>每次实验换新 run name</b></li>
+        <li>TauBench：<code>--suite tau --method life</code>（Life-Harness）或 <code>--method meta-ahe</code>（配对的 Meta-Harness + AHE 控制器）；AHE 保留上游选择并用适配器 <code>h2345-budget-restricted-v1</code> 搜索档，最后一个演化候选额外做一次 TRAIN 测量</li>
+        <li>OS 用专用 Docker 控制器：<code>python -m evolution.os_comparison.protocol --name os_compare</code> 与 <code>launch --root ...</code></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>最终 Harness 与 TEST 结果 <small>无需额外演化命令</small></h2></div>
+    <div class="card">
+      <ul class="clean">
+        <li>Life-Harness 迭代 driver 会<b>自动封存 TRAIN 选择</b>，并在固定的 <b>TEST split</b> 上评估选中的最终 harness</li>
+        <li>产物：<code>training_seal.json</code>、<code>FINAL_RESULTS.json</code>；<b>无需再跑额外演化命令做 TEST 评分</b></li>
+        <li>全方法示例的 Life-Harness 结果位于 <code>evolution/experiments/tau_compare_life_tau/FINAL_RESULTS.json</code> 等四路径（tau + agentbench 的 alfworld/dbbench/webshop）</li>
+        <li>选中的 H2–H5 链记录在各域 <code>runtime/final/manifest.json</code>，接受的源产物与哈希绑定到 TRAIN seal</li>
+        <li><b>TEST 结果从不参与候选选择</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">08</span><h2>评估自带的 Life-Harness <small>只调用 solver，不跑演化优化器</small></h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>TauBench</h3>
+        <pre><code>uv run python scripts/eval_harness.py \
+  --domain retail --split test \
+  --enabled --h2 --h3 --h4 --h5 \
+  --agent-llm "$LIFE_AGENT_MODEL" \
+  --agent-api-base "$AGENT_API_BASE" \
+  --user-llm "$LIFE_USER_MODEL" \
+  --user-api-base "$USER_API_BASE" \
+  --trials 1</code></pre>
+        <p style="font-size:13px;color:var(--muted)">retail 可换 airline / telecom；<b>省掉 <code>--enabled</code> = 评 baseline</b>。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>AgentBench</h3>
+        <pre><code>python -m src.assigner --config configs/assignments/alfworld.yaml
+python -m src.assigner --config configs/assignments/dbbench.yaml
+python -m src.assigner --config configs/assignments/webshop.yaml
+python -m src.assigner --config configs/assignments/os.yaml</code></pre>
+        <p style="font-size:13px;color:var(--muted)">held-out 评估用 <code>*-std</code> 任务档；确保 <code>enabled:true</code>（DBBench 是 <code>harness.enabled:true</code>）；<b>OS 档必须打开 master switch</b>；保持已发布的逐层设置或显式记录消融。</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3><span class="dot"></span>AppWorld</h3>
+      <p>在 <code>dev</code> 或指定官方 TEST split 上跑<b>冻结策略</b>，再调用上游评估器。</p>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">09</span><h2>接到其他 Benchmark <small>Extension API</small></h2></div>
+    <div class="card">
+      <ul class="clean">
+        <li>通用 Life-Harness runner：为 <b>tasks / solver 请求 / 环境执行 / 二值打分</b>实现一个原生 adapter；<b>H2–H5、候选校验、TRAIN 选择、最终 TEST、准确率与 token 记录</b>都由 runner 处理，<b>无需改核心文件</b></li>
+        <li>先跑完整离线示例（脚本化 toy solver + 修复提议，<b>不发 API 调用</b>；演示候选接受/拒绝与冻结 TEST 评估，不代表性能）</li>
+      </ul>
+      <pre><code>python -m evolution.extensions demo \
+  --output evolution/experiments/extension_demo --rounds 2
+
+# 真实 benchmark：从可导入模块导出无参 adapter 类/工厂
+TauBench/.venv/bin/python -m evolution.extensions evolve \
+  --adapter my_benchmark:MyAdapter \
+  --output evolution/experiments/my_benchmark --rounds 6</code></pre>
+      <p style="font-size:13px;color:var(--muted)">该扩展 runner <b>每轮用完整 TRAIN 集</b>；现有 benchmark 复现 driver 保留各自原生时间表。</p>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">10</span><h2>准确率与 Token 记录 <small>含中断的运行</small></h2></div>
+    <div class="card">
+      <pre><code>TauBench/.venv/bin/python -m evolution.reproduce \
+  --suite tau --method all --name tau_compare --report
+TauBench/.venv/bin/python -m evolution.reproduce \
+  --suite agentbench --method all --name agentbench_compare --report</code></pre>
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>记录</th><th>位置 / 内容</th></tr></thead>
+        <tbody>
+          <tr><td><b>确切协议与命令</b></td><td><code>evolution/experiments/NAME/reproduction.json</code>；子协议与时间表文件</td></tr>
+          <tr><td><b>准确率与轮次状态</b></td><td><code>REPRODUCTION_RECORDS.json</code>；原始 incumbent/候选结果、接受决策、最终 TEST 记录</td></tr>
+          <tr><td><b>优化器 token</b></td><td>原生用量汇总与逐请求账本，含被拒提议、失败调用与修复</td></tr>
+          <tr><td><b>solver/simulator/judge token</b></td><td>可用处单独标注；<b>不计入</b>仅优化器的合计</td></tr>
+          <tr><td><b>不完整计量</b></td><td>缺失的 provider 用量标为 <code>unknown</code>；实测与原生估算分开</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:8px;font-size:13px;color:var(--muted)">Life-Harness / Meta-Harness 产物在 <code>evolution/experiments/</code>；独立 AHE 在 <code>integrations/ahe-native/{batches,experiments,heldout_tests}/</code>。OS 与 AppWorld 保留各自的评估与用量记录。</p>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">11</span><h2>引用 <small>BibTeX</small></h2></div>
+    <div class="card">
+      <pre><code>@article{xu2026adapting,
+  title={Adapting the interface, not the model: Runtime harness adaptation for deterministic llm agents},
+  author={Xu, Tianshi and Wen, Huifeng and Li, Meng},
+  journal={arXiv preprint arXiv:2605.22166},
+  year={2026}
+}</code></pre>
+    </div>
+  </section>
+
+  <!-- 术语 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">12</span><h2>术语速查</h2></div>
+    <div class="grid cols-2">
+      <div class="card"><h3><span class="dot"></span>Harness</h3><p>包在 LLM 外、驱动任务的运行时层；这里指可演化的 H2–H5 机制。</p></div>
+      <div class="card"><h3><span class="dot"></span>H2–H5</h3><p>Action Realization / Environment Contract / Trajectory Regulation / Procedural Skill。</p></div>
+      <div class="card"><h3><span class="dot"></span>Identity harness</h3><p>演化起点：Life-Harness 的空 H2–H5（不做任何机制）。</p></div>
+      <div class="card"><h3><span class="dot"></span>TRAIN 封存 / TEST</h3><p>TRAIN 上选择并冻结 harness；held-out TEST 只用于最终评估，<b>不参与选择</b>。</p></div>
+      <div class="card"><h3><span class="dot"></span>Meta-Harness / AHE</h3><p>两个对照方法：AHE = Agentic Harness Engineering；均以原生评分对比复现。</p></div>
+      <div class="card"><h3><span class="dot"></span>Extension API</h3><p>实现原生 adapter 即可把任意 benchmark 接进 H2–H5 演化、校验、选择与记录链。</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>内容提炼自 GitHub 仓库 Tianshi-Xu/Life-Harness 的 README.md（V2）· 图片来自仓库 assets/ · 仅供内部学习参考</span>
+    <span>整理日期：2026-12-21</span>
+  </footer>
+
+</div>
+</body>
+</html>

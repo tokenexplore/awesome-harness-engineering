@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Codex 钩子（Hooks）· 扩展框架参考</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;--text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);--blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(28px,4.2vw,44px);font-weight:750;letter-spacing:-.02em;line-height:1.14;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.6em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  pre{background:#12151b;border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:10px 0;font-size:12.5px;line-height:1.55}
+  pre code{background:none;border:none;padding:0;color:#c9d1dc;display:block;white-space:pre}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  .tbl-scroll{overflow-x:auto}
+  .evt{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--accent);font-weight:600}
+  .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#d7c1b0}
+  .taggood{color:var(--green);font-weight:700}
+  .tagwarn{color:var(--yellow);font-weight:700}
+  .tagbad{color:var(--red);font-weight:700}
+  .tagblue{color:var(--blue);font-weight:700}
+  .chip{display:inline-block;font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 7px;border-radius:999px;border:1px solid var(--border);background:#1b2029;color:#c9d1dc;margin:2px 3px 2px 0}
+  .chip.y{border-color:rgba(217,192,122,.45);color:var(--yellow)}
+  .chip.r{border-color:rgba(224,139,139,.45);color:var(--red)}
+  .chip.g{border-color:rgba(143,191,143,.45);color:var(--green)}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Codex · Docs · Hooks</div>
+    <h1>
+      Codex 钩子：在智能体运行循环中插入脚本与 MCP 工具
+      <span class="en">Hooks — agent-loop extension framework for Codex</span>
+    </h1>
+    <div class="meta">
+      <span>来源：<a href="https://learn.chatgpt.com/zh-Hans/docs/hooks" target="_blank" rel="noopener">learn.chatgpt.com/zh-Hans/docs/hooks</a></span>
+      <span>文档类型：<b>官方文档</b>（Codex）</span>
+      <span>整理日期：<b>2026-12-17</b></span>
+      <span>注：Markdown 版可在页面 URL 后加 <code>.md</code></span>
+    </div>
+  </header>
+
+  <div class="callout">
+    <div class="qicon">❝</div>
+    <p>钩子（Hooks）是 <b>Codex 的扩展框架</b>：让你在智能体的<b>运行循环</b>里执行脚本或调用 <b>MCP 工具</b>——用来做日志/审计、拦截危险提示词、自动建记忆、轮次收尾校验、按目录定制提示词等。</p>
+  </div>
+
+  <!-- 01 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>能做什么 <small>典型用途</small></h2></div>
+    <div class="card">
+      <ul class="clean">
+        <li>把聊天内容发送到<b>自定义日志或分析引擎</b></li>
+        <li>扫描团队成员的提示词，<b>拦截误粘贴的 API 密钥</b></li>
+        <li>总结聊天内容，<b>自动创建持久记忆</b></li>
+        <li>在一轮聊天<b>停止时运行自定义校验</b>，确保符合规范</li>
+        <li>根据当前所在目录<b>定制提示词</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>运行规则 <small>三条核心行为</small></h2></div>
+    <div class="grid cols-3">
+      <div class="card"><h3><span class="dot"></span>按文件汇聚</h3><p>来自<b>不同文件</b>的钩子，只要匹配就都会运行。</p></div>
+      <div class="card"><h3><span class="dot"></span>并发启动</h3><p>同一事件匹配多个命令钩子时，它们<b>并发启动</b>——一个钩子<b>无法阻止</b>其他匹配钩子启动。</p></div>
+      <div class="card"><h3><span class="dot"></span>先信任后运行</h3><p>非托管钩子必须<b>先审查并设为受信任</b>才能运行。</p></div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>事件总览 <small>按对话阶段划分</small></h2></div>
+    <div class="card">
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>时机</th><th>事件</th></tr></thead>
+        <tbody>
+          <tr><td>一轮对话期间</td><td><span class="evt">PreToolUse</span> · <span class="evt">PermissionRequest</span> · <span class="evt">PostToolUse</span> · <span class="evt">PreCompact</span> · <span class="evt">PostCompact</span> · <span class="evt">UserPromptSubmit</span> · <span class="evt">SubagentStop</span> · <span class="evt">Stop</span></td></tr>
+          <tr><td>每次尝试向模型发出请求时</td><td><span class="evt">PreModelRequest</span> · <span class="evt">PostModelRequest</span></td></tr>
+          <tr><td>中断正在进行的轮次时</td><td><span class="evt">Interrupt</span>（不针对子智能体运行）</td></tr>
+          <tr><td>会话或子智能体启动时</td><td><span class="evt">SessionStart</span> · <span class="evt">SubagentStart</span></td></tr>
+          <tr><td>主线程结束时</td><td><span class="evt">SessionEnd</span>（不针对子智能体运行）</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>钩子从哪里加载 <small>查找 <code>hooks.json</code> 的位置</small></h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>作用范围</th><th><code>hooks.json</code> 位置</th></tr></thead>
+          <tbody>
+            <tr><td>系统（macOS/Linux）</td><td class="k">/etc/codex/hooks.json</td></tr>
+            <tr><td>系统（Windows）</td><td class="k">%ProgramData%\OpenAI\Codex\hooks.json</td></tr>
+            <tr><td>用户</td><td class="k">$CODEX_HOME/hooks.json</td></tr>
+            <tr><td>受信任的项目</td><td class="k">.codex/hooks.json</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p style="margin-top:10px;font-size:13.5px;color:var(--muted)">每个目录中，也可以在 <code>config.toml</code> 的 <code>[hooks]</code> 下以内联方式声明。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>发现规则要点</h3>
+        <ul class="clean">
+          <li>未设置 <code>CODEX_HOME</code> 时，用户钩子文件为 <code>~/.codex/hooks.json</code>（Win：<code>%USERPROFILE%\.codex\hooks.json</code>）</li>
+          <li>即使同目录没有 <code>config.toml</code>、<code>requirements.toml</code> 也未引用，<b>独立 <code>hooks.json</code> 仍能被发现</b></li>
+          <li>系统级文件被移动/删除 → 下次加载<b>跳过该来源</b>（可用文件/目录权限控制）</li>
+          <li>检查从<b>项目根到 cwd</b> 沿途的 <code>.codex</code> 目录，只从<b>受信任的项目层</b>加载；链接的 Git 工作树可从主工作树读取</li>
+          <li>不受信任的项目中，<b>用户钩子和系统钩子仍可加载</b></li>
+          <li>已启用的插件可通过插件清单提供随附钩子（默认 <code>hooks/hooks.json</code>）</li>
+          <li>各来源会<b>汇聚</b>：两文件为同一事件注册相同命令，可能<b>运行两次</b>；同一层在 <code>hooks.json</code> 与 <code>config.toml</code> 都声明 → 都加载并在启动时<b>警告</b>。<span class="tagwarn">建议每层只用一种格式。</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>审查并信任 <small>非托管钩子的前置门槛</small></h2></div>
+    <div class="card">
+      <ul class="clean">
+        <li>Codex <b>先列出已配置的钩子</b>，再确定哪些可以运行</li>
+        <li>非托管钩子需先<b>审查其定义</b>并设为受信任；信任状态<b>按当前哈希记录</b>，因此新增/改过的钩子会标记为待审查，并在获信任前<b>跳过</b></li>
+        <li>CLI 中用 <code>/hooks</code>：查看来源、审查新增/修改、设为受信任、或单独禁用某个非托管钩子</li>
+        <li>启动时有钩子待审查 → 显示<b>警告</b>，提示打开 <code>/hooks</code></li>
+        <li>来自<b>系统、MDM、云端或 <code>requirements.toml</code></b> 的托管钩子标记为<b>托管</b>，按策略受信任；用户<b>无法在钩子界面禁用</b></li>
+        <li>一次性自动化若已在外部审查过来源，可传 <code>--dangerously-bypass-hook-trust</code>，本次调用运行已启用钩子而不保存信任记录</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>配置结构 <small>事件 → 匹配器组 → 处理程序</small></h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <p>三个层级：<b>钩子事件</b>（如 <code>PreToolUse</code> / <code>Stop</code>）→ <b>匹配器组</b>（决定何时匹配）→ 一个或多个 <b>钩子处理程序</b>（满足条件时运行）。</p>
+      <pre><code>{
+  "description": "Optional lifecycle hooks for this workspace.",
+  "hooks": {
+    "SessionStart": [
+      { "matcher": "startup|resume",
+        "hooks": [
+          { "type": "command",
+            "command": "python3 ~/.codex/hooks/session_start.py",
+            "statusMessage": "Loading session notes",
+            "additionalContextLimit": 5000 } ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Bash",
+        "hooks": [
+          { "type": "command",
+            "command": "/usr/bin/python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/pre_tool_use_policy.py\"",
+            "statusMessage": "Checking Bash command" } ] }
+    ]
+  }
+}</code></pre>
+    </div>
+    <div class="card">
+      <h3><span class="dot"></span>字段说明</h3>
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>字段</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td class="k">description</td><td><code>hooks.json</code> 可选顶层元数据，<b>不影响</b>哪些钩子运行</td></tr>
+          <tr><td class="k">timeout</td><td>单位<b>秒</b>；省略时大多数钩子默认 <b>600</b>；<code>SessionEnd</code> / <code>Interrupt</code> 默认 <b>1</b>、最长 <b>3</b></td></tr>
+          <tr><td class="k">statusMessage</td><td>可选</td></tr>
+          <tr><td class="k">additionalContextLimit</td><td>限制命令钩子经 <code>additionalContext</code> 发给模型的量；超限则<b>溢写</b>到磁盘 + 发短预览</td></tr>
+          <tr><td class="k">commandWindows</td><td>可选，仅在 Windows 上替换执行命令；TOML 中可用 <code>command_windows</code> 或 <code>commandWindows</code></td></tr>
+          <tr><td class="k">async</td><td>设为 <code>true</code> → <b>后台运行</b>命令钩子</td></tr>
+          <tr><td class="k">type</td><td>支持 <code>command</code> 和 <code>mcp_tool</code>；<code>prompt</code> 与 <code>agent</code> 会被<b>解析但跳过执行</b></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <ul class="clean" style="margin-top:10px">
+        <li>命令以<b>会话的 <code>cwd</code></b> 为工作目录</li>
+        <li>仓库本地钩子建议<b>从 Git 根解析路径</b>（如 <code>$(git rev-parse --show-toplevel)/.codex/...</code>），避免相对路径；Codex 可能从子目录启动</li>
+        <li><code>config.toml</code> 有等效内联 TOML 写法（<code>[[hooks.事件]]</code> + <code>[[hooks.事件.hooks]]</code>）</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>MCP 工具钩子 <small>在生命周期事件里调用 MCP 工具</small></h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <p class="sub">示例：Codex 写入/编辑文件后，请求 <code>scanner</code> 服务器扫描补丁</p>
+        <pre><code>{
+  "hooks": {
+    "PostToolUse": [
+      { "matcher": "Write|Edit",
+        "hooks": [
+          { "type": "mcp_tool",
+            "server": "scanner",
+            "tool": "scan_patch",
+            "input": { "patch": "${tool_input.command}" },
+            "timeout": 30,
+            "statusMessage": "Scanning edited files" } ] }
+    ]
+  }
+}</code></pre>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>字段</h3>
+        <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>字段</th><th>含义</th></tr></thead>
+          <tbody>
+            <tr><td class="k">type</td><td>必须为 <code>mcp_tool</code></td></tr>
+            <tr><td class="k">server</td><td>必填，已连接的 MCP 服务器名</td></tr>
+            <tr><td class="k">tool</td><td>必填，该服务器提供的工具名</td></tr>
+            <tr><td class="k">input</td><td>可选，参数模板 JSON，默认 <code>{}</code></td></tr>
+            <tr><td class="k">timeout</td><td>可选，实际执行超时（秒），默认 <b>600</b></td></tr>
+            <tr><td class="k">statusMessage</td><td>可选</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+    <div class="grid cols-2" style="margin-top:16px">
+      <div class="card">
+        <h3><span class="dot"></span>从事件展开参数 <code>${field.nested}</code></h3>
+        <ul class="clean">
+          <li>按点分隔路径读取钩子事件字段；<b>递归展开</b>对象与数组</li>
+          <li>整个值就是占位符 → 保留原值的 <b>JSON 类型</b>；占位符只是字符串一部分 → 展开为<b>文本</b></li>
+        </ul>
+        <pre><code>{ "path": "${tool_input.file_path}",
+  "count": "${tool_input.count}",
+  "message": "Scanning ${tool_input.file_path}" }
+// 事件 {"tool_input":{"file_path":"src/main.rs","count":3}}
+//  → {"path":"src/main.rs","count":3,
+//     "message":"Scanning src/main.rs"}</code></pre>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>执行与生命周期</h3>
+        <ul class="clean">
+          <li>复用<b>已有的 MCP 连接</b>，不启动/重连服务器</li>
+          <li>返回阻止决定时<b>可阻止操作</b>；出错/找不到服务器/工具不可用 → <b>不阻止</b></li>
+          <li><b>同步运行</b>：不请求工具审批，也不触发其他钩子</li>
+          <li>超时取<b>钩子与服务器两者较短者</b>；等待 MCP 信息征询响应的时间<b>不计入</b></li>
+          <li><code>SessionStart</code> 可能先于 MCP 就绪运行 → 此情况下<b>不阻止会话启动</b></li>
+          <li><code>SessionEnd</code> <b>不支持</b> MCP 工具钩子</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">08</span><h2>匹配器 <small><code>matcher</code> 正则筛选触发条件</small></h2></div>
+    <div class="card">
+      <p><code>matcher</code> 是正则字符串。<code>"*"</code>、<code>""</code> 或省略 → 受支持事件<b>每次发生都匹配</b>。</p>
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>事件</th><th>筛选依据</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><span class="evt">PreToolUse</span> / <span class="evt">PostToolUse</span></td><td>工具名称</td><td>见「支持的工具」</td></tr>
+          <tr><td><span class="evt">PermissionRequest</span></td><td>工具名称</td><td>支持 <code>Bash</code>、<code>apply_patch</code>*、MCP 工具名</td></tr>
+          <tr><td><span class="evt">PreCompact</span> / <span class="evt">PostCompact</span></td><td>压缩触发方式</td><td><code>manual</code> 或 <code>auto</code></td></tr>
+          <tr><td><span class="evt">SessionStart</span></td><td>启动来源</td><td><code>startup</code> / <code>resume</code> / <code>clear</code> / <code>compact</code> / <code>fork</code></td></tr>
+          <tr><td><span class="evt">SessionEnd</span></td><td>结束原因</td><td>目前只有 <code>other</code></td></tr>
+          <tr><td><span class="evt">SubagentStart</span> / <span class="evt">SubagentStop</span></td><td>子智能体类型</td><td>取决于启动/停止的子智能体</td></tr>
+          <tr><td><span class="evt">PreModelRequest</span> / <span class="evt">PostModelRequest</span></td><td><span class="tagbad">不支持</span></td><td>每次尝试向模型发出请求都会触发</td></tr>
+          <tr><td><span class="evt">UserPromptSubmit</span> / <span class="evt">Stop</span> / <span class="evt">Interrupt</span></td><td><span class="tagbad">不支持</span></td><td>忽略配置的 <code>matcher</code></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:10px"><span class="tagblue">*</span> <code>apply_patch</code> 的 matcher 值也可以是 <code>Edit</code> 或 <code>Write</code>。</p>
+      <p style="margin-top:8px;color:var(--muted);font-size:13.5px">示例：</p>
+      <div style="margin-top:4px">
+        <span class="chip">Bash</span>
+        <span class="chip">^apply_patch$</span>
+        <span class="chip">Edit|Write</span>
+        <span class="chip">mcp__filesystem__read_file</span>
+        <span class="chip">mcp__filesystem__.*</span>
+        <span class="chip">startup|resume|clear|compact|fork</span>
+        <span class="chip">manual|auto</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 09 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">09</span><h2>支持的工具 <small><code>PreToolUse</code> / <code>PostToolUse</code> 覆盖范围</small></h2></div>
+    <div class="card">
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>工具调用方式</th><th>PreToolUse</th><th>PostToolUse</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>Shell 命令</td><td class="taggood">支持</td><td class="taggood">支持</td><td>按 <code>Bash</code> 匹配</td></tr>
+          <tr><td>统一执行接口 <code>exec_command</code></td><td class="taggood">支持</td><td class="taggood">支持</td><td>原命令按 <code>Bash</code> 匹配；后续 <code>write_stdin</code> 轮询可在原命令完成时传递其 <code>PostToolUse</code></td></tr>
+          <tr><td><code>apply_patch</code></td><td class="taggood">支持</td><td class="taggood">支持</td><td>按 <code>apply_patch</code> / <code>Edit</code> / <code>Write</code> 匹配</td></tr>
+          <tr><td>模型调用的 MCP 工具</td><td class="taggood">支持</td><td class="taggood">支持</td><td>含代码模式中发起的调用；按工具名匹配，如 <code>mcp__filesystem__read_file</code></td></tr>
+          <tr><td>MCP 应用直接发起的调用</td><td class="tagbad">不支持</td><td class="tagbad">不支持</td><td>如点击按钮时小组件发 <code>tools/call</code></td></tr>
+          <tr><td>其他本地函数工具</td><td class="taggood">支持</td><td class="taggood">支持</td><td>按函数工具名匹配，如 <code>update_plan</code>；<code>spawn_agent</code> 也匹配 <code>Agent</code></td></tr>
+          <tr><td>托管工具（如 <code>WebSearch</code>）</td><td class="tagbad">不支持</td><td class="tagbad">不支持</td><td>不使用本地函数工具的钩子机制</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <ul class="clean" style="margin-top:10px">
+        <li><code>write_stdin</code> 用于与现有统一执行会话通信；若命令已通过 <code>PreToolUse</code>，向其发送输入/轮询时<b>不会再次运行</b> <code>PreToolUse</code></li>
+        <li><span class="tagwarn">某些专用工具调用可绕过默认钩子机制</span>——钩子能提供保护，但<b>无法强制约束所有</b>工具调用</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">10</span><h2>输入 / 输出与限额</h2></div>
+    <div class="card" style="margin-bottom:16px;border-color:rgba(217,119,87,.4)">
+      <h3><span class="dot"></span>常见困惑：上报是「副作用」，stdout 输出是「回传给 Codex 的控制通道」</h3>
+      <ul class="clean">
+        <li>钩子经 <b>stdin</b> 拿到事件 JSON（<code>session_id</code> / <code>cwd</code> / <code>prompt</code> / <code>tool_input</code>…），这是「上报」所需的数据源</li>
+        <li><b>上报 / 分析 = 脚本内部的副作用</b>（自己发 HTTP、写日志、调平台 API），<b>脱离 Codex</b>，与 stdout 无关</li>
+        <li><b>stdout 输出 = 钩子回传给 Codex 的返回值</b>，被 Codex 解读后喂回运行循环：注入上下文 / 拦截决策 / 改写工具输入 / 控制是否继续 / 替换工具结果</li>
+        <li>因此<b>纯上报钩子的正确写法</b>是 <b>stdout 留空、退出码 <code>0</code></b>（Codex 视为成功并继续）；<span class="tagwarn">切勿把整份事件或大 JSON 打到 stdout</span>——会进模型上下文、还可能落盘</li>
+      </ul>
+      <div class="tbl-scroll" style="margin-top:8px">
+      <table>
+        <thead><tr><th>通道</th><th>是什么</th><th>去哪</th></tr></thead>
+        <tbody>
+          <tr><td><b>副作用</b>（上报/分析）</td><td>脚本自己干的事：HTTP、日志、调 API……</td><td>脱离 Codex，由脚本决定</td></tr>
+          <tr><td><b>stdout 输出</b></td><td>钩子的「返回值」</td><td>被 Codex 解读并喂回运行循环</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>通用输入字段（经 stdin 的 JSON）</h3>
+        <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>字段</th><th>含义</th></tr></thead>
+          <tbody>
+            <tr><td class="k">session_id</td><td>当前 Codex 会话 ID；子智能体钩子用父会话 ID</td></tr>
+            <tr><td class="k">transcript_path</td><td>会话记录文件路径（可能为 null）</td></tr>
+            <tr><td class="k">cwd</td><td>会话工作目录</td></tr>
+            <tr><td class="k">hook_event_name</td><td>当前钩子事件名</td></tr>
+            <tr><td class="k">model</td><td>Codex 扩展字段：当前模型 Slug</td></tr>
+            <tr><td class="k">turn_id</td><td>Codex 扩展字段：作用于单轮次的钩子才有</td></tr>
+            <tr><td class="k">permission_mode</td><td><code>default</code> / <code>acceptEdits</code> / <code>plan</code> / <code>dontAsk</code> / <code>bypassPermissions</code>（部分事件）</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p style="margin-top:8px;font-size:13px;color:var(--muted)"><code>transcript_path</code> 仅供查阅；<b>不要依赖聊天记录格式</b>，格式可能随版本变化。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>通用输出字段</h3>
+        <p style="font-size:13.5px;color:var(--muted)">支持：<code>SessionStart</code> / <code>PreCompact</code> / <code>PostCompact</code> / <code>UserPromptSubmit</code> / <code>SubagentStop</code> / <code>Stop</code>（<code>SubagentStart</code> 接受 <code>systemMessage</code> 与钩子专用上下文，但 <code>continue:false</code> 不停止子智能体）</p>
+        <pre><code>{ "continue": true,
+  "stopReason": "optional",
+  "systemMessage": "optional",
+  "suppressOutput": false }</code></pre>
+        <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>字段</th><th>作用</th></tr></thead>
+          <tbody>
+            <tr><td class="k">continue</td><td>为 <code>false</code> → 将本次钩子运行标记为已停止</td></tr>
+            <tr><td class="k">stopReason</td><td>记录为停止原因</td></tr>
+            <tr><td class="k">systemMessage</td><td>在界面/事件流中作为警告显示</td></tr>
+            <tr><td class="k">suppressOutput</td><td>目前会解析，但<b>尚未实现</b></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <ul class="clean" style="margin-top:8px">
+          <li>退出码 <code>0</code> 且无输出 → 视为成功并继续</li>
+          <li><code>PreToolUse</code> / <code>PermissionRequest</code> 支持 <code>systemMessage</code>，但<b>不支持</b> <code>continue</code> / <code>stopReason</code> / <code>suppressOutput</code>；返回不支持字段 → 标记失败、报错，然后<b>继续调用工具</b></li>
+          <li><code>PostToolUse</code> 支持 <code>systemMessage</code> / <code>continue:false</code> / <code>stopReason</code>；<code>suppressOutput</code> 解析但不支持</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3><span class="dot"></span>处理过长的钩子输出（溢写 / spill）</h3>
+      <ul class="clean">
+        <li>默认把模型可见的每条钩子输出消息限制在约 <b>2,500 个 Token</b>；超出则把全文保存到 <code>&lt;temp_dir&gt;/hook_outputs/&lt;session_id&gt;/&lt;uuid&gt;.txt</code>，给模型<b>文本开头 + 结尾 + 文件路径</b>的预览</li>
+        <li>让钩子/插件上下文<b>保持简洁</b>：多个钩子的上下文会累积，可能拖累模型表现；提高 <code>additionalContextLimit</code> 会增加风险</li>
+        <li>除非钩子本身严格限制输出，<span class="tagwarn">避免把限制设为 <code>0</code></span>（会让单个钩子占满上下文窗口）</li>
+        <li><code>additionalContextLimit</code>：省略 → 默认 <b>2500</b>；正整数 → 自定义阈值；<code>0</code> → 完整附加上下文直传模型。Codex <b>分别评估每个匹配处理程序</b>；无附加上下文时忽略该字段并报告配置警告</li>
+        <li>仅适用于 <code>additionalContext</code>；工具反馈与续接提示词仍用默认限制</li>
+        <li><span class="tagbad">安全</span>：过长输出可能写入磁盘，<b>避免在钩子输出中返回密钥或敏感数据</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">11</span><h2>在后台运行钩子 <small><code>async: true</code></small></h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>如何运行</h3>
+        <ul class="clean">
+          <li>默认 Codex <b>等待命令钩子跑完</b>再继续触发该钩子的操作；<code>async:true</code> → 后台跑、Codex 继续</li>
+          <li>对照：<b>非 async（默认）是同步</b>——Codex 等它结束再继续。<b>典型例（<code>UserPromptSubmit</code>）</b>：非 async 钩子未结束前，<b>该轮模型请求不会发出</b>；返回 <code>decision:"block"</code> 则彻底不发。只有 <code>async:true</code> 才不等、请求照发（但后台钩子<b>不能拦截</b>提示词）</li>
+          <li>与同步钩子相同的输入、匹配器、信任审查、超时与溢写规则；<code>timeout</code> 默认 <b>600</b>；<code>Interrupt</code> 默认 1s、最长 3s</li>
+          <li>完成后在<b>下一个可安全传递结果的时机</b>传递信息类输出：有轮次进行 → 等当前模型请求与工具调用完成，再给该轮下一次模型请求；无轮次 → 等用户发起下一轮（后台完成本身<b>不启动</b>新轮次）</li>
+          <li>用与同步钩子相同的事件专用 JSON 输出；<code>additionalContext</code> 加入上下文，<code>systemMessage</code> 显示为警告</li>
+          <li><span class="tagwarn">后台钩子无法阻止/批准/改写/控制</span>触发它的操作——要做工具策略、权限决定、拒绝提示词、让轮次继续，请用<b>同步钩子</b></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>限制</h3>
+        <ul class="clean">
+          <li>每会话最多<b>同时 8 个</b>后台钩子；其余等待</li>
+          <li>每次匹配触发的调用<b>独立运行</b>，完成顺序可能与启动顺序不同</li>
+          <li>会话结束时，Codex <b>取消</b>尚未完成的后台钩子并<b>丢弃</b>未传递输出</li>
+          <li><code>SessionEnd</code> 钩子<b>始终同步</b>运行</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">12</span><h2>事件参考 <small>逐事件要点</small></h2></div>
+
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>SessionStart <span class="chip">matcher: source</span></h3>
+        <ul class="clean">
+          <li>字段：<code>source</code> = <code>startup</code>/<code>resume</code>/<code>clear</code>/<code>compact</code>/<code>fork</code>；派生线程用 <code>fork</code>，用历史恢复线程仍用 <code>resume</code></li>
+          <li>stdout <b>纯文本</b> → 作为附加开发者上下文传给模型；JSON 用 <code>hookSpecificOutput.additionalContext</code></li>
+          <li>压缩根会话后，匹配 <code>source:"compact"</code> 的钩子在<b>下一次模型请求前</b>运行（轮次中途 auto compact 亦然），无需等用户下一轮</li>
+          <li>返回 <code>continue:false</code> → Codex <b>结束当前轮次</b>，不再发模型请求</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>SessionEnd <span class="chip">matcher: reason</span></h3>
+        <ul class="clean">
+          <li>触发：归档/删除仍打开的对话、Codex 正常关闭、或<b>连续 30 分钟空闲</b>且未在任何已连接客户端打开</li>
+          <li>子智能体<b>不运行</b>；切换对话 / <code>thread/unsubscribe</code> <b>不会立即</b>结束会话</li>
+          <li><code>reason</code> 目前始终为 <code>other</code>（可省略 matcher 或写 <code>other</code>）</li>
+          <li><b>始终同步</b>（即使 <code>async:true</code>）；仅提供参考信息，输出不引导后续、无法保持线程打开；超时/错误退出 → 报告为钩子运行失败</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>SubagentStart <span class="chip">matcher: agent_type</span></h3>
+        <ul class="clean">
+          <li>字段：<code>turn_id</code>、<code>agent_id</code>、<code>agent_type</code>、<code>permission_mode</code></li>
+          <li>stdout 纯文本 → 附加开发者上下文给子智能体；JSON 支持 <code>systemMessage</code> + <code>hookSpecificOutput.additionalContext</code></li>
+          <li>兼容性：会解析 <code>continue:false</code>，但<b>不会阻止</b>子智能体启动</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>PreToolUse <span class="chip r">可拦截</span></h3>
+        <ul class="clean">
+          <li>拦截 Bash、<code>apply_patch</code> 文件编辑、MCP 工具、其他本地函数工具</li>
+          <li>字段：<code>turn_id</code>、<code>tool_name</code>、<code>tool_use_id</code>、<code>tool_input</code>（Bash/apply_patch 用 <code>tool_input.command</code>）</li>
+          <li><b>忽略</b> stdout 纯文本；JSON 可用 <code>systemMessage</code></li>
+          <li><b>拒绝</b>：<code>hookSpecificOutput.permissionDecision:"deny"</code> + <code>permissionDecisionReason</code>；或旧版 <code>{"decision":"block","reason":...}</code>；或退出码 <code>2</code> + stderr</li>
+          <li><b>放行+改写</b>：<code>permissionDecision:"allow"</code> + <code>updatedInput</code>（Bash/apply_patch 需字符串 <code>command</code>，其他为替换参数对象；必须同时 allow）</li>
+          <li>可加模型可见上下文：<code>hookSpecificOutput.additionalContext</code></li>
+          <li>解析但<span class="tagwarn">不支持</span>：<code>permissionDecision:"ask"</code>、旧版 <code>decision:"approve"</code>、<code>continue:false</code>、<code>stopReason</code>、<code>suppressOutput</code> → 标记失败、报错，然后继续调用工具</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>PermissionRequest <span class="chip g">可批准/拒绝</span></h3>
+        <ul class="clean">
+          <li>在 Codex <b>即将请求审批</b>时运行（如 shell 要在沙盒外运行、访问受管网络）；<b>无需审批</b>的命令不跑</li>
+          <li>字段：<code>turn_id</code>、<code>tool_name</code>、<code>tool_input</code>、<code>tool_input.description</code>（可读审批原因，可能为 null）</li>
+          <li>批准/拒绝：<code>hookSpecificOutput.decision.behavior = "allow" | "deny"</code>（deny 可带 <code>message</code>）</li>
+          <li>多钩子：任一 <b>deny</b> → 拒绝；否则任一 <b>allow</b> → 继续且不显示提示；都不决定 → 正常审批流程</li>
+          <li><span class="tagbad">勿返回</span> <code>updatedInput</code> / <code>updatedPermissions</code> / <code>interrupt</code>（为将来保留，返回会导致请求被拒）</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>PostToolUse</h3>
+        <ul class="clean">
+          <li>工具产生输出后运行（Bash <b>非零退出也运行</b>）；<b>不能撤销</b>已产生的副作用</li>
+          <li>字段：<code>turn_id</code>、<code>tool_name</code>、<code>tool_use_id</code>、<code>tool_input</code>、<code>tool_response</code></li>
+          <li>忽略 stdout 纯文本；JSON 支持 <code>systemMessage</code> + <code>decision:"block"</code> + <code>reason</code> + <code>hookSpecificOutput.additionalContext</code></li>
+          <li><code>decision:"block"</code> <b>不撤销</b> Bash，而是用钩子反馈<b>替换工具结果</b>让模型继续；也可退出码 <code>2</code> + stderr</li>
+          <li><code>continue:false</code> → 停止对原始工具结果的正常处理，用反馈替换后继续</li>
+          <li>解析但不支持：<code>updatedMCPToolOutput</code>、<code>suppressOutput</code> → 标记失败报错后继续正常处理</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>PreModelRequest / PostModelRequest</h3>
+        <ul class="clean">
+          <li>记录<b>每次模型请求</b>（含同轮重试）；<code>PreModelRequest</code> 在每次尝试前、<code>PostModelRequest</code> 报告结果</li>
+          <li>都会收到所用模型与 <code>turn_id</code>；有则附 <code>agent_id</code> / <code>agent_type</code></li>
+          <li>输出<b>仅用于诊断</b>，无法更改模型上下文或阻止请求</li>
+          <li><code>PostModelRequest</code> 另含：<code>status</code>（<code>completed</code>/<code>failed</code>/<code>cancelled</code>）、<code>error</code>、<code>token_usage</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>PreCompact / PostCompact <span class="chip">matcher: trigger</span></h3>
+        <ul class="clean">
+          <li>分别在压缩聊天上下文<b>前 / 后</b>运行；<code>trigger</code> = <code>manual</code> / <code>auto</code></li>
+          <li>字段：<code>turn_id</code>、<code>trigger</code>；忽略 stdout 纯文本</li>
+          <li>支持通用输出字段；返回 <code>continue:false</code> → 在压缩前 / 后停止</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>UserPromptSubmit <span class="chip y">不用 matcher</span></h3>
+        <ul class="clean">
+          <li>字段：<code>turn_id</code>、<code>prompt</code>（即将发送的用户提示词）</li>
+          <li>stdout 纯文本 → 附加开发者上下文；JSON 支持通用输出 + <code>additionalContext</code></li>
+          <li><b>同步门闸</b>：非 async 钩子未结束前，<b>本轮模型请求不会发出</b>（其输出正是要先喂给这次请求）；<code>async:true</code> 才不等。纯上报钩子 → stdout 留空、退出码 <code>0</code>，不影响请求</li>
+          <li><b>阻止</b>提示词：<code>{"decision":"block","reason":...}</code> 或退出码 <code>2</code> + stderr</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>SubagentStop <span class="chip">matcher: agent_type</span></h3>
+        <ul class="clean">
+          <li>字段：<code>turn_id</code>、<code>agent_id</code>、<code>agent_type</code>、<code>agent_transcript_path</code>、<code>stop_hook_active</code>、<code>last_assistant_message</code></li>
+          <li>退出码 <code>0</code> 时<b>必须</b>向 stdout 输出 JSON（<b>不接受纯文本</b>）</li>
+          <li>让子智能体继续：<code>{"decision":"block","reason":...}</code> 或退出码 <code>2</code> + stderr</li>
+          <li>任一匹配钩子返回 <code>continue:false</code> → 优先于其他要求继续的决定</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>Stop <span class="chip y">不用 matcher</span></h3>
+        <ul class="clean">
+          <li>字段：<code>turn_id</code>、<code>stop_hook_active</code>、<code>last_assistant_message</code></li>
+          <li>退出码 <code>0</code> 时必须输出 JSON（不接受纯文本）</li>
+          <li><code>decision:"block"</code> <b>不拒绝</b>当前轮次，而是<b>让 Codex 继续</b>：以 <code>reason</code> 为文本自动生成一条续接提示词；也可退出码 <code>2</code> + stderr</li>
+          <li>任一匹配钩子返回 <code>continue:false</code> → 优先于其他要求继续的决定</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>Interrupt <span class="chip y">忽略 matcher</span></h3>
+        <ul class="clean">
+          <li>中断<b>主线程进行中轮次</b>时运行；不针对空闲线程或子智能体</li>
+          <li>字段：<code>turn_id</code>（被中断轮次 ID）、<code>permission_mode</code></li>
+          <li>默认超时 <b>1s</b>、可配 <b>1–3s</b>；输出<b>不能</b>阻止中断或重启轮次</li>
+          <li>可退出码 <code>0</code> 无输出，或返回 JSON 带可选 <code>systemMessage</code>；<b>不接受纯文本</b></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>代码模式下的工具调用</h3>
+        <p class="sub">模型在代码模式中通过 JS 调用工具时的钩子行为</p>
+        <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>钩子结果</th><th>行为</th></tr></thead>
+          <tbody>
+            <tr><td><code>PreToolUse</code> 阻止</td><td>工具未运行，调用的 Promise 即被拒绝</td></tr>
+            <tr><td><code>PreToolUse</code> 返回 <code>updatedInput</code></td><td>用改写后输入运行，Promise 以该结果兑现</td></tr>
+            <tr><td><code>PostToolUse</code> <code>block</code> / 退出码 2</td><td>工具先运行，随后 Promise 被拒绝并给出原因</td></tr>
+            <tr><td><code>PostToolUse</code> <code>continue:false</code></td><td>反馈用作模型可见结果，但<b>不</b>拒绝嵌套调用的 Promise</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">13</span><h2>关闭钩子 &amp; 托管钩子</h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>关闭钩子</h3>
+        <p>钩子默认启用。关闭：</p>
+        <pre><code>[features]
+hooks = false</code></pre>
+        <ul class="clean">
+          <li>功能键用 <code>hooks</code>；<code>codex_hooks</code> 是<b>已弃用别名</b>但仍有效</li>
+          <li>管理员可在 <code>requirements.toml</code> 同样设 <code>[features].hooks = false</code> <b>强制关闭</b></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>本地 Codex 的托管钩子 <span class="chip">requirements.toml</span></h3>
+        <ul class="clean">
+          <li>在 <code>requirements.toml</code> 的 <code>[hooks]</code> 下定义；要连本地已禁用钩子的用户也强制启用，就固定 <code>[features].hooks = true</code></li>
+          <li><code>allow_managed_hooks_only = true</code> → 忽略用户/项目/会话/插件钩子，但保留托管钩子</li>
+          <li><code>managed_dir</code>（macOS/Linux）、<code>windows_managed_dir</code>（Windows）指定脚本安装目录；<b>不</b>增加 <code>hooks.json</code> 查找位置</li>
+          <li>Codex <b>不分发</b> <code>managed_dir</code> 里的脚本，需企业工具自行安装/更新；命令应使用<b>绝对路径</b></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3><span class="dot"></span>云端编排中的钩子</h3>
+      <ul class="clean">
+        <li>在启用托管策略和远程钩子的工作空间中，<b>有本地计算机访问</b>的云端 Work 模式与 dot 可在受支持的任务/工具事件调用 MCP 服务，使用管理员配置的 <code>mcp_tool</code> 处理程序</li>
+        <li><b>无本地计算机访问</b>的云端 Work 模式与个人账户<b>不使用</b>这些企业钩子</li>
+        <li>云端编排<b>仅支持全局 MCP 钩子</b>；<b>不支持</b>命令/提示词/智能体处理程序，也不支持来自本地配置、插件、本地目录的钩子、环境限定钩子、<code>SessionEnd</code> MCP 钩子</li>
+        <li>若编排与执行都在本地，仅本地运行的 Work 模式线程和 Codex 线程仍支持原有钩子</li>
+        <li>受支持钩子可通过<b>明确返回拒绝决定</b>阻止操作；若 <code>PreToolUse</code> 出错/超时/响应格式有误，工具<b>仍有可能运行</b>。MCP 钩子只能提供<b>部分</b>审计记录</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 14 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">14</span><h2>插件随附的钩子</h2></div>
+    <div class="card">
+      <ul class="clean">
+        <li>插件启用后，Codex 可加载其随附的生命周期钩子，与用户/项目/托管钩子一起工作</li>
+        <li>默认在插件根目录查找 <code>hooks/hooks.json</code>；插件清单 <code>.codex-plugin/plugin.json</code> 的 <code>hooks</code> 条目可覆盖：以 <code>./</code> 开头的路径、路径数组、内联钩子对象、或内联对象数组</li>
+        <li>清单中的路径相对插件根解析，<b>解析后必须位于该根目录内</b>；若清单定义了 <code>hooks</code>，则取代默认的 <code>hooks/hooks.json</code></li>
+        <li>插件钩子命令可读环境变量：<code>PLUGIN_ROOT</code>（插件根）、<code>PLUGIN_DATA</code>（可写数据目录）；为兼容现有插件，另设 <code>CLAUDE_PLUGIN_ROOT</code> / <code>CLAUDE_PLUGIN_DATA</code></li>
+        <li>需<b>审查并信任</b>才能运行：CLI 打开 <code>/hooks</code>；桌面应用选编辑器中的<b>审查钩子</b>，或<b>设置 &gt; 钩子</b></li>
+        <li>插件更新改了随附脚本时，<b>即使钩子定义没变</b>，Codex 也会要求<b>重新审查</b></li>
+      </ul>
+      <pre><code>{ "name": "repo-policy", "hooks": "./hooks/hooks.json" }</code></pre>
+    </div>
+  </section>
+
+  <!-- 15 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">15</span><h2>模式（Schemas）</h2></div>
+    <div class="card">
+      <ul class="clean">
+        <li>文档里链接的 <code>main</code> 分支模式可能包含<b>当前发布版本尚未提供</b>的字段；请以本页说明为准了解已发布版本行为</li>
+        <li>需要当前确切传输格式 → 查看 GitHub 代码仓库中生成的模式：<code>codex-rs/hooks/schema/generated</code></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 术语 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">16</span><h2>术语速查</h2></div>
+    <div class="grid cols-2">
+      <div class="card"><h3><span class="dot"></span>Hooks（钩子）</h3><p>Codex 的扩展框架；在智能体运行循环的各个事件点执行脚本或调用 MCP 工具。</p></div>
+      <div class="card"><h3><span class="dot"></span>matcher</h3><p>正则字符串，决定某事件在什么条件下匹配；部分事件不使用/忽略它。</p></div>
+      <div class="card"><h3><span class="dot"></span>托管钩子</h3><p>来自系统 / MDM / 云端 / <code>requirements.toml</code>，按策略受信任，用户无法在界面禁用。</p></div>
+      <div class="card"><h3><span class="dot"></span>溢写（spill）</h3><p>钩子输出超过约 2500 Token 时，全文落盘、模型只收预览。</p></div>
+      <div class="card"><h3><span class="dot"></span>additionalContext</h3><p>钩子经输出加入模型上下文的文本；由 <code>additionalContextLimit</code> 控制用量。</p></div>
+      <div class="card"><h3><span class="dot"></span>stop_hook_active</h3><p>Stop / SubagentStop 输入字段：该钩子是否已让本轮继续执行过（防无限续接）。</p></div>
+      <div class="card"><h3><span class="dot"></span>permission_mode</h3><p>当前权限模式：<code>default</code>/<code>acceptEdits</code>/<code>plan</code>/<code>dontAsk</code>/<code>bypassPermissions</code>。</p></div>
+      <div class="card"><h3><span class="dot"></span>code mode</h3><p>模型用 JavaScript 调用工具的模式；钩子决定适用于其中的嵌套调用。</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>核心内容提炼自 learn.chatgpt.com 官方文档「钩子」· 仅供内部学习参考</span>
+    <span>整理日期：2026-12-17</span>
+  </footer>
+
+</div>
+</body>
+</html>

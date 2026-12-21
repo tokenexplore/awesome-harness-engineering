@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loop 工程的艺术 · 四层循环（The Art of Loop Engineering）</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;--text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);--blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(28px,4.2vw,44px);font-weight:750;letter-spacing:-.02em;line-height:1.15;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.58em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  pre{background:#12151b;border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:10px 0;font-size:12.5px;line-height:1.55}
+  pre code{background:none;border:none;padding:0;color:#c9d1dc;display:block;white-space:pre}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  .tbl-scroll{overflow-x:auto}
+  .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#d7c1b0}
+  .taggood{color:var(--green);font-weight:700}
+  .tagwarn{color:var(--yellow);font-weight:700}
+  .tagbad{color:var(--red);font-weight:700}
+  .chip{display:inline-block;font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 7px;border-radius:999px;border:1px solid var(--border);background:#1b2029;color:#c9d1dc;margin:2px 3px 2px 0}
+  .imgfig{margin:14px 0;border:1px solid var(--border);border-radius:12px;background:#f4f5f7;padding:10px;text-align:center}
+  .imgfig img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:6px}
+  .imgfig figcaption{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+  .lvl{display:inline-flex;align-items:center;gap:8px}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">LangChain · Blog · Agent Architecture · Loop Engineering</div>
+    <h1>
+      Loop 工程的艺术：四层循环如何叠加
+      <span class="en">The Art of Loop Engineering</span>
+    </h1>
+    <div class="meta">
+      <span>来源：<a href="https://www.langchain.com/blog/the-art-of-loop-engineering" target="_blank" rel="noopener">langchain.com/blog/the-art-of-loop-engineering</a></span>
+      <span>作者：<b>Sydney Runkle</b></span>
+      <span>发布：<b>2026-06-16</b></span>
+      <span>阅读：<b>7 min</b></span>
+      <span>分类：<b>Deep Agents / Open Source / Agent Architecture</b></span>
+      <span>整理日期：<b>2026-12-21</b></span>
+    </div>
+  </header>
+
+  <div class="callout">
+    <div class="qicon">❝</div>
+    <p>让智能体可靠地产生价值，靠的不只是好模型，还要一个<b>为任务量身设计的 harness</b>。核心算法很简单：<b>给 LLM 上下文，让它在循环里调用工具直到完成</b>——但驱动 agent 的循环远不止这一个。围绕 agent 可以<b>逐层叠加四类循环</b>，每一层都有自己的 LangChain 原语来支撑。</p>
+  </div>
+
+  <!-- 01 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>总览：四层循环 <small>Loop 1→4</small></h2></div>
+    <div class="card">
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>Loop</th><th>做什么</th><th>影响</th><th>LangChain 原语</th></tr></thead>
+        <tbody>
+          <tr><td><b>1. Agent loop</b></td><td>模型反复调工具直到任务完成</td><td>把小工作自动化</td><td><code>create_agent</code> + 任意受支持模型</td></tr>
+          <tr><td><b>2. Verification loop</b></td><td>agent 跑完 → 按 rubric 打分 → 不过则带反馈重试</td><td>保证质量与正确性</td><td><code>RubricMiddleware</code></td></tr>
+          <tr><td><b>3. Event driven loop</b></td><td>事件触发 agent 运行、更新真实系统</td><td>规模化自动工作</td><td>LangSmith Deployment（cron / webhook）或 Fleet channels</td></tr>
+          <tr><td><b>4. Hill climbing loop</b></td><td>生产 trace 喂给分析 agent 改进 harness 配置</td><td>持续改进 harness 本身</td><td>LangSmith Engine</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:10px;color:var(--muted);font-size:13.5px">文章用同一个内部文档 agent（docs writer）贯穿举例：从"能写 PR"到"能自检、能被事件触发、能自我改进"。</p>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>Loop 1：Agent 循环 <small>模型循环调用工具</small></h2></div>
+    <div class="card">
+      <ul class="clean">
+        <li>核心上，agent 就是<b>模型在循环里调用工具，直到任务完成</b></li>
+        <li>LangChain 的 <code>create_agent</code> 就提供这个：任选模型、接入工具，就得到可工作的 agent 循环</li>
+        <li><b>工具</b>让 agent 能在真实世界里<b>采取行动</b></li>
+        <li>例子（docs writer）：收到文档改进请求 → 模型规划并起草改动 → 用工具 clone 仓库、读文件、写文档、开 PR 等</li>
+      </ul>
+      <figure class="imgfig">
+        <img src="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6ae2624e95697658b1d69ab6_loop-eng-01-agent-loop.png" alt="Loop 1: agent loop" loading="lazy">
+        <figcaption>Loop 1：Agent 循环（原图来自 LangChain 原文）</figcaption>
+      </figure>
+      <figure class="imgfig">
+        <img src="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6ae2624f95697658b1d69abc_loop-eng-02-docs-writer-agent-loop.png" alt="docs writer agent loop" loading="lazy">
+        <figcaption>docs writer 的 agent 循环（原图来自原文）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>Level 2：Verification 循环 <small>用 grader 把关输出</small></h2></div>
+    <div class="card">
+      <ul class="clean">
+        <li>agent loop 能把事做完，但<b>第一次不一定正确或一致</b>；一致性重要时，在外面套一个<b>校验循环</b>：检查输出，不达标就把反馈送回模型</li>
+        <li><b>grader</b>：按 rubric 检查 agent 输出，失败就带反馈打回。可以是<b>确定性</b>的，也可以是<b>智能体式</b>的（LLM as a judge 是典型例子）</li>
+        <li>用 <code>RubricMiddleware</code> 处理这种模式，或在 <code>create_agent</code> 上挂一个 <code>after_agent</code> hook 自己接</li>
+        <li>docs writer 例子：每次尝试后跑测试——检查所有链接可解析、所有 CI 通过、diff 范围就是请求的范围；这类错误<b>无需人工评审</b></li>
+        <li><span class="tagwarn">权衡</span>：校验会增加<b>每次运行的延迟与成本</b>；当质量比速度重要时值得——大多数生产场景都是</li>
+      </ul>
+      <figure class="imgfig">
+        <img src="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6ae2624f95697658b1d69ac1_loop-eng-03-verification-loop.png" alt="Loop 2: verification loop" loading="lazy">
+        <figcaption>Loop 2：Verification 循环（原图来自 LangChain 原文）</figcaption>
+      </figure>
+      <figure class="imgfig">
+        <img src="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6ae2625095697658b1d69ac6_loop-eng-04-docs-writer-verification-loop.png" alt="docs writer verification loop" loading="lazy">
+        <figcaption>docs writer 的校验循环（原图来自原文）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>Level 3：事件驱动循环 <small>接入生态、后台运行</small></h2></div>
+    <div class="card">
+      <ul class="clean">
+        <li>agent 开发里最重要的一层之一是<b>集成层</b>：把你的 agent 接进你的生态，让它能在<b>后台运行</b></li>
+        <li>事件触发就运行：<b>新文档到达、定时触发、webhook 进来</b> → agent 跑起来</li>
+        <li>这时 agent 不再是你手动调用的东西，而是<b>在更大系统里持续运行的组件</b></li>
+        <li><b>LangSmith Deployment</b> 支持触发基础设施：<b>cron 定时</b>与 <b>webhooks</b>；cron 的流行用法如 openclaw 的 "heartbeats"——把 agent 变成永远在线、主动的助手</li>
+        <li>docs writer 例子：跑在 <b>Fleet</b>（无代码 agent builder）上，用其 <b>channels</b> 与 <b>schedules</b>；`#docs-plz` Slack 频道一有消息就触发 agent</li>
+      </ul>
+      <figure class="imgfig">
+        <img src="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6ae2625195697658b1d69acb_loop-eng-05-event-loop.png" alt="Loop 3: event loop" loading="lazy">
+        <figcaption>Loop 3：事件驱动循环（原图来自 LangChain 原文）</figcaption>
+      </figure>
+      <figure class="imgfig">
+        <img src="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6ae2625295697658b1d69ad0_loop-eng-06-docs-writer-event-loop.png" alt="docs writer event loop" loading="lazy">
+        <figcaption>docs writer 的事件循环（原图来自原文）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>Level 4：Hill Climbing 循环 <small>自动化改进（最关键的循环）</small></h2></div>
+    <div class="card">
+      <ul class="clean">
+        <li>前三个循环自动化<b>工作</b>；第四个（可以说最重要）自动化<b>改进本身</b></li>
+        <li>每次 agent 运行都会<b>产生 trace</b>：模型做了什么、调了什么工具、grader 的反馈……这些 trace 是"什么在起作用、什么没起作用"的高价值信号</li>
+        <li><b>山顶攀登循环</b>：拿一个<b>分析 agent</b> 跑这些 trace，用发现去<b>重写 harness 配置</b>——可以是提示词/工具微调、可以是 grader 微调</li>
+        <li>在 LangSmith 中可用 <b>Engine</b>（trace 分析 agent）来落这第四层循环</li>
+        <li>docs writer 例子：对 trace 跑 Engine 找问题；多条 trace 同时指向一个潜在问题 → 建 issue 请求改对应提示词或工具</li>
+        <li><b>关键一招</b>：回箭头不是回到顶部，而是<b>伸进内部、直接更新 agent 循环</b>——每转一圈外层循环，内层循环就更有效</li>
+        <li><b>前瞻</b>：提示词/工具配置最好改，但不是唯一对象——跑开放权重模型的团队可以让此循环喂给 <b>RL 微调</b>（trace/eval 结果作训练信号）；<b>memory、检索到的 skill</b> 等辅助上下文同理。<b>循环是模式，优化什么由你定</b></li>
+      </ul>
+      <figure class="imgfig">
+        <img src="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6ae2625395697658b1d69ad5_loop-eng-07-hill-climbing-loop.png" alt="Loop 4: hill climbing loop" loading="lazy">
+        <figcaption>Loop 4：Hill Climbing 循环（原图来自 LangChain 原文）</figcaption>
+      </figure>
+      <figure class="imgfig">
+        <img src="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6ae2625395697658b1d69ada_loop-eng-08-docs-writer-hill-climbing-loop.png" alt="docs writer hill climbing loop" loading="lazy">
+        <figcaption>docs writer 的 hill climbing 循环（原图来自原文）</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>人的监督与专业判断 <small>自动化 ≠ 去掉人</small></h2></div>
+    <div class="card">
+      <ul class="clean">
+        <li><b>自动化不等于把人移出循环</b>：每一层都有自然的人工介入点</li>
+        <li>自动 grader 能查链接是否可解析；但"这个表述对受众是否合适"需要人——这种判断来自上下文、经验与品味</li>
+        <li>部分专业知识应<b>编码进提示词/工具</b>；但<b>敏感操作</b>（金融交易、数据库操作等）必须有实时人工评审</li>
+      </ul>
+      <div class="tbl-scroll" style="margin-top:10px">
+      <table>
+        <thead><tr><th>循环</th><th>人工介入方式</th></tr></thead>
+        <tbody>
+          <tr><td>Agent loop</td><td>在敏感动作/工具调用前<b>要求人工输入</b></td></tr>
+          <tr><td>Verification loop</td><td>敏感流程里<b>由人担任 grader</b></td></tr>
+          <tr><td>Application loop</td><td>输出返回给最终用户前<b>由人批准</b></td></tr>
+          <tr><td>Hill climbing loop</td><td>harness 改进<b>经人工评审后再部署</b></td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p style="margin-top:10px;font-size:13.5px;color:var(--muted)">LangChain 各开源框架都把<b>human-in-the-loop</b>做成一等原语。</p>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>收束 <small>loopcraft / 把价值复利放在 Loops 3 &amp; 4</small></h2></div>
+    <div class="card">
+      <ul class="clean">
+        <li>坐落于 "loop engineering / loopcraft"（swyx 的说法）的实践形态</li>
+        <li>文章引述：Steipete、Boris、Andrej 等人都得出同一结论——<b>agent 的潜力在于你围绕它建的循环</b></li>
+        <li>团队认为：Loops 1&2 想了很久，但<b>重心应转向 Loops 3&4</b>——把 agent 嵌入你的生态并依据你的标准持续改进，<b>价值才会复利</b></li>
+        <li>引 Satya：早早建立<b>学习循环</b>（人的判断与 token 资本一起复利）的公司，会获得难以复制的优势</li>
+      </ul>
+      <div class="quote">The loop is the pattern; what it optimizes is up to you.</div>
+    </div>
+  </section>
+
+  <!-- 术语 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">08</span><h2>术语速查</h2></div>
+    <div class="grid cols-2">
+      <div class="card"><h3><span class="dot"></span>Agent loop</h3><p>Loop 1：LLM 循环调工具直到任务完成；<code>create_agent</code>。</p></div>
+      <div class="card"><h3><span class="dot"></span>Grader</h3><p>按 rubric 检查输出并给反馈的组件，可确定性或 LLM-as-a-judge。</p></div>
+      <div class="card"><h3><span class="dot"></span>RubricMiddleware</h3><p>Loop 2 的实现方式；也可在 <code>create_agent</code> 上挂 <code>after_agent</code> hook。</p></div>
+      <div class="card"><h3><span class="dot"></span>事件驱动循环</h3><p>Loop 3：cron / webhook / channel 触发 agent 后台运行。</p></div>
+      <div class="card"><h3><span class="dot"></span>Hill climbing loop</h3><p>Loop 4：trace → 分析 agent → 改 harness 配置（提示词/工具/grader，未来可到 RL / memory / skills）。</p></div>
+      <div class="card"><h3><span class="dot"></span>loopcraft</h3><p>swyx 的提法：叠加、扩展循环以构建更强 agent。</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>核心内容提炼自 LangChain 原文「The Art of Loop Engineering」· 图片来自原文 CDN · 仅供内部学习参考</span>
+    <span>整理日期：2026-12-21</span>
+  </footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>扩展思考（Extended Thinking）· 手动预算模式与迁移 · Claude Platform</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;--text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);--blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(28px,4.2vw,44px);font-weight:750;letter-spacing:-.02em;line-height:1.14;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.6em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  .warnbox{background:linear-gradient(135deg,rgba(224,139,139,.15),rgba(224,139,139,.03));border:1px solid rgba(224,139,139,.4);border-radius:16px;padding:20px 24px}
+  .warnbox h3{font-size:16px;font-weight:700;margin-bottom:10px;color:#eef0f3}
+  .warnbox p{font-size:14.5px;color:#d6dade}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  pre{background:#12151b;border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:10px 0;font-size:12.5px;line-height:1.55}
+  pre code{background:none;border:none;padding:0;color:#c9d1dc;display:block;white-space:pre}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  .tbl-scroll{overflow-x:auto}
+  .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#d7c1b0}
+  .taggood{color:var(--green);font-weight:700}
+  .tagwarn{color:var(--yellow);font-weight:700}
+  .tagbad{color:var(--red);font-weight:700}
+  .tagblue{color:var(--blue);font-weight:700}
+  .chip{display:inline-block;font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 7px;border-radius:999px;border:1px solid var(--border);background:#1b2029;color:#c9d1dc;margin:2px 3px 2px 0}
+  .chip.y{border-color:rgba(217,192,122,.45);color:var(--yellow)}
+  .chip.r{border-color:rgba(224,139,139,.45);color:var(--red)}
+  .chip.g{border-color:rgba(143,191,143,.45);color:var(--green)}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Claude Platform · Docs · Thinking</div>
+    <h1>
+      扩展思考（Extended Thinking）：手动预算模式与迁移
+      <span class="en">Extended thinking — manual <code>budget_tokens</code>, and migrating to adaptive thinking</span>
+    </h1>
+    <div class="meta">
+      <span>来源：<a href="https://platform.claude.com/docs/zh-CN/build-with-claude/extended-thinking" target="_blank" rel="noopener">platform.claude.com/docs/zh-CN/.../extended-thinking</a></span>
+      <span>文档类型：<b>官方文档</b>（Claude Platform）</span>
+      <span>整理日期：<b>2026-12-17</b></span>
+    </div>
+  </header>
+
+  <div class="warnbox" style="margin-bottom:8px">
+    <h3>⚠️ 这是一项旧版功能，已弃用</h3>
+    <p>扩展思考（<code>thinking.type:"enabled"</code> 搭配 <code>budget_tokens</code>）<b>已弃用</b>。Claude <b>4.7 及更高版本</b>的模型<b>不支持</b>，会<b>拒绝</b>请求并返回 <b>400</b> 错误。<br>
+    推荐替代：<span class="tagblue">自适应思考</span>（adaptive thinking）；本页另有迁移指南。</p>
+  </div>
+
+  <div class="callout">
+    <div class="qicon">❝</div>
+    <p>手动「扩展思考」让你<b>直接控制 Claude 的思考量</b>：每个请求上用 <code>thinking:{type:"enabled", budget_tokens:N}</code> 设思考令牌预算。当工作负载需要<b>可预测延迟</b>或<b>精确控制思考成本</b>时，手动模式仍有用。</p>
+  </div>
+
+  <!-- 00 核心与原理 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">00</span><h2>核心与原理 · 它和「会话里的 CoT」差在哪 <small>概念辨析</small></h2></div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h3><span class="dot"></span>核心一句话</h3>
+      <p>让模型在给最终答案之前，先做一段<b>显式的内部推理</b>；推理是 assistant 轮次里的一等块（<b>可见、可流式、可计费、可加密</b>）。手动模式用<b>预算</b>控制它"想多久"，自适应模式则<b>由模型自己决定</b>想不想、想多少。</p>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h3><span class="dot"></span>与「会话里的 CoT」（提示词级）的区别</h3>
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>维度</th><th>会话里的 CoT（如 "step by step"）</th><th>扩展思考（API 原生）</th></tr></thead>
+        <tbody>
+          <tr><td><b>触发</b></td><td>靠 <b>prompt 诱导</b>，模型模仿着写</td><td>模型/API <b>内建</b>；你只调参数（开关 + 深度/预算），不用提示</td></tr>
+          <tr><td><b>承载形式</b></td><td>推理<b>混在普通文本</b>里，与答案<b>同一条 assistant 文本</b></td><td>推理放进<b>独立的 <code>thinking</code> 块</b>，与最终 <code>text</code> 块<b>分开</b></td></tr>
+          <tr><td><b>可见性</b></td><td><b>全可见</b>（它就是输出文本本身）</td><td><b>摘要化可见</b>，受 <code>display</code> 控制；原始思考可用<b>加密/签名</b>保护</td></tr>
+          <tr><td><b>可控性</b></td><td>无法单独控制长度/计费/流式</td><td>有<b>专门参数</b>（预算/effort）、<b>专门流式事件</b>、<b>专门计费明细</b> <code>thinking_tokens</code></td></tr>
+          <tr><td><b>与缓存</b></td><td>普通上下文，按常规算</td><td>思考配置会被<b>渲染进提示</b>，改预算/模式会<b>让缓存断点失效</b></td></tr>
+          <tr><td><b>与工具交错</b></td><td>只是文本，<b>没法保证</b>在工具调用之间插入推理</td><td>支持<b>交错思考</b>：在一个助手轮次内的工具调用<b>之间</b>推理</td></tr>
+          <tr><td><b>剥离/保留</b></td><td>混在一起，<b>不能</b>单独剥离</td><td>API <b>按模型</b>决定保留（作输入计费）还是剥离</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="dot"></span>常见误解澄清：是不是"隐藏地给会话注入 CoT / 拼接了提示词"？</h3>
+      <ul class="clean">
+        <li><b>不是隐藏注入</b>：推理是<b>模型自己生成</b>、放在 assistant 轮次里的<b>一等块</b>（有类型和生命周期），不是外部偷偷塞进 prompt 的文本。</li>
+        <li><span class="tagbad">不是</span>「厂商在提示词里藏了句『请思考』」——<b>单轮内</b>，思考 token 与答案 token 是<b>同一次自回归生成</b>的两个阶段（思考作为条件影响答案），并非额外拼接提示。</li>
+        <li><b>"结构化"结构在输出协议层</b>：类型化块、流式事件、摘要/加密、计费、缓存、保留策略——<b>不是提示词层</b>。</li>
+        <li><b>"拼接"只在跨轮次成立</b>：保留的思考块会被<b>回填进新请求输入</b>（并作为 <b>input 计费</b>）；有些模型会<b>剥离</b>。这是「回填生成内容」，不是「附加隐藏提示」。</li>
+        <li><b>原始内容对你不可读</b>：你拿到的是摘要；加密块可<b>存/传</b>但读不到明文，完整性由厂商侧保证。</li>
+      </ul>
+      <div class="quote">一句话：它是「<b>同一次生成里的独立推理阶段</b>」，不是「被偷偷加进去的一段提示词」。<br><span style="font-style:normal;color:var(--muted);font-size:12.5px">（本节要点为该页 /「思考」页口径；"训练得来、非纯提示技巧"属通用理解。）</span></div>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>如何启用 <small>Messages API</small></h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>请求体</h3>
+        <p>加一个 <code>thinking</code> 对象，<code>type</code> 设 <code>enabled</code>，给 <code>budget_tokens</code>。</p>
+        <pre><code>{
+  "model": "claude-sonnet-4-6",
+  "max_tokens": 16000,
+  "thinking": {
+    "type": "enabled",
+    "budget_tokens": 10000
+  },
+  "messages": [
+    { "role": "user",
+      "content": "…问题…" }
+  ]
+}</code></pre>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>响应里读思考与文本</h3>
+        <p><code>budget_tokens</code> 设定 Claude 可用于内部推理的<b>令牌数量目标</b>——更大的预算能对复杂问题做更透彻的分析，提高响应质量。</p>
+        <p style="margin-top:8px;font-size:13.5px;color:var(--muted)">响应包含<b>摘要化的思考块</b>（<code>block.type="thinking"</code> → <code>block.thinking</code>）和<b>文本块</b>（<code>block.type="text"</code> → <code>block.text</code>）。示例按 block 类型遍历输出 <code>Thinking summary</code> / <code>Response</code>。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>预算规则与调优 <small><code>budget_tokens</code></small></h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>约束</h3>
+        <ul class="clean">
+          <li><b>最小 1,024 个令牌</b>；API 拒绝更小的值</li>
+          <li><b>必须小于 <code>max_tokens</code></b>：思考令牌计入该轮次的 <code>max_tokens</code> 限制，预算须为最终响应留空间</li>
+          <li><b>唯一例外</b>：手动模式下的<b>交错思考</b>——此时 <code>budget_tokens</code> 可超过 <code>max_tokens</code>，因为预算涵盖<b>一个助手轮次内的所有思考块</b></li>
+          <li><b>不支持缓存预热</b>：因预算须小于 <code>max_tokens</code>，无法与 <code>max_tokens:0</code> 结合</li>
+          <li>预算<b>是目标、不是硬上限</b>：实际用量因任务而异，Claude 可能在预算耗尽前很早就停止推理；<code>max_tokens</code> 仍是总输出的硬性上限</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>调优</h3>
+        <ul class="clean">
+          <li><b>简单任务</b>：从接近 1,024 的最小值开始，逐步增加，找到适合用例的最佳范围</li>
+          <li><b>复杂任务</b>：从 <b>16,000</b> 或更大开始，按延迟与质量需求调整；更高预算更全面，但<b>收益递减</b>且增加延迟</li>
+          <li><b>关键任务</b>：测试不同设置找平衡</li>
+          <li><b>超过 32k 的思考预算</b>：用<a href="https://platform.claude.com/docs/zh-CN/build-with-claude/batch-processing" target="_blank" rel="noopener">批处理</a>避免网络问题——长时间运行请求可能触及系统超时与开放连接限制</li>
+        </ul>
+        <div class="quote">Claude Opus 4.5（唯一支持 effort 的「仅扩展思考」模型）：<b>effort 决定整体响应</b>，<b><code>budget_tokens</code> 设定思考深度</b>——两者都要设。</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3><span class="dot"></span>跟踪预算的实际成本</h3>
+      <ul class="clean">
+        <li>监控响应中的 <code>usage.output_tokens_details.thinking_tokens</code>：报告<b>计费输出令牌中有多少属于内部推理</b></li>
+        <li>流式传输时，该明细<b>仅出现在最终的 <code>message_delta</code> 事件</b>中</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>手动模式下的交错思考 <small>工具调用之间思考</small></h2></div>
+    <div class="card" style="margin-bottom:16px">
+      <p>交错思考让 Claude 在<b>单个助手轮次内的工具调用之间</b>思考，在决定下一步前对每个工具结果进行推理。手动 <code>type:"enabled"</code> 下启用它的方式：</p>
+      <ul class="clean">
+        <li>在 <b>Opus 4.5 / Sonnet 4.5 / Haiku 4.5 / Opus 4.1 / Sonnet 4 / Opus 4</b> 上，请求里加 <code>interleaved-thinking-2025-05-14</code> beta 标头</li>
+        <li>用 Amazon Bedrock 的 InvokeModel API 时，把该 beta 名放进请求体的 <code>anthropic_beta</code> 数组，而非标头</li>
+        <li><code>budget_tokens</code> 此处<b>可超过 <code>max_tokens</code></b>（见预算规则例外）</li>
+        <li>交错思考<b>仅支持通过 Messages API 使用的工具</b></li>
+      </ul>
+    </div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>4.6 代模型在手动模式下分化</h3>
+        <ul class="clean">
+          <li><b>Sonnet 4.6</b>：beta 头 + 手动 <code>type:"enabled"</code> 仍有效，但<b>已弃用</b>；建议用自适应思考（无需头、自动交错）</li>
+          <li><b>Opus 4.6</b>：手动模式<b>完全没有</b>交错思考；只有自适应模式才交错——需在此模型上工具间推理就用 <code>thinking:{type:"adaptive"}</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>各平台对 beta 标头的处理</h3>
+        <ul class="clean">
+          <li><b>Claude API / Claude Platform on AWS / Google Cloud（Anthropic managed）</b>：任何模型都<b>接受</b>该标头，在不支持时<b>忽略</b></li>
+          <li><span class="tagwarn">接受 ≠ 生效</span>：在拒绝 <code>type:"enabled"</code> 的模型（4.7+）或不支持手动交错的模型（Opus 4.6）上，标头<b>不产生手动模式效果</b>；这些模型上自适应思考会自动交错</li>
+          <li><b>合作伙伴运营平台（Google Cloud（Google managed）/ Amazon Bedrock <code>bedrock-mantle</code>）</b>：任何模型都接受标头而不报错，在不支持交错的模型上忽略</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>手动模式下的轮次结构与提示缓存</h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>轮次结构</h3>
+        <ul class="clean">
+          <li>手动模式增加一项要求：<b>启用思考的请求中，最后一个助手轮次必须以思考块开头</b>（自适应思考取消了这一要求）</li>
+          <li>在轮次之间<b>更改思考配置</b>会使<b>提示缓存失效</b></li>
+        </ul>
+        <p style="margin-top:8px;font-size:13px;color:var(--muted)">通用轮次结构（单轮次工具循环、轮次中途冲突、轮次间切换思考）见「结合工具使用的思考」。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>提示缓存</h3>
+        <ul class="clean">
+          <li>请求之间<b>更改 <code>budget_tokens</code></b> 会使缓存断点失效——因预算值会被<b>渲染进提示</b>（就像切换思考模式一样）</li>
+          <li>预算更改后：<b>消息级断点总是未命中</b>；工具/系统提示断点是否未命中<b>取决于模型在何处渲染该配置</b></li>
+          <li><span class="taggood">实践建议</span>：选一个预算，并在缓存对话的<b>整个生命周期内保持稳定</b></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3><span class="dot"></span>缓存失效示例 <span class="chip">Sonnet 4.6 · 消息级缓存 · 多轮</span></h3>
+      <p class="sub">第 3 个请求把预算从 4,000 改成 8,000 → 缓存未命中</p>
+      <pre><code>First request  — establishing cache
+  usage: { cache_creation_input_tokens: 1370, cache_read_input_tokens: 0,   input_tokens: 17,  output_tokens: 700 }
+
+Second request — same thinking parameters (cache hit expected)
+  usage: { cache_creation_input_tokens: 0,    cache_read_input_tokens: 1370, input_tokens: 303, output_tokens: 874 }
+
+Third request  — different thinking budget (cache miss expected)
+  usage: { cache_creation_input_tokens: 1370, cache_read_input_tokens: 0,   input_tokens: 747, output_tokens: 619 }</code></pre>
+      <p style="font-size:13.5px;color:var(--muted)">第三请求重建缓存（<code>cache_creation=1370</code>、<code>cache_read=0</code>），因为预算在请求间变了。</p>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>共享机制 <small>与模式无关，统一记录在「思考」页</small></h2></div>
+    <div class="card">
+      <p>大多数思考行为与模式无关，以下同样适用于手动模式：</p>
+      <ul class="clean">
+        <li>控制思考显示</li>
+        <li>流式传输思考</li>
+        <li>结合工具使用的思考（含<b>保留思考块</b>）</li>
+        <li>思考与提示缓存</li>
+        <li>思考与上下文窗口</li>
+        <li>思考加密</li>
+        <li>定价（位于「引导思考」页）</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>迁移到自适应思考 <small>Adaptive Thinking</small></h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>什么时候必须迁移</h3>
+        <ul class="clean">
+          <li>使用 <b>Opus 4.6 / Sonnet 4.6</b>：其上的 <code>budget_tokens</code> 已验证弃用</li>
+          <li>使用 <b>4.7 或更高</b>版本：<code>type:"enabled"</code> 返回 <b>400</b>（如 Opus 5.5、Sonnet 5 / 5.5、Fable 5.2 / 5.1、Haiku 5.5）</li>
+        </ul>
+        <div class="quote">Opus 4.5 / Sonnet 4.5 / Haiku 4.5 / Opus 4.1 / Sonnet 4 / Opus 4 <b>仅支持扩展思考</b>：在这些模型上 <code>type:"adaptive"</code> 会返回 <b>400</b>。迁移到支持自适应的模型前，请保留 <code>budget_tokens</code>。</div>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>怎么改</h3>
+        <p>移除 <code>budget_tokens</code>，设 <code>thinking:{type:"adaptive"}</code>，用 <code>output_config:{effort:...}</code> 控制推理深度。</p>
+        <pre><code>// 之前
+{ "model": "claude-sonnet-4-6",
+  "max_tokens": 16000,
+  "thinking": { "type": "enabled",
+                "budget_tokens": 10000 } }
+
+// 之后
+{ "model": "claude-sonnet-4-6",
+  "max_tokens": 16000,
+  "thinking": { "type": "adaptive" },
+  "output_config": { "effort": "high" } }</code></pre>
+      </div>
+    </div>
+    <div class="grid cols-2" style="margin-top:16px">
+      <div class="card">
+        <h3><span class="dot"></span>effort 默认值</h3>
+        <ul class="clean">
+          <li><b>Sonnet 4.6</b> 默认 <code>"high"</code>（示例里写出只是展示自适应下深度控制的位置）</li>
+          <li><b>Opus 5.5</b> 与 <b>Haiku 5.5</b> 默认 <code>"medium"</code></li>
+          <li>其他支持 effort 的模型默认 <code>"high"</code></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>预期行为差异（不只是语法）</h3>
+        <ul class="clean">
+          <li><b>固定预算</b>：Claude 在<b>每个未预填充的助手轮次开始时</b>思考</li>
+          <li><b>自适应</b>：Claude <b>自行决定</b>每个请求是否思考、思考多少；在较低 effort 下，简单输入可能<b>完全跳过</b>思考</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3><span class="dot"></span>迁移后的连带影响</h3>
+      <ul class="clean">
+        <li>可<b>移除</b> <code>interleaved-thinking-2025-05-14</code> beta 标头（自适应思考会自动交错）</li>
+        <li><b>思考块保留方式可能变化</b>：Opus 4.5 及 <b>4.6+</b> 模型在上下文中<b>保留先前轮次的思考块</b>并<b>作为输入计费</b>；Sonnet 4.5 / Haiku 4.5 及更早模型会<b>剥离</b></li>
+        <li><b>切换模式属思考配置更改</b> → 切换后的<b>第一个请求会使缓存断点失效</b></li>
+        <li>Opus 4.5 已在 Anthropic 运营平台弃用、Sonnet 4.5 已退役（合作伙伴平台自行制定退役时间表）</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>可用性 <small>模型与平台</small></h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>Messages API <span class="chip g">可用</span></h3>
+        <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>状态</th><th>模型</th></tr></thead>
+          <tbody>
+            <tr><td class="taggood">可用</td><td>Claude Mythos Preview、Claude Haiku 4.5、Claude Opus 4.5</td></tr>
+            <tr><td class="tagbad">已弃用</td><td>Claude Opus 4.6、Claude Sonnet 4.6</td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p style="margin-top:10px;font-size:13px;color:var(--muted)">各模型（含「扩展思考是唯一模式」的模型）的完整可用性见「按模型配置表」。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>Managed Agents <span class="chip r">不可用</span></h3>
+        <ul class="clean">
+          <li>在 <b>Claude 4.5</b> 模型上，Managed Agents 会<b>自行以固定预算开启手动思考</b>，你<b>无法更改</b></li>
+          <li>在<b>更新的模型</b>上，它使用<b>自适应思考</b></li>
+          <li>结论：改用 <a href="https://platform.claude.com/docs/zh-CN/build-with-claude/effort" target="_blank" rel="noopener">Effort</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3><span class="dot"></span>支持平台（feature metadata）</h3>
+      <p style="font-size:13.5px;color:#cfd4dd">以下平台均标记为 <span class="taggood">stable</span>：</p>
+      <div style="margin-top:6px">
+        <span class="chip">Claude API</span>
+        <span class="chip">Amazon Bedrock</span>
+        <span class="chip">Amazon Bedrock (bedrock-runtime)</span>
+        <span class="chip">Claude Platform on AWS</span>
+        <span class="chip">Claude Models on Google Cloud (Anthropic managed)</span>
+        <span class="chip">Claude Models on Google Cloud (Google managed)</span>
+        <span class="chip">Microsoft Foundry</span>
+      </div>
+      <p style="margin-top:10px;font-size:13px;color:var(--muted)">声明支持的模型：<span class="k">claude-mythos-preview</span> · <span class="k">claude-haiku-4-5-20251001</span> · <span class="k">claude-opus-4-6</span> · <span class="k">claude-sonnet-4-6</span> · <span class="k">claude-opus-4-5-20251101</span></p>
+    </div>
+  </section>
+
+  <!-- 术语 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">08</span><h2>术语速查</h2></div>
+    <div class="grid cols-2">
+      <div class="card"><h3><span class="dot"></span>budget_tokens</h3><p>手动模式下思考令牌的<b>目标预算</b>（≥1024，须 <code>&lt; max_tokens</code>，交错思考例外）。</p></div>
+      <div class="card"><h3><span class="dot"></span>自适应思考</h3><p><code>thinking:{type:"adaptive"}</code>；让 Claude 自行决定是否思考与思考多少，取代固定预算。</p></div>
+      <div class="card"><h3><span class="dot"></span>effort</h3><p><code>output_config.effort</code>；自适应模式下的推理深度控制（<code>low/medium/high</code>）。</p></div>
+      <div class="card"><h3><span class="dot"></span>交错思考</h3><p>在一个助手轮次内、工具调用<b>之间</b>进行思考；仅支持通过 Messages API 使用的工具。</p></div>
+      <div class="card"><h3><span class="dot"></span>thinking_tokens</h3><p><code>usage.output_tokens_details.thinking_tokens</code>；计费输出中属于内部推理的令牌数。</p></div>
+      <div class="card"><h3><span class="dot"></span>缓存断点</h3><p>prompt caching 的命中点；切换模式或改 <code>budget_tokens</code> 都会使其失效。</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>核心内容提炼自 Claude Platform 官方文档「扩展思考」· 仅供内部学习参考</span>
+    <span>整理日期：2026-12-17</span>
+  </footer>
+
+</div>
+</body>
+</html>
