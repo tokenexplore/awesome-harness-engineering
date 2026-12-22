@@ -1,23 +1,14 @@
 {
-  "summary": "覆盖 628 个主条目和 23 个关联来源。175 篇详读对应本地原文；论文和仓库按来源摘要与项目简介索引。",
-  "date": "2026-12-18",
+  "summary": "覆盖 628 个主条目和 23 个关联来源。176 篇详读对应本地原文；论文和仓库按来源摘要与项目简介索引。",
+  "date": "2026-12-22",
   "count": 651,
   "states": {
-    "note": 175,
+    "note": 176,
     "alias": 2,
     "reference": 468,
-    "blocked": 6
+    "blocked": 5
   },
   "unavailable": [
-    {
-      "title": "How I Verify Claude Code Output Without Reading Every Line",
-      "source_url": "https://eivindkjosbakken.substack.com/p/how-to-effectively-verify-claude",
-      "attempts": [
-        "TLS 连接中断",
-        "TLS 连接中断",
-        "TLS 连接中断"
-      ]
-    },
     {
       "title": "The Virtual Biotech: Multi-Agent AI Framework for Drug Discovery",
       "source_url": "https://www.biorxiv.org/content/10.64898/2026.02.23.707551v1",
@@ -1194,6 +1185,16 @@
       "variant": "正文视图",
       "page": "06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.html",
       "archive": "../originals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone/source.html"
+    },
+    {
+      "id": "how-i-verify-claude-code-output-without-reading-every-line",
+      "title": "How I Verify Claude Code Output Without Reading Every Line",
+      "source_url": "https://eivindkjosbakken.substack.com/p/how-to-effectively-verify-claude",
+      "read_url": "https://eivindkjosbakken.substack.com/p/how-to-effectively-verify-claude",
+      "archive_date": "2026-12-22",
+      "variant": "正文视图",
+      "page": "06-verification-and-evals/how-i-verify-claude-code-output-without-reading-every-line.html",
+      "archive": "../originals/how-i-verify-claude-code-output-without-reading-every-line/source.html"
     },
     {
       "id": "an-update-on-recent-claude-code-quality-reports",

@@ -1,0 +1,24 @@
+{
+  "id": "how-i-verify-claude-code-output-without-reading-every-line",
+  "source_id": "444",
+  "title": "How I Verify Claude Code Output Without Reading Every Line",
+  "indexed_title": "How I Verify Claude Code Output Without Reading Every Line",
+  "source_url": "https://eivindkjosbakken.substack.com/p/how-to-effectively-verify-claude",
+  "read_url": "https://eivindkjosbakken.substack.com/p/how-to-effectively-verify-claude",
+  "module": "06-verification-and-evals",
+  "archive_date": "2026-12-22",
+  "author": "Eivind Kjosbakken",
+  "published": "2026-10-21",
+  "reading": "site/06-verification-and-evals/how-i-verify-claude-code-output-without-reading-every-line.html",
+  "download": "download.html.gz",
+  "variant": "正文视图",
+  "status": "archived",
+  "chars": 5380,
+  "figures": [
+    {
+      "url": "https://substackcdn.com/image/fetch/$s_!Z1cK!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fc13d65d7-bd87-4923-ad6e-80845f08b7ea_1456x1128.png",
+      "file": "179e3f20dc8e4d39d1.png",
+      "alt": "原文的模拟 PR #214 截图报告。前两行用改动前后的界面对照上传进度和按钮状态，最后一行把 25 MB 上限带来的产品决定留给审阅人。"
+    }
+  ]
+}

@@ -6634,8 +6634,8 @@
     "group": "将确定性验证接进工作流和 CI",
     "title": "How I Verify Claude Code Output Without Reading Every Line",
     "url": "https://eivindkjosbakken.substack.com/p/how-to-effectively-verify-claude",
-    "date": "2026-12-18",
-    "state": "blocked",
+    "date": "2026-12-22",
+    "state": "note",
     "access": [
       {
         "result": "TLS 连接中断"
@@ -6645,10 +6645,17 @@
       },
       {
         "result": "TLS 连接中断"
+      },
+      {
+        "result": "HTTP 200 · 2026-12-22 复查取得全文",
+        "url": "https://eivindkjosbakken.substack.com/p/how-to-effectively-verify-claude"
       }
     ],
-    "kind": "未取得",
-    "summary": "三次访问均未获得可供整理的正文。"
+    "kind": "文章与技术文档",
+    "summary": "Eivind Kjosbakken 把审阅编码代理拆成两个问题：用户能看到的行为真的改了吗？我以为代码遵循的规则，与实际实现一致吗？他用前后截图或录屏回答第一问，用自己先解释、代理逐项纠正的方法回答第二问。",
+    "archive": "originals/how-i-verify-claude-code-output-without-reading-every-line/source.html",
+    "download": "originals/how-i-verify-claude-code-output-without-reading-every-line/download.html.gz",
+    "reading": "site/06-verification-and-evals/how-i-verify-claude-code-output-without-reading-every-line.html"
   },
   {
     "id": 445,
@@ -10702,6 +10709,10 @@
       {
         "result": "HTTP 403",
         "url": "https://tonylixu.medium.com/openclaw-journey-six-core-retry-loop-and-seven-layer-fault-tolerance-7a9ce03147e2"
+      },
+      {
+        "result": "HTTP 403 · 2026-12-22 复查",
+        "url": "https://tonylixu.medium.com/openclaw-journey-six-core-retry-loop-and-seven-layer-fault-tolerance-7a9ce03147e2"
       }
     ],
     "kind": "未取得",
@@ -12086,6 +12097,10 @@
       {
         "result": "HTTP 403",
         "url": "https://machinelearningmastery.com/5-production-scaling-challenges-for-agentic-ai-in-2026/"
+      },
+      {
+        "result": "HTTP 403 · 2026-12-22 复查",
+        "url": "https://machinelearningmastery.com/5-production-scaling-challenges-for-agentic-ai-in-2026/"
       }
     ],
     "kind": "未取得",
@@ -12802,6 +12817,10 @@
       },
       {
         "result": "HTTP 403",
+        "url": "https://www.letta.com/blog/letta-v1-agent"
+      },
+      {
+        "result": "HTTP 403 · 2026-12-22 复查",
         "url": "https://www.letta.com/blog/letta-v1-agent"
       }
     ],

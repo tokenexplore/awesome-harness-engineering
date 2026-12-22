@@ -71,7 +71,7 @@ def page(title: str, location: Path, body: str, links=(), search=False, extra_he
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{esc(title)} · Harness Engineering</title>
   <link rel="stylesheet" href="{esc(css)}">
-  {local_index}{extra_head}
+{local_index}{extra_head}
   <script defer src="{esc(script)}"></script>
 </head>
 <body>

@@ -904,6 +904,14 @@
     "archive": "../originals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone/source.html"
   },
   {
+    "id": "how-i-verify-claude-code-output-without-reading-every-line",
+    "title": "不逐行读代码，怎样核验 Claude Code 的交付？",
+    "originalTitle": "How I Verify Claude Code Output Without Reading Every Line",
+    "module": "验收、评估与回归",
+    "page": "06-verification-and-evals/how-i-verify-claude-code-output-without-reading-every-line.html",
+    "archive": "../originals/how-i-verify-claude-code-output-without-reading-every-line/source.html"
+  },
+  {
     "id": "an-update-on-recent-claude-code-quality-reports",
     "title": "Claude Code 质量下降的三条因果链",
     "originalTitle": "An update on Claude Code quality reports",

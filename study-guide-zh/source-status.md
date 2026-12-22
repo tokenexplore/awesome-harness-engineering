@@ -6,13 +6,12 @@
 
 [HTML 来源档案馆](site/sources.html)按模块列出发布者地址、本地阅读页、下载原件和访问记录。HTML 网页压缩保存，PDF 保留原格式。论文可读摘要，项目可读 README 简介；仅有书目信息或防御性节选的材料分别标注。
 
-核验时间 2026-12-18。每个下列失败条目均记录了三次请求结果。
+2026-12-22 复查时，Eivind Kjosbakken 的文章已可取得全文，现已补入[第六关详读](site/06-verification-and-evals/how-i-verify-claude-code-output-without-reading-every-line.html)。每个下列失败条目均记录了三次请求结果。
 
 ## 三次未取到内容
 
 | 原条目 | 请求记录 | 所在模块 |
 | --- | --- | --- |
-| [How I Verify Claude Code Output Without Reading Every Line](https://eivindkjosbakken.substack.com/p/how-to-effectively-verify-claude) | TLS 连接中断 × 3 | [验收、评估与回归](site/06-verification-and-evals/index.html) |
 | [The Virtual Biotech: Multi-Agent AI Framework for Drug Discovery](https://www.biorxiv.org/content/10.64898/2026.02.23.707551v1) | HTTP 403 × 3 | [动手搭建与对照实现](site/09-reference-implementations/index.html) |
 | [Fault Tolerance Patterns: OpenClaw Journey Six—Core Retry Loop and Seven-Layer Fault-Tolerance](https://tonylixu.medium.com/openclaw-journey-six-core-retry-loop-and-seven-layer-fault-tolerance-7a9ce03147e2) | HTTP 403 × 3 | [编排、并行与耐久执行](site/08-orchestration-and-recovery/index.html) |
 | [5 Production Scaling Challenges for Agentic AI in 2026](https://machinelearningmastery.com/5-production-scaling-challenges-for-agentic-ai-in-2026/) | HTTP 403 × 3 | [生产落地、运营与成本](site/10-production-and-operations/index.html) |

@@ -1,0 +1,827 @@
+{
+  "agent-development-kit-making-it-easy-to-build-multi-agent-applications": [
+    [
+      "什么时候让模型选择下一个角色",
+      "base:0",
+      "figures"
+    ],
+    [
+      "天气查询和问候如何走到不同的代理",
+      "new:0",
+      "close:0"
+    ],
+    [
+      "从事件看真实分派，再验收答复",
+      "base:2",
+      "evidence"
+    ]
+  ],
+  "choosing-the-right-multi-agent-architecture": [
+    [
+      "子代理、Skills、Handoff、Router 各自保留什么",
+      "base:0",
+      "figures"
+    ],
+    [
+      "同一个请求只做一次，追问两次，或跨三个领域",
+      "new:0"
+    ],
+    [
+      "拿客服流程验证上下文与调用开销",
+      "base:3",
+      "evidence"
+    ]
+  ],
+  "multi-agent-workflows-often-fail-here-s-how-to-engineer-ones-that-don": [
+    [
+      "issue 里的「处理一下」究竟意味着什么",
+      "new:0"
+    ],
+    [
+      "让接手者只能选择一种明确动作",
+      "base:0",
+      "close:0"
+    ],
+    [
+      "接口契约与业务许可分别在哪里核对",
+      "base:1",
+      "evidence"
+    ]
+  ],
+  "lightdag-lightagent": [
+    [
+      "何时才需要会生长的任务图",
+      "base:0"
+    ],
+    [
+      "子任务怎样成为父任务可以使用的依赖",
+      "new:0"
+    ],
+    [
+      "租约过期后哪些写入仍有效",
+      "base:1",
+      "evidence"
+    ],
+    [
+      "在一次真实重启中验证图与产物",
+      "base:2"
+    ]
+  ],
+  "building-a-c-compiler-with-a-team-of-parallel-claudes": [
+    [
+      "让十六个工作区分别认领问题",
+      "base:0"
+    ],
+    [
+      "Linux 内核失去可并行的故障边界",
+      "new:0"
+    ],
+    [
+      "怎样建设编译器本身无法说服的验证器",
+      "base:1",
+      "evidence"
+    ]
+  ],
+  "build-long-running-ai-agents-that-pause-resume-and-never-lose-context-with": [
+    [
+      "六个状态记录一项入职流程",
+      "base:0",
+      "figures"
+    ],
+    [
+      "从欢迎材料到签字、开账号与硬件送达",
+      "new:0"
+    ],
+    [
+      "回调重发和容器重启后如何验收",
+      "base:1",
+      "evidence"
+    ]
+  ],
+  "build-cross-language-multi-agent-team-with-google-s-agent-development-kit-and": [
+    [
+      "Python 为何把合同政策检查交给 Go",
+      "base:0",
+      "figures"
+    ],
+    [
+      "从收件、抽取到合规结论或人工队列",
+      "new:0"
+    ],
+    [
+      "怎样测试协议执行与业务结论的分歧",
+      "base:2",
+      "evidence"
+    ]
+  ],
+  "orchestrating-ambient-agents-with-temporal": [
+    [
+      "一条定时计划怎样唤醒长期工作流",
+      "base:0",
+      "figures"
+    ],
+    [
+      "反馈与执行在同一条时间线上怎样相遇",
+      "new:0"
+    ],
+    [
+      "从只读查询开始验证主动代理",
+      "base:2",
+      "evidence"
+    ]
+  ],
+  "how-to-orchestrate-agents-using-mission-control": [
+    [
+      "先判断哪几个任务可以同时开工",
+      "base:0"
+    ],
+    [
+      "角色说明应比单次需求多保留什么",
+      "base:1"
+    ],
+    [
+      "日志里出现偏航时如何重新定向",
+      "new:0"
+    ],
+    [
+      "按变更范围和验收结果完成审阅",
+      "evidence"
+    ]
+  ],
+  "aws-bedrock-agentcore-with-webrtc-support": [
+    [
+      "从 WebSocket 到面向实时媒体的 WebRTC",
+      "base:0"
+    ],
+    [
+      "TURN 中继在一次双向对话中的位置",
+      "new:0"
+    ],
+    [
+      "比较的是语音抵达、可打断，还是总耗时",
+      "base:2"
+    ]
+  ],
+  "hermes-agent-unified-streaming-for-real-time-agent-workflows": [
+    [
+      "把后台执行中的信息带回终端和聊天窗口",
+      "new:0"
+    ],
+    [
+      "进度提示和真实工具执行的边界",
+      "base:1",
+      "figures"
+    ],
+    [
+      "用慢工具测第一反馈和完成时刻",
+      "base:2",
+      "lesson:0"
+    ]
+  ],
+  "what-s-new-with-github-copilot-coding-agent": [
+    [
+      "任务难度怎样影响模型选择",
+      "base:0"
+    ],
+    [
+      "从性能基准到自审、扫描和草稿 PR",
+      "new:0"
+    ],
+    [
+      "云端与本地之间移交哪几份材料",
+      "base:1"
+    ]
+  ],
+  "codex-sdk": [
+    [
+      "本地线程如何启动、继续与恢复",
+      "base:0",
+      "base:3"
+    ],
+    [
+      "修复 CI 时保留计划与材料来源",
+      "new:0"
+    ],
+    [
+      "恢复同一线程也要重查工作目录与权限",
+      "base:4",
+      "lesson:0"
+    ]
+  ],
+  "codex-as-a-platform-build-on-the-open-agent-harness": [
+    [
+      "应用提供记录，Codex 提供循环",
+      "base:0",
+      "figures"
+    ],
+    [
+      "Relay 如何比较运单、取得批准并回写",
+      "new:0"
+    ],
+    [
+      "该复用 SDK 还是接入更细粒度的界面",
+      "base:1",
+      "close:1"
+    ]
+  ],
+  "microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more": [
+    [
+      "MAF 的 harness 默认替应用配置什么",
+      "base:0",
+      "figures"
+    ],
+    [
+      "把重复工具调用压进一段沙箱程序",
+      "new:0"
+    ],
+    [
+      "托管计算归零后会话怎样回来",
+      "close:1",
+      "lesson:0"
+    ]
+  ],
+  "microsoft-agent-framework-1-0": [
+    [
+      "1.0 稳定承诺包含哪些接口",
+      "close:0",
+      "figures"
+    ],
+    [
+      "带批准和检查点的图该如何运行",
+      "new:0"
+    ],
+    [
+      "从 RC 或旧框架迁移的三重验收",
+      "base:3",
+      "lesson:0"
+    ]
+  ],
+  "the-next-evolution-of-the-agents-sdk": [
+    [
+      "用财务资料室说明为什么需要工作文件",
+      "new:0"
+    ],
+    [
+      "沙箱消失后控制环从哪里恢复",
+      "close:0",
+      "figures"
+    ],
+    [
+      "检查原生执行环境的能力与发布范围",
+      "base:2",
+      "lesson:0"
+    ]
+  ],
+  "claude-agent-sdk": [
+    [
+      "终端、Agent SDK 和托管服务是谁在运行",
+      "base:0"
+    ],
+    [
+      "从一次应用内排查追踪工具与用户权限",
+      "new:0"
+    ],
+    [
+      "用只读任务建立第一条验证线",
+      "base:2",
+      "lesson:0"
+    ]
+  ],
+  "building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety": [
+    [
+      "从图表 PDF 找出处，到重排候选页面",
+      "new:0"
+    ],
+    [
+      "语音对话和内容审核要测不同指标",
+      "close:1",
+      "figures"
+    ],
+    [
+      "怎样把单组件结果放回端到端请求",
+      "base:1",
+      "lesson:0"
+    ]
+  ],
+  "github-agentic-workflows": [
+    [
+      "Markdown 在 GitHub Actions 里怎样运行",
+      "new:0"
+    ],
+    [
+      "safe outputs 如何承接明确的写入",
+      "base:1"
+    ],
+    [
+      "在技术预览中验证一类仓库维护工作",
+      "base:2",
+      "lesson:0"
+    ]
+  ],
+  "openai-agents-api": [
+    [
+      "选运行时之前先问谁维护跨轮状态",
+      "base:0"
+    ],
+    [
+      "把同一个隔夜请求放进三个接口",
+      "new:0"
+    ],
+    [
+      "工具生命周期、审批与数据清理怎样验收",
+      "base:1",
+      "lesson:0"
+    ]
+  ],
+  "ranking-engineer-agent-rea-meta-s-autonomous-ai-system-for-ads-ranking": [
+    [
+      "REA Planner 与 Executor 怎样分工",
+      "base:0",
+      "figures"
+    ],
+    [
+      "训练失败后怎样保存假设、调整预算再唤醒",
+      "new:0"
+    ],
+    [
+      "怎样理解论文式准确率与生产提案数",
+      "close:1",
+      "lesson:0"
+    ]
+  ],
+  "2026-agentic-coding-trends-report": [
+    [
+      "报告中的八项趋势分别在谈什么",
+      "base:0",
+      "figures"
+    ],
+    [
+      "Rakuten 七小时改动的可验证部分",
+      "new:0"
+    ],
+    [
+      "把日常委派与独立交付分开计量",
+      "close:0"
+    ],
+    [
+      "把过去根本没做的工作也列入分析",
+      "close:2"
+    ]
+  ],
+  "how-we-build-azure-sre-agent-with-agentic-workflows": [
+    [
+      "从配额请求到开放式根因调查",
+      "new:0"
+    ],
+    [
+      "交付到运营如何分配通用与专科代理",
+      "close:0",
+      "figures"
+    ],
+    [
+      "不要把事故覆盖、好评和缓解速度合成一个数",
+      "close:1",
+      "lesson:0"
+    ]
+  ],
+  "the-state-of-ai-harness-engineering-2026": [
+    [
+      "如何从庞大的仓库清单筛出可研究样本",
+      "close:0"
+    ],
+    [
+      "高吞吐项目和逐 PR 人审的分歧",
+      "new:0"
+    ],
+    [
+      "把维护建议放进自己的对照试验",
+      "base:2",
+      "lesson:0"
+    ]
+  ],
+  "scaling-managed-agents-decoupling-the-brain-from-the-hands": [
+    [
+      "为何一条输出流断开后很难诊断",
+      "new:0"
+    ],
+    [
+      "控制循环、工具执行与持久会话怎样分开",
+      "close:0",
+      "figures"
+    ],
+    [
+      "事件可重读，上下文窗口可以重组",
+      "close:1"
+    ],
+    [
+      "验证新容器确实接着原工作继续",
+      "base:3"
+    ]
+  ],
+  "open-swe-an-open-source-framework-for-internal-coding-agents": [
+    [
+      "从首次触发到同一问题里的第二条评论",
+      "new:0"
+    ],
+    [
+      "哪些计划可以委派，哪几个动作由中间件兜底",
+      "close:1"
+    ],
+    [
+      "沙箱重建后如何交付同一条分支",
+      "base:2",
+      "lesson:0"
+    ]
+  ],
+  "claude-managed-agents-self-hosted-sandboxes-and-mcp-tunnels": [
+    [
+      "先查队列，再确认 worker 是否接单",
+      "new:0"
+    ],
+    [
+      "工具输入、技能与本地文件各在哪里",
+      "close:0"
+    ],
+    [
+      "何时需要私有 MCP 隧道",
+      "close:1"
+    ]
+  ],
+  "ai-agent-scaling-gap-pilot-to-production-march-2026": [
+    [
+      "撤回的行业数据究竟问错了哪个问题",
+      "close:0"
+    ],
+    [
+      "将工单分派与回复、关闭分别上线",
+      "new:0"
+    ],
+    [
+      "什么证据足以扩量，什么情况下需停用",
+      "base:1",
+      "lesson:0"
+    ]
+  ],
+  "ai-agent-cost-optimization-guide-2026-reduce-spend-by-60-80": [
+    [
+      "先找出反复计费的输入与失败重试",
+      "close:0"
+    ],
+    [
+      "用夜间报告核算一次被接受的交付",
+      "new:0"
+    ],
+    [
+      "检验标题中的节省幅度需要哪些假设",
+      "close:1"
+    ]
+  ],
+  "kernelevolve-how-meta-s-ranking-engineer-agent-optimizes-ai-infrastructure": [
+    [
+      "从硬件架构手册到可执行的优化候选",
+      "new:0",
+      "figures"
+    ],
+    [
+      "怎样知道内核究竟慢在哪里",
+      "close:0"
+    ],
+    [
+      "迁移硬件后哪些实验结果还算数",
+      "close:1",
+      "lesson:0"
+    ]
+  ],
+  "state-of-agent-engineering-2026": [
+    [
+      "先确定样本、调查期和实际报告版次",
+      "close:0"
+    ],
+    [
+      "从访谈中的业务规则整理可维护的评测材料",
+      "new:0"
+    ],
+    [
+      "有离线用例，为何仍发现不了生产回归",
+      "close:1"
+    ]
+  ],
+  "agentic-development-what-it-means-for-engineering-infrastructure-in-2026": [
+    [
+      "本地交互、多分支与异步后台的资源差别",
+      "base:0"
+    ],
+    [
+      "工作区清除之后审阅者需要什么证据",
+      "new:0"
+    ],
+    [
+      "怎样避免审阅成为并行开发的新瓶颈",
+      "close:0",
+      "lesson:0"
+    ]
+  ],
+  "finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics": [
+    [
+      "完成运行与接受业务结果是两种计数",
+      "new:0",
+      "figures"
+    ],
+    [
+      "产品从单次动作扩到整项流程时如何计价",
+      "close:0"
+    ],
+    [
+      "达到步数或工具预算后，用户收到什么",
+      "close:1",
+      "lesson:0"
+    ]
+  ],
+  "backtesting-ai-agents-how-sre-teams-prove-reliability-before-production": [
+    [
+      "重建一次 checkout 告警的历史环境",
+      "close:0"
+    ],
+    [
+      "怎样用重复回放测出稳定性",
+      "new:0"
+    ],
+    [
+      "把值班风险转成真正的发布门槛",
+      "close:1",
+      "lesson:0"
+    ]
+  ],
+  "how-my-agents-self-heal-in-production": [
+    [
+      "构建故障和发布后异常走不同诊断路径",
+      "close:0",
+      "figures"
+    ],
+    [
+      "给错误签名找一条与 diff 对应的因果证据",
+      "new:0"
+    ],
+    [
+      "自动修复 PR 尚未合入的时候谁负责恢复",
+      "base:1",
+      "lesson:0"
+    ]
+  ],
+  "minions-stripe-s-one-shot-end-to-end-coding-agents-part-2": [
+    [
+      "为什么先预热整台 devbox",
+      "close:0"
+    ],
+    [
+      "沿蓝图看实现、静态检查、推送和 CI",
+      "new:0",
+      "figures"
+    ],
+    [
+      "把可预期失败留给本地廉价反馈",
+      "close:1"
+    ]
+  ],
+  "aws-agent-registry-for-centralized-agent-discovery-and-governance": [
+    [
+      "一个内部 MCP 服务如何成为可检索记录",
+      "new:0"
+    ],
+    [
+      "目录批准与实际调用授权分别验证",
+      "base:1"
+    ],
+    [
+      "从审计轨迹辨认预览版的覆盖范围",
+      "close:0",
+      "lesson:0"
+    ]
+  ],
+  "a-dev-s-guide-to-production-ready-ai-agents": [
+    [
+      "识别代理循环里真正改变下一步的观察",
+      "close:0",
+      "figures"
+    ],
+    [
+      "同一句正确回答可以来自两条完全不同的路径",
+      "new:0"
+    ],
+    [
+      "怎样验收持久会话、身份和工具证据",
+      "base:1",
+      "close:1"
+    ]
+  ],
+  "enhanced-tool-governance-in-vertex-ai-agent-builder": [
+    [
+      "共享 API 怎样登记为可发现的工具",
+      "close:0"
+    ],
+    [
+      "两个团队怎样复用工具又保持权限独立",
+      "new:0"
+    ],
+    [
+      "恢复、审批暂停和回退分别要留下什么",
+      "close:1"
+    ]
+  ],
+  "what-is-an-agent-harness-running-governed-managed-agents-in-production": [
+    [
+      "跟随一次写请求分清框架、harness 和执行环境",
+      "new:0",
+      "figures"
+    ],
+    [
+      "受控环境怎样处理过长输入与过大工具输出",
+      "close:1"
+    ],
+    [
+      "自建和托管分别要承担哪些长期责任",
+      "base:2",
+      "lesson:0"
+    ]
+  ],
+  "building-governed-agents-a-framework-for-cost-control-and-compliance": [
+    [
+      "从身份和预算出发决定每次调用",
+      "close:0",
+      "figures"
+    ],
+    [
+      "主提供商失效时还能否满足原政策",
+      "new:0"
+    ],
+    [
+      "验证信息规则同时保留可审计证据",
+      "close:1",
+      "lesson:0"
+    ]
+  ],
+  "redesigning-source-control-at-anthropic": [
+    [
+      "为什么大量在线作业会耗尽 checkout 能力",
+      "base:0",
+      "figures"
+    ],
+    [
+      "写入变化集与更新引用为何能分别执行",
+      "new:0"
+    ],
+    [
+      "如何从一次写入得到历史、差异与 blame",
+      "close:0"
+    ],
+    [
+      "哪些前提使一次大型迁移值得",
+      "close:1"
+    ]
+  ],
+  "building-an-agentic-harness-that-outlasts-the-model": [
+    [
+      "先把重复报告归成一项待复核工作",
+      "close:0"
+    ],
+    [
+      "将可重现的观察交给独立维护者",
+      "new:0"
+    ],
+    [
+      "一次确定性检查通过后还需要什么证据",
+      "close:1"
+    ]
+  ],
+  "claude-platform-mcp-tunnels": [
+    [
+      "从私网什么时候建立连接说起",
+      "new:0"
+    ],
+    [
+      "同一个服务在两个 Claude 产品中怎样接入",
+      "close:0"
+    ],
+    [
+      "验证链路是否通畅，又由谁检查调用权限",
+      "base:1",
+      "lesson:0"
+    ]
+  ],
+  "tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook": [
+    [
+      "从轨迹里找满页读取后提前停下的现象",
+      "new:0"
+    ],
+    [
+      "怎样设计成对对照避免只记住一道题",
+      "base:2",
+      "lesson:0"
+    ],
+    [
+      "0.80、0.84 和最佳 0.86 分别代表什么",
+      "close:1",
+      "figures"
+    ]
+  ],
+  "harness-engineering-for-self-improvement": [
+    [
+      "运行、文件记忆和后台任务提供哪些前提",
+      "base:0"
+    ],
+    [
+      "两个相同验收失败背后有不同原因",
+      "new:0"
+    ],
+    [
+      "从整理上下文到搜索改进器本身",
+      "close:0",
+      "figures"
+    ],
+    [
+      "为什么为候选修改保留一组新题",
+      "close:1",
+      "base:4"
+    ]
+  ],
+  "improving-deep-agents-with-harness-engineering": [
+    [
+      "用失败轨迹识别缺少的验证步骤",
+      "close:0",
+      "figures"
+    ],
+    [
+      "什么信号值得提醒代理换一条路",
+      "base:1"
+    ],
+    [
+      "限时基准里怎样分配思考和验证预算",
+      "new:0"
+    ],
+    [
+      "换模型时怎样重做同一套调校",
+      "lesson:0"
+    ]
+  ],
+  "boris-cherny-building-claude-code-yc-startup-school-july-2026": [
+    [
+      "系统提示删除实验究竟在试什么",
+      "new:0"
+    ],
+    [
+      "十一天的重写为何能判断结果好坏",
+      "close:1"
+    ],
+    [
+      "怎样把模型差异转成长期留存的评测材料",
+      "base:4",
+      "lesson:0"
+    ]
+  ],
+  "continual-learning-for-ai-agents": [
+    [
+      "比较权重、常驻 harness 与租户上下文",
+      "base:0",
+      "figures"
+    ],
+    [
+      "同一条纠正应该改动哪一层",
+      "new:0"
+    ],
+    [
+      "记忆时间与作用域怎样影响撤回",
+      "close:1"
+    ]
+  ],
+  "human-judgment-in-the-agent-improvement-loop": [
+    [
+      "从交易问题走到数据科学家的判断标准",
+      "new:0"
+    ],
+    [
+      "怎样把个案分歧转成自动评审的标尺",
+      "close:1",
+      "figures"
+    ],
+    [
+      "怎样将有限的人工复查留给最难的例外",
+      "base:2",
+      "lesson:0"
+    ]
+  ],
+  "hyperagents-self-improving-ai-systems": [
+    [
+      "分清写业务代码与修改改进程序",
+      "new:0"
+    ],
+    [
+      "给能够变动的组件设置独立验证边界",
+      "base:1"
+    ],
+    [
+      "对二手报道的性能与安全声明逐项核实",
+      "close:1",
+      "lesson:0"
+    ]
+  ]
+}

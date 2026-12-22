@@ -52,13 +52,29 @@ def main():
     primary = {row["url"] for row in resources if not row.get("parent")}
     for url in sorted(primary ^ urls):
         errors.append(f"Primary catalogue and README disagree on {url}")
+    all_urls = set()
+    for line in resources_section.splitlines():
+        if line.startswith("- ["):
+            entry = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", line)
+            all_urls.update(url.rstrip(".,:;") for url in re.findall(r'https?://[^\s<>\])"]+', entry))
+    for url in sorted(all_urls ^ {row["url"] for row in resources}):
+        errors.append(f"Resource and related links disagree on {url}")
+    search_paths = {"site/" + row["page"] for row in readings}
+    source_page = pages[SITE / "sources.html"]
     for row in resources:
-        if row["state"] == "blocked" and len(row["access"]) != 3:
+        if f'source-{row["id"]}' not in source_page.ids:
+            errors.append(f'Source {row["id"]} missing from the HTML catalogue')
+        if row["state"] == "blocked" and len(row["access"]) < 3:
             errors.append(f'Source {row["id"]} lacks three recorded attempts')
+        if row.get("reading") and row["reading"] not in search_paths:
+            errors.append(f'Source {row["id"]} missing from the reading index')
         if row["state"] == "note":
             doc = pages.get(ROOT / row["reading"])
             if doc is None or row["url"] not in doc.links:
                 errors.append(f'Source {row["id"]} lacks a reading page with a publisher link')
+            archive = pages.get(ROOT / row["archive"])
+            if archive is None or row["url"] not in archive.links:
+                errors.append(f'Source {row["id"]} lacks a traceable local archive')
 
     for row in readings:
         path = SITE / row["page"]
