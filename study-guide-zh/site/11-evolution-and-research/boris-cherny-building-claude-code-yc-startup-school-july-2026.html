@@ -15,22 +15,25 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">跟进研究与 Harness 演进</p><h1>模型更新时重新验证 Claude Code 的脚手架</h1><p lang="en" class="original-title">Boris Cherny: We Cut 80% of Claude Code’s Prompt : YC Startup Library | Y Combinator</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/boris-cherny-building-claude-code-yc-startup-school-july-2026/source.html" class="btn">阅读本地原文</a><a href="https://www.ycombinator.com/library/UN-boris-cherny-building-claude-code">打开发布者原文</a><a href="https://www.ycombinator.com/library/UN-boris-cherny-we-cut-80-of-claude-code-s-prompt">当前发布页</a><a href="../../originals/boris-cherny-building-claude-code-yc-startup-school-july-2026/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>YC 访谈的原站逐字稿谈到，团队在模型升级时尝试移除系统提示和工具约束，逐条加回并用评估确定哪些仍帮助模型。最新案例中访谈提到删除八成以上的系统提示。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">系统提示删除实验究竟在试什么</a></li><li><a href="#section-2">十一天的重写为何能判断结果好坏</a></li><li><a href="#section-3">怎样把模型差异转成长期留存的评测材料</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">系统提示删除实验究竟在试什么</a></li><li><a href="#section-2">十一天的重写为何能判断结果好坏</a></li><li><a href="#section-3">怎样把模型差异转成长期留存的评测材料</a></li><li><a href="#section-4">模型升级时做一次旧规则消融</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>系统提示删除实验究竟在试什么</h2><div class="note-panel"><div class="passage"><h3>删掉旧指令后，怎样判断哪几条值得放回</h3><p>访谈中，主持人提到 Claude Code 一度删除超过 80% 系统提示；Boris Cherny 还建议定期重新审视 CLAUDE.md 与 skills。背景是旧模型当时需要的护栏，升级后可能只增加额外信息，甚至会盖过新模型已经掌握的默认行为。这个比例讲的是团队自己的历史改动，访谈中的维护建议也有明确的个人经验色彩。</p>
 <p>若要学习这种判断，可以选取一条源于旧故障的提示，记录原先要拦住的行为，在相同任务、模型版本和工具条件下比较保留与删掉它的结果，并检查那种历史故障是否回归。成功后再审下一组。对于规定业务授权或交付格式的项目约定，模型变聪明也不会自动改变需求；先区分指令为何产生，才知道删除实验在检验什么。</p>
 </div></div></section>
 <section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>十一天的重写为何能判断结果好坏</h2><div class="note-panel"><div class="passage"><h3>十一天的重写，为什么有办法验收</h3><p>据讲者回忆，Bun 团队曾经反复拿从 Zig 迁移到 Rust 的任务检验新模型。它难在工作量大、跨模块依赖多，但又有比较少见的验收条件：Bun 与 Node.js 都已有成套测试。讲者报告的一次动态工作流运行了十一天。测试提供了可连续检查的外部行为，多个阶段才有共同的“完成”定义。</p>
 <p>把这个案例搬到新项目，先问什么能独立判定迁移前后等价。旧接口、兼容性用例和可复查的性能要求越明确，越有办法区分“写了许多代码”和“已经完成迁移”。访谈没有给出能代表所有仓库的成功率。</p>
+</div><div class="passage"><h3>把一次重写拆成可交接的中间证据</h3><p>访谈里提到 Bun 团队曾多次把同一类重写任务交给不同代模型，后来用动态工作流完成将代码从 Zig 改写为 Rust 的长时间试验。可重复尝试的价值在于题目和验收参照相对稳定：Bun 与 Node.js 原有测试为预期行为提供外部信号。十一天与「一个起始提示」描述的是特定运行，后者仍然可以展开成许多子任务、检查和往返，不能解读成模型生成一次回答就交付了整套工程。</p>
+<p>如果把这一思路用在一个较小的迁移上，先列出对外 API 和需要兼容的输入，冻结一套旧实现能够通过的测试，让每个子任务留下变更及通过的测试清单，然后在集成环境中重跑完整套件。某些性能要求或未被测试覆盖的行为仍须单独验收。新模型能少用哪些指令，与迁移后程序是否真的兼容，是两条独立的判断。访谈属于个人经验与案例叙述，不能从一次工期比较直接估算所有团队采用后的提速。</p>
 </div></div></section>
 <section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>怎样把模型差异转成长期留存的评测材料</h2><div class="note-panel"><div class="passage"><h3>从模型瞬时表现变成长久的验证资产</h3><p>历史技巧可能是为部分模型能力缺口补设的。为了确定该怎么改，记录当时的模型、规则、生效场景和失败回归，再用新模型重复。评估里的旧用例继续守住基本产品质量，新模型擅长的长任务另取样例。用户不应从删减百分比推断自己的应用也应相同比例改动。</p>
 </div><div class="passage"><h3>理解访谈中的个人判断</h3><p>讲者把“编码问题已解决”限定在其个人工作范围，并点出深度系统、分布式系统与细微 UI 验证仍有难点。阅读时应把产品试验、能力示例和个体判断分别对应到自己的任务类型。</p>
 </div></div></section>
-<aside class="note-conclusion"><h2>结论与适用边界</h2><p>能力增长会让原来有用的规则妨碍模型发挥。团队持续积累评估用例，产品也要把已有模型能力变成可用功能。</p></aside>
-<details class="note-practice"><summary>练习与自测</summary><h3>模型升级时做一次旧规则消融</h3><p>从代表真实工作的短任务、长任务和易错边界组成的题集出发。保留旧配置作基线，再删去一组用于弥补旧模型缺点的说明，逐条按需加回。哪条删后退化、在哪些任务才有收益，都应能从版本和轨迹还原。</p>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>模型升级时做一次旧规则消融</h2><div class="note-panel"><div class="passage"><p>从代表真实工作的短任务、长任务和易错边界组成的题集出发。保留旧配置作基线，再删去一组用于弥补旧模型缺点的说明，逐条按需加回。哪条删后退化、在哪些任务才有收益，都应能从版本和轨迹还原。</p>
 <p>YC 访谈谈到某版 Claude Code 删去八成以上系统提示，并持续调整工具和提示。这个数字是具体版本的经验，不是要求每次升级都删固定比例。旧题和真实失败样本更适合持续积累，因为它们描述了用户希望保留的行为。</p>
-<p>复制自己的常见任务评估集，保持模型版本固定后做规则移除实验。清楚记录准确率、成本和可控性的变化。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>能力增长会让原来有用的规则妨碍模型发挥。团队持续积累评估用例，产品也要把已有模型能力变成可用功能。</p></aside>
+<section class="note-practice"><h2>练习与自测</h2><p>复制自己的常见任务评估集，保持模型版本固定后做规则移除实验。清楚记录准确率、成本和可控性的变化。</p>
 <p><strong>哪些规则即使新模型表现更好也不应仅凭榜单删掉？</strong></p><details><summary>参考判断</summary><p>先区分能力补丁与业务约束。旧模型反复迷路时的导航提示可以做消融，用户授权、资源范围和关键产物验收仍有独立的系统职责。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 11 关 · 跟进研究与 Harness 演进</a><a href="../11-evolution-and-research/continual-learning-for-ai-agents.html">接着读 · 分别理解模型、Harness 与上下文的持续学习 →</a><a href="../index.html#challenge-11">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 11 关 · 跟进研究与 Harness 演进</a><a href="../11-evolution-and-research/continual-learning-for-ai-agents.html">接着读 · 分别理解模型、Harness 与上下文的持续学习 →</a><a href="../index.html#challenge-11">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

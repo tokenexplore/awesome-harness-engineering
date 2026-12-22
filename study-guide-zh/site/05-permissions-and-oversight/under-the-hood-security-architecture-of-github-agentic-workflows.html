@@ -15,7 +15,7 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>用双阶段输出机制保护 GitHub Actions</h1><p lang="en" class="original-title">Under the hood: Security architecture of GitHub Agentic Workflows</p><dl class="meta"><div><dt>作者</dt><dd>Landon Cox</dd></div><div><dt>发布</dt><dd>2026-03-09</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/under-the-hood-security-architecture-of-github-agentic-workflows/source.html" class="btn">阅读本地原文</a><a href="https://github.blog/ai-and-ml/generative-ai/under-the-hood-security-architecture-of-github-agentic-workflows/">打开发布者原文</a><a href="https://blog.github.com/ai-and-ml/generative-ai/under-the-hood-security-architecture-of-github-agentic-workflows/">当前发布页</a><a href="../../originals/under-the-hood-security-architecture-of-github-agentic-workflows/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>GitHub 将会读到仓库内容的代理作业与高权限写入作业隔开。代理提出安全输出，独立可信步骤按 schema 验证后再执行。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从底层执行环境到分阶段发布</a></li><li><a href="#section-2">缓冲的写入如何通过独立检查</a></li><li><a href="#section-3">即使没有秘密，仍需控制输出的影响</a></li><li><a href="#section-4">用最终仓库记录复核发布过程</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从底层执行环境到分阶段发布</a></li><li><a href="#section-2">缓冲的写入如何通过独立检查</a></li><li><a href="#section-3">即使没有秘密，仍需控制输出的影响</a></li><li><a href="#section-4">用最终仓库记录复核发布过程</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>从底层执行环境到分阶段发布</h2><div class="note-panel"><div class="passage"><h3>三层设计分别能回答哪一类审查问题</h3><p>GitHub 把结构分成 substrate、configuration、planning。底层定义运行所依赖的执行与隔离基础；配置层定义系统有哪些组件、如何互通；计划层进一步决定哪些组件在哪个阶段活动，以及前后怎样交换结果。最后这一层特别适合审查一条自动化：某个写入能力的确存在，并不表示代理在读资料、生成草稿时也能调用它。</p>
 <div class="table-wrap"><table>
 <thead>
@@ -50,9 +50,9 @@
 <p>审计同时保留原建议、验证结果与外部事件 ID。即使输出满足 schema，也要检查语义是否符合当前任务。错误建议可以被拒绝，真实写入应能追到具体授权。</p>
 </div></div></section>
 <aside class="note-conclusion"><h2>结论与适用边界</h2><p>避免把高权 token 暴露给模型，限制网络和输出形状，并记录运行和外部写入。</p></aside>
-<details class="note-practice"><summary>练习与自测</summary><p>为自动提草稿 PR 做测试，确认代理可提交提议，超范围输出无法进入真正写入阶段。</p>
+<section class="note-practice"><h2>练习与自测</h2><p>为自动提草稿 PR 做测试，确认代理可提交提议，超范围输出无法进入真正写入阶段。</p>
 <p><strong>结构化输出已经通过 JSON 校验，是否应直接更新任何目标仓库？</strong></p><details><summary>参考判断</summary><p>格式有效只说明可解析。可信执行层还要核对允许的仓库、动作、内容和数量。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/mcp-security-testing-checklist.html">接着读 · 建立 MCP 集成的防守验收清单 →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/mcp-security-testing-checklist.html">接着读 · 建立 MCP 集成的防守验收清单 →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

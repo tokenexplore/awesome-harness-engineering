@@ -15,7 +15,7 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">跟进研究与 Harness 演进</p><h1>用评估集调校开源模型所用 Harness</h1><p lang="en" class="original-title">Tuning the harness, not the model: a Nemotron 3 Ultra playbook</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook">打开发布者原文</a><a href="https://www.langchain.com/blog/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook">当前发布页</a><a href="../../originals/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>LangChain 以 Deep Agents 套件迭代 Nemotron 3 Ultra 的提示和中间件，记录失败轨迹，并比较搜索、工具行为和提示改动。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从轨迹里找满页读取后提前停下的现象</a></li><li><a href="#section-2">怎样设计成对对照避免只记住一道题</a></li><li><a href="#section-3">0.80、0.84 和最佳 0.86 分别代表什么</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从轨迹里找满页读取后提前停下的现象</a></li><li><a href="#section-2">怎样设计成对对照避免只记住一道题</a></li><li><a href="#section-3">0.80、0.84 和最佳 0.86 分别代表什么</a></li><li><a href="#section-4">从一条失败轨迹找到应当改的层</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>从轨迹里找满页读取后提前停下的现象</h2><div class="note-panel"><div class="passage"><h3>那句提醒放在哪个时刻才会被用上</h3><p>Nemotron 读取文件时遇到一种很具体的失误：工具返回恰好一整页，模型却当作已到文件末尾。研究者先把「满页时请继续」写在工具说明，效果甚微；后来将相同提示放到实际读满一页的返回值旁，行为改善。改动没有教模型一套新的阅读法，而是让一条局部判断在需要它的时刻出现。相比重写整篇提示，这种改动的触发条件、成功样例和无关样例都更容易界定。</p>
 <p>团队在独立能力项上复测，从约 0.80 的无配置基线达到典型约 0.84，最佳单次约 0.86。原文还指出某些直觉上合理的改动没有收益，依赖特定考题的改动即便涨分也被舍弃。应用到自己的工具时，先找任意可能分页的文档，既测读满一页也测不足一页，比在单份已知答案上加例外条件更有说服力。</p>
 </div></div></section>
@@ -24,13 +24,16 @@
 </div></div></section>
 <section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>0.80、0.84 和最佳 0.86 分别代表什么</h2><div class="note-panel"><div class="passage"><h3>读懂 0.86 前先区分最高分和典型分</h3><p>实验固定模型及厂商建议的生成参数，修改提示、工具说明和中间件。未调优时典型得分约 0.80，调优后典型得分约 0.84，最佳单次为 0.86；作为参照，Opus 4.8 的典型值约 0.86、最佳为 0.87。论文式比较应把典型值与典型值放在一起，并保留多次试跑的波动。</p>
 <p>拆分子任务后，压缩、工具使用和文件操作有受益，长对话中的后台状态保持却没有相应提高。作者据此把资源转向其他改进方向。全套成本约 4.48 对 43.48 美元，中位延迟相近；精度和提示缓存都会改变成本倍数，实际业务仍需按自己的负载测量。</p>
-</div><figure><img loading="lazy" src="../../originals/media/185afffc38f60292a5.png" alt="调校结果的原始对照"><figcaption><span>调校结果的原始对照</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6a4dd4c908cde3dc0e2e4135_deep-agents-evals-nemotron-3-ultra.png">查看发布者原图</a></figcaption></figure></div></section>
-<aside class="note-conclusion"><h2>结论与适用边界</h2><p>最佳单次分值为 0.86，文中与 Opus 4.8 最佳 0.87 对照，每次运行成本约 4.48 对 43.48 美元。来源同时讨论未生效的调法及性能边界。</p></aside>
-<details class="note-practice"><summary>练习与自测</summary><h3>从一条失败轨迹找到应当改的层</h3><p>固定 Nemotron 3 Ultra、采样设置和任务集，读失败运行中的模型输入、工具描述与实际返回。若模型不知道某个搜索结果已被截断，可把提示放在结果出现的那一刻；若某条件必须每次检查，写进工具中间件。每次只改一处，先局部复跑再跑全套。</p>
+</div><figure><img loading="lazy" src="../../originals/media/185afffc38f60292a5.png" alt="调校结果的原始对照"><figcaption><span>调校结果的原始对照</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6a4dd4c908cde3dc0e2e4135_deep-agents-evals-nemotron-3-ultra.png">查看发布者原图</a></figcaption></figure><div class="passage"><h3>从复测阶梯读出成本声明的成立条件</h3><p>团队把失败轨迹先聚成行为类别，只修改一个易定位的环节，再用覆盖多类行为的低成本小样本初筛。没有相同任务的重复运行，一次分数上涨可能只是随机波动；只在与改动最相关的那一小类试题上验收，又会错过其他能力的退化。进入较贵的完整试验时，应同时记录各领域分数、成本、中位延迟、精度设置与缓存情况。模型已经执行完工具却只说「处理好了」的情况，被作者用一个只要求报告实体、标识及结果的短提示修正。它与分页结果应在何处提醒，是不同的行为问题。</p>
+<p>按照文章披露的比较，最佳运行质量相近时，完整套件的成本示例约为 4.48 美元对 43.48 美元；精度和提示缓存等条件使优势在约三到十倍间变化，中位时延都在每题十秒量级。由此不能推定换到任何生产任务都省十倍。若修改能在任何工具满页时提供准确续页信息，适合进入共用工具；特定模型需要把提醒贴近结果，则可留在该模型的配置中。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>从一条失败轨迹找到应当改的层</h2><div class="note-panel"><div class="passage"><p>固定 Nemotron 3 Ultra、采样设置和任务集，读失败运行中的模型输入、工具描述与实际返回。若模型不知道某个搜索结果已被截断，可把提示放在结果出现的那一刻；若某条件必须每次检查，写进工具中间件。每次只改一处，先局部复跑再跑全套。</p>
 <p>文章区分提示的语义引导和中间件的确定行为。信息已经写进系统说明，并不保证模型在真正需要时会采纳。作者还报告失败实验，保留那些多次复跑有收益且未使其他题退化的改动。</p>
-<p>将提示和中间件分开做消融。比较同任务的多次结果、成本和失败类别，避免仅凭最佳一次决定切换。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>最佳单次分值为 0.86，文中与 Opus 4.8 最佳 0.87 对照，每次运行成本约 4.48 对 43.48 美元。来源同时讨论未生效的调法及性能边界。</p></aside>
+<section class="note-practice"><h2>练习与自测</h2><p>将提示和中间件分开做消融。比较同任务的多次结果、成本和失败类别，避免仅凭最佳一次决定切换。</p>
 <p><strong>0.86 与 0.87 两个最佳单次分数能证明两个模型能力完全相同吗？</strong></p><details><summary>参考判断</summary><p>这是该 Deep Agents 套件上的最佳运行值。原文还给出全套约 4.48 美元和 43.48 美元，并说明价格取决于配置。需要报告多次分布、分项成绩、延迟及自己的需求。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 11 关 · 跟进研究与 Harness 演进</a><a href="../11-evolution-and-research/boris-cherny-building-claude-code-yc-startup-school-july-2026.html">接着读 · 模型更新时重新验证 Claude Code 的脚手架 →</a><a href="../index.html#challenge-11">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 11 关 · 跟进研究与 Harness 演进</a><a href="../11-evolution-and-research/boris-cherny-building-claude-code-yc-startup-school-july-2026.html">接着读 · 模型更新时重新验证 Claude Code 的脚手架 →</a><a href="../index.html#challenge-11">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

@@ -15,7 +15,7 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">生产落地、运营与成本</p><h1>用有证据的搜索流程优化 GPU 程序</h1><p lang="en" class="original-title">KernelEvolve: How Meta’s Ranking Engineer Agent Optimizes AI Infrastructure</p><dl class="meta"><div><dt>发布</dt><dd>2026-04-02</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/kernelevolve-how-meta-s-ranking-engineer-agent-optimizes-ai-infrastructure/source.html" class="btn">阅读本地原文</a><a href="https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/">打开发布者原文</a><a href="../../originals/kernelevolve-how-meta-s-ranking-engineer-agent-optimizes-ai-infrastructure/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>Meta 的 KernelEvolve 把候选生成、编译、正确性和性能测量串成可重复的搜索。针对硬件和模型组合使用不同工具与反馈。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从硬件架构手册到可执行的优化候选</a></li><li><a href="#section-2">怎样知道内核究竟慢在哪里</a></li><li><a href="#section-3">搜索树里的兄弟候选怎样共享上一轮的经验</a></li><li><a href="#section-4">迁移硬件后哪些实验结果还算数</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从硬件架构手册到可执行的优化候选</a></li><li><a href="#section-2">怎样知道内核究竟慢在哪里</a></li><li><a href="#section-3">搜索树里的兄弟候选怎样共享上一轮的经验</a></li><li><a href="#section-4">迁移硬件后哪些实验结果还算数</a></li><li><a href="#section-5">判断一个更快的算子候选是否值得上线</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>从硬件架构手册到可执行的优化候选</h2><div class="note-panel"><div class="passage"><h3>把专家知道的硬件差异变成可反复检验的输入</h3><p>同一模型算子换到新一代硬件时，内存层次、带宽和执行单元都可能变化，原先快的分块大小未必合适。KernelEvolve 将架构说明、指令和优化惯例放进可检索知识库，以目标算子、硬件和目标表现为起点生成候选，再经编译、正确性校验、目标平台实测后回写到搜索树。专家劳动于是从给每个组合手写一个内核，转向维护准确信息和可信的测量条件。</p>
 <p>一项搜索也要有终点。达到性能目标、预算耗尽、连续轮次没有进展，都是原文列出的停止条件。持久化候选与测量记录后，下次换芯片可以复用搜索思路，但要重跑实测。若某个候选只在一个输入形状上快，应将其与生产形状分布对照，再决定是否替换广泛使用的参考实现。</p>
 </div><figure><img loading="lazy" src="../../originals/media/76d916488226193d7a.png" alt="KernelEvolve 的优化执行管道"><figcaption><span>KernelEvolve 的优化执行管道</span><a href="https://engineering.fb.com/wp-content/uploads/2026/04/Meta-KernalEvolve-REA-image1.png">查看发布者原图</a></figcaption></figure></div></section>
@@ -27,12 +27,13 @@
 <section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>迁移硬件后哪些实验结果还算数</h2><div class="note-panel"><div class="passage"><h3>怎样跨芯片复用一次实验</h3><p>MTIA 的指令、缓存层次和优化惯例由检索资料补给模型；可持久化的搜索树保存候选与测量结果。下一代芯片可以沿用算子的定义和起始候选，仍要在新硬件重新验证。文中 250 个 KernelBench 问题检验相对 PyTorch 参考实现的功能和速度，另有 160 个 ATen 算子在三个平台组成的 480 个配置；生产中的逾 60% 指 NVIDIA 上某广告模型的推理吞吐，逾 25% 则指 MTIA 上另一工作负载的训练吞吐。它们的基线和测量单位不能合并。</p>
 </div><div class="passage"><h3>从局部加速到端到端验证</h3><p>先用分析工具锁定热点，再把候选放回真实模型的推理或训练路径。若局部更快但整体不变，检查数据搬运、同步与其他算子是否占主要时间，再选择下一轮搜索方向。</p>
 </div></div></section>
-<aside class="note-conclusion"><h2>结论与适用边界</h2><p>合格候选必须先通过正确性检查再比较性能，并考虑测量噪声。案例中的提升与测试硬件和基线绑定。</p></aside>
-<details class="note-practice"><summary>练习与自测</summary><h3>判断一个更快的算子候选是否值得上线</h3><p>先锁定硬件、输入形状、精度要求和参考实现，记录当前输出与耗时。KernelEvolve 生成候选、编译、对照数值和边界输入、按同硬件测量，再把成功和失败反馈给搜索。数值验证失败的候选应先淘汰，速度更快也不能越过这一关。</p>
+<section class="note-part" aria-labelledby="section-5"><h2 id="section-5"><span aria-hidden="true">05</span>判断一个更快的算子候选是否值得上线</h2><div class="note-panel"><div class="passage"><p>先锁定硬件、输入形状、精度要求和参考实现，记录当前输出与耗时。KernelEvolve 生成候选、编译、对照数值和边界输入、按同硬件测量，再把成功和失败反馈给搜索。数值验证失败的候选应先淘汰，速度更快也不能越过这一关。</p>
 <p>推理 GPU 和自研训练芯片的工具链及瓶颈不同。将硬件指令资料、可运行样例、编译反馈和历史实验纳入环境，可以支撑模型接触训练时未覆盖的平台。记录候选版本和测试配置，避免把预热、缓存或数据尺寸差异误读成算子改进。</p>
-<p>在自己的性能实验保存输入、硬件、环境版本、正确性结果和稳定的基线。根据性能证据筛选下一轮候选。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>合格候选必须先通过正确性检查再比较性能，并考虑测量噪声。案例中的提升与测试硬件和基线绑定。</p></aside>
+<section class="note-practice"><h2>练习与自测</h2><p>在自己的性能实验保存输入、硬件、环境版本、正确性结果和稳定的基线。根据性能证据筛选下一轮候选。</p>
 <p><strong>“KernelBench 全部通过”是否等于任何生产模型的吞吐都变快？</strong></p><details><summary>参考判断</summary><p>文中指该系统在 250 个既定问题上生成的候选正确且快于 PyTorch 参考。产品吞吐还受整个执行图与真实批量影响。Meta 另列特定 NVIDIA 推理案例超 60%、MTIA 训练案例超 25%，两种口径应分别解读。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 10 关 · 生产落地、运营与成本</a><a href="../10-production-and-operations/how-my-agents-self-heal-in-production.html">接着读 · 从部署后的异常触发诊断和修复提议 →</a><a href="../index.html#challenge-10">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 10 关 · 生产落地、运营与成本</a><a href="../10-production-and-operations/how-my-agents-self-heal-in-production.html">接着读 · 从部署后的异常触发诊断和修复提议 →</a><a href="../index.html#challenge-10">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

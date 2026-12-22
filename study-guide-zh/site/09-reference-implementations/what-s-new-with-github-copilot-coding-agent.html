@@ -15,7 +15,7 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">动手搭建与对照实现</p><h1>了解 Copilot 在后台编码任务里的质量措施</h1><p lang="en" class="original-title">What’s new with GitHub Copilot coding agent</p><dl class="meta"><div><dt>作者</dt><dd>Andrea Griffiths</dd></div><div><dt>发布</dt><dd>2026-02-26</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/what-s-new-with-github-copilot-coding-agent/source.html" class="btn">阅读本地原文</a><a href="https://github.blog/ai-and-ml/github-copilot/whats-new-with-github-copilot-coding-agent/">打开发布者原文</a><a href="https://blog.github.com/ai-and-ml/github-copilot/whats-new-with-github-copilot-coding-agent/">当前发布页</a><a href="../../originals/what-s-new-with-github-copilot-coding-agent/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>公告介绍按任务选模型、代理自审、内置安全扫描、定制代理和与 CLI 之间的交接。出 PR 前增加反馈步骤可以减少机械性返工。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">任务难度怎样影响模型选择</a></li><li><a href="#section-2">从性能基准到自审、扫描和草稿 PR</a></li><li><a href="#section-3">云端与本地之间移交哪几份材料</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">任务难度怎样影响模型选择</a></li><li><a href="#section-2">从性能基准到自审、扫描和草稿 PR</a></li><li><a href="#section-3">云端与本地之间移交哪几份材料</a></li><li><a href="#section-4">在午饭前委派一个可复核的改动</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>任务难度怎样影响模型选择</h2><div class="note-panel"><div class="passage"><h3>后台任务可以按难度选择模型</h3><p>GitHub 更新允许用户选择适合该工单的模型，常规小修可以侧重速度，高难问题关注推理和可靠性。还可使用专用代理配团队过程，让 PR 创建前先自审、执行工具并跑安全检查。各项功能在实际组织有不同开关和允许范围。</p>
 </div><div class="passage"><h3>先决定要交给后台的是什么工作</h3><p>在这篇 2026 年 2 月的更新里，前台与后台的区别是工程师何时介入。与 IDE 搭档时，可以在模型写下第一段代码就纠偏；将 issue 委派给后台代理，则要在开工前交代验收条件。例如「为这个工具函数的空输入与重复输入各补一个测试，并沿用已有断言风格」比「增加测试」更适合无人值守。模型选择器位于 Agents 面板，可用较快模型处理这类边界明确的任务，让推理能力较强的模型处理跨模块重构，也可以保留自动选择。公告发布时只明确列出 Pro 和 Pro+ 已支持该选择，其他套餐当时是后续计划。</p>
 </div></div></section>
@@ -25,12 +25,13 @@
 <section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>云端与本地之间移交哪几份材料</h2><div class="note-panel"><div class="passage"><h3>把交接能力和 PR 质量结合</h3><p>从云端移到本地 CLI 需要保留任务状态、已有更改和待验收项。面向审阅者的 PR 应有实际修改范围、跑过的检查、错误与未完成事项。后台的自审能提示机械性问题，关键业务验收仍须依据真实产物。</p>
 </div><div class="passage"><h3>一条代码评审意见如何变成真正的第二版补丁</h3><p>作者展示的另一条日志很小：代理先写出过于复杂的字符串拼接，调用 Copilot code review 得到反馈，再在请求人审前改写。审阅者可在同一次任务里看到初版、反馈及后续修改，确认反馈确实作用在最终提交。代码扫描、密钥扫描和依赖检查还会在提交前报告它们各自能识别的问题；这些通过后，人仍要判断业务意图与特殊输入。若评审现场需要本地调试，先拉取对应云会话的分支、日志和上下文，核实当前提交再修改。比起从另一段聊天重新叙述问题，这样能保留「为什么已经改过一次」的证据。</p>
 </div></div></section>
-<aside class="note-conclusion"><h2>结论与适用边界</h2><p>要按组织的实际权限及发布时间核对支持范围。对同一任务的成本与质量依赖模型和环境。</p></aside>
-<details class="note-practice"><summary>练习与自测</summary><h3>在午饭前委派一个可复核的改动</h3><p>原文以“离开工位前指派 issue，回来审 PR”解释后台代理。把一项工作写成“补齐订单金额格式化的边界测试”，附现有测试位置和成功条件。Agent 在分支上修改、自审并修订，再请求人工审查。团队可以在会话日志里看到哪条反馈真正导致了改动。</p>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>在午饭前委派一个可复核的改动</h2><div class="note-panel"><div class="passage"><p>原文以“离开工位前指派 issue，回来审 PR”解释后台代理。把一项工作写成“补齐订单金额格式化的边界测试”，附现有测试位置和成功条件。Agent 在分支上修改、自审并修订，再请求人工审查。团队可以在会话日志里看到哪条反馈真正导致了改动。</p>
 <p>公告把模型选择、自审、静态扫描、自定义工作方式和 CLI 交接放入同一交付链。简单补测与复杂重构可有不同模型预算。若仓库的测试、审阅偏好和验收要求反复使用，把它们固化为定制代理的说明，也便于追踪变更。</p>
-<p>把后台提 PR 的条件定义为检查、日志、变更范围和人工审阅状态，再评估自审减少了哪些返工。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>要按组织的实际权限及发布时间核对支持范围。对同一任务的成本与质量依赖模型和环境。</p></aside>
+<section class="note-practice"><h2>练习与自测</h2><p>把后台提 PR 的条件定义为检查、日志、变更范围和人工审阅状态，再评估自审减少了哪些返工。</p>
 <p><strong>代理自审和依赖扫描都通过，审核者还要看什么？</strong></p><details><summary>参考判断</summary><p>还要看改动是否解决原业务问题、测试能否独立复现，以及剩余风险由谁批准。原文的字符串拼接改写是减少机械返工的实例，不能据此认定所有业务缺陷已排除。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 09 关 · 动手搭建与对照实现</a><a href="../09-reference-implementations/github-agentic-workflows.html">接着读 · 在 GitHub Actions 中用受约束的代理工作流 →</a><a href="../index.html#challenge-09">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 09 关 · 动手搭建与对照实现</a><a href="../09-reference-implementations/github-agentic-workflows.html">接着读 · 在 GitHub Actions 中用受约束的代理工作流 →</a><a href="../index.html#challenge-09">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

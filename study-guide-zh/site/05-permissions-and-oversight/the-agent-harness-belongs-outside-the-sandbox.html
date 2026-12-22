@@ -15,7 +15,7 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>为可恢复代理划分控制面与执行环境</h1><p lang="en" class="original-title">The Agent Harness Belongs Outside the Sandbox</p><dl class="meta"><div><dt>作者</dt><dd>Sam Alba</dd></div><div><dt>发布</dt><dd>2026-04-10</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/the-agent-harness-belongs-outside-the-sandbox/source.html" class="btn">阅读本地原文</a><a href="https://www.mendral.com/blog/agent-harness-belongs-outside-sandbox">打开发布者原文</a><a href="https://mendral.com/blog/agent-harness-belongs-outside-sandbox">当前发布页</a><a href="../../originals/the-agent-harness-belongs-outside-the-sandbox/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>Mendral 比较 Harness 与执行沙箱共置或解耦。解耦让会话继续存在，沙箱按需创建、停止或替换，同时带来远程接口和文件同步成本。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">一次性计算为何不能带走长期知识</a></li><li><a href="#section-2">文件接口背后的沙箱与组织数据库</a></li><li><a href="#section-3">并行会话如何看见彼此的已发布记忆</a></li><li><a href="#section-4">从被回收的沙箱恢复正在做的事</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">一次性计算为何不能带走长期知识</a></li><li><a href="#section-2">文件接口背后的沙箱与组织数据库</a></li><li><a href="#section-3">并行会话如何看见彼此的已发布记忆</a></li><li><a href="#section-4">从被回收的沙箱恢复正在做的事</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>一次性计算为何不能带走长期知识</h2><div class="note-panel"><div class="passage"><h3>沙箱被替换时，哪些信息应该跟着消失</h3><p>作者为多名工程师共享代理的场景设计系统。源代码检出、临时结果和一次运行安装的依赖，都适合随执行环境被回收；组织积累的技能和经验如果也存在临时文件系统里，下一次调查只能重建。简单的“运行结束再同步文件夹”在单人演示里可行，多会话同时写入时却要决定哪份文件是最新，以及等待同步期间谁能读到新记录。</p>
 <p>将这些资料交给外部控制面后，工作区工具和共享路径可以有相近用法，背后却各自拥有清楚的读写约定。这里的检验方法是看一次并行调查：两位工程师应能看到同一条已保存知识，又不应互相覆盖临时工作目录。保留下来的是组织知识的所有权和可见性，能够随时回收的是某次执行使用的计算与本地文件。</p>
 </div><figure><img loading="lazy" src="../../originals/media/930f92eeb0e315ba86.svg" alt="控制循环在沙箱内外的两种架构"><figcaption><span>控制循环在沙箱内外的两种架构</span><a href="https://mendral.com/blog/multi-player-agents-sandbox/architecture.svg">查看发布者原图</a></figcaption></figure></div></section>
@@ -29,9 +29,9 @@
 <p>解耦把问题转成文件同步、接口延迟和一致性。区分会话事实、共享记忆、可再生产物和暂存文件，为每种数据指定存储位置。并测重复启动时能否恢复到同一已知版本。</p>
 </div></div></section>
 <aside class="note-conclusion"><h2>结论与适用边界</h2><p>统一工具接口能适配不同后端。文件持久化、网络通信和生命周期由调用方握住。</p></aside>
-<details class="note-practice"><summary>练习与自测</summary><p>模拟执行环境不可用后重建，核验控制层能恢复记录、重新连接必要文件，并以可重试方式处理未决动作。</p>
+<section class="note-practice"><h2>练习与自测</h2><p>模拟执行环境不可用后重建，核验控制层能恢复记录、重新连接必要文件，并以可重试方式处理未决动作。</p>
 <p><strong>将 Harness 移到沙箱外是否自动得到耐久执行？</strong></p><details><summary>参考判断</summary><p>持久化控制状态只是前提。产物和外部副作用仍需保存位置、提交顺序和恢复语义。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/langsmith-sandboxes-secure-code-execution-for-agents.html">接着读 · 了解 LangSmith 托管沙箱的运行模型 →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/langsmith-sandboxes-secure-code-execution-for-agents.html">接着读 · 了解 LangSmith 托管沙箱的运行模型 →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

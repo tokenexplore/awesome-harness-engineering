@@ -15,7 +15,7 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">动手搭建与对照实现</p><h1>将本地 Codex 会话嵌入应用</h1><p lang="en" class="original-title">Codex SDK | ChatGPT Learn</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/codex-sdk/source.html" class="btn">阅读本地原文</a><a href="https://developers.openai.com/codex/sdk">打开发布者原文</a><a href="https://learn.chatgpt.com/docs/codex-sdk">当前发布页</a><a href="../../originals/codex-sdk/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>SDK 文档说明 TypeScript 与 Python 通过线程启动、继续或恢复本地 Codex，如何传入外部内容及覆盖部分配置。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">本地线程如何启动、继续与恢复</a></li><li><a href="#section-2">修复 CI 时保留计划与材料来源</a></li><li><a href="#section-3">一个线程 ID，三种容易混淆的恢复动作</a></li><li><a href="#section-4">恢复同一线程也要重查工作目录与权限</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">本地线程如何启动、继续与恢复</a></li><li><a href="#section-2">修复 CI 时保留计划与材料来源</a></li><li><a href="#section-3">一个线程 ID，三种容易混淆的恢复动作</a></li><li><a href="#section-4">恢复同一线程也要重查工作目录与权限</a></li><li><a href="#section-5">让 Web 应用接续一个 CLI 线程</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>本地线程如何启动、继续与恢复</h2><div class="note-panel"><div class="passage"><h3>程序怎样控制本地 Codex 线程</h3><p>SDK 在 TypeScript 和 Python 中把 Codex 会话包装成可调用的线程。应用可启动一个任务、传入业务数据、继续已有 thread，或按当前文档指定恢复方式。线程在本地执行时需指定工作目录及配置，可按用例调整沙箱模式和模型参数。</p>
 </div><div class="passage"><h3>两种接入语言的线程生命周期</h3><div class="table-wrap"><table>
 <thead>
@@ -84,12 +84,13 @@
 <section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>恢复同一线程也要重查工作目录与权限</h2><div class="note-panel"><div class="passage"><h3>不要让一次线程恢复跨任务权限边界</h3><p>如果从另一个系统传入上下文，要记录任务和来源。恢复线程前先按当前用户和工作区核对它仍属此次任务，不以模型记忆代替权限核查。宿主可改变本轮配置，实际传回的结果和文件要记录在应用自己的业务状态。对于现有会话单独测试不加载历史的模式，确认原任务仍有足够证据可继续。</p>
 </div><div class="passage"><h3>会话集成的版本条件</h3><p>自己指定可执行文件时要核对 CLI 与 SDK 的兼容。归档文档说明某些外部消息、历史返回和单轮配置需要相应 CLI 版本；以保存的 provider 恢复原线程，确需更换时可按文档派生线程。故障复现应同时包含 SDK、CLI、起始目录和线程配置。</p>
 </div></div></section>
-<aside class="note-conclusion"><h2>结论与适用边界</h2><p>编辑工作区、历史加载和每轮配置有不同控制点。SDK 与 CLI、App Server 适合不同的集成规模。</p></aside>
-<details class="note-practice"><summary>练习与自测</summary><h3>让 Web 应用接续一个 CLI 线程</h3><p>用户在网页选中失败的 CI 作业，服务端启动 thread 并把作业信息交给它。保存 thread ID 与业务任务、用户和工作目录的关联。用户稍后选择“继续上次诊断”时，按同一身份找回线程，再提交新一轮任务。不要只凭浏览器传来的线程号决定访问范围。</p>
+<section class="note-part" aria-labelledby="section-5"><h2 id="section-5"><span aria-hidden="true">05</span>让 Web 应用接续一个 CLI 线程</h2><div class="note-panel"><div class="passage"><p>用户在网页选中失败的 CI 作业，服务端启动 thread 并把作业信息交给它。保存 thread ID 与业务任务、用户和工作目录的关联。用户稍后选择“继续上次诊断”时，按同一身份找回线程，再提交新一轮任务。不要只凭浏览器传来的线程号决定访问范围。</p>
 <p>来源区分继续当前对象与稍后恢复已保存线程。外部系统提供的材料可用 ExternalMessage 带上工具来源。恢复时不向客户端返回历史轮次可以减小响应量，模型仍然持有线程上下文。与清空模型历史或重新开线程具有不同语义。</p>
-<p>先用只读线程完成来源可查的小任务，再测试恢复 thread ID 时会装入哪些历史和授权。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>编辑工作区、历史加载和每轮配置有不同控制点。SDK 与 CLI、App Server 适合不同的集成规模。</p></aside>
+<section class="note-practice"><h2>练习与自测</h2><p>先用只读线程完成来源可查的小任务，再测试恢复 thread ID 时会装入哪些历史和授权。</p>
 <p><strong>将复核轮设为只读后，再一轮希望修改文件应检查什么？</strong></p><details><summary>参考判断</summary><p>文档说明 run 或 turn 传入的沙箱配置可沿用到后续轮次。读取当前有效权限，再按任务显式设置所需范围。服务层级也有单轮与持续生效两种覆盖方式。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 09 关 · 动手搭建与对照实现</a><a href="../09-reference-implementations/claude-agent-sdk.html">接着读 · 把 Claude Code 的执行能力嵌入自己的应用 →</a><a href="../index.html#challenge-09">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 09 关 · 动手搭建与对照实现</a><a href="../09-reference-implementations/claude-agent-sdk.html">接着读 · 把 Claude Code 的执行能力嵌入自己的应用 →</a><a href="../index.html#challenge-09">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

@@ -15,7 +15,7 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">验收、评估与回归</p><h1>了解 Bedrock AgentCore 的在线质量评估能力</h1><p lang="en" class="original-title">Amazon Bedrock AgentCore Evaluations is now generally available - AWS</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/amazon-bedrock-agentcore-evaluations-is-now-generally-available/source.html" class="btn">阅读本地原文</a><a href="https://aws.amazon.com/about-aws/whats-new/2026/03/agentcore-evaluations-generally-available/">打开发布者原文</a><a href="../../originals/amazon-bedrock-agentcore-evaluations-is-now-generally-available/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>GA 公告描述对生产轨迹持续评估和对指定执行进行按需评估，提供内置评分器与自定义指标。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">连续生产观察和按需检验分别干什么</a></li><li><a href="#section-2">发布公告能证明哪些产品能力</a></li><li><a href="#section-3">怎样让一项在线评分可人工复核</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">连续生产观察和按需检验分别干什么</a></li><li><a href="#section-2">发布公告能证明哪些产品能力</a></li><li><a href="#section-3">怎样让一项在线评分可人工复核</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>连续生产观察和按需检验分别干什么</h2><div class="note-panel"><div class="passage"><h3>将产品公告里的三种用途分别读清</h3><p>AWS 这则简短公告将 AgentCore Evaluations 对应到三件事：连续观察生产流量、在测试流程里验证变更，以及按预先定义的期望衡量表现。连续观察看产品此刻遇到什么问题；发布前验证需要可重复的一组任务；“是否达标”则要求业务先写清楚可观察的标准。购买或启用服务仅提供运行评估的途径，不会自动替团队决定用哪批样本或什么阈值。</p>
 <p>这三者互相补足。例如客服上线后生产分布出现新类别，可以从中挑选经复核的匿名样本，加入固定回归集，再让下次变更跑已约定的判据。它是根据公告能力整理的使用方式；具体项目当前支持哪些配置，仍需按使用区域和产品文档核对。</p>
 </div></div></section>
@@ -27,10 +27,10 @@
 <p>这是一份 GA 公告，确认的是服务提供持续与按需评估，并支持内置及定制评估器。采样比例、阈值和告警处理都需按业务另定，优先保存评分关联的轨迹，而非只保存一个均值。</p>
 </div></div></section>
 <aside class="note-conclusion"><h2>结论与适用边界</h2><p>在线评估有助于发现质量趋势。评分器及样本需要校准，并与执行状态和用户反馈关联。</p></aside>
-<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">在线与按需入口</th><td>AgentCore Evaluations 的 GA 公告描述对生产轨迹持续评估，也支持选定运行后按需评估。前者观察真实分布，后者适合回放同一批材料比较版本。</td></tr><tr><th scope="row">内置与定制指标</th><td>平台提供常见质量指标和自定义评估器。业务敏感条件应有明确可审核的判据，先用已标注的正常与失败样本检验评分是否能区分。</td></tr><tr><th scope="row">变成可执行告警</th><td>将评估结果绑定原 trace，注明模型、工具和流程版本。生产均分变化还要调查题目难度、流量类型与采样策略，不能只据一条指标反复改提示。</td></tr></tbody></table></div></details>
-<details class="note-practice"><summary>练习与自测</summary><p>先用已知好坏的任务验证一个评分器，再设生产采样比例、告警和人工复核规则。</p>
+<details class="note-reference" open><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">在线与按需入口</th><td>AgentCore Evaluations 的 GA 公告描述对生产轨迹持续评估，也支持选定运行后按需评估。前者观察真实分布，后者适合回放同一批材料比较版本。</td></tr><tr><th scope="row">内置与定制指标</th><td>平台提供常见质量指标和自定义评估器。业务敏感条件应有明确可审核的判据，先用已标注的正常与失败样本检验评分是否能区分。</td></tr><tr><th scope="row">变成可执行告警</th><td>将评估结果绑定原 trace，注明模型、工具和流程版本。生产均分变化还要调查题目难度、流量类型与采样策略，不能只据一条指标反复改提示。</td></tr></tbody></table></div></details>
+<section class="note-practice"><h2>练习与自测</h2><p>先用已知好坏的任务验证一个评分器，再设生产采样比例、告警和人工复核规则。</p>
 <p><strong>生产均分下降，如何区分新流量变难与系统退化？</strong></p><details><summary>参考判断</summary><p>用固定样本对新旧版本按需复测，同时按生产流量类型分组。只有在线平均值很难分解两种影响。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 06 关 · 验收、评估与回归</a><a href="../06-verification-and-evals/how-i-verify-claude-code-output-without-reading-every-line.html">接着读 · 不逐行读代码，怎样核验 Claude Code 的交付？ →</a><a href="../index.html#challenge-06">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 06 关 · 验收、评估与回归</a><a href="../06-verification-and-evals/how-i-verify-claude-code-output-without-reading-every-line.html">接着读 · 不逐行读代码，怎样核验 Claude Code 的交付？ →</a><a href="../index.html#challenge-06">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

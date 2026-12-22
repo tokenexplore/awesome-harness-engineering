@@ -15,7 +15,7 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">跟进研究与 Harness 演进</p><h1>把专家判断反馈到工作流、上下文和评分器</h1><p lang="en" class="original-title">Human judgment in the agent improvement loop</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/human-judgment-in-the-agent-improvement-loop/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/human-judgment-in-the-agent-improvement-loop/">打开发布者原文</a><a href="https://www.langchain.com/blog/human-judgment-in-the-agent-improvement-loop">当前发布页</a><a href="../../originals/human-judgment-in-the-agent-improvement-loop/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>文章以交易团队需要可靠市场信息为例，说明专家怎样指出数据、工具行为及工作方式应如何改变。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从交易问题走到数据科学家的判断标准</a></li><li><a href="#section-2">怎样把个案分歧转成自动评审的标尺</a></li><li><a href="#section-3">把评分最低和评分模棱两可的样本送往不同队列</a></li><li><a href="#section-4">怎样将有限的人工复查留给最难的例外</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从交易问题走到数据科学家的判断标准</a></li><li><a href="#section-2">怎样把个案分歧转成自动评审的标尺</a></li><li><a href="#section-3">把评分最低和评分模棱两可的样本送往不同队列</a></li><li><a href="#section-4">怎样将有限的人工复查留给最难的例外</a></li><li><a href="#section-5">市场查询为什么需要两位不同的专家</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>从交易问题走到数据科学家的判断标准</h2><div class="note-panel"><div class="passage"><h3>交易员问数时，领域专家需要看什么</h3><p>示例里的交易员原本向数据科学家提问，由后者查 schema、写 SQL、取数并解释。自动化以后，生成了一条语法合法的查询仍可能用了错误口径。专家的最小贡献不是逐条替代理写 SQL，而是挑出能区分两种近似口径的问题，说明应选哪个字段、为什么，连同期望结果写成样例。工具层可以分别提供资料、schema 与执行能力，让每一步看到与职责相称的东西。</p>
 <p>上线后将慢查询、明显不当的操作与用户表达不满意的轨迹送入不同审阅队列。程序核对可机械验证的约束，领域专家优先标注有争议的轨迹，再用这些标签校准自动评审，最后把新例子纳入发布前回归。在这条循环里，专家给出的解释可以变成工作流约束、工具说明、业务上下文或评分标准，取决于错误实际发生的位置。</p>
 </div></div></section>
@@ -28,12 +28,13 @@
 <section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>怎样将有限的人工复查留给最难的例外</h2><div class="note-panel"><div class="passage"><h3>设计能节省人时间的复核闭环</h3><p>给一条结果记录期望、证据、失败类型、改进措施及负责人。确定的验收交给脚本，语义判断由校准的 rubric 或人工复核。将高频失败做回归，重新分配人力到新样本和风险高的决定。</p>
 </div><div class="passage"><h3>专家时间应该放在哪里</h3><p>让专家标注对决策有影响的错误、边缘样本和高质量示例，再把它们转成可重复评估的回归集。部署后按不确定性、业务影响和失败类型选取代表性 trace，持续补充而非逐条人工复核所有回答。</p>
 </div></div></section>
-<aside class="note-conclusion"><h2>结论与适用边界</h2><p>在开发期收集带证据的好坏样本并校准评估，在生产中挑选失败和边缘轨迹进行复核。让规则随业务经验更新。</p></aside>
-<details class="note-practice"><summary>练习与自测</summary><h3>市场查询为什么需要两位不同的专家</h3><p>交易员提问“今天的敞口”。领域人员知道“今天”采用哪个市场日历、敞口按哪种口径；数据人员知道权威表、更新时间以及哪些视图已废弃。要把两者共同确认的口径带入上下文，让工具返回可核查的时间窗和来源。</p>
+<section class="note-part" aria-labelledby="section-5"><h2 id="section-5"><span aria-hidden="true">05</span>市场查询为什么需要两位不同的专家</h2><div class="note-panel"><div class="passage"><p>交易员提问“今天的敞口”。领域人员知道“今天”采用哪个市场日历、敞口按哪种口径；数据人员知道权威表、更新时间以及哪些视图已废弃。要把两者共同确认的口径带入上下文，让工具返回可核查的时间窗和来源。</p>
 <p>工作流中必须执行的规则可写成程序，难以枚举的查询可以留给模型。通用 SQL 工具灵活，但需要限制身份、范围和成本；固定参数查询控制更清楚，覆盖问题较窄。用真实问题检查选择取舍，专家可标记哪一步缺了领域判断。</p>
-<p>建立可复用的评审记录，包含期望、证据、建议修改层和确认人。将可靠的标准移入自动评估。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>在开发期收集带证据的好坏样本并校准评估，在生产中挑选失败和边缘轨迹进行复核。让规则随业务经验更新。</p></aside>
+<section class="note-practice"><h2>练习与自测</h2><p>建立可复用的评审记录，包含期望、证据、建议修改层和确认人。将可靠的标准移入自动评估。</p>
 <p><strong>“语气专业”的自动评审分很高，足以验收这次财务问答吗？</strong></p><details><summary>参考判断</summary><p>先核对数据口径、查询结果和证据。语气评分也要拿专家标注做逐例校准。原文例子中自动裁判比人工更严，修订后应再用独立样本比较。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 11 关 · 跟进研究与 Harness 演进</a><a href="../11-evolution-and-research/hyperagents-self-improving-ai-systems.html">接着读 · 通过评估循环理解可修改的代理实现 →</a><a href="../index.html#challenge-11">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 11 关 · 跟进研究与 Harness 演进</a><a href="../11-evolution-and-research/hyperagents-self-improving-ai-systems.html">接着读 · 通过评估循环理解可修改的代理实现 →</a><a href="../index.html#challenge-11">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

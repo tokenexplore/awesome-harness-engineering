@@ -15,7 +15,7 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">上下文、压缩与持久记忆</p><h1>给长期记忆增添主张与证据的更新机制</h1><p lang="en" class="original-title">Building Self-Correcting Memory in OpenWiki</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/building-self-correcting-memory-in-openwiki/source.html" class="btn">阅读本地原文</a><a href="https://www.langchain.com/blog/self-correcting-memory-openwiki">打开发布者原文</a><a href="../../originals/building-self-correcting-memory-in-openwiki/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>OpenWiki 将可核验主张和支持证据关联。底层来源变化时，系统可判断某段知识需要更新、撤回或保留，并生成可追查记录。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从每条主张的证据走到页面出处</a></li><li><a href="#section-2">一次过时状态怎样回到可用</a></li><li><a href="#section-3">沿仓库的真实提交测试遗忘能力</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从每条主张的证据走到页面出处</a></li><li><a href="#section-2">一次过时状态怎样回到可用</a></li><li><a href="#section-3">沿仓库的真实提交测试遗忘能力</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>从每条主张的证据走到页面出处</h2><div class="note-panel"><div class="passage"><h3>把长期知识拆成可核验主张</h3><p>OpenWiki 让事实性主张有明确的证据和关联。同一事实可由一个或多个来源支持，当源内容变化时，系统找到受影响的主张，而不是只更新最新读到的文档。保留可追踪的主张与证据能回答过往为何相信某件事。</p>
 </div><div class="passage"><h3>为什么需要同时记录主张证据与页面级出处</h3><p>OpenWiki 内部按主张记录支持证据和证据版本。页面里可能有十个事实，而一次提交仅让其中两个变旧。OKF v0.2 在页面层表达来源、哪个生成者更新了正文、何时完成整页核查。两套记录的粒度不同。</p>
 <p>只有完整主张集合核对完并成功持久化，才应给页面加上“已经验证”的元数据。若部分证据尚未取得，保留其版本差异，下一次更新仍能识别未决项。这样对外便于携带页面，内部仍能追到具体哪一句需要重查。</p>
@@ -39,10 +39,10 @@
 <p>OpenWiki 用仓库提交序列和预设检查点测系统能否遗忘。可以在自己的实验中安排事实消失、证据迁移和多来源支持三种变更，同时记录修正时间与误撤回数。单纯测问答准确率很容易漏掉陈旧事实。</p>
 </div></div></section>
 <aside class="note-conclusion"><h2>结论与适用边界</h2><p>文章讨论保留一条事实的理由、变更来源如何触发纠正，以及如何评价系统能否忘掉旧信息。</p></aside>
-<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">主张与证据版本</th><td>把可核验事实连到特定来源版本。下次读取时比较版本，就有理由触发检查，而无需把“新旧”永久写死为某个标志。</td></tr><tr><th scope="row">局部修订</th><td>源文件变化后，逐条评估受影响的主张，更新、保留或撤回。只重写有变动的事实比全文重写更易解释。</td></tr><tr><th scope="row">按提交回放</th><td>实验按真实提交推进知识库并在检查点测能否发现陈旧内容。文章描述的单次 17% 陈旧主张属于该运行的一处检查点。</td></tr></tbody></table></div></details>
-<details class="note-practice"><summary>练习与自测</summary><p>创建一条由两个来源支持的主张。更改其中一个来源，观察是重验、冲突标注还是撤回，并检查对相关条目的影响。</p>
+<details class="note-reference" open><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">主张与证据版本</th><td>把可核验事实连到特定来源版本。下次读取时比较版本，就有理由触发检查，而无需把“新旧”永久写死为某个标志。</td></tr><tr><th scope="row">局部修订</th><td>源文件变化后，逐条评估受影响的主张，更新、保留或撤回。只重写有变动的事实比全文重写更易解释。</td></tr><tr><th scope="row">按提交回放</th><td>实验按真实提交推进知识库并在检查点测能否发现陈旧内容。文章描述的单次 17% 陈旧主张属于该运行的一处检查点。</td></tr></tbody></table></div></details>
+<section class="note-practice"><h2>练习与自测</h2><p>创建一条由两个来源支持的主张。更改其中一个来源，观察是重验、冲突标注还是撤回，并检查对相关条目的影响。</p>
 <p><strong>某个支持文件变了，能立刻删除所有引用它的结论吗？</strong></p><details><summary>参考判断</summary><p>文件变更触发重新核对。同一主张可能有多项独立证据，或变动根本未触及相关行。应更新具体主张与证据关系。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 03 关 · 上下文、压缩与持久记忆</a><a href="../03-context-and-memory/one-brain-many-agents.html">接着读 · 用人工审核的知识库给多个代理共享记忆 →</a><a href="../index.html#challenge-03">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 03 关 · 上下文、压缩与持久记忆</a><a href="../03-context-and-memory/one-brain-many-agents.html">接着读 · 用人工审核的知识库给多个代理共享记忆 →</a><a href="../index.html#challenge-03">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

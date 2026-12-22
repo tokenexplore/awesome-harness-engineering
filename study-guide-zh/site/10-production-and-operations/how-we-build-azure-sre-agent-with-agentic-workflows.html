@@ -15,7 +15,7 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">生产落地、运营与成本</p><h1>用事件处置串起 Azure SRE Agent</h1><p lang="en" class="original-title">How we build and use Azure SRE Agent with agentic workflows | Microsoft Community Hub</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/how-we-build-azure-sre-agent-with-agentic-workflows/source.html" class="btn">阅读本地原文</a><a href="https://techcommunity.microsoft.com/blog/appsonazureblog/how-we-build-azure-sre-agent-with-agentic-workflows/4508753">打开发布者原文</a><a href="https://techcommunity.microsoft.com/blog/appsonazureblog/how-we-build-and-use-azure-sre-agent-with-agentic-workflows/4508753">当前发布页</a><a href="../../originals/how-we-build-azure-sre-agent-with-agentic-workflows/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>Azure 团队把监控告警、遥测、变更历史、源代码和事件管理交给一个面向运维的工作流。代理先分析现象、提出可验证假设，再使用工具收集证据。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从配额请求到开放式根因调查</a></li><li><a href="#section-2">交付到运营如何分配通用与专科代理</a></li><li><a href="#section-3">不要把事故覆盖、好评和缓解速度合成一个数</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从配额请求到开放式根因调查</a></li><li><a href="#section-2">交付到运营如何分配通用与专科代理</a></li><li><a href="#section-3">不要把事故覆盖、好评和缓解速度合成一个数</a></li><li><a href="#section-4">从告警到处置建议，每个跳转都留证据</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>从配额请求到开放式根因调查</h2><div class="note-panel"><div class="passage"><h3>配额请求和根因调查为什么应走不同的审批点</h3><p>一名受访工程师提到，过去由人手工处理的配额请求得到了帮助；另一些事故中，代理给出的未必是最终答案，但提供了足以收窄排查范围的线索。同样是「减负」，前一种有可预先定义的业务流程，后者的价值可能停留在让值班人先查对的服务。若把两者都做成全自动处置，既会丢失人对不确定性的判断，也会低估只提供可靠线索的价值。</p>
 <p>落回原文的生命周期图，在计划和编码阶段可以由代理准备规格与改动，验证、测试和部署阶段再由不同检查控制发布，运行阶段则把真实事故反馈给下一轮。把某类请求提升到可自治处理之前，应先积累它的审批条件与已验证的处置路径；对尚未识别的根因，交付物可以是证据、排除过的解释和清楚的升级对象。</p>
 </div></div></section>
@@ -24,12 +24,13 @@
 <section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>不要把事故覆盖、好评和缓解速度合成一个数</h2><div class="note-panel"><div class="passage"><h3>分别解释覆盖率、工程师反馈和缓解时间</h3><p>Azure Container Apps 团队的 RCA 覆盖了超过 90% 的事故，收到的工程师反馈中 89% 为正面。前者描述有多少事故得到分析，后者反映人对这些结果的反馈，二者不能合并成「正确诊断率」。Azure App Service 报告某类线上事故的缓解时间从纯人工平均 40.5 小时降为 3 分钟，这是另一个团队、另一项指标。要在自己的值班轮次复现，应先固定事故级别、缓解时点和需要人工接管的条件。</p>
 </div><div class="passage"><h3>用旧事故演练上线边界</h3><p>冻结告警发生当时的遥测和可见代码，隐藏事后复盘结论，让代理先做只读调查。在比对根因后，再评建议能否执行、是否需人批准、处理中若信息过期能否及时退出。</p>
 </div></div></section>
-<aside class="note-conclusion"><h2>结论与适用边界</h2><p>生产上线需要治理、人工检查及可复用的经验。文章报告了特定团队的减负和处置结果，读数取决于服务和流程。</p></aside>
-<details class="note-practice"><summary>练习与自测</summary><h3>从告警到处置建议，每个跳转都留证据</h3><p>某服务在部署后错误率升高。SRE Agent 应先确定影响的时间、区域和用户范围，再取遥测、近期发布、相关代码和过去事故，列出能区分候选原因的检查。处理人据此决定回滚、缓解或继续调查，系统保存其决定与实际恢复时刻。</p>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>从告警到处置建议，每个跳转都留证据</h2><div class="note-panel"><div class="passage"><p>某服务在部署后错误率升高。SRE Agent 应先确定影响的时间、区域和用户范围，再取遥测、近期发布、相关代码和过去事故，列出能区分候选原因的检查。处理人据此决定回滚、缓解或继续调查，系统保存其决定与实际恢复时刻。</p>
 <p>Azure 团队把既有诊断能力放入工作流，同时用历史处置经验引导下一次调查。对手册的修改也需要来源和失效条件。若错误分析被写入长期记忆，后续相似告警可能会更快地走向同一个错误判断。</p>
-<p>先收窄到只读诊断与建议，分别记录诊断准确度和到达有效缓解的时间。负责人据证据决定能否扩大执行范围。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>生产上线需要治理、人工检查及可复用的经验。文章报告了特定团队的减负和处置结果，读数取决于服务和流程。</p></aside>
+<section class="note-practice"><h2>练习与自测</h2><p>先收窄到只读诊断与建议，分别记录诊断准确度和到达有效缓解的时间。负责人据证据决定能否扩大执行范围。</p>
 <p><strong>某团队 89% 的正面反馈，能否换算为所有故障中 89% 的根因均正确？</strong></p><details><summary>参考判断</summary><p>原文将 Container Apps 团队给出的 RCA 反馈和覆盖超过 90% 的事件分开陈述。评价者、被覆盖事件和可验证根因是不同对象。另一个服务的缓解时间变化也应按自己的案例口径阅读。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 10 关 · 生产落地、运营与成本</a><a href="../10-production-and-operations/redesigning-source-control-at-anthropic.html">接着读 · 让版本控制能承载高并行的代理工作区 →</a><a href="../index.html#challenge-10">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 10 关 · 生产落地、运营与成本</a><a href="../10-production-and-operations/redesigning-source-control-at-anthropic.html">接着读 · 让版本控制能承载高并行的代理工作区 →</a><a href="../index.html#challenge-10">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

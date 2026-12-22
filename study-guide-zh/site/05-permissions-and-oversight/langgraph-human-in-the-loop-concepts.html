@@ -15,7 +15,7 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>用 LangGraph Interrupt 暂停、审阅并继续</h1><p lang="en" class="original-title">Interrupts - Docs by LangChain</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/langgraph-human-in-the-loop-concepts/source.html" class="btn">阅读本地原文</a><a href="https://langchain-ai.github.io/langgraph/concepts/human_in_the_loop/">打开发布者原文</a><a href="https://docs.langchain.com/oss/python/langgraph/interrupts">当前发布页</a><a href="../../originals/langgraph-human-in-the-loop-concepts/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>interrupt 将提示与必要信息返回宿主，通过 checkpointer 保存状态。人确认或编辑以后，用同一 thread_id 和 Command 恢复工作。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">暂停时靠什么找到原线程</a></li><li><a href="#section-2">走完一次带类型的人工裁决</a></li><li><a href="#section-3">为什么从头进入节点会重做副作用</a></li><li><a href="#section-4">多个暂停点的答案怎样正确配对</a></li><li><a href="#section-5">让外部动作经得起一次恢复</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">暂停时靠什么找到原线程</a></li><li><a href="#section-2">走完一次带类型的人工裁决</a></li><li><a href="#section-3">为什么从头进入节点会重做副作用</a></li><li><a href="#section-4">多个暂停点的答案怎样正确配对</a></li><li><a href="#section-5">让外部动作经得起一次恢复</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>暂停时靠什么找到原线程</h2><div class="note-panel"><div class="passage"><h3>interrupt 让状态可存入检查点</h3><p>节点调用 interrupt 时返回预览数据给应用。checkpointer 保存该线程的运行状态，应用使用一致的 thread_id 和用户结果以 Command 恢复。用结构化 response 区分同意、拒绝和编辑，避免把自然语言直接解释为授权。</p>
 </div><div class="passage"><h3>interrupt 恢复后代码从哪儿开始</h3><p>工作流生成草案，进入需要审核的节点。interrupt 将问题交回客户端，检查点记录线程状态。审核者提交修改后，用相同 thread_id 恢复，返回值成为节点的输入。节点会重新进入，因此 interrupt 之前的代码要能安全重跑。</p>
 <p>假如先发送邮件再调用 interrupt，恢复时就可能重复发送。把不可逆动作放在确认之后，或在独立节点用幂等标识执行。生产环境也要选可持久保存的 checkpointer，内存对象无法跨进程恢复。</p>
@@ -81,9 +81,9 @@
 <section class="note-part" aria-labelledby="section-5"><h2 id="section-5"><span aria-hidden="true">05</span>让外部动作经得起一次恢复</h2><div class="note-panel"><div class="passage"><h3>用已知副作用检查恢复</h3><p>先让一个只读步骤进入等待，在流程服务重启后恢复；随后加入受控写动作，重复提交相同回复。预期事务只执行一次，拒绝则能产生终止证据。生产使用持久检查点并记录版本。</p>
 </div><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">线程是恢复指针</th><td>LangGraph 用 checkpointer 保存图状态，恢复时须提供原 thread_id。相同提示换个线程重新调用会启动另一段状态，并不能定位原先等待审批的执行。</td></tr><tr><th scope="row">中断值应便于序列化</th><td>interrupt 可以携带要展示的问题或数据，客户端回传的值成为恢复后的节点输入。结构化字段便于核对问题版本、对象以及人修改的内容。</td></tr><tr><th scope="row">节点从头进入</th><td>恢复会重新执行包含 interrupt 的节点。遇到多个中断时不要依赖不稳定的条件或改变调用顺序；中断之前的副作用应拆出或确保可重复。</td></tr></tbody></table></div></div></section>
 <aside class="note-conclusion"><h2>结论与适用边界</h2><p>恢复会从相应节点重新执行，放在 interrupt 之前的副作用需要保证幂等。并行中断要把回应与原 ID 匹配。</p></aside>
-<details class="note-practice"><summary>练习与自测</summary><p>用一个持久化检查点做批准和拒绝，重启应用后再继续。检查重复回复不会触发第二次写入。</p>
+<section class="note-practice"><h2>练习与自测</h2><p>用一个持久化检查点做批准和拒绝，重启应用后再继续。检查重复回复不会触发第二次写入。</p>
 <p><strong>为什么“用户只点了一次批准”仍可能出现两封邮件？</strong></p><details><summary>参考判断</summary><p>恢复会再次执行节点代码。检查发送动作的位置和已执行记录，不能把用户点击次数当成副作用次数。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/dify-human-in-the-loop-node.html">接着读 · 把人工确认作为 Dify 流程的可恢复节点 →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/dify-human-in-the-loop-node.html">接着读 · 把人工确认作为 Dify 流程的可恢复节点 →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

@@ -15,7 +15,7 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">验收、评估与回归</p><h1>分别测试技能触发、执行和产物</h1><p lang="en" class="original-title">Evaluating Skills</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/evaluating-skills/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/evaluating-skills/">打开发布者原文</a><a href="https://www.langchain.com/blog/evaluating-skills">当前发布页</a><a href="../../originals/evaluating-skills/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>LangChain 用干净环境、明确任务、自动指标和人工或模型判断评估技能。可以比较同一 Harness 有无技能的表现。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">如何为装与不装技能建立共同起点</a></li><li><a href="#section-2">技能未触发与执行失败有什么不同</a></li><li><a href="#section-3">五条目标轨迹要怎样逐项判分</a></li><li><a href="#section-4">把长任务放回同样环境复测</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">如何为装与不装技能建立共同起点</a></li><li><a href="#section-2">技能未触发与执行失败有什么不同</a></li><li><a href="#section-3">五条目标轨迹要怎样逐项判分</a></li><li><a href="#section-4">把长任务放回同样环境复测</a></li><li><a href="#section-5">评估一次真实的技能安装</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>如何为装与不装技能建立共同起点</h2><div class="note-panel"><div class="passage"><h3>首先让两次试验真的从同一个目录开始</h3><p>编码代理会先探索目录，所以 LangChain 评技能时把每轮放进干净的 Docker 环境，控制测试资料、技能文件和提示。上轮留下来的成功制品可能让下轮看起来很强；同理，既有项目说明也可能悄悄提示了任务答案。对“装技能”和“不装技能”的比较，首先要让两边能看到的非技能材料相同。</p>
 <p>文章观察到，一项创建 LangChain agent 的任务里，Claude Code 有时完全没有加载对应技能。若只读最终正确率，就会把没有触发、加载后没有遵循、以及遵循后任务仍失败混在一起。作者让代理检查自身运行轨迹，确认读过哪些材料，再比较技能内容不同拆分方式的表现。最终产物给出成功率，轨迹才解释该改描述、文件组织还是执行说明。</p>
 </div><figure><img loading="lazy" src="../../originals/media/30e5210633a4cecd8b.png" alt="技能评估流程图"><figcaption><span>技能评估流程图</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cfb6d32795415db868cddf_69cfb23f9d2aa9ed9c6228c8_69cfa3fbb101f6a5628d97b5_69cba9c337082f0531073b74_skill_trace.png">查看发布者原图</a></figcaption></figure></div></section>
@@ -29,12 +29,13 @@
 </div></div></section>
 <section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>把长任务放回同样环境复测</h2><div class="note-panel"><div class="passage"><h3>让长变更也可复测</h3><p>选择一个可回放技能版本，保存 SDK、文件定义和结果，加入少量不同上下文下的同类请求。重复运行匹配工具轨迹和输出用途。质量改善也可能附带更多时间或 token，需要同时记录。</p>
 </div></div></section>
-<aside class="note-conclusion"><h2>结论与适用边界</h2><p>任务配置、依赖和评估条件需要版本化，真实产物和过程轨迹共同解释结果。</p></aside>
-<details class="note-practice"><summary>练习与自测</summary><h3>评估一次真实的技能安装</h3><p>在新工作目录安装技能，清除前次任务留下的文件和缓存，在固定的工具集合下跑任务。先问技能有没有被正确选中，再问选中后是否交付目标产物。只测强制加载无法验证真实发现过程。</p>
+<section class="note-part" aria-labelledby="section-5"><h2 id="section-5"><span aria-hidden="true">05</span>评估一次真实的技能安装</h2><div class="note-panel"><div class="passage"><p>在新工作目录安装技能，清除前次任务留下的文件和缓存，在固定的工具集合下跑任务。先问技能有没有被正确选中，再问选中后是否交付目标产物。只测强制加载无法验证真实发现过程。</p>
 <p>对同一个技能同时设正例、负例和没有安装的基线。若改了文档格式后结果改变，检查触发、内容读取和后续执行各环节。作者对较长技能观察到局部措辞变化的影响有限，不能据此省去自己的任务评估。</p>
-<p>取一个技能建对照实验，测模型有没有选对技能、动作是否符合规则，以及最后产物是否可用。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>任务配置、依赖和评估条件需要版本化，真实产物和过程轨迹共同解释结果。</p></aside>
+<section class="note-practice"><h2>练习与自测</h2><p>取一个技能建对照实验，测模型有没有选对技能、动作是否符合规则，以及最后产物是否可用。</p>
 <p><strong>为何“不装技能”的基线也必须从干净目录开始？</strong></p><details><summary>参考判断</summary><p>残留的模板或生成文件会泄露正确答案，看似没有技能的任务可能实际复用了前一轮产物。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 06 关 · 验收、评估与回归</a><a href="../06-verification-and-evals/claude-design-skills-tested.html">接着读 · 用相同任务评审设计技能的影响 →</a><a href="../index.html#challenge-06">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 06 关 · 验收、评估与回归</a><a href="../06-verification-and-evals/claude-design-skills-tested.html">接着读 · 用相同任务评审设计技能的影响 →</a><a href="../index.html#challenge-06">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

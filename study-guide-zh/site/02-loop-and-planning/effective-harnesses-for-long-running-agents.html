@@ -15,7 +15,7 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">循环、停止条件与任务规划</p><h1>通过初始化器和进度产物保持跨会话开发</h1><p lang="en" class="original-title">Effective harnesses for long-running agents</p><dl class="meta"><div><dt>发布</dt><dd>2025-11-26</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/effective-harnesses-for-long-running-agents/source.html" class="btn">阅读本地原文</a><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">打开发布者原文</a><a href="https://www.anthropic.com/research/effective-harnesses-for-long-running-agents">当前发布页</a><a href="../../originals/effective-harnesses-for-long-running-agents/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>初始化代理写好可启动环境、功能清单和进度文件。执行代理接手时先定位目录、读历史并运行冒烟测试，再挑一个功能推进。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">第一轮为以后准备怎样的交接件</a></li><li><a href="#section-2">后续会话先验证旧版本再做单项增量</a></li><li><a href="#section-3">浏览器测试如何证明功能确实可用</a></li><li><a href="#section-4">让新会话在不重做整项任务时接手</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">第一轮为以后准备怎样的交接件</a></li><li><a href="#section-2">后续会话先验证旧版本再做单项增量</a></li><li><a href="#section-3">浏览器测试如何证明功能确实可用</a></li><li><a href="#section-4">让新会话在不重做整项任务时接手</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>第一轮为以后准备怎样的交接件</h2><div class="note-panel"><div class="passage"><h3>第一轮留下什么，才能使第二轮有资格只改一个功能</h3><p>文章把初始会话与后续编码会话的职责分开。在复刻 claude.ai 的实验里，第一轮将一句产品要求展开成两百多项可端到端检查的行为，初始状态都为失败，并准备启动脚本、进展文件和 Git 基线。后续会话先读最近提交、进展与功能清单，恢复服务并验证代表性流程，再挑一个优先项。</p>
 <div class="table-wrap"><table>
 <thead>
@@ -65,10 +65,10 @@
 <p>按原案例推演：如果新建聊天的按钮已画出，但切换会话时旧消息仍然显示，功能状态应保持失败。可以记下复现步骤和当前差异，必要时回到上一个健康提交。没有把未完成项涂成成功，下一轮才知道应先修已有回归，还是挑新的功能。</p>
 </div></div></section>
 <aside class="note-conclusion"><h2>结论与适用边界</h2><p>清单要求逐项验证，防止过早宣布完成。提交与进度文档交代改动和遗留问题，浏览器端到端测试覆盖真实使用行为。</p></aside>
-<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">初始化代理</th><td>第一个会话建立可启动环境、功能清单和进度记录，后续编码会话按相同约定接力。初始化付出的时间换来稳定的启动条件。</td></tr><tr><th scope="row">一次一项功能</th><td>每轮先确认仓库状态和已能运行的基线，再选择未完成项。为新功能留测试证据，并把完成标记与提交关联。</td></tr><tr><th scope="row">浏览器级验收</th><td>网页功能仅从代码似乎已经实现，实际用户路径仍可能出错。原文让代理使用浏览器验证，同时指出自动化与视觉本身也有局限。</td></tr></tbody></table></div></details>
-<details class="note-practice"><summary>练习与自测</summary><p>安排一轮中途换会话演练。新会话应能从仓库判断下一步，并以明确验收证据更新功能状态。</p>
+<details class="note-reference" open><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">初始化代理</th><td>第一个会话建立可启动环境、功能清单和进度记录，后续编码会话按相同约定接力。初始化付出的时间换来稳定的启动条件。</td></tr><tr><th scope="row">一次一项功能</th><td>每轮先确认仓库状态和已能运行的基线，再选择未完成项。为新功能留测试证据，并把完成标记与提交关联。</td></tr><tr><th scope="row">浏览器级验收</th><td>网页功能仅从代码似乎已经实现，实际用户路径仍可能出错。原文让代理使用浏览器验证，同时指出自动化与视觉本身也有局限。</td></tr></tbody></table></div></details>
+<section class="note-practice"><h2>练习与自测</h2><p>安排一轮中途换会话演练。新会话应能从仓库判断下一步，并以明确验收证据更新功能状态。</p>
 <p><strong>为什么一次压缩后的长对话不能代替初始化和交接文件？</strong></p><details><summary>参考判断</summary><p>压缩解决窗口容量。交接还要回答环境怎么启动、当前提交能做什么、下一项如何验证。这些状态需要在干净的会话中独立找回。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 02 关 · 循环、停止条件与任务规划</a><a href="../02-loop-and-planning/harness-engineering-structured-workflows-for-ai-assisted-development.html">接着读 · 先画仓库影响图，再让代理实施 →</a><a href="../index.html#challenge-02">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 02 关 · 循环、停止条件与任务规划</a><a href="../02-loop-and-planning/harness-engineering-structured-workflows-for-ai-assisted-development.html">接着读 · 先画仓库影响图，再让代理实施 →</a><a href="../index.html#challenge-02">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

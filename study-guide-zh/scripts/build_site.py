@@ -148,10 +148,13 @@ def note_block(block: dict, record: dict, destination: Path, chapter_title: str)
 def article_body(record: dict, destination: Path) -> str:
     thesis, conclusion = record["opening"]
     sections = record["chapters"]
+    worked = record["review"].get("example")
+    if worked:
+        sections = [*sections, {"title": worked["title"], "blocks": [{"kind": "text", "body": worked["body"]}]}]
     outline = "".join(f'<li>{link(section["title"], f"#section-{i}")}</li>'
                       for i, section in enumerate(sections, 1))
     parts = [f'<div class="note-lead"><p>{esc(thesis)}</p></div>',
-             '<details class="note-contents"><summary>本篇目录</summary>'
+             '<details class="note-contents" open><summary>本篇目录</summary>'
              f'<nav aria-label="本篇目录"><ol>{outline}</ol></nav></details>']
     for i, section in enumerate(sections, 1):
         blocks = "".join(note_block(block, record, destination, section["title"]) for block in section["blocks"])
@@ -161,13 +164,11 @@ def article_body(record: dict, destination: Path) -> str:
     parts.append(f'<aside class="note-conclusion"><h2>结论与适用边界</h2><p>{esc(conclusion)}</p></aside>')
     if record.get("reference_rows"):
         reference = note_block({"kind": "evidence", "rows": record["reference_rows"]}, record, destination, "")
-        parts.append(f'<details class="note-reference"><summary>原文细节速查</summary>{reference}</details>')
+        parts.append(f'<details class="note-reference" open><summary>原文细节速查</summary>{reference}</details>')
     review = record["review"]
-    worked = review.get("example")
-    example = f'<h3>{esc(worked["title"])}</h3>{markdown(worked["body"])}' if worked else ""
-    parts.append('<details class="note-practice"><summary>练习与自测</summary>'
-                 f'{example}{markdown(record["exercise"])}<p><strong>{esc(review["question"])}</strong></p>'
-                 f'<details><summary>参考判断</summary>{markdown(review["answer"])}</details></details>')
+    parts.append('<section class="note-practice"><h2>练习与自测</h2>'
+                 f'{markdown(record["exercise"])}<p><strong>{esc(review["question"])}</strong></p>'
+                 f'<details><summary>参考判断</summary>{markdown(review["answer"])}</details></section>')
     return "\n".join(parts)
 
 
@@ -295,7 +296,7 @@ def main() -> None:
 <input id="library-query" type="search" aria-label="搜索关键词" placeholder="试试：上下文压缩、pass@k、worktree">
 <p id="library-result-count" role="status">可按中文内容、原文标题和归档正文搜索。论文与项目可查<a href="sources.html">完整来源目录</a>。</p>
 <ul class="results" id="library-results"></ul></section>'''
-    timeline = "## 发展脉络" + start_index.split("## 发展脉络",1)[1].split("## 本仓库模板",1)[0]
+    timeline = "## 发展脉络" + start_index.split("## 发展脉络",1)[1].split("## 阅读范围",1)[0]
     body += '<article class="prose timeline">' + rewrite_links(markdown(timeline), original_index, SITE/"index.html") + "</article>"
     assets = SITE/"index.html"
     save(assets, page("Harness Engineering 闯关地图", assets, body, (("搜索", "#search-title"),("速记卡片", "../cards.html"),("来源目录", "sources.html")), search=True, extra_head=quest.head()))

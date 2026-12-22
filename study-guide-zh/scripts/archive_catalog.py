@@ -97,7 +97,7 @@ def type_key(row):
 def render_row(row, dest):
     category = type_key(row)
     note = row.get("edition") or row.get("scope", "")
-    label = row["kind"] + (" · 关联来源" if row.get("parent") else "")
+    label = row["kind"] + (" · 段落推荐" if row.get("section_link") else " · 关联来源" if row.get("parent") else "")
     return f'''<article class="source-row" id="source-{row["id"]}" data-kind="{category}">
 <div class="source-caption">{esc(row["group"])}　／　{esc(label)}</div>
 <h3>{esc(row["title"])}</h3><p>{esc(row["summary"])}</p>
@@ -131,7 +131,9 @@ def build_catalog():
     write_reference_pages(rows, modules)
     dest = SITE / "sources.html"
     counts = Counter(r["state"] for r in rows)
-    primaries = sum(not r.get("parent") for r in rows)
+    related = sum(bool(r.get("parent")) for r in rows)
+    directories = sum(bool(r.get("section_link")) for r in rows)
+    primaries = len(rows) - related - directories
     raw_count = len({r["download"] for r in rows if r.get("download")})
     missing = [r for r in rows if r["state"] == "blocked"]
     limited = [r for r in rows if r["state"] == "note" and r["kind"] in {"防守概述", "评估概述"}]
@@ -141,7 +143,7 @@ def build_catalog():
     types = {"reading":"文章与读本", "paper":"论文摘要", "project":"项目简介", "reference":"其他资料", "unavailable":"三次访问失败"}
     options = lambda items: "".join(f'<option value="{esc(k)}">{esc(v)}</option>' for k,v in items)
     body = [f'''<header class="hero"><p class="breadcrumb">Harness 工程 · 资料检索</p><h1>来源档案馆</h1>
-<p class="intro">{primaries} 个主条目，{len(rows) - primaries} 个关联来源。按关卡查找文章、论文与项目，核对本地原件及版本。</p></header>
+<p class="intro">{primaries} 个主条目、{related} 个条目内关联来源，另有 {directories} 个正文推荐的技能目录。按关卡查找文章、论文与项目，核对本地原件及版本。</p></header>
 <section class="source-filters" aria-label="筛选来源"><label>搜索来源<input id="filter-text" type="search" placeholder="标题、关键词或发布者域名"></label>
 <label>学习关卡<select id="filter-module"><option value="">全部关卡</option>{options((m["key"], m["key"][:2] + " " + m["title"]) for m in modules)}</select></label>
 <label>资料类型<select id="filter-kind"><option value="">全部类型</option>{options(types.items())}</select></label>

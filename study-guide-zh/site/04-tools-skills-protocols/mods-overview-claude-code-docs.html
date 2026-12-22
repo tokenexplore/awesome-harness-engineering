@@ -15,7 +15,7 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>使用 Claude Code Mods 扩展用户界面和工具规则</h1><p lang="en" class="original-title">Mods overview - Claude Code Docs</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/mods-overview-claude-code-docs/source.html" class="btn">阅读本地原文</a><a href="https://code.claude.com/docs/en/plugins/mods/overview">打开发布者原文</a><a href="../../originals/mods-overview-claude-code-docs/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>Mods 可给客户端加入面板、命令和工具调用相关的交互，也可将规则与显式用户操作绑定。文档说明如何获取及使用可用 Mods。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">注册回调后怎样给 Spinner 加一个计数</a></li><li><a href="#section-2">观察、改写、接管和暂停怎样影响用户</a></li><li><a href="#section-3">在当前客户端核对真正加载的插件</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">注册回调后怎样给 Spinner 加一个计数</a></li><li><a href="#section-2">观察、改写、接管和暂停怎样影响用户</a></li><li><a href="#section-3">在当前客户端核对真正加载的插件</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>注册回调后怎样给 Spinner 加一个计数</h2><div class="note-panel"><div class="passage"><h3>用一个计数器看懂 Mod 的事件模型</h3><p>示例的 hooks.json 指向 register.js，模块加载时通过 register(on) 订阅两种事件。tool.call 每次把模块变量 calls 加一，要求界面重绘，再交还事件让工具照常运行；ui.render 在绘制 Spinner 时读同一个变量并补上计数文本。无需另起进程，两个回调就能共享状态。</p>
 <p>这同时说明计数的口径是“即将发起过几次工具调用”。它不表示服务成功了几次，也不能代替持久化审计。若面板改为显示成功率，就需要另外记录执行结果，并考虑会话重载如何处理。</p>
 </div><div class="passage"><h3>Mods 修改的是交互和局部执行规则</h3><p>Claude Code 的 Mods 可以添加面板、命令或与工具事件相连的逻辑。文档说明可声明的动作、触发时机和安装方式，也区分哪些内容由 UI 侧展示、哪些 hook 会影响调用。查看已加载的列表便于检查项目为何触发某插件。</p>
@@ -63,12 +63,15 @@
 <section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>在当前客户端核对真正加载的插件</h2><div class="note-panel"><div class="passage"><h3>模块从安装前审查到会话启用</h3><p>文档建议决定是否信任插件前查看它可访问的客户端状态、工具和事件。分清用户主动点击触发与每次操作自动触发。组织可配置适用范围。会话加载模块后在客户端查看已加载清单，再用同类型测试检查停用或更新之后还有哪些行为。</p>
 </div><div class="passage"><h3>用会话实际加载的扩展解释一次工具停顿</h3><p>用户安装了一个会在敏感操作前展示预览的 Mod。先查看它声明的能力、来源和当前会话加载状态，再观察界面弹出的预览与实际参数是否一致。安装、启用和已在本会话生效是三个不同状态。</p>
 <p>Mods 既可以扩展面板、命令和显示，也可响应事件改变正常处理路径。做团队配置时，把仅影响显示的扩展和可改变工具动作的扩展分开评审。保留停用后复现同一任务的办法。</p>
+</div><div class="passage"><h3>面板没出现，为什么不能据此认定 hook 没跑</h3><p>Claude Code 文档的运行环境表把两问分开列：hook 代码是否执行，以及它画的界面能否在当前界面呈现。在终端会话中两者通常都支持；claude -p 和 Agent SDK 中 hook 可以运行，但不会显示可交互面板。通过网页或移动端 Remote Control 操作时，文档描述的 hook 运行在本机已有会话，界面也画在本机终端。若只盯着远程显示端，容易把“看不到”误判为“没有加载”。</p>
+<p>另外两类问题与宿主边界有关。桌面应用使用 SSH 连接远端时，不会把只安装在本地的 hooks 一并复制过去；桌面 WSL 会话在原文列的条件下没有插件。VS Code 自己的聊天面板还要求相应扩展版本与可用渲染元素。排查时宜分别记录会话从哪里启动、扩展装在哪台机器、是否已记录到目标事件，最后再核对那个渲染位置受不受支持。一次有无 UI 的截屏不能回答这四个问题。</p>
+<p>内置 /diff 的例子进一步说明，命令存在也不能证明某 Mod 正在工作。关闭 cc-plugin-diff 后，/diff 仍由 Claude Code 自带命令应答，但负责面板的实现可以不同。检查单个插件时，先在同一会话类型中对比具体的可观察行为，再改变一个配置；直接使用影响多个自定义项的全局开关，难以判断是哪项扩展所致。对团队托管的能力还要看管理员策略和当前会话状态，不能由个人开关推定全组已停用。</p>
 </div></div></section>
 <aside class="note-conclusion"><h2>结论与适用边界</h2><p>UI 状态、工具规则和插件发行环境各有边界。安装前应明确用户何时触发，以及插件可见或可动的内容。</p></aside>
-<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">显示扩展与事件处理</th><td>Mod 可以显示侧栏或提示区，也可处理工具与请求事件。读取事件、暂停等待、返回处理结果对运行的影响不同。</td></tr><tr><th scope="row">安装与信任</th><td>先列出扩展声明能接触的事件、数据和操作，再决定是否在团队环境启用。一次会话中到底加载了什么，可以单独核对。</td></tr><tr><th scope="row">与 Skill 和 MCP 分工</th><td>Skill 承载过程说明，MCP 提供外部能力，Mod 能改变客户端互动与事件处理。遇到界面异常时可分别隔离这三层。</td></tr></tbody></table></div></details>
-<details class="note-practice"><summary>练习与自测</summary><p>核对客户端及运行位置，以一个可撤销的小交互测试事件、界面和工具规则。</p>
+<details class="note-reference" open><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">显示扩展与事件处理</th><td>Mod 可以显示侧栏或提示区，也可处理工具与请求事件。读取事件、暂停等待、返回处理结果对运行的影响不同。</td></tr><tr><th scope="row">安装与信任</th><td>先列出扩展声明能接触的事件、数据和操作，再决定是否在团队环境启用。一次会话中到底加载了什么，可以单独核对。</td></tr><tr><th scope="row">与 Skill 和 MCP 分工</th><td>Skill 承载过程说明，MCP 提供外部能力，Mod 能改变客户端互动与事件处理。遇到界面异常时可分别隔离这三层。</td></tr></tbody></table></div></details>
+<section class="note-practice"><h2>练习与自测</h2><p>核对客户端及运行位置，以一个可撤销的小交互测试事件、界面和工具规则。</p>
 <p><strong>同一条命令昨天会显示确认面板，今天没有，先查什么？</strong></p><details><summary>参考判断</summary><p>确认版本、已启用的扩展和当前会话加载列表，再核对动作是否命中其事件条件。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../04-tools-skills-protocols/google-developers-closing-the-knowledge-gap-with-agent-skills.html">接着读 · 用按需加载的技能更新工具知识 →</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../04-tools-skills-protocols/google-developers-closing-the-knowledge-gap-with-agent-skills.html">接着读 · 用按需加载的技能更新工具知识 →</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

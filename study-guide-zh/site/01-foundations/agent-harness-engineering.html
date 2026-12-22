@@ -15,7 +15,7 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">认识 Agent 与 Harness</p><h1>把重复错误沉淀成可维护的约束</h1><p lang="en" class="original-title">Agent Harness Engineering | AddyOsmani.com</p><dl class="meta"><div><dt>作者</dt><dd>Addy Osmani</dd></div><div><dt>发布</dt><dd>2026-04-19</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/agent-harness-engineering/source.html" class="btn">阅读本地原文</a><a href="https://addyosmani.com/blog/agent-harness-engineering/">打开发布者原文</a><a href="../../originals/agent-harness-engineering/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>Addy Osmani 从目标行为逆推工具和约束，以文件与 Git 持久化、Shell、沙箱、外置记忆和压缩组织构件。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从环境构件读懂一个编码代理</a></li><li><a href="#section-2">什么时候该把教训写成规则</a></li><li><a href="#section-3">长任务怎样反复退出又继续</a></li><li><a href="#section-4">模型进步后哪些规则还值得维护</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从环境构件读懂一个编码代理</a></li><li><a href="#section-2">什么时候该把教训写成规则</a></li><li><a href="#section-3">长任务怎样反复退出又继续</a></li><li><a href="#section-4">模型进步后哪些规则还值得维护</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>从环境构件读懂一个编码代理</h2><div class="note-panel"><div class="passage"><h3>从“同一个工具箱”读出不同组件的职责</h3><p>作者把 Claude Code 架构拆开观察。知识层组织要注入的上下文，工作区和记忆承载循环状态，工具调度入口连接 Bash 与 MCP，权限检查则决定真实操作能否执行。一次文件修改可以依次经过多处，但每处解决不同问题。</p>
 <p>如果代理改错代码，先辨认是没拿到规则、选错工具、写错工作区，还是没有在交付前发现错误。逐层追这一次动作，比看到一个失败就同时重写系统提示、添加工具和扩大验证步骤更能定位改动价值。</p>
 </div><figure><img loading="lazy" src="../../originals/media/e28e4698be73d7cccb.jpg" alt="模型及周围 Harness 构件"><figcaption><span>模型及周围 Harness 构件</span><a href="https://addyosmani.com/assets/images/harness-anatomy.jpeg">查看发布者原图</a></figcaption></figure></div></section>
@@ -60,10 +60,10 @@
 <p>作者称 Harness-as-a-Service 的另一面是责任重新分配。SDK 可以提供基础循环、上下文管理、hook 和沙箱原语，团队仍要提供领域工具、合适的系统约定和验收目标。引用他人基准排名上升的例子，是为了说明固定模型后改 Harness 也可能改变表现。真正决定是否采购或迁移的，应是本项目负载下哪一段成本、失败率和维护责任发生了可解释的变化。</p>
 </div></div></section>
 <aside class="note-conclusion"><h2>结论与适用边界</h2><p>长程循环以计划和验证收口，Hooks 用确定性步骤落实政策。随能力提升，脚手架从补足旧模型弱点转向更难的权限、产物校验和团队流程。</p></aside>
-<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">状态的两种寿命</th><td>Git 和文件保存跨轮可核对的事实，当前窗口帮助选择下一步。只改窗口或只写文件都不能自动让接手者知道该从哪里继续。</td></tr><tr><th scope="row">反向推导构件</th><td>从期望行为提出问题，例如“代理怎样确认截图符合要求”，再引入浏览、截屏或对比工具。给每个构件保留一个可以观察的效果。</td></tr><tr><th scope="row">模型与工具的耦合</th><td>文中讨论模型可能更熟悉训练中出现的编辑接口。更换编辑工具时应用同一类改动复测，不宜假设接口改名对行为完全透明。</td></tr></tbody></table></div></details>
-<details class="note-practice"><summary>练习与自测</summary><p>按失败频次维护待改进清单。能写明确判据的错误加自动检查，尚需团队判断的规则保留明确负责人和审阅证据。</p>
+<details class="note-reference" open><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">状态的两种寿命</th><td>Git 和文件保存跨轮可核对的事实，当前窗口帮助选择下一步。只改窗口或只写文件都不能自动让接手者知道该从哪里继续。</td></tr><tr><th scope="row">反向推导构件</th><td>从期望行为提出问题，例如“代理怎样确认截图符合要求”，再引入浏览、截屏或对比工具。给每个构件保留一个可以观察的效果。</td></tr><tr><th scope="row">模型与工具的耦合</th><td>文中讨论模型可能更熟悉训练中出现的编辑接口。更换编辑工具时应用同一类改动复测，不宜假设接口改名对行为完全透明。</td></tr></tbody></table></div></details>
+<section class="note-practice"><h2>练习与自测</h2><p>按失败频次维护待改进清单。能写明确判据的错误加自动检查，尚需团队判断的规则保留明确负责人和审阅证据。</p>
 <p><strong>一条越来越长的 AGENTS.md 能否替代交付前检查？</strong></p><details><summary>参考判断</summary><p>它能告诉代理该做什么。判定真实产物须由执行结果提供。把命令写进说明，把可验证的通过条件放在实际交付路径上。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 01 关 · 认识 Agent 与 Harness</a><a href="../01-foundations/agent-harness-design-3-patterns-for-harnessing-claude-s-intelligence.html">接着读 · 用证据决定保留和删减哪些脚手架 →</a><a href="../index.html#challenge-01">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 01 关 · 认识 Agent 与 Harness</a><a href="../01-foundations/agent-harness-design-3-patterns-for-harnessing-claude-s-intelligence.html">接着读 · 用证据决定保留和删减哪些脚手架 →</a><a href="../index.html#challenge-01">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

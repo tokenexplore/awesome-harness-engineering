@@ -13189,5 +13189,93 @@
     "reading": "site/10-production-and-operations/claude-platform-mcp-tunnels.html",
     "archive": "originals/claude-platform-mcp-tunnels/source.html",
     "download": "originals/claude-platform-mcp-tunnels/download.html.gz"
+  },
+  {
+    "id": 1101,
+    "module": "04-tools-skills-protocols",
+    "group": "用 Skills 交付可复用做法",
+    "title": "Find a Claude Code skill for the job",
+    "url": "https://agentcraft.dev/en/skills/",
+    "date": "2026-12-22",
+    "state": "reference",
+    "section_link": true,
+    "kind": "技能目录",
+    "summary": "总目录提供 13 个分类。可以先按任务找候选技能，再进入对应项目核对说明。页面显示的是采集时的收录数和安装信息。",
+    "access": [
+      {
+        "result": "HTTP 200",
+        "url": "https://agentcraft.dev/en/skills/"
+      }
+    ],
+    "archive": "originals/references/04-tools-skills-protocols.html#source-1101",
+    "download": "originals/snapshots/e6/e6c396586cf1c83cb71e698fe95ba15b4cb9c6c8937c1581ce003946e39d22b3.html.gz",
+    "excerpt": "Search 5,087 Claude Code skills in 13 categories, from frontend, testing and DevOps to docs, marketing and research. Each shows what it does, its installs or stars, and the install command."
+  },
+  {
+    "id": 1102,
+    "module": "04-tools-skills-protocols",
+    "group": "用 Skills 交付可复用做法",
+    "title": "Agent workflow skills for Claude Code",
+    "url": "https://agentcraft.dev/en/skills/agent/",
+    "date": "2026-12-22",
+    "state": "reference",
+    "section_link": true,
+    "kind": "技能目录",
+    "summary": "面向代理工作流的技能目录，按项目列出作用与使用情况，适合在设计委派或交接流程时查找现有实现。",
+    "access": [
+      {
+        "result": "<urlopen error EOF occurred in violation of protocol (_ssl.c:1129)>",
+        "url": "https://agentcraft.dev/en/skills/agent/"
+      },
+      {
+        "result": "HTTP 200",
+        "url": "https://agentcraft.dev/en/skills/agent/"
+      }
+    ],
+    "archive": "originals/references/04-tools-skills-protocols.html#source-1102",
+    "download": "originals/snapshots/96/963e486e4122557cee4ca50430ef62884c6646eb2021bfad946d1653efce22ba.html.gz",
+    "excerpt": "761 Claude Code skills for agent workflow, led by vercel-labs, mattpocock, caveman. Each shows what it does, its installs or stars, and the command to install it."
+  },
+  {
+    "id": 1103,
+    "module": "06-verification-and-evals",
+    "group": "将确定性验证接进工作流和 CI",
+    "title": "Testing and security skills for Claude Code",
+    "url": "https://agentcraft.dev/en/skills/quality/",
+    "date": "2026-12-22",
+    "state": "reference",
+    "section_link": true,
+    "kind": "技能目录",
+    "summary": "这个分类汇集测试与安全检查技能。可从团队需要的检查出发，找到候选技能后再到项目页核对其输入和产物。",
+    "access": [
+      {
+        "result": "HTTP 200",
+        "url": "https://agentcraft.dev/en/skills/quality/"
+      }
+    ],
+    "archive": "originals/references/06-verification-and-evals.html#source-1103",
+    "download": "originals/snapshots/0a/0a0f1d3af4b4b78b01a12e44a933bea09278713a70aa240595de693571a2941c.html.gz",
+    "excerpt": "531 Claude Code skills for testing and security, led by mattpocock, vercel-labs, azure-skills. Each shows what it does, its installs or stars, and the command to install it."
+  },
+  {
+    "id": 1104,
+    "module": "10-production-and-operations",
+    "group": "实际交付、运维与质量反馈",
+    "title": "DevOps skills for Claude Code",
+    "url": "https://agentcraft.dev/en/skills/devops/",
+    "date": "2026-12-22",
+    "state": "reference",
+    "section_link": true,
+    "kind": "技能目录",
+    "summary": "DevOps 分类列出部署、平台与运维相关技能，附各自的简介和项目入口，便于在生产模块延伸查阅。",
+    "access": [
+      {
+        "result": "HTTP 200",
+        "url": "https://agentcraft.dev/en/skills/devops/"
+      }
+    ],
+    "archive": "originals/references/10-production-and-operations.html#source-1104",
+    "download": "originals/snapshots/cb/cb36d07116f60e89902a5b36ce2a6ea3067e60b62763d6284775cdeb222b5001.html.gz",
+    "excerpt": "308 Claude Code skills for devops, led by azure-skills, agents-cli, caveman. Each shows what it does, its installs or stars, and the command to install it."
   }
 ]

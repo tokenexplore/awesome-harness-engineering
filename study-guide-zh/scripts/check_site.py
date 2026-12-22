@@ -1,5 +1,6 @@
 """Check the offline learning path, archive links, and coverage of the repository."""
 from html.parser import HTMLParser
+from html import escape
 import json
 from pathlib import Path
 import re
@@ -49,7 +50,7 @@ def main():
     readme = (ROOT.parent / "README.md").read_text()
     resources_section = readme.split("## Foundations", 1)[1].split("## Contributing", 1)[0]
     urls = set(re.findall(r"^- \[[^\n]+?\]\((https?://[^\s)]+)\)", resources_section, re.M))
-    primary = {row["url"] for row in resources if not row.get("parent")}
+    primary = {row["url"] for row in resources if not row.get("parent") and not row.get("section_link")}
     for url in sorted(primary ^ urls):
         errors.append(f"Primary catalogue and README disagree on {url}")
     all_urls = set()
@@ -57,8 +58,14 @@ def main():
         if line.startswith("- ["):
             entry = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", line)
             all_urls.update(url.rstrip(".,:;") for url in re.findall(r'https?://[^\s<>\])"]+', entry))
-    for url in sorted(all_urls ^ {row["url"] for row in resources}):
+    for url in sorted(all_urls ^ {row["url"] for row in resources if not row.get("section_link")}):
         errors.append(f"Resource and related links disagree on {url}")
+    # The introduction and section paragraphs also recommend external resource directories.
+    prose = readme.split("</div>", 1)[1].split("## Contributing", 1)[0]
+    prose_urls = {url for line in prose.splitlines() if not line.startswith("- [")
+                  for url in re.findall(r"\[[^\]]+\]\((https?://[^\s)]+)\)", line)}
+    for url in sorted((prose_urls - all_urls) ^ {row["url"] for row in resources if row.get("section_link")}):
+        errors.append(f"Resource links in README paragraphs disagree on {url}")
     search_paths = {"site/" + row["page"] for row in readings}
     source_page = pages[SITE / "sources.html"]
     for row in resources:
@@ -72,6 +79,9 @@ def main():
             doc = pages.get(ROOT / row["reading"])
             if doc is None or row["url"] not in doc.links:
                 errors.append(f'Source {row["id"]} lacks a reading page with a publisher link')
+            elif not any((ROOT / row["reading"]).parent.joinpath(unquote(urlsplit(url).path)).resolve()
+                         == ROOT / row["archive"] for url in doc.links):
+                errors.append(f'Source {row["id"]} lacks a link from its note to its local source')
             archive = pages.get(ROOT / row["archive"])
             if archive is None or row["url"] not in archive.links:
                 errors.append(f'Source {row["id"]} lacks a traceable local archive')
@@ -82,6 +92,23 @@ def main():
             errors.append(f'{row["page"]} lacks a reading page with a single title')
         if "../" + row["page"] not in pages[path.parent / "index.html"].links:
             errors.append(f'{row["page"]} absent from the module reading order')
+    for module in (ROOT / "scripts/editorial").glob("[0-9]*.json"):
+        for note in json.loads(module.read_text()):
+            if "chapters" not in note:
+                continue
+            path = SITE / note["module"] / (note["id"] + ".html")
+            doc = pages.get(path)
+            if doc is None:
+                errors.append(f'Missing detailed note {note["id"]}')
+                continue
+            rendered = path.read_text()
+            titles = [chapter["title"] for chapter in note["chapters"]]
+            if note["review"].get("example"):
+                titles.append(note["review"]["example"]["title"])
+            for number, title in enumerate(titles, 1):
+                anchor = f"section-{number}"
+                if anchor not in doc.ids or "#" + anchor not in doc.links or escape(title) not in rendered:
+                    errors.append(f'{note["id"]} missing chapter {title}')
     if errors:
         raise SystemExit("\n".join(errors))
     print(f"{len(pages)} HTML pages, {len(readings)} readings, {len(primary)} primary resources, "

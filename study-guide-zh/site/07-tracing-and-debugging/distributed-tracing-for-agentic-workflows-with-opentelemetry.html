@@ -15,7 +15,7 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">追踪、调试与故障归因</p><h1>在代理、检索与工具之间传递 Trace Context</h1><p lang="en" class="original-title">Distributed tracing for agentic workflows with OpenTelemetry | Red Hat Developer</p><dl class="meta"><div><dt>作者</dt><dd>Fabio Massimo Ercoli</dd></div><div><dt>发布</dt><dd>2026-04-06</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/distributed-tracing-for-agentic-workflows-with-opentelemetry/source.html" class="btn">阅读本地原文</a><a href="https://developers.redhat.com/articles/2026/04/06/distributed-tracing-agentic-workflows-opentelemetry">打开发布者原文</a><a href="../../originals/distributed-tracing-for-agentic-workflows-with-opentelemetry/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>文章以多代理 quickstart 展示 OpenTelemetry span 如何穿过路由、专门代理、数据检索和 MCP。可从一个 trace 看到各服务关系。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">在跨服务树里识别同一笔请求</a></li><li><a href="#section-2">从一条 Slack 消息追到返回原会话</a></li><li><a href="#section-3">传播上下文的关键交接点</a></li><li><a href="#section-4">自动埋点与 MCP 手工接续各做什么</a></li><li><a href="#section-5">从一项慢工具调用核实父子关系</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">在跨服务树里识别同一笔请求</a></li><li><a href="#section-2">从一条 Slack 消息追到返回原会话</a></li><li><a href="#section-3">传播上下文的关键交接点</a></li><li><a href="#section-4">自动埋点与 MCP 手工接续各做什么</a></li><li><a href="#section-5">从一项慢工具调用核实父子关系</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>在跨服务树里识别同一笔请求</h2><div class="note-panel"><div class="passage"><h3>两段看起来同时发生的日志，怎样证明确属同一请求</h3><p>Red Hat 的示例跨请求管理器、事件路由、Llama Stack、MCP 服务等组件。每台机器都打印时间戳，只能看出谁先谁后；并发时，同一秒内可能有多名用户调用相同工具。W3C Trace Context 为请求提供跨边界不变的 trace ID，又通过 parent span ID 指明上一跳，服务内新建的 span 因而可以接到原始请求树上。</p>
 <p>HTTPX 与 FastAPI 可通过已有 instrumentation 自动建立 span 并传播上下文。但当 MCP 服务没有相应集成时，接收到 HTTP 调用的一侧仍要提取 <code>traceparent</code>，再把提取结果设为新的父上下文。验收时取一条真实测试请求，在追踪视图核对入口、模型和工具是否都在同一棵树内。若工具单独长成一个根，问题优先在传播边界，而不是观察平台丢失了所有调用。</p>
 </div><figure><img loading="lazy" src="../../originals/media/2ba98ba58f7364a8cc.png" alt="跨组件调用链的追踪"><figcaption><span>跨组件调用链的追踪</span><a href="https://developers.redhat.com/sites/default/files/styles/article_floated/public/tracing-schema.png?itok=tBA4ycQD">查看发布者原图</a></figcaption></figure></div></section>
@@ -52,15 +52,39 @@
 <p>工程上先选一条端到端业务动作验证传播。记录必要的类型和资源标识，敏感载荷做最小化。若 trace 前半段有耗时、后半段只有孤立日志，优先排查跨服务传递与导出，暂时无法从现有证据归因到具体工具。</p>
 </div></div></section>
 <section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>自动埋点与 MCP 手工接续各做什么</h2><div class="note-panel"><div class="passage"><h3>自动与手工埋点覆盖不同层</h3><p>框架可自动捕捉模型、HTTP 和通用服务事件，特定工具业务动作需手工定义 span 和标签。统一名称、工具结果类型、部署版本和请求标识有利聚合。敏感字段脱敏或限制采样，保留最小可诊断信息。</p>
+</div><div class="passage"><h3>已经收到父 span 以后，怎样写出能查问题的工具 span</h3><p>Red Hat 的 MCP 工具示例统一用 <code>mcp.tool.&lt;工具名&gt;</code> 命名手工创建的 span，并把它设为执行工具期间的当前 span。工具内部若通过已自动埋点的 HTTP 客户端访问下游，相应 HTTP span 会自然成为它的子节点。相比为整台服务只标“收到一次请求”，这个层级能区分工具自身处理时间与下游调用时间。同类工具使用稳定名称后，还能在 Jaeger 中按操作聚合；若把每个用户问题拼进 span 名称，则同一种操作会分散成许多无法比较的组。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>运行时观察</th>
+<th>span 中应保存的结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工具正常完成，下游较慢</td>
+<td>工具成功；保留下游子 span 与各自耗时</td>
+</tr>
+<tr>
+<td>工具抛出异常</td>
+<td>工具标记 ERROR，记录异常和诊断元数据</td>
+</tr>
+<tr>
+<td>应用处理了失败并给出替代回答</td>
+<td>失败的工具 span 仍保留，顶层请求另记最终结果</td>
+</tr>
+</tbody>
+</table></div>
+<p>文章还提醒只保留适量属性：统一使用语义约定或 <code>mcp.</code> 前缀，大对象会增加储存和查询成本，密码、令牌不应进入 span。埋点本身也需要预算。一个重要外部调用一个 span，通常能说明等待位置；为每个微小内部运算都建立 span，可能让真正的耗时时间段更难找。检查一次人工制造的普通服务超时，看是否同时留下工具失败、下游等待与上层处置结果，是验证这套设计的直接方法。</p>
 </div></div></section>
 <section class="note-part" aria-labelledby="section-5"><h2 id="section-5"><span aria-hidden="true">05</span>从一项慢工具调用核实父子关系</h2><div class="note-panel"><div class="passage"><h3>从一个慢请求走过路由、检索和工具</h3><p>根 span 表示用户任务，子 span 表示路由、专门代理、检索与外部调用。跨服务传播 trace context 后，可以区分串行等待和并行的分支。若传播中断，同一请求在两个仪表盘上会像两件无关事件。</p>
 <p>自动埋点提供常见客户端耗时，自定义 span 可补业务决策和失败类型。保留操作标识与必要参数概况，避免日志保存令牌或完整敏感输入。用一次可预期的下游超时确认调用树和错误归属。</p>
 </div></div></section>
 <aside class="note-conclusion"><h2>结论与适用边界</h2><p>自动和手工埋点需要共享上下文，远端传输必须转发适用标识。生产记录还要限制敏感输入。</p></aside>
-<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">多个入口共用请求管理器</th><td>Slack、邮件、CLI、webhook 与网页传来的请求先被标准化。以 Slack 为例，请求管理器建立或更新会话，再发布 CloudEvent，后续查同一用户动作就有明确起点。</td></tr><tr><th scope="row">traceparent 传递因果关系</th><td>HTTP 和 MCP 组件都需从来信提取 W3C traceparent，将新 span 挂到上游 span。若每个服务各自新建 trace，平台虽然能显示各段耗时，却无法拼回触发顺序。</td></tr><tr><th scope="row">从调用树读延迟</th><td>自动埋点能标记 HTTP 等通用边界，手工 span 可补充工具自身的业务阶段。查看整棵调用树时，父 span 含有子调用的等待时间，并行子段也可能重叠，直接相加会高估端到端时长。</td></tr></tbody></table></div></details>
-<details class="note-practice"><summary>练习与自测</summary><p>让一次请求跨两个服务后出错，检查 parent span、工具名称、持续时间和有界的错误信息能否闭环。</p>
+<details class="note-reference" open><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">多个入口共用请求管理器</th><td>Slack、邮件、CLI、webhook 与网页传来的请求先被标准化。以 Slack 为例，请求管理器建立或更新会话，再发布 CloudEvent，后续查同一用户动作就有明确起点。</td></tr><tr><th scope="row">traceparent 传递因果关系</th><td>HTTP 和 MCP 组件都需从来信提取 W3C traceparent，将新 span 挂到上游 span。若每个服务各自新建 trace，平台虽然能显示各段耗时，却无法拼回触发顺序。</td></tr><tr><th scope="row">从调用树读延迟</th><td>自动埋点能标记 HTTP 等通用边界，手工 span 可补充工具自身的业务阶段。查看整棵调用树时，父 span 含有子调用的等待时间，并行子段也可能重叠，直接相加会高估端到端时长。</td></tr></tbody></table></div></details>
+<section class="note-practice"><h2>练习与自测</h2><p>让一次请求跨两个服务后出错，检查 parent span、工具名称、持续时间和有界的错误信息能否闭环。</p>
 <p><strong>为什么不能把一棵树里所有 span 的耗时相加当用户等待？</strong></p><details><summary>参考判断</summary><p>父子跨度可能重叠，并行分支也同时运行。要看关键路径和根跨度，尤其查等待与调度之间的空档。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 07 关 · 追踪、调试与故障归因</a><a href="../07-tracing-and-debugging/agentrx-systematic-debugging-for-ai-agents.html">接着读 · 从长轨迹定位第一处关键错误 →</a><a href="../index.html#challenge-07">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 07 关 · 追踪、调试与故障归因</a><a href="../07-tracing-and-debugging/agentrx-systematic-debugging-for-ai-agents.html">接着读 · 从长轨迹定位第一处关键错误 →</a><a href="../index.html#challenge-07">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

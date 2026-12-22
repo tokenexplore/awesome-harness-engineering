@@ -15,7 +15,7 @@
 </div></header>
 <main class="shell" id="top">
 <header class="hero"><p class="breadcrumb">验收、评估与回归</p><h1>从真实失败到修复、复测和门禁</h1><p lang="en" class="original-title">Driving the Agent Quality Flywheel from Your Coding Agent- Google Developers Blog</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/driving-the-agent-quality-flywheel-from-your-coding-agent/source.html" class="btn">阅读本地原文</a><a href="https://developers.googleblog.com/en/driving-the-agent-quality-flywheel-from-your-coding-agent/">打开发布者原文</a><a href="../../originals/driving-the-agent-quality-flywheel-from-your-coding-agent/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>Google 用 trip planner 的多轮修改展示如何重放交互、分解失败并用评估保住行为。评分看到的是轨迹和真实结果。</p></div>
-<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">一次中途改酒店为什么会被漏掉</a></li><li><a href="#section-2">如何给修改请求建立故障分类</a></li><li><a href="#section-3">出题、优化、评分应由谁承担</a></li><li><a href="#section-4">小批人工回看与生产反馈怎样衔接</a></li></ol></nav></details>
+<details class="note-contents" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">一次中途改酒店为什么会被漏掉</a></li><li><a href="#section-2">如何给修改请求建立故障分类</a></li><li><a href="#section-3">出题、优化、评分应由谁承担</a></li><li><a href="#section-4">小批人工回看与生产反馈怎样衔接</a></li><li><a href="#section-5">改动行程时核对旧约束还在不在</a></li></ol></nav></details>
 <section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>一次中途改酒店为什么会被漏掉</h2><div class="note-panel"><div class="passage"><h3>为什么一个 0.80 的顺利行程依旧算失约</h3><p>Google 的示例里，用户中途把酒店请求改为特定位置的宿舍房。代理口头回应了修改，却继续提供先前搜索到的选项。内置任务成功指标给该样本 0.80，因为大部分行程工作看似有用；专门评“是否兑现修订”的量规则判为 IGNORED。这不是评分器互相矛盾，而是两者评不同问题：总体有用程度可以较高，关键变更依然未落实。</p>
 <p>为了确切定位，文中将轨迹分成 HONORED、PARTIAL、IGNORED 与 NO_REVISION；最后一类避免把根本没有修订的会话算作成功遵守修订。只有少量失败时，团队直接读逐项判词和轨迹，省去聚类步骤。优化者基于这些证据提出修改，评分仍独立完成。这样“学会说我明白了”便不会掩盖“没有按新条件重新查询”。</p>
 </div></div></section>
@@ -25,14 +25,18 @@
 <section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>出题、优化、评分应由谁承担</h2><div class="note-panel"><div class="passage"><h3>优化和评分分权</h3><p>作者通过用户模拟器批量生成多个修改类型，优化者读失败并选择要改的内容，独立评分器检验修复。复用同一规则和真实状态避免优化模型自我认可。回归集还保留之前通过的需求，避免改一类行程破坏另一类。</p>
 </div><figure><img loading="lazy" src="../../originals/media/1fb76af8fcbe1c6e92.png" alt="开发与质量评估的反馈循环"><figcaption><span>开发与质量评估的反馈循环</span><a href="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/flywheel_two_cadence.original.png">查看发布者原图</a></figcaption></figure></div></section>
 <section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>小批人工回看与生产反馈怎样衔接</h2><div class="note-panel"><div class="passage"><h3>按故障类型选择不同反馈周期</h3><p>出错先定位未更新的数据和相关动作，再运行少量定向用例。通过后跑更广保留集，更新代码或配置后再合并。上线继续监控典型运行，再将高频失败反馈到测试。记录业务结果和任务级成本，避免补了更多步骤却没有提升。</p>
+</div><div class="passage"><h3>手上已有轨迹时，不必把五个阶段全重跑一遍</h3><p>Google 把质量改进拆成五种不同工作。准备数据可以接收既有 OpenTelemetry 轨迹、人工编写的场景或合成任务；推理用来让当前代理产生新轨迹；评分为轨迹产生量规判定；失败分析寻找共因；最后才针对原因修改实现。文章特别指出，始终必做的是评分。如果目标只是验证一条新量规能否识别已知失误，而且手边已有真实轨迹，就没有必要再让代理执行一次。重新执行会改变工具结果和采样行为，反而让“评分标准变了还是运行变了”变得难分。</p>
+<p>进入失败分析后也按样本量选方法。作者给出的工作流，在失败少时直接读逐条理由，约达到十条以上才用 Automatic Loss Analysis 聚类。同一类结果反复出现，才值得把它当成共因；少量但后果明确的个案可以直接查看当时的输入、工具动作和输出。聚类规模是示例的操作门槛，不能代替业务重要性。</p>
+<p>修复验证时，把旧轨迹留作质量基线，用修改后的代理执行同一批任务，将新轨迹交给独立评分器。这样一次改动有两个不同的比较：原有轨迹重新打分，可以验证量规；新运行在固定量规下比旧运行好，才支持实现得到改善。若同时改题目、规则与代理，最后的绿色标记解释不了是哪一步产生收益。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-5"><h2 id="section-5"><span aria-hidden="true">05</span>改动行程时核对旧约束还在不在</h2><div class="note-panel"><div class="passage"><p>用户要求将周三的参观换到周四。只检查新项目出现，会漏掉预算超限、时间冲突或原有预约仍在。评估器需要同时检查新增、移除和必须保留的部分，并记录触发了哪些真实工具动作。</p>
+<p>原文让优化者和评分者承担不同责任。可以让编码代理根据失败轨迹提出修复，但验收仍使用事先定义的样本和外部依据。常见故障进入快速回归，主观行程质量再由领域人员周期性校准。</p>
 </div></div></section>
 <aside class="note-conclusion"><h2>结论与适用边界</h2><p>优化者与评分者分离，利用模拟用户重复覆盖不同修改类型。看似合理的答复可能漏掉用户要求更新的行程项。</p></aside>
-<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">两类评分器互补</th><td>Google 示例把可复用的 AutoRaters 和业务定制标准用于同一组轨迹。内置评分器可以解释过程，但判断修改行程是否保留用户约束仍需相关业务依据。</td></tr><tr><th scope="row">0.67 可能是配置问题</th><td>示例的多轮轨迹评分把合法工具调用当成未获准，原因是评分器没有得到工具 schema。诊断低分时先核对裁判看到了哪些证据。</td></tr><tr><th scope="row">内环与外环</th><td>按需进行采样、评分和提案是一次迭代的内环；从生产监控持续发现问题并提出修复是论文中讨论的发展方向。分清可用行为与规划，也分开实现和最终验收责任。</td></tr></tbody></table></div></details>
-<details class="note-practice"><summary>练习与自测</summary><h3>改动行程时核对旧约束还在不在</h3><p>用户要求将周三的参观换到周四。只检查新项目出现，会漏掉预算超限、时间冲突或原有预约仍在。评估器需要同时检查新增、移除和必须保留的部分，并记录触发了哪些真实工具动作。</p>
-<p>原文让优化者和评分者承担不同责任。可以让编码代理根据失败轨迹提出修复，但验收仍使用事先定义的样本和外部依据。常见故障进入快速回归，主观行程质量再由领域人员周期性校准。</p>
-<p>对响应与实际状态分别打分。修改一个环节后先重跑失败用例，再比较稳定的保留任务。</p>
+<details class="note-reference" open><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">两类评分器互补</th><td>Google 示例把可复用的 AutoRaters 和业务定制标准用于同一组轨迹。内置评分器可以解释过程，但判断修改行程是否保留用户约束仍需相关业务依据。</td></tr><tr><th scope="row">0.67 可能是配置问题</th><td>示例的多轮轨迹评分把合法工具调用当成未获准，原因是评分器没有得到工具 schema。诊断低分时先核对裁判看到了哪些证据。</td></tr><tr><th scope="row">内环与外环</th><td>按需进行采样、评分和提案是一次迭代的内环；从生产监控持续发现问题并提出修复是论文中讨论的发展方向。分清可用行为与规划，也分开实现和最终验收责任。</td></tr></tbody></table></div></details>
+<section class="note-practice"><h2>练习与自测</h2><p>对响应与实际状态分别打分。修改一个环节后先重跑失败用例，再比较稳定的保留任务。</p>
 <p><strong>为什么让提出修改的同一代理给自己打最终分会削弱结论？</strong></p><details><summary>参考判断</summary><p>它可能沿用自己对需求的误解。独立评分器和固定事实能发现“回答自洽、结果却错”的情形。</p>
-</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 06 关 · 验收、评估与回归</a><a href="../06-verification-and-evals/evaluating-skills.html">接着读 · 分别测试技能触发、执行和产物 →</a><a href="../index.html#challenge-06">进入本关挑战 →</a></nav></article>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 06 关 · 验收、评估与回归</a><a href="../06-verification-and-evals/evaluating-skills.html">接着读 · 分别测试技能触发、执行和产物 →</a><a href="../index.html#challenge-06">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>
