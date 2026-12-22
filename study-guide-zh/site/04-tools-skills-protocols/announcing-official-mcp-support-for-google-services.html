@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>给 Google 服务接入官方 MCP 接口 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,31 +14,56 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>给 Google 服务接入官方 MCP 接口</h1><p lang="en" class="original-title">Announcing official MCP support for Google services | Google Cloud Blog</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/announcing-official-mcp-support-for-google-services/source.html" class="btn">阅读本地原文</a><a href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-official-mcp-support-for-google-services">打开发布者原文</a><a href="../../originals/announcing-official-mcp-support-for-google-services/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">为云服务提供官方 MCP 入口</a></li><li><a href="#section-3">平台治理如何进入工具流程</a></li><li><a href="#section-4">选择一个服务验证真实边界</a></li><li><a href="#section-5">从“服务已接 MCP”走到一条可审计查询</a></li><li><a href="#section-6">零售选址案例里，哪种判断留给哪项服务</a></li><li><a href="#section-7">托管服务改变了集成与治理的哪几步</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Google Cloud 宣布通过托管 MCP 服务器让代理调用常用服务。管理者可在统一的产品治理下管理访问、监控和认证。</p></div>
-<section class="section"><h2 id="section-2">为云服务提供官方 MCP 入口</h2><p>Google Cloud 宣布用托管 MCP 服务器接入部分服务，方便宿主按照协议发现资源和工具。与团队各自维护集成端点相比，云平台可集中配置身份、访问、目录和监控。文章展示的覆盖领域基于发布时产品开放情况。</p>
-</section>
-<section class="section"><h2 id="section-3">平台治理如何进入工具流程</h2><p>宿主发起请求前要知道实际 tenant、项目和服务身份。托管服务仍按作用域判定资源访问，调用行为由云侧日志观察。只读能力、可能产生费用的查询以及会修改云状态的工具应有不同策略。供应商集成统一形式，部署职责保持可追踪。</p>
-</section>
-<section class="section"><h2 id="section-4">选择一个服务验证真实边界</h2><p>用最小权限身份读取测试资源，然后尝试访问未授权项目并检查拒绝。关联请求 ID 和日志，检查调用造成的成本与数据流。如果接入供应商可用性随区域、版本或认证变化，保留验证日期和官方入口。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">从“服务已接 MCP”走到一条可审计查询</h2><p>先为一个只读云服务设定测试身份和范围，通过托管 MCP 接口执行查询。追踪控制台里谁调用了哪个资源，把返回数据与直接查询同一服务的结果比对。随后才讨论哪些操作可以安全开放给代理。</p>
-<p>文章介绍了托管连接和面向企业 API 的治理。迁移自建连接器时要保留既有鉴权、配额与可观测性。建立目录会减少接入成本，却不会自动统一组织内部所有服务的权限。</p>
-</section>
-<section class="section"><h2 id="section-6">零售选址案例里，哪种判断留给哪项服务</h2><p>用 BigQuery 读销售表的 schema、发起查询并做营收预测，可以让分析贴近受治理的数据。Maps Grounding Lite 则能查候选地周围的商户、距离、交通时间和天气，把地理事实补到预测旁边。两者都通过托管 MCP 端点提供能力，模型不用把所有明细先搬进上下文。</p>
+<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>给 Google 服务接入官方 MCP 接口</h1><p lang="en" class="original-title">Announcing official MCP support for Google services | Google Cloud Blog</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/announcing-official-mcp-support-for-google-services/source.html" class="btn">阅读本地原文</a><a href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-official-mcp-support-for-google-services">打开发布者原文</a><a href="../../originals/announcing-official-mcp-support-for-google-services/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>Google Cloud 宣布通过托管 MCP 服务器让代理调用常用服务。管理者可在统一的产品治理下管理访问、监控和认证。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">四个托管端点分别交付何种可核对的结果</a></li><li><a href="#section-2">跟踪零售选址时的营收和路线数据</a></li><li><a href="#section-3">私有 API、目录以及云端执行如何治理</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>四个托管端点分别交付何种可核对的结果</h2><div class="note-panel"><div class="passage"><h3>托管同一种 MCP 接口，为什么四个服务仍需不同验收</h3><p>公告将已公布的托管端点按它们拥有的真实能力分别说明。下面把它们放进一张工程检查表，服务举例来自原文，验收问题是据此整理。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>托管服务</th>
+<th>代理拿到的能力</th>
+<th>如何判断完成</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Maps Grounding Lite</td>
+<td>地点、预测天气、线路距离或时间</td>
+<td>返回了正确地点与适用时段</td>
+</tr>
+<tr>
+<td>BigQuery</td>
+<td>在受治理的数据上解释 schema 和执行查询</td>
+<td>结果能对回数据集、查询口径和时间范围</td>
+</tr>
+<tr>
+<td>Compute Engine</td>
+<td>发现并使用实例等基础设施操作</td>
+<td>核实具体项目、资源和期望状态</td>
+</tr>
+<tr>
+<td>GKE</td>
+<td>以结构化接口访问集群与 Kubernetes 能力</td>
+<td>查集群实际状态，区分诊断与变更</td>
+</tr>
+</tbody>
+</table></div>
+<p>发现一项工具可用，并不会把不同服务的结果自动合并为同一个事实。零售选址案例中，BigQuery 的营收预测与地图给出的配送耗时分别有自己的时间、单位和地理实体；最终候选应保留二者的来源，方便业务方重新核对。</p>
+</div><div class="passage"><h3>为云服务提供官方 MCP 入口</h3><p>Google Cloud 宣布用托管 MCP 服务器接入部分服务，方便宿主按照协议发现资源和工具。与团队各自维护集成端点相比，云平台可集中配置身份、访问、目录和监控。文章展示的覆盖领域基于发布时产品开放情况。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>跟踪零售选址时的营收和路线数据</h2><div class="note-panel"><div class="passage"><h3>零售选址案例里，哪种判断留给哪项服务</h3><p>用 BigQuery 读销售表的 schema、发起查询并做营收预测，可以让分析贴近受治理的数据。Maps Grounding Lite 则能查候选地周围的商户、距离、交通时间和天气，把地理事实补到预测旁边。两者都通过托管 MCP 端点提供能力，模型不用把所有明细先搬进上下文。</p>
 <p>一次可靠的选址比较要对齐查询的区域、预测时间范围以及地图地点的身份。若地图结果指向同名的另一家商铺，底层请求即使都成功，组合后的选址结论也会出错。保留查询和地点各自的来源，才能定位这种拼接错误。</p>
-</section>
-<section class="section"><h2 id="section-7">托管服务改变了集成与治理的哪几步</h2><p>GKE 的例子把 Kubernetes 和 GKE 操作包装为结构化、可发现的接口，使代理不必解析易变的命令行输出。像调整资源规模这样的动作可能改变真实基础设施，能力注册之后，授权仍由云端身份与项目规则决定，调用结果可进入审计记录。</p>
+</div><figure><img loading="lazy" src="../../originals/media/4162fee2cf1cfa784b.gif" alt="Google 的零售选址演示。ADK 代理通过远程 MCP 工具读取 BigQuery 数据，并结合地图服务评估地理位置；动画可观察从自然语言问题、调用多个工具到列出候选地区的过程。原图为 GIF。"><figcaption><span>Google 的零售选址演示。ADK 代理通过远程 MCP 工具读取 BigQuery 数据，并结合地图服务评估地理位置；动画可观察从自然语言问题、调用多个工具到列出候选地区的过程。原图为 GIF。</span><a href="https://storage.googleapis.com/gweb-cloudblog-publish/original_images/adk_bq_maps_mcp.gif">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>私有 API、目录以及云端执行如何治理</h2><div class="note-panel"><div class="passage"><h3>托管服务改变了集成与治理的哪几步</h3><p>GKE 的例子把 Kubernetes 和 GKE 操作包装为结构化、可发现的接口，使代理不必解析易变的命令行输出。像调整资源规模这样的动作可能改变真实基础设施，能力注册之后，授权仍由云端身份与项目规则决定，调用结果可进入审计记录。</p>
 <p>原文把 Cloud API Registry 用于发现 Google 工具，把 Apigee API Hub 用于发现组织自己的 API。企业可以用 Apigee 将已有服务作为可治理工具暴露出来。发布能力、授予调用者访问、审核实际操作因此分别有明确的系统负责。</p>
-</section>
-<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">托管端点</th><td>由服务方提供 MCP 入口可减少自行包装连接器的工作。部署者仍负责自己的身份、租户、项目配额和结果可见性。</td></tr><tr><th scope="row">跨服务实例</th><td>原文用零售选址说明数据查询和地理信息怎样组合。多来源结果要保留时间、区域和单位才能比较。</td></tr><tr><th scope="row">企业扩展</th><td>文章提到可通过 Apigee 将治理扩展到已有企业 API。把服务开放给代理以前，仍要逐项确认可调用范围与审计归属。</td></tr></tbody></table></div></section>
-<section><h2 id="section-9">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/4162fee2cf1cfa784b.gif" alt="Google 的零售选址演示。ADK 代理通过远程 MCP 工具读取 BigQuery 数据，并结合地图服务评估地理位置；动画可观察从自然语言问题、调用多个工具到列出候选地区的过程。原图为 GIF。"><figcaption><span>Google 的零售选址演示。ADK 代理通过远程 MCP 工具读取 BigQuery 数据，并结合地图服务评估地理位置；动画可观察从自然语言问题、调用多个工具到列出候选地区的过程。原图为 GIF。</span><a href="https://storage.googleapis.com/gweb-cloudblog-publish/original_images/adk_bq_maps_mcp.gif">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-10">结论与取舍</h2><p>托管接口降低自建集成工作，权限和数据边界仍需配置，产品覆盖随发布阶段变化。</p></section>
-<section class="exercise"><h2 id="section-11">动手练习</h2><p>用一个最小权限身份验证单个服务的查询和拒绝案例。把资源 ID、审计来源和项目边界记入上线检查。</p>
-</section>
-<section class="review"><h2 id="section-12">读后自测</h2><p>服务在目录中显示可用，为什么模型仍可能查不到数据？</p><details><summary>展开参考判断</summary><p>发现、服务授权、用户对具体资源的访问是不同条件。逐层检查，避免为了临时成功而扩大全部范围。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../04-tools-skills-protocols/mcp-servers-over-stdio-startup-time-call-latency-and-failures.html">接着读 · 拆开测量 MCP 初始化和调用延迟 →</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article></div>
+</div><div class="passage"><h3>从“服务已接 MCP”走到一条可审计查询</h3><p>先为一个只读云服务设定测试身份和范围，通过托管 MCP 接口执行查询。追踪控制台里谁调用了哪个资源，把返回数据与直接查询同一服务的结果比对。随后才讨论哪些操作可以安全开放给代理。</p>
+<p>文章介绍了托管连接和面向企业 API 的治理。迁移自建连接器时要保留既有鉴权、配额与可观测性。建立目录会减少接入成本，却不会自动统一组织内部所有服务的权限。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>托管接口降低自建集成工作，权限和数据边界仍需配置，产品覆盖随发布阶段变化。</p></aside>
+<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">托管端点</th><td>由服务方提供 MCP 入口可减少自行包装连接器的工作。部署者仍负责自己的身份、租户、项目配额和结果可见性。</td></tr><tr><th scope="row">跨服务实例</th><td>原文用零售选址说明数据查询和地理信息怎样组合。多来源结果要保留时间、区域和单位才能比较。</td></tr><tr><th scope="row">企业扩展</th><td>文章提到可通过 Apigee 将治理扩展到已有企业 API。把服务开放给代理以前，仍要逐项确认可调用范围与审计归属。</td></tr></tbody></table></div></details>
+<details class="note-practice"><summary>练习与自测</summary><p>用一个最小权限身份验证单个服务的查询和拒绝案例。把资源 ID、审计来源和项目边界记入上线检查。</p>
+<p><strong>服务在目录中显示可用，为什么模型仍可能查不到数据？</strong></p><details><summary>参考判断</summary><p>发现、服务授权、用户对具体资源的访问是不同条件。逐层检查，避免为了临时成功而扩大全部范围。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../04-tools-skills-protocols/mcp-servers-over-stdio-startup-time-call-latency-and-failures.html">接着读 · 拆开测量 MCP 初始化和调用延迟 →</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

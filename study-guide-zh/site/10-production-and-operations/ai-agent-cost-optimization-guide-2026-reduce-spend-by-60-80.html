@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>从成本拆分识别代理运行中的浪费 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,27 +14,23 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">生产落地、运营与成本</p><h1>从成本拆分识别代理运行中的浪费</h1><p lang="en" class="original-title">AI Agent Cost Optimization Guide 2026: Reduce Spend by 60-80%</p><dl class="meta"><div><dt>发布</dt><dd>2026-03-21</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/ai-agent-cost-optimization-guide-2026-reduce-spend-by-60-80/source.html" class="btn">阅读本地原文</a><a href="https://moltbook-ai.com/posts/ai-agent-cost-optimization-2026">打开发布者原文</a><a href="../../originals/ai-agent-cost-optimization-guide-2026-reduce-spend-by-60-80/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">资源成本包括失败尝试</a></li><li><a href="#section-3">优先处理长尾或重复工作</a></li><li><a href="#section-4">记录成本必须与任务结果关联</a></li><li><a href="#section-5">如何看待标题中的“60–80%”</a></li><li><a href="#section-6">用一张成功工单重算真正成本</a></li><li><a href="#section-7">账单中的三组 token 容易混淆</a></li><li><a href="#section-8">重算作者示例，而非套用标题幅度</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>文章讨论模型路由、缓存、上下文裁剪、批量调用、可复用结果和循环约束等方法，并按输入、输出、工具和重试拆解成本。</p></div>
-<section class="section"><h2 id="section-2">资源成本包括失败尝试</h2><p>文章梳理模型输入输出、工具调用、日常基础设施、重试和循环增长。从模型路由、复用缓存、裁剪上下文、批量工具与控制频率等考虑调校。估算价格与节省幅度来自特定假设和版本，实际可以用一次成功交付成本计算。</p>
-</section>
-<section class="section"><h2 id="section-3">优先处理长尾或重复工作</h2><p>某些极少任务会反复循环，带来远高于普通会话的支出。按任务统计消耗和尾部，再决定是削减上下文、缩短工具时间、停止自动重试还是用小模型承担简单步骤。每个改动同时检验服务质量和时效。</p>
-</section>
-<section class="section"><h2 id="section-4">记录成本必须与任务结果关联</h2><p>选能代表实际流量的长短任务混合，分别测每一次调用和整个任务，并纳入过期或失败的成本。固定质量判据，用稳定模型在改前后复跑。记录预算超限的明确停止与升级路径。</p>
-</section>
-<section class="section"><h2 id="section-5">如何看待标题中的“60–80%”</h2><p>这是第三方指南的节省主张，依赖起始方案、模型定价和负载假设。把自己的账单先按输入、输出、工具、缓存和重试拆开，再从占比最大且可验证的项目入手。价格表与供应商优惠需按当前部署重核。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-6">用一张成功工单重算真正成本</h2><p>一次正常处理可能只有两次推理和一次外部查询，但失败工单的重复检索、超时、再次调用模型和人工接手也要进入账本。把开销按任务、阶段和失败原因归属，再分别看常见任务与成本尾部。</p>
+<header class="hero"><p class="breadcrumb">生产落地、运营与成本</p><h1>从成本拆分识别代理运行中的浪费</h1><p lang="en" class="original-title">AI Agent Cost Optimization Guide 2026: Reduce Spend by 60-80%</p><dl class="meta"><div><dt>发布</dt><dd>2026-03-21</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/ai-agent-cost-optimization-guide-2026-reduce-spend-by-60-80/source.html" class="btn">阅读本地原文</a><a href="https://moltbook-ai.com/posts/ai-agent-cost-optimization-2026">打开发布者原文</a><a href="../../originals/ai-agent-cost-optimization-guide-2026-reduce-spend-by-60-80/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>文章讨论模型路由、缓存、上下文裁剪、批量调用、可复用结果和循环约束等方法，并按输入、输出、工具和重试拆解成本。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">先找出反复计费的输入与失败重试</a></li><li><a href="#section-2">用夜间报告核算一次被接受的交付</a></li><li><a href="#section-3">检验标题中的节省幅度需要哪些假设</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>先找出反复计费的输入与失败重试</h2><div class="note-panel"><div class="passage"><h3>账单中的三组 token 容易混淆</h3><p>同一段稳定系统提示在十次推理里可以被发送十次。提供方的前缀缓存优惠影响可复用的输入部分；应用自己缓存完整答复则可能省掉整次调用，却需要判断输入相同、数据版本一致且用户有权读返回结果。工具返回的长文本还会进入下一轮输入。比较这些措施时分别记录原始输入、命中缓存的输入、实际输出和工具费用，才能看清成本下降来自何处。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>用夜间报告核算一次被接受的交付</h2><div class="note-panel"><div class="passage"><h3>按一次成功交付重算夜间报告的账</h3><p>设想业务允许夜间批量生成报告。可先用便宜模型分流，遇到难题升级；把固定的系统说明与工具定义留在稳定前缀，把每份资料放在变化的部分；在报告之间安全复用无需重查的数据；再把真正可延迟的请求送到批处理。每一步都改变后一步的流量，因此「用了五种省钱技术」不等于五个折扣可以相加。</p>
+<p>用十份具有已知答案的报告作小样本，分别保留输入费用、输出费用、工具开销、重试和成功份数。某种切短工具结果的策略若经常截掉表格结尾，即使平均每轮便宜了，也可能让每份成功报告更贵。原文示例把部分响应缓存、推理路由和批价列在同一方案中；实际复算还要标明当时的价目表、允许的等待时间，以及缓存结果何时失效。</p>
+</div><div class="passage"><h3>把十种办法变成一份先后次序清楚的成本账</h3><p>假设夜间生成 100 份报告，先从账单导出每次任务实际上花掉的输入、输出、工具、失败重试和运行时间，并记录有多少份满足质量标准。第一轮只改变路由：简单抽取交给廉价模型，复杂综合再升级。分类器也是一次调用，误判会增加额外推理；验证时应把分类、升级和重试一起算入成本。第二轮才处理上下文：稳定前缀由提供方缓存，工具返回按需要截取，重要证据仍可回查。应用若缓存整个回答，还要按资料版本、用户权限和有效期判断能否命中。</p>
+<p>举一个便于手算的例子，原先总费 100 元、有 90 份通过验收，单份合格报告约 1.11 元。若压缩后只花 80 元、却仅有 60 份通过，单份反而涨到约 1.33 元。要继续诊断就去抽失败样本，看是截掉尾部证据、低价模型路由错，还是重试上限导致提前结束。批价只应应用于确实能延迟的任务；本地模型还要摊容量与运维成本。原文把价格及节省率当作示例，最可迁移的是用稳定输入、同等交付标准和可归因的变动逐项重算。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>检验标题中的节省幅度需要哪些假设</h2><div class="note-panel"><div class="passage"><h3>重算作者示例，而非套用标题幅度</h3><p>文章的优化后账单假定 70% 的任务进入廉价模型、缓存命中率 30%、平均输入减少 40%、四分之一任务可批处理、重试率从 25% 降到 5%。这些假设相互依赖，不能把各节列出的节省幅度直接相加。可在自己的一批固定任务上先跑基线，再一次改一项，记录成功交付数与总支出；夜间可延迟的分类任务和交互问答要分开测，因为前者能换取批价，后者还受响应时限约束。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>文中的价格与节省幅度属于示例或特定假设。优化需要在同一成功标准下考虑质量、延迟和尾部开销。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><h3>用一张成功工单重算真正成本</h3><p>一次正常处理可能只有两次推理和一次外部查询，但失败工单的重复检索、超时、再次调用模型和人工接手也要进入账本。把开销按任务、阶段和失败原因归属，再分别看常见任务与成本尾部。</p>
 <p>模型路由适合难度可辨的任务；缓存要求输入可复用并定义失效条件；批处理要求能接受额外等待；裁剪上下文需要保障必要事实仍可取得。每种手段只启用一个变量，与同一质量门槛下的基线比较。</p>
-</section>
-<section class="section"><h2 id="section-7">账单中的三组 token 容易混淆</h2><p>同一段稳定系统提示在十次推理里可以被发送十次。提供方的前缀缓存优惠影响可复用的输入部分；应用自己缓存完整答复则可能省掉整次调用，却需要判断输入相同、数据版本一致且用户有权读返回结果。工具返回的长文本还会进入下一轮输入。比较这些措施时分别记录原始输入、命中缓存的输入、实际输出和工具费用，才能看清成本下降来自何处。</p>
-</section>
-<section class="section"><h2 id="section-8">重算作者示例，而非套用标题幅度</h2><p>文章的优化后账单假定 70% 的任务进入廉价模型、缓存命中率 30%、平均输入减少 40%、四分之一任务可批处理、重试率从 25% 降到 5%。这些假设相互依赖，不能把各节列出的节省幅度直接相加。可在自己的一批固定任务上先跑基线，再一次改一项，记录成功交付数与总支出；夜间可延迟的分类任务和交互问答要分开测，因为前者能换取批价，后者还受响应时限约束。</p>
-</section>
-<section class="section"><h2 id="section-9">结论与取舍</h2><p>文中的价格与节省幅度属于示例或特定假设。优化需要在同一成功标准下考虑质量、延迟和尾部开销。</p></section>
-<section class="exercise"><h2 id="section-10">动手练习</h2><p>先计算每个成功任务的实际成本，弄清高分位数来自长上下文、工具等待还是重试，再逐项实验。</p>
-</section>
-<section class="review"><h2 id="section-11">读后自测</h2><p>把常规模型价格降了一半，为什么团队支出可能没降？</p><details><summary>展开参考判断</summary><p>路由误判会增加升级、重复工具调用或人工返工，失败运行可能吞掉大部分预算。应看每次合格交付的总成本、通过率、延迟和长尾。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 10 关 · 生产落地、运营与成本</a><a href="../10-production-and-operations/2026-agentic-coding-trends-report.html">接着读 · 2026 编码代理趋势报告 →</a><a href="../index.html#challenge-10">进入本关挑战 →</a></nav></article></div>
+<p>先计算每个成功任务的实际成本，弄清高分位数来自长上下文、工具等待还是重试，再逐项实验。</p>
+<p><strong>把常规模型价格降了一半，为什么团队支出可能没降？</strong></p><details><summary>参考判断</summary><p>路由误判会增加升级、重复工具调用或人工返工，失败运行可能吞掉大部分预算。应看每次合格交付的总成本、通过率、延迟和长尾。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 10 关 · 生产落地、运营与成本</a><a href="../10-production-and-operations/2026-agentic-coding-trends-report.html">接着读 · 2026 编码代理趋势报告 →</a><a href="../index.html#challenge-10">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

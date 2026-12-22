@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>拆开测量 MCP 初始化和调用延迟 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,28 +14,25 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>拆开测量 MCP 初始化和调用延迟</h1><p lang="en" class="original-title">MCP servers: startup and call latency</p><dl class="meta"><div><dt>发布</dt><dd>2026-10-25</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/mcp-servers-over-stdio-startup-time-call-latency-and-failures/source.html" class="btn">阅读本地原文</a><a href="https://theagenticweekly.com/research/mcp-servers-latency-and-failures">打开发布者原文</a><a href="../../originals/mcp-servers-over-stdio-startup-time-call-latency-and-failures/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">测量本地服务器两种不同延迟</a></li><li><a href="#section-3">失败样本比单个排序更有用</a></li><li><a href="#section-4">部署前增加 p95 与生命周期测量</a></li><li><a href="#section-5">一次低延迟的调用可能根本没查成</a></li><li><a href="#section-6">把启动、列工具、业务调用三段分开计时</a></li><li><a href="#section-7">两个看似有效的横向比较为什么失真</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>作者在单台机器上用官方 SDK 以 stdio 拉起 15 种服务器，分别记录初始化、一次工具调用和失败行为。不同语言运行时和外部依赖下数值差异明显。</p></div>
-<section class="section"><h2 id="section-2">测量本地服务器两种不同延迟</h2><p>作者以同一主机用官方 SDK 拉起十五种 MCP 服务器，计时为 stdio 初始化握手和一次简单工具调用。启动要拉起运行时及依赖，调用速度因工具内容变化。浏览器、远程 API 或检索请求的延迟，与进程内小函数大不相同。</p>
-</section>
-<section class="section"><h2 id="section-3">失败样本比单个排序更有用</h2><p>不同 Node 或 Python 运行环境、依赖配置、进程初始化方式会造成失败。根据启动、调用、外部服务三类定位，可分别优化预热、进程复用和服务时延。样本是作者的硬件与运行配置快照，数字适合帮助设计本地基线。</p>
-</section>
-<section class="section"><h2 id="section-4">部署前增加 p95 与生命周期测量</h2><p>在真实机器上重复测冷启动和热调用，区分并发请求以及服务器挂起时的数据。使用一条外部依赖不可用的测试观察超时发现和回收行为，避免只统计成功值。比较版本和部署方式时保留工具参数，能解释为什么两次计时不同。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">一次低延迟的调用可能根本没查成</h2><p>测试 stdio 服务器时分开记录启动时间、初始化握手、首个业务调用、后续调用。再检查每次返回的业务状态。原文部分条目实际测到的是服务器拒绝请求的延迟，不能当成完成了一次成功读取。</p>
-<p>对比时记录运行时版本、机器状态、外部依赖以及是否命中缓存。把启动速度和请求速度分别排列，冷启动频繁的部署与复用常驻子进程的部署可能作出不同选择。</p>
-</section>
-<section class="section"><h2 id="section-6">把启动、列工具、业务调用三段分开计时</h2><p>作者用 MCP Python SDK 2.3.0 客户端在共享的 Debian 13、8 vCPU 虚拟机上，从生成 stdio 子进程计到 initialize 完成为冷启动，再测 tools/list 与简单调用。当地常见服务器的冷启动约 150–540 ms，简单调用中位约 0.4–3.2 ms；驱动浏览器的调用需要数十至数百毫秒，依赖托管 API 的 Context7 查询约 1.2 秒。</p>
+<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>拆开测量 MCP 初始化和调用延迟</h1><p lang="en" class="original-title">MCP servers: startup and call latency</p><dl class="meta"><div><dt>发布</dt><dd>2026-10-25</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/mcp-servers-over-stdio-startup-time-call-latency-and-failures/source.html" class="btn">阅读本地原文</a><a href="https://theagenticweekly.com/research/mcp-servers-latency-and-failures">打开发布者原文</a><a href="../../originals/mcp-servers-over-stdio-startup-time-call-latency-and-failures/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>作者在单台机器上用官方 SDK 以 stdio 拉起 15 种服务器，分别记录初始化、一次工具调用和失败行为。不同语言运行时和外部依赖下数值差异明显。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">把启动、握手、列表和业务查询分别计量</a></li><li><a href="#section-2">比较冷导入、浏览器操作与远端查询</a></li><li><a href="#section-3">拒绝的请求与悄然改变的服务器版本</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>把启动、握手、列表和业务查询分别计量</h2><div class="note-panel"><div class="passage"><h3>把启动、列工具、业务调用三段分开计时</h3><p>作者用 MCP Python SDK 2.3.0 客户端在共享的 Debian 13、8 vCPU 虚拟机上，从生成 stdio 子进程计到 initialize 完成为冷启动，再测 tools/list 与简单调用。当地常见服务器的冷启动约 150–540 ms，简单调用中位约 0.4–3.2 ms；驱动浏览器的调用需要数十至数百毫秒，依赖托管 API 的 Context7 查询约 1.2 秒。</p>
 <p>启动包含语言运行时与首次导入，绝对数值也受共享机器负载影响。请求很短且频繁重启进程时，冷启动占主要成本；一旦操作本身要访问外部系统，减少几毫秒本地分派就很难解释端到端体验。</p>
-</section>
-<section class="section"><h2 id="section-7">两个看似有效的横向比较为什么失真</h2><p>Fetch 对默认拒绝的本地地址很快返回，表中相应行测到的是拒绝用时。Chrome DevTools 的一项页面操作曾因缺少 pageId 验证失败，后来改测创建页面；两种结果若只保留毫秒数，读者会误把拒绝、创建和导航看成同一种工作。</p>
+</div><div class="passage"><h3>测量本地服务器两种不同延迟</h3><p>作者以同一主机用官方 SDK 拉起十五种 MCP 服务器，计时为 stdio 初始化握手和一次简单工具调用。启动要拉起运行时及依赖，调用速度因工具内容变化。浏览器、远程 API 或检索请求的延迟，与进程内小函数大不相同。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>比较冷导入、浏览器操作与远端查询</h2><div class="note-panel"><div class="passage"><h3>用一次冷启动数字比较 Python 实现，要先问“冷到什么程度”</h3><p>作者在主表之外记录了此前第一次运行的值：FastMCP 约 1,589 ms，SDK 服务器约 472 ms，其中前者包含首次导入的额外工作。重新生成进程，不一定重现整台机器完全冷启动。若一个任务总是新建环境，首次开销值得计入；若同一服务长驻，频繁调用的一小段业务开销才与日常体验有关。两类部署不能只看同一张排行榜。</p>
+<p>把原文的几组现象沿耗时分解：简单本地调用通常是毫秒量级，浏览器需要启动或驱动页面，Context7 的本地进程实际要访问托管服务，查一次约 1.2 秒。因此 stdio 只描述客户端与该进程之间的连接，不表示整条数据路径全部本地。要复测时记下成功与否、服务器实际版本、数据最终去向及样本运行次数；共享测试机上的细微差异很难支撑跨语言性能结论。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>拒绝的请求与悄然改变的服务器版本</h2><div class="note-panel"><div class="passage"><h3>两个看似有效的横向比较为什么失真</h3><p>Fetch 对默认拒绝的本地地址很快返回，表中相应行测到的是拒绝用时。Chrome DevTools 的一项页面操作曾因缺少 pageId 验证失败，后来改测创建页面；两种结果若只保留毫秒数，读者会误把拒绝、创建和导航看成同一种工作。</p>
 <p>安装版本也会偷偷改变被测对象。参考服务器 2.x 需要 Node 24，测试机在 Node 20 上运行相同安装命令时，npm 无报错地装了 1.0.0。复测应记实际报告的服务版本、操作名称、成功与否及首轮热身情况；文章没有测远程传输、鉴权和并发，数字只支持对这套本地 stdio 条件的判断。</p>
-</section>
-<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">本地测量条件</th><td>原文在一台八核机器上测 15 种 stdio 实现。典型本地服务器约 150–540 ms 启动，简单调用中位约 0.4–3.2 ms；浏览器驱动、外部服务等另计。</td></tr><tr><th scope="row">首轮热身</th><td>同一实现的初次启动可能受依赖加载或缓存影响。比较时分别报告真正的冷启动、重复运行分布与每次调用是否成功。</td></tr><tr><th scope="row">业务失败的延迟</th><td>部分测试测到的是请求被拒绝的时间。若把这类数据并入成功读写的速度，排名可能奖励什么都没完成的实现。</td></tr></tbody></table></div></section>
-<section class="section"><h2 id="section-9">结论与取舍</h2><p>冷启动、进程常驻成本和浏览器或远端工具调用走的是不同时间路径。文中测试是特定硬件与工具版本的快照。</p></section>
-<section class="exercise"><h2 id="section-10">动手练习</h2><p>在计划部署环境分别测冷启动、重复调用的中位数和尾延迟。把依赖不可用时的结果纳入同一报告。</p>
-</section>
-<section class="review"><h2 id="section-11">读后自测</h2><p>可以把文章里不同服务器的中位数直接当作语言性能排名吗？</p><details><summary>展开参考判断</summary><p>工具所做工作、成功率和运行时版本都不同。要比较语言本身，需要在控制这些变量后完成同一业务操作。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../04-tools-skills-protocols/announcing-the-agentic-resource-discovery-specification.html">接着读 · 通过 Agentic Resource Discovery 发现外部能力 →</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article></div>
+</div><div class="passage"><h3>一次低延迟的调用可能根本没查成</h3><p>测试 stdio 服务器时分开记录启动时间、初始化握手、首个业务调用、后续调用。再检查每次返回的业务状态。原文部分条目实际测到的是服务器拒绝请求的延迟，不能当成完成了一次成功读取。</p>
+<p>对比时记录运行时版本、机器状态、外部依赖以及是否命中缓存。把启动速度和请求速度分别排列，冷启动频繁的部署与复用常驻子进程的部署可能作出不同选择。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>冷启动、进程常驻成本和浏览器或远端工具调用走的是不同时间路径。文中测试是特定硬件与工具版本的快照。</p></aside>
+<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">本地测量条件</th><td>原文在一台八核机器上测 15 种 stdio 实现。典型本地服务器约 150–540 ms 启动，简单调用中位约 0.4–3.2 ms；浏览器驱动、外部服务等另计。</td></tr><tr><th scope="row">首轮热身</th><td>同一实现的初次启动可能受依赖加载或缓存影响。比较时分别报告真正的冷启动、重复运行分布与每次调用是否成功。</td></tr><tr><th scope="row">业务失败的延迟</th><td>部分测试测到的是请求被拒绝的时间。若把这类数据并入成功读写的速度，排名可能奖励什么都没完成的实现。</td></tr></tbody></table></div></details>
+<details class="note-practice"><summary>练习与自测</summary><p>在计划部署环境分别测冷启动、重复调用的中位数和尾延迟。把依赖不可用时的结果纳入同一报告。</p>
+<p><strong>可以把文章里不同服务器的中位数直接当作语言性能排名吗？</strong></p><details><summary>参考判断</summary><p>工具所做工作、成功率和运行时版本都不同。要比较语言本身，需要在控制这些变量后完成同一业务操作。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../04-tools-skills-protocols/announcing-the-agentic-resource-discovery-specification.html">接着读 · 通过 Agentic Resource Discovery 发现外部能力 →</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

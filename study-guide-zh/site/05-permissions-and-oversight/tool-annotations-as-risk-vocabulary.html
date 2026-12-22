@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>把 MCP 注解读作风险提示 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,25 +14,65 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>把 MCP 注解读作风险提示</h1><p lang="en" class="original-title">Tool Annotations as Risk Vocabulary: What Hints Can and Can&#x27;t Do</p><dl class="meta"><div><dt>作者</dt><dd>Ola Hungerford, Sam Morrow, Luca Chang</dd></div><div><dt>发布</dt><dd>2026-03-16</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/tool-annotations-as-risk-vocabulary/source.html" class="btn">阅读本地原文</a><a href="https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/">打开发布者原文</a><a href="../../originals/tool-annotations-as-risk-vocabulary/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">读懂 readOnly、destructive 等信号</a></li><li><a href="#section-3">风险常出现在工具组合</a></li><li><a href="#section-4">把声明与实测档案分开维护</a></li><li><a href="#section-5">把工具声明转成界面提示，再验证行为</a></li><li><a href="#section-6">一个注解凭什么改变确认流程</a></li><li><a href="#section-7">原文中的关键细节</a></li><li><a href="#section-8">结论与取舍</a></li><li><a href="#section-9">动手练习</a></li><li><a href="#section-10">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>readOnly、destructive、idempotent、openWorld 等注解为客户端提供行为词汇，也可支持 UI 提示或审计。危险往往来自工具、数据与外部连通性的组合。</p></div>
-<section class="section"><h2 id="section-2">读懂 readOnly、destructive 等信号</h2><p>MCP 工具注解包括只读、破坏性、幂等和涉及外部环境等提示。宿主可以据此展示风险图标、预先组织审批和日志。它们来自服务器声明，需要软约束说明以及与实际调用的核对。来源未验证时，应按未知策略评估。</p>
-</section>
-<section class="section"><h2 id="section-3">风险常出现在工具组合</h2><p>一个读取敏感内容的工具加上出站工具，与每项功能单独使用有不同的风险。考虑外部内容进入上下文后能影响哪些工具。客户端知道注解也不等于知道真实数据域、目的地或用户授权。高影响动作仍应做独立权限校验。</p>
-</section>
-<section class="section"><h2 id="section-4">把声明与实测档案分开维护</h2><p>为连接器记录已核验行为和调用权限，再用注解丰富 UI。测试将同一只读工具在无网络和有外发权限的场景使用，确认组合策略阻止不必要数据流。同时管理重试，只有确认幂等和作用域后才自动重试外部动作。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">把工具声明转成界面提示，再验证行为</h2><p>日历查询声明只读，删除事件声明会修改状态。客户端可以据此为用户显示不同预览，但注册信息来自服务提供方。只有执行身份只允许读取，才对“查询不会写入”形成独立保证。</p>
-<p>还要评估组合效果。能读敏感内容的工具与能对外发送的工具组合在同一任务中时，单看各自标签会低估风险。为常用组合记录数据流、授权和审阅点，并在运行时保留具体动作。</p>
-</section>
-<section class="section"><h2 id="section-6">一个注解凭什么改变确认流程</h2><p>规范里的 <code>title</code> 可以给工具取一个便于阅读的名字。若服务器来源不明，这个名字至多作为未经核验的显示文本。换成 <code>readOnlyHint</code>，客户端若据此自动批准调用，就把“服务器自称只读”升级成了授权决定。两者都来自工具定义，误信它们带来的后果却不同。可信内网服务的声明可以辅助分流，真正可写的资源仍由身份和权限控制。</p>
+<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>把 MCP 注解读作风险提示</h1><p lang="en" class="original-title">Tool Annotations as Risk Vocabulary: What Hints Can and Can&#x27;t Do</p><dl class="meta"><div><dt>作者</dt><dd>Ola Hungerford, Sam Morrow, Luca Chang</dd></div><div><dt>发布</dt><dd>2026-03-16</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/tool-annotations-as-risk-vocabulary/source.html" class="btn">阅读本地原文</a><a href="https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/">打开发布者原文</a><a href="../../originals/tool-annotations-as-risk-vocabulary/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>readOnly、destructive、idempotent、openWorld 等注解为客户端提供行为词汇，也可支持 UI 提示或审计。危险往往来自工具、数据与外部连通性的组合。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从日历工具读懂四个布尔值</a></li><li><a href="#section-2">两个温和的工具为何可能需要一起审查</a></li><li><a href="#section-3">新注解何时值得进入标准</a></li><li><a href="#section-4">客户端怎样呈现未经核验的声明</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>从日历工具读懂四个布尔值</h2><div class="note-panel"><div class="passage"><h3>四个布尔值，描述的是四件事</h3><p>假设日历工具有三个动作：列出本周会议、添加一条备注、取消一次会议。第一个只读。第二个会改状态，但只追加内容，不能因为它没有删除数据就当成只读。第三个会撤销已有安排。这组日常动作说明，<code>readOnlyHint</code> 和 <code>destructiveHint</code> 要分别填写。再问一句“重复两次会发生什么”，便能看出 <code>idempotentHint</code> 描述的是重复执行的结果。一次新增备注即使温和，也可能写出两份。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>字段</th>
+<th>文中给出的缺省值</th>
+<th>客户端需要回答的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>readOnlyHint</td>
+<td>false</td>
+<td>是否已获得工具只读的声明？</td>
+</tr>
+<tr>
+<td>destructiveHint</td>
+<td>true</td>
+<td>对会写入的工具，是否应按可能破坏已有数据处理？</td>
+</tr>
+<tr>
+<td>idempotentHint</td>
+<td>false</td>
+<td>相同参数再次调用，是否可能产生额外效果？</td>
+</tr>
+<tr>
+<td>openWorldHint</td>
+<td>true</td>
+<td>调用是否可能接触超出封闭数据集的环境？</td>
+</tr>
+</tbody>
+</table></div>
+<p>以上是解释协议字段的日历例子。对服务方而言，填注解可以让界面说清副作用；对客户端而言，四个保守缺省值意味着缺字段时不能擅自承诺安全或可以重试。</p>
+</div><div class="passage"><h3>把缺省值和可信度分开读</h3><pre><code class="language-TypeScript">interface ToolAnnotations {
+  title?: string;
+  readOnlyHint?: boolean; // default: false
+  destructiveHint?: boolean; // default: true
+  idempotentHint?: boolean; // default: false
+  openWorldHint?: boolean; // default: true
+}
+</code></pre>
+<p>这组可选字段描述发布者对工具的声明。没有 readOnlyHint 意味着不应默认只读，即使填了 true，执行时仍要检查宿主授权。把是否幂等、是否会破坏现有数据、是否访问开放世界分别记录，能够解释为什么两个看似温和的工具需要不同审阅。</p>
+<p><a href="../../originals/tool-annotations-as-risk-vocabulary/source.html#example-1">对照归档中的完整示例</a></p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>两个温和的工具为何可能需要一起审查</h2><div class="note-panel"><div class="passage"><h3>风险常出现在工具组合</h3><p>一个读取敏感内容的工具加上出站工具，与每项功能单独使用有不同的风险。考虑外部内容进入上下文后能影响哪些工具。客户端知道注解也不等于知道真实数据域、目的地或用户授权。高影响动作仍应做独立权限校验。</p>
+</div><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">声明是否值得信任</th><td>文中将 MCP 注解全部视作 hint。来自未知服务的 readOnlyHint 适合提示用户进行核对，没有足够依据直接跳过确认。</td></tr><tr><th scope="row">幂等与破坏性是两个轴</th><td>重复删除同一对象可能幂等，第一次删除仍有真实影响。客户端需要同时看动作、对象与能否撤销。</td></tr><tr><th scope="row">检验一个新注解的价值</th><td>作者提出先问它会改变哪种客户端行为、是否依赖信任、能否用已有扩展表达，以及是否有助于判断工具组合。只有能驱动明确决策的元数据才值得长期维护。</td></tr></tbody></table></div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>新注解何时值得进入标准</h2><div class="note-panel"><div class="passage"><h3>一个注解凭什么改变确认流程</h3><p>规范里的 <code>title</code> 可以给工具取一个便于阅读的名字。若服务器来源不明，这个名字至多作为未经核验的显示文本。换成 <code>readOnlyHint</code>，客户端若据此自动批准调用，就把“服务器自称只读”升级成了授权决定。两者都来自工具定义，误信它们带来的后果却不同。可信内网服务的声明可以辅助分流，真正可写的资源仍由身份和权限控制。</p>
 <p>工作组评审新字段时提出五个问题：它会改变客户端的什么行为？需要先信任谁？只在某个部署里使用时，能否先放进命名空间下的 <code>_meta</code>？能否描述多个工具组合后的影响？它是提示，还是要求双方遵守的执行约定？最后一点决定字段应放在哪里。文章举例，任务执行方式最后归入 <code>Tool.execution</code>，因为客户端和服务端都得按它行事。</p>
-</section>
-<section><h2 id="section-7">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">声明是否值得信任</th><td>文中将 MCP 注解全部视作 hint。来自未知服务的 readOnlyHint 适合提示用户进行核对，没有足够依据直接跳过确认。</td></tr><tr><th scope="row">幂等与破坏性是两个轴</th><td>重复删除同一对象可能幂等，第一次删除仍有真实影响。客户端需要同时看动作、对象与能否撤销。</td></tr><tr><th scope="row">检验一个新注解的价值</th><td>作者提出先问它会改变哪种客户端行为、是否依赖信任、能否用已有扩展表达，以及是否有助于判断工具组合。只有能驱动明确决策的元数据才值得长期维护。</td></tr></tbody></table></div></section>
-<section class="section"><h2 id="section-8">结论与取舍</h2><p>工具服务器声明只是一个输入。执行许可应由宿主的信任策略、用户授权和实测行为共同决定。</p></section>
-<section class="exercise"><h2 id="section-9">动手练习</h2><p>对已部署工具建立独立访问策略，再用注解丰富审批提示，测试同一工具在不同连接组合下的边界。</p>
-</section>
-<section class="review"><h2 id="section-10">读后自测</h2><p>idempotentHint 为真就等于重复请求一定无害吗？</p><details><summary>展开参考判断</summary><p>注解表达预期。业务实现须能用具体对象和重复执行结果验证幂等，权限和隐私影响也要另行评估。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/trustworthy-agents-in-practice.html">接着读 · 让人能理解、控制和追查代理动作 →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article></div>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>客户端怎样呈现未经核验的声明</h2><div class="note-panel"><div class="passage"><h3>把声明与实测档案分开维护</h3><p>为连接器记录已核验行为和调用权限，再用注解丰富 UI。测试将同一只读工具在无网络和有外发权限的场景使用，确认组合策略阻止不必要数据流。同时管理重试，只有确认幂等和作用域后才自动重试外部动作。</p>
+</div><div class="passage"><h3>把工具声明转成界面提示，再验证行为</h3><p>日历查询声明只读，删除事件声明会修改状态。客户端可以据此为用户显示不同预览，但注册信息来自服务提供方。只有执行身份只允许读取，才对“查询不会写入”形成独立保证。</p>
+<p>还要评估组合效果。能读敏感内容的工具与能对外发送的工具组合在同一任务中时，单看各自标签会低估风险。为常用组合记录数据流、授权和审阅点，并在运行时保留具体动作。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>工具服务器声明只是一个输入。执行许可应由宿主的信任策略、用户授权和实测行为共同决定。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><p>对已部署工具建立独立访问策略，再用注解丰富审批提示，测试同一工具在不同连接组合下的边界。</p>
+<p><strong>idempotentHint 为真就等于重复请求一定无害吗？</strong></p><details><summary>参考判断</summary><p>注解表达预期。业务实现须能用具体对象和重复执行结果验证幂等，权限和隐私影响也要另行评估。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/trustworthy-agents-in-practice.html">接着读 · 让人能理解、控制和追查代理动作 →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

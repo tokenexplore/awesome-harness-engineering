@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>用 WebRTC 支撑语音代理的双向流 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,26 +14,23 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">动手搭建与对照实现</p><h1>用 WebRTC 支撑语音代理的双向流</h1><p lang="en" class="original-title">Amazon Bedrock AgentCore Runtime adds WebRTC support for real-time bidirectional streaming - AWS</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/aws-bedrock-agentcore-with-webrtc-support/source.html" class="btn">阅读本地原文</a><a href="https://aws.amazon.com/about-aws/whats-new/2026/03/amazon-bedrock-webrtc/">打开发布者原文</a><a href="../../originals/aws-bedrock-agentcore-with-webrtc-support/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">WebRTC 扩展了实时会话的传输选择</a></li><li><a href="#section-3">运行环境负责连接及数据生命周期</a></li><li><a href="#section-4">用相同短语音任务做对照</a></li><li><a href="#section-5">从发布范围读出边界</a></li><li><a href="#section-6">为什么语音助手要同时保留两种传输</a></li><li><a href="#section-7">双向媒体流需要哪几段基础设施</a></li><li><a href="#section-8">结论与取舍</a></li><li><a href="#section-9">动手练习</a></li><li><a href="#section-10">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>AWS 公告在 Bedrock AgentCore Runtime 的 WebSocket 之外增加 WebRTC 双向流，覆盖浏览器和移动端低时延交互。</p></div>
-<section class="section"><h2 id="section-2">WebRTC 扩展了实时会话的传输选择</h2><p>AWS 公告在已有 WebSocket 之外加入双向 WebRTC。浏览器或移动端可在音频仍在输入时接收事件与响应，适合低延迟语音和实时反馈。客户端、运行时和模型之间各自拥有流式事件，双向连接不代表每个步骤没有等待。</p>
-</section>
-<section class="section"><h2 id="section-3">运行环境负责连接及数据生命周期</h2><p>连接创建时要确认客户端身份、时限和传输需要的网络条件。代理可能同时处理音频、文本和工具结果，应标记事件顺序、使用来源和中断状态。移动网络的重连、跨区可用性和计费方式需要以发布时实际功能核对。</p>
-</section>
-<section class="section"><h2 id="section-4">用相同短语音任务做对照</h2><p>构造一段简短会话和一次用户打断，记录首段响应、端到端时延、工具执行与重连后反馈。比较传输差异时固定模型和任务。区域或 SDK 不支持的情况应给清楚入口，而不是把连接错误当成模型质量下降。</p>
-</section>
-<section class="section"><h2 id="section-5">从发布范围读出边界</h2><p>公告发布时列出了 14 个 AWS 区域，举例包含 Nova Sonic、Pipecat 和 LiveKit。两个协议共用 AgentCore 的会话隔离、可观测性与扩缩能力。复用示例前先核对所在区域和媒体链路，再用相同设备、网络与语音任务比较效果。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-6">为什么语音助手要同时保留两种传输</h2><p>用户在手机上问“查一下明天下午的空档”，还没听完答复就开口补充时间。在交互记录里分别标记用户开始说话、首段音频送达、代理开始回话、用户打断生效的时刻。一次总请求耗时无法说明对话为何显得迟钝。</p>
+<header class="hero"><p class="breadcrumb">动手搭建与对照实现</p><h1>用 WebRTC 支撑语音代理的双向流</h1><p lang="en" class="original-title">Amazon Bedrock AgentCore Runtime adds WebRTC support for real-time bidirectional streaming - AWS</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/aws-bedrock-agentcore-with-webrtc-support/source.html" class="btn">阅读本地原文</a><a href="https://aws.amazon.com/about-aws/whats-new/2026/03/amazon-bedrock-webrtc/">打开发布者原文</a><a href="../../originals/aws-bedrock-agentcore-with-webrtc-support/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>AWS 公告在 Bedrock AgentCore Runtime 的 WebSocket 之外增加 WebRTC 双向流，覆盖浏览器和移动端低时延交互。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从 WebSocket 到面向实时媒体的 WebRTC</a></li><li><a href="#section-2">TURN 中继在一次双向对话中的位置</a></li><li><a href="#section-3">比较的是语音抵达、可打断，还是总耗时</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>从 WebSocket 到面向实时媒体的 WebRTC</h2><div class="note-panel"><div class="passage"><h3>WebRTC 扩展了实时会话的传输选择</h3><p>AWS 公告在已有 WebSocket 之外加入双向 WebRTC。浏览器或移动端可在音频仍在输入时接收事件与响应，适合低延迟语音和实时反馈。客户端、运行时和模型之间各自拥有流式事件，双向连接不代表每个步骤没有等待。</p>
+</div><div class="passage"><h3>为什么同样叫双向 streaming，部署前仍有两套问题要回答</h3><p>双向意味着客户端还能发送时，代理已经可以返回数据。WebSocket 为原有文本或音频会话提供一条持续的 TCP 连接；本次新增的 WebRTC 为浏览器与移动端低延迟音视频提供媒体传输。对一通用户可能打断机器人的对话，第一步是决定客户端如何采集和播放、连接中断如何报告；模型以多快速度生成下一句，是另一阶段的问题。AWS 给出的 Pipecat 示例有不同传输后端，适合用同一对话逻辑做比较。</p>
+<p>这个运行时明确要求媒体经 TURN 中继，即便 WebRTC 常用语中会说「点对点」，也不能据此删除部署图上的中继。选择 KVS 托管 TURN 时要配置对应 IAM，改用其他提供商时应把其可用区域、访问条件与监控归属一起记录。原公告覆盖 14 个区域，并列出 Nova Sonic、LiveKit 等示例。若生产部署所在区域或终端网络不同，应实际检验连接建立、重连与播放，原公告没有为这些组合提供实测时延保证。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>TURN 中继在一次双向对话中的位置</h2><div class="note-panel"><div class="passage"><h3>一通语音会话多出了哪一个组件</h3><p>AWS 在 AgentCore Runtime 原有的 WebSocket 双向流之外增加 WebRTC。要复现公告中的浏览器语音示例，一端是采集和播放音频的客户端，另一端是代理运行时，中间还需要 TURN 中继传送媒体。Kinesis Video Streams 提供与 AWS IAM 集成的托管中继，也可选第三方或自建 TURN。已有文本流或基于 TCP 的音频客户端仍可沿用 WebSocket。</p>
+<p>原文给出 Nova Sonic 搭配 KVS TURN 和 Pipecat 多种传输的示例，没有公布切换协议后的测量值。比较两种部署时应在同一设备和网络下，分开记录握手成功、首段可播放音频到达、用户打断后旧音频停止的时间。模型首 token 和用户实际听到声音之间，还有中继及客户端缓冲。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>比较的是语音抵达、可打断，还是总耗时</h2><div class="note-panel"><div class="passage"><h3>用相同短语音任务做对照</h3><p>构造一段简短会话和一次用户打断，记录首段响应、端到端时延、工具执行与重连后反馈。比较传输差异时固定模型和任务。区域或 SDK 不支持的情况应给清楚入口，而不是把连接错误当成模型质量下降。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>会话持续期间客户端与运行时都可收发流。实例场景关注端到端延迟和实时交互。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><h3>为什么语音助手要同时保留两种传输</h3><p>用户在手机上问“查一下明天下午的空档”，还没听完答复就开口补充时间。在交互记录里分别标记用户开始说话、首段音频送达、代理开始回话、用户打断生效的时刻。一次总请求耗时无法说明对话为何显得迟钝。</p>
 <p>沿用 WebSocket 的服务可以继续用 TCP 上的双向通道承载文本与音频。在支持浏览器或移动端的实时媒体场景，应把 WebRTC 的媒体传输与建立连接、语音识别、模型推理、播放缓冲分别计时。传输层省下的等待不会自动缩短一次慢速数据库查询。</p>
-</section>
-<section class="section"><h2 id="section-7">双向媒体流需要哪几段基础设施</h2><p>这篇 AWS 公告新增的是 AgentCore Runtime 的第二种双向传输协议。原先的 WebSocket 通过 TCP 保持全双工连接，可流式传送文本或音频；WebRTC 针对浏览器、移动端的实时音视频，采用面向低延迟媒体的传输。该运行时要求媒体经过 TURN 中继，部署方可以选与 AWS IAM 集成的 Kinesis Video Streams 托管 TURN、第三方服务，或自建中继。选 WebRTC 时，费用、接通情况和延迟都应把中继算进去。</p>
-<p>公告当时覆盖 14 个区域。附带示例包括使用 KVS TURN 的 Nova Sonic 语音代理以及支持多种传输的 Pipecat 示例。它没有给出相对于 WebSocket 的实测延迟提升，所以可据此确认协议与部署选项；自己的设备、所在区域和网络条件下的通话质量还需实测。</p>
-</section>
-<section class="section"><h2 id="section-8">结论与取舍</h2><p>会话持续期间客户端与运行时都可收发流。实例场景关注端到端延迟和实时交互。</p></section>
-<section class="exercise"><h2 id="section-9">动手练习</h2><p>用短语音会话测延迟、会话超时和异常重连。区域、SDK 和服务能力以公告对应的产品说明为准。</p>
-</section>
-<section class="review"><h2 id="section-10">读后自测</h2><p>采用 WebRTC 以后，能否去掉所有媒体中继？</p><details><summary>展开参考判断</summary><p>这份 AgentCore 公告明确要求 TURN。开发者可以使用与 AWS IAM 集成的 Kinesis Video Streams 托管 TURN，也可以选择第三方或自管方案。网络可达性、凭据和中继成本是部署的一部分。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 09 关 · 动手搭建与对照实现</a><a href="../09-reference-implementations/hermes-agent-unified-streaming-for-real-time-agent-workflows.html">接着读 · 让 Hermes 用户在运行中看见反馈 →</a><a href="../index.html#challenge-09">进入本关挑战 →</a></nav></article></div>
+<p>用短语音会话测延迟、会话超时和异常重连。区域、SDK 和服务能力以公告对应的产品说明为准。</p>
+<p><strong>采用 WebRTC 以后，能否去掉所有媒体中继？</strong></p><details><summary>参考判断</summary><p>这份 AgentCore 公告明确要求 TURN。开发者可以使用与 AWS IAM 集成的 Kinesis Video Streams 托管 TURN，也可以选择第三方或自管方案。网络可达性、凭据和中继成本是部署的一部分。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 09 关 · 动手搭建与对照实现</a><a href="../09-reference-implementations/hermes-agent-unified-streaming-for-real-time-agent-workflows.html">接着读 · 让 Hermes 用户在运行中看见反馈 →</a><a href="../index.html#challenge-09">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

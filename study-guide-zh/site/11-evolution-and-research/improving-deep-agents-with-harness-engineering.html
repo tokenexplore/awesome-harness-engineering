@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>用轨迹定位 Deep Agents 的可改进环节 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,30 +14,23 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">跟进研究与 Harness 演进</p><h1>用轨迹定位 Deep Agents 的可改进环节</h1><p lang="en" class="original-title">Improving Deep Agents with harness engineering</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/improving-deep-agents-with-harness-engineering/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/improving-deep-agents-with-harness-engineering/">打开发布者原文</a><a href="https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering">当前发布页</a><a href="../../originals/improving-deep-agents-with-harness-engineering/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">先读失败轨迹判断问题在哪一层</a></li><li><a href="#section-3">环境说明、自验证和重审各自施力</a></li><li><a href="#section-4">用分组结果复查新增规则</a></li><li><a href="#section-5">为什么应在同一模型上改 Harness</a></li><li><a href="#section-6">把连续修错同一文件的轨迹变成改进实验</a></li><li><a href="#section-7">把“看起来改好了”还原为可观察的失败</a></li><li><a href="#section-8">为什么全程用最高推理预算反而掉分</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>团队固定模型与评估任务，在环境提示、自我验证、停下来重审计划和推理预算上迭代。轨迹分析技能帮助归类实际失败。</p></div>
-<section class="section"><h2 id="section-2">先读失败轨迹判断问题在哪一层</h2><p>Deep Agents 的改进实验保持模型固定，利用 trace analyzer 技能给失败标注，观察是否缺工具说明、错误环境假设、未验收或计划固化。找到可改的运行特性后再进行较小、有控制变量的干预。</p>
-</section>
-<section class="section"><h2 id="section-3">环境说明、自验证和重审各自施力</h2><p>提供相关环境信息可减少代理猜测。要求用真实运行和测试自验证，可发现仅看补丁不明显的错误。鼓励在重复失败时重新审视原方案，防止在错误路径消耗。推理预算是否增加需以验收和成本为据。</p>
-</section>
-<section class="section"><h2 id="section-4">用分组结果复查新增规则</h2><p>选有类似失败的任务和保持稳定的已通过任务，测同一模型闭环。分开记录是否意识到失败、是否正确修复和是否满足业务结果。文中排名提升来自特定 Terminal-Bench 2.0 设置，对新系统用自身任务评估。</p>
-</section>
-<section class="section"><h2 id="section-5">为什么应在同一模型上改 Harness</h2><p>换模型时工具习惯、响应提示和所需推理预算会变化。原文在另一模型上的试跑使用的是为原模型调的设置。把任务、开销和首次失败环节记录下来，才能判断哪些经验跨模型可迁移。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-6">把连续修错同一文件的轨迹变成改进实验</h2><p>团队在轨迹里看到某些任务反复编辑同一文件，始终没换假设。循环检测中间件统计文件编辑次数，在超过阈值时提醒模型重新审视路径。另一个完成前检查在模型打算退出时提示回到规格验证。两项改动分别针对陷入循环与过早结束。</p>
+<header class="hero"><p class="breadcrumb">跟进研究与 Harness 演进</p><h1>用轨迹定位 Deep Agents 的可改进环节</h1><p lang="en" class="original-title">Improving Deep Agents with harness engineering</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/improving-deep-agents-with-harness-engineering/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/improving-deep-agents-with-harness-engineering/">打开发布者原文</a><a href="https://www.langchain.com/blog/improving-deep-agents-with-harness-engineering">当前发布页</a><a href="../../originals/improving-deep-agents-with-harness-engineering/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>团队固定模型与评估任务，在环境提示、自我验证、停下来重审计划和推理预算上迭代。轨迹分析技能帮助归类实际失败。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">用失败轨迹识别缺少的验证步骤</a></li><li><a href="#section-2">什么信号值得提醒代理换一条路</a></li><li><a href="#section-3">限时基准里怎样分配思考和验证预算</a></li><li><a href="#section-4">换模型时怎样重做同一套调校</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>用失败轨迹识别缺少的验证步骤</h2><div class="note-panel"><div class="passage"><h3>把“看起来改好了”还原为可观察的失败</h3><p>团队在 89 道 Terminal-Bench 2.0 任务上固定使用 GPT-5.2-Codex，Harbor 负责启动环境并验收。轨迹里常见的停止路径是写完代码、重读自己的实现、宣布完成。验证中间件在退出前插入一次按任务要求核验的提醒，让代理运行测试、读取完整输出并修正。另一个钩子统计同一文件的修改次数：当代理为同一个失败思路细调十余次，就提示它重新考虑方案，而是否改变仍由代理判断。两个钩子分别响应“正要停”和“仍在原地打转”两种相反的症状。</p>
+</div><figure><img loading="lazy" src="../../originals/media/cc951e7b74b53e3a15.png" alt="将自我验证加入运行循环"><figcaption><span>将自我验证加入运行循环</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cba9e9e691fa7cd1fac8c3_self-verification-loop.png">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>什么信号值得提醒代理换一条路</h2><div class="note-panel"><div class="passage"><h3>环境说明、自验证和重审各自施力</h3><p>提供相关环境信息可减少代理猜测。要求用真实运行和测试自验证，可发现仅看补丁不明显的错误。鼓励在重复失败时重新审视原方案，防止在错误路径消耗。推理预算是否增加需以验收和成本为据。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>限时基准里怎样分配思考和验证预算</h2><div class="note-panel"><div class="passage"><h3>为什么把全程推理力度开到最高反而输分</h3><p>在 Terminal Bench 2.0 的 89 题试验里，深度思考有助于规划，但每个任务还有硬超时。团队观察到全程 xhigh 得 53.9%，全程 high 得 63.6%；将规划、实现和验证阶段区别对待的整套配置得到 66.5%。若验证还没来得及运行，写出一份漂亮计划也不能交付。这里的数字说明在这些模型和限时任务上如何分配预算，不能直接转写为所有编码工作的通用档位。</p>
+<p>他们还用工具钩子跟踪同一文件的编辑次数。一些失败轨迹在同一条路上做了十余次细微改动，LoopDetectionMiddleware 到阈值后提醒代理重新考虑路径，仍保留继续原方案的可能。与临近超时时的提示配合，可从 trace 核对代理是否真的转去测试了边界情况，还是仅在最终回复里声称完成。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>换模型时怎样重做同一套调校</h2><div class="note-panel"><div class="passage"><h3>为什么应在同一模型上改 Harness</h3><p>换模型时工具习惯、响应提示和所需推理预算会变化。原文在另一模型上的试跑使用的是为原模型调的设置。把任务、开销和首次失败环节记录下来，才能判断哪些经验跨模型可迁移。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>构建后进行测试，以及让代理了解运行环境，比普遍增加提示更有针对性。榜单变化对应原文的 Terminal-Bench 2.0 实验条件。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><h3>把连续修错同一文件的轨迹变成改进实验</h3><p>团队在轨迹里看到某些任务反复编辑同一文件，始终没换假设。循环检测中间件统计文件编辑次数，在超过阈值时提醒模型重新审视路径。另一个完成前检查在模型打算退出时提示回到规格验证。两项改动分别针对陷入循环与过早结束。</p>
 <p>启动时显式提供目录、可用工具和时间预算，能减少在陌生沙箱里探索环境的消耗。为规划与最终验证留足推理预算，比每一步都开最高档更值得验证；在有时限的任务上，过高档也可能带来超时。</p>
-</section>
-<section class="section"><h2 id="section-7">把“看起来改好了”还原为可观察的失败</h2><p>团队在 89 道 Terminal-Bench 2.0 任务上固定使用 GPT-5.2-Codex，Harbor 负责启动环境并验收。轨迹里常见的停止路径是写完代码、重读自己的实现、宣布完成。验证中间件在退出前插入一次按任务要求核验的提醒，让代理运行测试、读取完整输出并修正。另一个钩子统计同一文件的修改次数：当代理为同一个失败思路细调十余次，就提示它重新考虑方案，而是否改变仍由代理判断。两个钩子分别响应“正要停”和“仍在原地打转”两种相反的症状。</p>
-</section>
-<section class="section"><h2 id="section-8">为什么全程用最高推理预算反而掉分</h2><p>这个基准对每题都有时间限制。全程使用 xhigh 的得分为 53.9%，全程 high 为 63.6%；团队把规划、实现、验证分别设为 xhigh、high、xhigh，报告得分为 66.5%。如果前半程用完时间，额外思考不能换来一个经过验证的提交。作者也说明不同预算组合的试跑差距有限。迁移这项经验时应保留每阶段耗时、超时率与测试是否执行三项数据，才能知道耗时发生在哪里。</p>
-</section>
-<section><h2 id="section-9">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/cc951e7b74b53e3a15.png" alt="将自我验证加入运行循环"><figcaption><span>将自我验证加入运行循环</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cba9e9e691fa7cd1fac8c3_self-verification-loop.png">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-10">结论与取舍</h2><p>构建后进行测试，以及让代理了解运行环境，比普遍增加提示更有针对性。榜单变化对应原文的 Terminal-Bench 2.0 实验条件。</p></section>
-<section class="exercise"><h2 id="section-11">动手练习</h2><p>先看失败轨迹中代理在哪一步失去了证据，再针对那个阶段加反馈或减少信息噪声。</p>
-</section>
-<section class="review"><h2 id="section-12">读后自测</h2><p>榜单从 52.8 到 66.5，可否把 13.7 个百分点全部归给循环检测？</p><details><summary>展开参考判断</summary><p>这是固定 gpt-5.2-codex、在 Terminal-Bench 2.0 上迭代多种 Harness 措施的总体报告。要分离每项贡献，应逐一移除措施并用一致环境重复运行。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 11 关 · 跟进研究与 Harness 演进</a><a href="../11-evolution-and-research/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook.html">接着读 · 用评估集调校开源模型所用 Harness →</a><a href="../index.html#challenge-11">进入本关挑战 →</a></nav></article></div>
+<p>先看失败轨迹中代理在哪一步失去了证据，再针对那个阶段加反馈或减少信息噪声。</p>
+<p><strong>榜单从 52.8 到 66.5，可否把 13.7 个百分点全部归给循环检测？</strong></p><details><summary>参考判断</summary><p>这是固定 gpt-5.2-codex、在 Terminal-Bench 2.0 上迭代多种 Harness 措施的总体报告。要分离每项贡献，应逐一移除措施并用一致环境重复运行。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 11 关 · 跟进研究与 Harness 演进</a><a href="../11-evolution-and-research/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook.html">接着读 · 用评估集调校开源模型所用 Harness →</a><a href="../index.html#challenge-11">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

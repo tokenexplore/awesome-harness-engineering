@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>不逐行读代码，怎样核验 Claude Code 的交付？ · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,27 +14,27 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">验收、评估与回归</p><h1>不逐行读代码，怎样核验 Claude Code 的交付？</h1><p lang="en" class="original-title">How I Verify Claude Code Output Without Reading Every Line</p><dl class="meta"><div><dt>作者</dt><dd>Eivind Kjosbakken</dd></div><div><dt>发布</dt><dd>2026-10-21</dd></div><div><dt>原文归档</dt><dd>2026-12-22</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/how-i-verify-claude-code-output-without-reading-every-line/source.html" class="btn">阅读本地原文</a><a href="https://eivindkjosbakken.substack.com/p/how-to-effectively-verify-claude">打开发布者原文</a><a href="../../originals/how-i-verify-claude-code-output-without-reading-every-line/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">让审阅围绕一项具体承诺</a></li><li><a href="#section-3">静态状态用成对截图，时序行为用录屏</a></li><li><a href="#section-4">把自己的理解写成可以纠正的说法</a></li><li><a href="#section-5">一份可以交给同事复核的报告</a></li><li><a href="#section-6">原文图表</a></li><li><a href="#section-7">结论与取舍</a></li><li><a href="#section-8">动手练习</a></li><li><a href="#section-9">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Eivind Kjosbakken 把审阅编码代理拆成两个问题：用户能看到的行为真的改了吗？我以为代码遵循的规则，与实际实现一致吗？他用前后截图或录屏回答第一问，用自己先解释、代理逐项纠正的方法回答第二问。</p></div>
-<section class="section"><h2 id="section-2">让审阅围绕一项具体承诺</h2><p>作者遇到的瓶颈在代码生成之后：一个代理一次交付的改动很多，人若从 diff 第一行一路读到最后，可能始终没有回答使用者最在乎的问题。他原本会启动本地服务、导航到相应页面、操作并确认效果。每次迭代都让审阅人重新走同一路径，时间大量花在抵达问题现场。</p>
+<header class="hero"><p class="breadcrumb">验收、评估与回归</p><h1>不逐行读代码，怎样核验 Claude Code 的交付？</h1><p lang="en" class="original-title">How I Verify Claude Code Output Without Reading Every Line</p><dl class="meta"><div><dt>作者</dt><dd>Eivind Kjosbakken</dd></div><div><dt>发布</dt><dd>2026-10-21</dd></div><div><dt>原文归档</dt><dd>2026-12-22</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/how-i-verify-claude-code-output-without-reading-every-line/source.html" class="btn">阅读本地原文</a><a href="https://eivindkjosbakken.substack.com/p/how-to-effectively-verify-claude">打开发布者原文</a><a href="../../originals/how-i-verify-claude-code-output-without-reading-every-line/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>Eivind Kjosbakken 把审阅编码代理拆成两个问题：用户能看到的行为真的改了吗？我以为代码遵循的规则，与实际实现一致吗？他用前后截图或录屏回答第一问，用自己先解释、代理逐项纠正的方法回答第二问。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">生成得快以后，审阅的瓶颈在哪里</a></li><li><a href="#section-2">证据怎么选：两张图、一次录屏、一项待决问题</a></li><li><a href="#section-3">让审阅人先解释，再用反例定位误解</a></li><li><a href="#section-4">把验证结果交给下一位审阅人</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>生成得快以后，审阅的瓶颈在哪里</h2><div class="note-panel"><div class="passage"><h3>让审阅围绕一项具体承诺</h3><p>作者遇到的瓶颈在代码生成之后：一个代理一次交付的改动很多，人若从 diff 第一行一路读到最后，可能始终没有回答使用者最在乎的问题。他原本会启动本地服务、导航到相应页面、操作并确认效果。每次迭代都让审阅人重新走同一路径，时间大量花在抵达问题现场。</p>
 <p>他让已经知道改动位置的代理交一份可浏览的 HTML 报告，把每项修改和可观察结果放在一起。若下一轮调整的是按钮状态，就在同一条件下重拍这一处，审阅人可以直接比较前后行为。</p>
-</section>
-<section class="section"><h2 id="section-3">静态状态用成对截图，时序行为用录屏</h2><p>前后两张图适合解释页面布局、文案或组件状态改变了什么。若验收的是一次操作如何依次经过多个状态，作者建议让代理交录屏，保留动作之间的顺序。单独一张完成画面不会告诉读者操作过程是否卡住、按钮在何时可用。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>证据怎么选：两张图、一次录屏、一项待决问题</h2><div class="note-panel"><div class="passage"><h3>静态状态用成对截图，时序行为用录屏</h3><p>前后两张图适合解释页面布局、文案或组件状态改变了什么。若验收的是一次操作如何依次经过多个状态，作者建议让代理交录屏，保留动作之间的顺序。单独一张完成画面不会告诉读者操作过程是否卡住、按钮在何时可用。</p>
 <p>读报告时先问“这个证据足以验证哪一句需求”。原图上的进度条可以证明界面呈现了进度；上传内容是否已经可靠保存到后端，是另一个问题，需要相应的独立证据。后者是将原文方法用于项目时的判断。</p>
-</section>
-<section class="section"><h2 id="section-4">把自己的理解写成可以纠正的说法</h2><p>作者特意让熟悉本次改动的同一个 Claude Code 会话参与复核。与“给我解释一下”相比，他会先写出自己对功能的理解，再请代理把说对和误解的部分逐项列出。面对一段流畅的讲解，人容易把“读起来很顺”当作“我自己说得出来”；先给出预测，就能看到错在具体哪条分支。</p>
+</div><div class="passage"><h3>从模拟 PR 的三行报告读出三个不同结论</h3><p><strong>PR #214 是原作者构造的示意应用。</strong> 报告列出 Chrome、1440 × 900、六张截图和两段流程。第一行左图只有文件名，右图有了明确的 64% 进度。第二行比较上传完成后的 Analyze 按钮：旧版等待三十秒还呈灰色，新版可点击。两行都让读者看到修改前后的状态，从而知道“已验证”具体指什么。</p>
+<p>最后一行换了输入，上传一份 48 MB 的扫描合同，界面提示超过 25 MB 上限。要提高限制，还是保留限制并改善提示？截图让这个取舍显现出来，决定仍属于产品负责人。一个全绿的状态汇总会把这项待决问题藏起来。</p>
+</div><figure><img loading="lazy" src="../../originals/media/179e3f20dc8e4d39d1.png" alt="原文的模拟 PR #214 截图报告。前两行用改动前后的界面对照上传进度和按钮状态，最后一行把 25 MB 上限带来的产品决定留给审阅人。"><figcaption><span>原文的模拟 PR #214 截图报告。前两行用改动前后的界面对照上传进度和按钮状态，最后一行把 25 MB 上限带来的产品决定留给审阅人。</span><a href="https://substackcdn.com/image/fetch/$s_!Z1cK!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fc13d65d7-bd87-4923-ad6e-80845f08b7ea_1456x1128.png">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>让审阅人先解释，再用反例定位误解</h2><div class="note-panel"><div class="passage"><h3>把自己的理解写成可以纠正的说法</h3><p>作者特意让熟悉本次改动的同一个 Claude Code 会话参与复核。与“给我解释一下”相比，他会先写出自己对功能的理解，再请代理把说对和误解的部分逐项列出。面对一段流畅的讲解，人容易把“读起来很顺”当作“我自己说得出来”；先给出预测，就能看到错在具体哪条分支。</p>
 <p>可把原文的问题换成自己的项目语言：<strong>我认为功能 X 在条件 A 时做 B，完成后状态变为 C。这些判断中哪些正确，哪些有误？</strong> 读完反馈，修正第一版说明，然后再追问仍未解释的条件。这里检验的是审阅人的理解。若结果涉及数据写入等高后果动作，还要用测试或运行记录检验实现。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">一份可以交给同事复核的报告</h2><p>把报告的一行写成“动作、预期、实际证据、未决项”。当业务只问上传后按钮能否点击时，提供对应状态的前后图；当团队需要知道按钮在上传中是否曾提前开放时，补一段完整交互。</p>
+</div><div class="passage"><h3>用反例检验你是否读懂了功能</h3><p>接着用图里的按钮做一个<strong>教学推演</strong>：审阅人写“只要选了文件，Analyze 就能用”。报告给出的依据只支持“上传完成后可用”。把“选择文件”与“上传成功”拆开，就出现了可以实际测试的中间状态：文件已选但还在传，或者因大小限制被拒绝。请代理指出自己推断错在何处，再将争议变为一次可重放的操作。这样，解释练习给下一轮验收提供了明确的输入。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>把验证结果交给下一位审阅人</h2><div class="note-panel"><div class="passage"><h3>一份可以交给同事复核的报告</h3><p>把报告的一行写成“动作、预期、实际证据、未决项”。当业务只问上传后按钮能否点击时，提供对应状态的前后图；当团队需要知道按钮在上传中是否曾提前开放时，补一段完整交互。</p>
 <p>报告若能单独交给没参与实现的人阅读，就应写清页面、输入条件和发生哪种状态变化。对于仍未决定的边界，直接列出可选决定。</p>
-</section>
-<section><h2 id="section-6">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/179e3f20dc8e4d39d1.png" alt="原文的模拟 PR #214 截图报告。前两行用改动前后的界面对照上传进度和按钮状态，最后一行把 25 MB 上限带来的产品决定留给审阅人。"><figcaption><span>原文的模拟 PR #214 截图报告。前两行用改动前后的界面对照上传进度和按钮状态，最后一行把 25 MB 上限带来的产品决定留给审阅人。</span><a href="https://substackcdn.com/image/fetch/$s_!Z1cK!,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fc13d65d7-bd87-4923-ad6e-80845f08b7ea_1456x1128.png">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-7">结论与取舍</h2><p>两种方法消耗的人工时间不同，也回答不同的问题。截图记录运行时发生的事；解释练习暴露审阅人的知识缺口。当两者仍不能判定后果时，再把精读和测试集中到具体分支。作者估计这两类办法覆盖自己约 95% 的日常审阅场景，文章没有给出对照实验或跨团队统计。</p></section>
-<section class="exercise"><h2 id="section-8">动手练习</h2><p>拿一个已完成的界面改动，先写下你预测的两个状态，再用同一输入取得修改前后的界面。标出需要产品判断的一项，并解释它为什么无法仅靠这两张图决定。</p>
-</section>
-<section class="review"><h2 id="section-9">读后自测</h2><p>上传进度曾显示 64%，最终按钮也亮起。这两张图足以证实服务端保存的是完整文件吗？</p><details><summary>展开参考判断</summary><p>图像验证了可见反馈和按钮状态。完整性属于存储结果，应该读取服务端记录或下载文件做独立校验。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 06 关 · 验收、评估与回归</a><a href="../index.html#challenge-06">进入本关挑战 →</a></nav></article></div>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>两种方法消耗的人工时间不同，也回答不同的问题。截图记录运行时发生的事；解释练习暴露审阅人的知识缺口。当两者仍不能判定后果时，再把精读和测试集中到具体分支。作者估计这两类办法覆盖自己约 95% 的日常审阅场景，文章没有给出对照实验或跨团队统计。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><p>拿一个已完成的界面改动，先写下你预测的两个状态，再用同一输入取得修改前后的界面。标出需要产品判断的一项，并解释它为什么无法仅靠这两张图决定。</p>
+<p><strong>上传进度曾显示 64%，最终按钮也亮起。这两张图足以证实服务端保存的是完整文件吗？</strong></p><details><summary>参考判断</summary><p>图像验证了可见反馈和按钮状态。完整性属于存储结果，应该读取服务端记录或下载文件做独立校验。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 06 关 · 验收、评估与回归</a><a href="../index.html#challenge-06">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

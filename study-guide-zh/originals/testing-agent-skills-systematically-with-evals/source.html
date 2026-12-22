@@ -138,7 +138,7 @@
 <p>You don’t need a large benchmark to get value from evals. For a single skill, a small set of 10–20 prompts is enough to surface regressions and confirm improvements early.</p>
 <p>Start with a small CSV and grow it over time as you encounter real failures during development or usage. Each row should represent a situation where you care whether the <code>setup-demo-app</code> skill <em>does</em> or <em>does not</em> activate, and what success looks like when it does.</p>
 <p>For example, an initial <code>evals/setup-demo-app.prompts.csv</code> might look like this:</p>
-<pre><code><span><span>id,should_trigger,prompt</span></span>
+<pre id="example-4"><code><span><span>id,should_trigger,prompt</span></span>
 <span><span>test-01,true,"Create a demo app named `devday-demo` using the $setup-demo-app skill"</span></span>
 <span><span>test-02,true,"Set up a minimal React demo app with Tailwind for quick UI experiments"</span></span>
 <span><span>test-03,true,"Create a small demo app to showcase the Responses API"</span></span>

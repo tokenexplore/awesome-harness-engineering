@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>在任务彼此独立时再使用并行编码代理 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,25 +14,22 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">编排、并行与耐久执行</p><h1>在任务彼此独立时再使用并行编码代理</h1><p lang="en" class="original-title">How to orchestrate agents using mission control</p><dl class="meta"><div><dt>作者</dt><dd>Matt Nigh</dd></div><div><dt>发布</dt><dd>2025-12-01</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/how-to-orchestrate-agents-using-mission-control/source.html" class="btn">阅读本地原文</a><a href="https://github.blog/ai-and-ml/github-copilot/how-to-orchestrate-agents-using-mission-control/">打开发布者原文</a><a href="https://blog.github.com/ai-and-ml/github-copilot/how-to-orchestrate-agents-using-mission-control/">当前发布页</a><a href="../../originals/how-to-orchestrate-agents-using-mission-control/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">并行在任务真正可分时才省时间</a></li><li><a href="#section-3">自定义代理与目录规则帮助一致交付</a></li><li><a href="#section-4">建立「看信号、早转向」的检查点</a></li><li><a href="#section-5">先画任务依赖再派给后台代理</a></li><li><a href="#section-6">怎样写一条对后台代理有用的重定向</a></li><li><a href="#section-7">原文中的关键细节</a></li><li><a href="#section-8">结论与取舍</a></li><li><a href="#section-9">动手练习</a></li><li><a href="#section-10">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>GitHub 以 Mission Control 介绍从逐项委派转向监控多个后台任务。可借助清晰提示、定制代理和项目指令让执行一致。</p></div>
-<section class="section"><h2 id="section-2">并行在任务真正可分时才省时间</h2><p>GitHub Mission Control 允许从一个视图跟进多个后台编码任务。把独立问题交给各自代理可以同时推进。若任务互相依赖、动相同文件或需要同一产品判断，先用串行或约定交接减少协调成本。提示中说明边界、相关上下文和如何确认完成。</p>
-</section>
-<section class="section"><h2 id="section-3">自定义代理与目录规则帮助一致交付</h2><p>维护共享 AGENTS.md、技能和必要的工具策略，让同类任务使用相同启动步骤与测试。每个任务保留自己上下文和状态，管理者可以观察进展、通过反馈纠正方向、看相关 PR 证据。多代理同时做之前，划分产物所有权和接收人。</p>
-</section>
-<section class="section"><h2 id="section-4">建立「看信号、早转向」的检查点</h2><p>先用两个独立的 bug 工单，设置可修改范围、期望分支和测试。检查日志及时发现误解与过久无进展。合并前看各自改动和集成行为。比较手工调度是否减少等待，若多数时间仍用于排冲突，重新拆分。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">先画任务依赖再派给后台代理</h2><p>文档措辞修正和不共享模块的测试补齐可以并行；两个变更同时修改同一接口时，先确定契约再分派。给每项工作写入复现、作用范围和交付证据，Mission Control 中的状态才有可解释性。</p>
+<header class="hero"><p class="breadcrumb">编排、并行与耐久执行</p><h1>在任务彼此独立时再使用并行编码代理</h1><p lang="en" class="original-title">How to orchestrate agents using mission control</p><dl class="meta"><div><dt>作者</dt><dd>Matt Nigh</dd></div><div><dt>发布</dt><dd>2025-12-01</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/how-to-orchestrate-agents-using-mission-control/source.html" class="btn">阅读本地原文</a><a href="https://github.blog/ai-and-ml/github-copilot/how-to-orchestrate-agents-using-mission-control/">打开发布者原文</a><a href="https://blog.github.com/ai-and-ml/github-copilot/how-to-orchestrate-agents-using-mission-control/">当前发布页</a><a href="../../originals/how-to-orchestrate-agents-using-mission-control/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>GitHub 以 Mission Control 介绍从逐项委派转向监控多个后台任务。可借助清晰提示、定制代理和项目指令让执行一致。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">先判断哪几个任务可以同时开工</a></li><li><a href="#section-2">角色说明应比单次需求多保留什么</a></li><li><a href="#section-3">日志里出现偏航时如何重新定向</a></li><li><a href="#section-4">按变更范围和验收结果完成审阅</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>先判断哪几个任务可以同时开工</h2><div class="note-panel"><div class="passage"><h3>并行在任务真正可分时才省时间</h3><p>GitHub Mission Control 允许从一个视图跟进多个后台编码任务。把独立问题交给各自代理可以同时推进。若任务互相依赖、动相同文件或需要同一产品判断，先用串行或约定交接减少协调成本。提示中说明边界、相关上下文和如何确认完成。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>角色说明应比单次需求多保留什么</h2><div class="note-panel"><div class="passage"><h3>自定义代理与目录规则帮助一致交付</h3><p>维护共享 AGENTS.md、技能和必要的工具策略，让同类任务使用相同启动步骤与测试。每个任务保留自己上下文和状态，管理者可以观察进展、通过反馈纠正方向、看相关 PR 证据。多代理同时做之前，划分产物所有权和接收人。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>日志里出现偏航时如何重新定向</h2><div class="note-panel"><div class="passage"><h3>把「方向不对」改写成一次可以执行的纠偏</h3><p>设想任务仅需补齐一个 API 的错误处理，会话日志却显示代理准备重构整个认证层。这时只说「这看起来不对」，代理仍不知道要放弃什么。按照作者给出的观察方法，应指出不在范围内的文件、原任务的验收条件，以及已有实现可参考在哪里。如果另一个代理正在改公共接口，还要把这条依赖写明，等接口确定后再接续。</p>
+<p>交付后按照 diff 范围、CI 与功能验收一起审。失败的测试可能暴露需求理解不同，直接让同一代理重试只会再次生成同类错误。作者建议把 API 变更和文档变更分组审阅，并把日志里反复出现的误解写入仓库的角色说明，让下一轮少花时间校准。衡量效果时记录能够完成审阅和合并的改动数，比仅数同时启动了多少会话更能说明瓶颈。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>按变更范围和验收结果完成审阅</h2><div class="note-panel"><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">并行前先圈出共享面</th><td>Mission Control 的演示建议分别分配有清晰验收条件的任务。先列出会同时触及的接口、文件和前置步骤，有依赖的分成先后批次，能避免多个代理各自产出一套互不兼容的修改。</td></tr><tr><th scope="row">把反复解释固化到角色说明</th><td>把仓库约定、可参考的实现和停止条件写入代理说明；具体任务里补充目标、范围和验收。这样重复任务沿用同一套背景，同时保留此次改动的边界，审阅者也有可对照的依据。</td></tr><tr><th scope="row">看到什么才要干预</th><td>会话日志里出现反复尝试、测试持续失败、修改范围外文件等迹象时，给出具体纠偏或缺少的前提。最终以能否审完并合入这些 PR 衡量吞吐，并将相似变更集中审阅，避免生成速度掩盖审阅积压。</td></tr></tbody></table></div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>相互依赖或容易冲突的工作适合保留串行。监控早期漂移、日志和 PR 证据减少并行放大错方向的风险。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><h3>先画任务依赖再派给后台代理</h3><p>文档措辞修正和不共享模块的测试补齐可以并行；两个变更同时修改同一接口时，先确定契约再分派。给每项工作写入复现、作用范围和交付证据，Mission Control 中的状态才有可解释性。</p>
 <p>如果需要纠偏，明确指出哪条假设错误、正确证据在哪里，以及要保留的已有工作。监控人员优先看长时间无新证据和依赖变化的任务，再检查 PR 合并后的整体验收。</p>
-</section>
-<section class="section"><h2 id="section-6">怎样写一条对后台代理有用的重定向</h2><p>原文把“用户报告约半小时后失效”的具体现象与笼统修复请求作对比。先给出可复现的起始条件、失效时间、影响范围和验收行为，再让代理调查。中途发现判断错了时，说明哪项证据否定了眼前方向，以及需要保留哪些已经完成的工作。</p>
-<p>开多个后台任务时，把会改同一接口的工作串行，把互不影响且有独立验收的改动并行。Mission Control 的价值在于及时看到哪些运行需要人重新定向；仅把等待中的任务并排展示，不会自动消除需求依赖。</p>
-</section>
-<section><h2 id="section-7">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">并行前先圈出共享面</th><td>Mission Control 的演示建议分别分配有清晰验收条件的任务。先列出会同时触及的接口、文件和前置步骤，有依赖的分成先后批次，能避免多个代理各自产出一套互不兼容的修改。</td></tr><tr><th scope="row">把反复解释固化到角色说明</th><td>把仓库约定、可参考的实现和停止条件写入代理说明；具体任务里补充目标、范围和验收。这样重复任务沿用同一套背景，同时保留此次改动的边界，审阅者也有可对照的依据。</td></tr><tr><th scope="row">看到什么才要干预</th><td>会话日志里出现反复尝试、测试持续失败、修改范围外文件等迹象时，给出具体纠偏或缺少的前提。最终以能否审完并合入这些 PR 衡量吞吐，并将相似变更集中审阅，避免生成速度掩盖审阅积压。</td></tr></tbody></table></div></section>
-<section class="section"><h2 id="section-8">结论与取舍</h2><p>相互依赖或容易冲突的工作适合保留串行。监控早期漂移、日志和 PR 证据减少并行放大错方向的风险。</p></section>
-<section class="exercise"><h2 id="section-9">动手练习</h2><p>先选两个边界分离的任务，明确可修改路径与验收产物。为需要人工判断的信号设介入时点。</p>
-</section>
-<section class="review"><h2 id="section-10">读后自测</h2><p>看见五个任务都处于运行中就能说明产出提高了吗？</p><details><summary>展开参考判断</summary><p>还要算依赖等待、重复工作和合并成本，并确认独立产物都达到原先一次任务的质量。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 08 关 · 编排、并行与耐久执行</a><a href="../08-orchestration-and-recovery/agent-development-kit-making-it-easy-to-build-multi-agent-applications.html">接着读 · 用 ADK 组织工具、工作流与多个子代理 →</a><a href="../index.html#challenge-08">进入本关挑战 →</a></nav></article></div>
+<p>先选两个边界分离的任务，明确可修改路径与验收产物。为需要人工判断的信号设介入时点。</p>
+<p><strong>看见五个任务都处于运行中就能说明产出提高了吗？</strong></p><details><summary>参考判断</summary><p>还要算依赖等待、重复工作和合并成本，并确认独立产物都达到原先一次任务的质量。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 08 关 · 编排、并行与耐久执行</a><a href="../08-orchestration-and-recovery/agent-development-kit-making-it-easy-to-build-multi-agent-applications.html">接着读 · 用 ADK 组织工具、工作流与多个子代理 →</a><a href="../index.html#challenge-08">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>用双阶段输出机制保护 GitHub Actions · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,28 +14,45 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>用双阶段输出机制保护 GitHub Actions</h1><p lang="en" class="original-title">Under the hood: Security architecture of GitHub Agentic Workflows</p><dl class="meta"><div><dt>作者</dt><dd>Landon Cox</dd></div><div><dt>发布</dt><dd>2026-03-09</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/under-the-hood-security-architecture-of-github-agentic-workflows/source.html" class="btn">阅读本地原文</a><a href="https://github.blog/ai-and-ml/generative-ai/under-the-hood-security-architecture-of-github-agentic-workflows/">打开发布者原文</a><a href="https://blog.github.com/ai-and-ml/generative-ai/under-the-hood-security-architecture-of-github-agentic-workflows/">当前发布页</a><a href="../../originals/under-the-hood-security-architecture-of-github-agentic-workflows/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">给读源代码的代理低权限，给写入步骤独立身份</a></li><li><a href="#section-3">限制秘密、出站与持久日志</a></li><li><a href="#section-4">为人工复核与失败恢复准备两种样例</a></li><li><a href="#section-5">把代理的写入建议交给可信作业</a></li><li><a href="#section-6">从一条意向到一条 GitHub 写入，中间经过哪些阶段</a></li><li><a href="#section-7">原文中的关键细节</a></li><li><a href="#section-8">原文图表</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>GitHub 将会读到仓库内容的代理作业与高权限写入作业隔开。代理提出安全输出，独立可信步骤按 schema 验证后再执行。</p></div>
-<section class="section"><h2 id="section-2">给读源代码的代理低权限，给写入步骤独立身份</h2><p>GitHub Agentic Workflows 拆分代理作业和可信写入作业。代理只提出结构化安全输出，当前任务所需的权限在运行环境内尽量收窄。受信任的后置步骤先检验数据、作用和范围，再允许使用有权外写的身份进行操作。</p>
-</section>
-<section class="section"><h2 id="section-3">限制秘密、出站与持久日志</h2><p>工作流运行时可能收到提交、评论和仓库内容等不可信数据。保护敏感凭据不进入模型可见空间，同时对出站和工具类型施加控制。日志让维护者区分代理生成提议、规则验收、批准和实际写入。</p>
-</section>
-<section class="section"><h2 id="section-4">为人工复核与失败恢复准备两种样例</h2><p>从一个创建草稿 PR 的合法工作开始，查看代理执行、结构化结果和可信步骤的关联。再输入超出允许数据范围的提议，确认目标仓库没有写入。审阅人与写入身份应能追溯到实例，便于找出审批和执行不一致的位置。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">把代理的写入建议交给可信作业</h2><p>代理读 issue 和代码，用低权限身份产生结构化建议，例如要在哪项工作上留下哪条备注。单独的可信作业验证输出类型、对象与内容，再用有范围的身份执行真实写入。这样读取不可信内容的步骤不必直接持有写凭据。</p>
-<p>审计同时保留原建议、验证结果与外部事件 ID。即使输出满足 schema，也要检查语义是否符合当前任务。错误建议可以被拒绝，真实写入应能追到具体授权。</p>
-</section>
-<section class="section"><h2 id="section-6">从一条意向到一条 GitHub 写入，中间经过哪些阶段</h2><p>GitHub Agentic Workflows 的编译器将任务分为显式阶段，规定每一段有哪些组件活动、握有哪些权限、向下一段传递什么。代理阶段读取仓库信息，并通过 safe outputs 服务暂存拟议更新。代理退出后，独立步骤处理缓冲的输出，经过检查才执行允许的写入。仓库维护者因此可以分别审查“代理建议发布什么”和“系统实际发布了什么”。</p>
+<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>用双阶段输出机制保护 GitHub Actions</h1><p lang="en" class="original-title">Under the hood: Security architecture of GitHub Agentic Workflows</p><dl class="meta"><div><dt>作者</dt><dd>Landon Cox</dd></div><div><dt>发布</dt><dd>2026-03-09</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/under-the-hood-security-architecture-of-github-agentic-workflows/source.html" class="btn">阅读本地原文</a><a href="https://github.blog/ai-and-ml/generative-ai/under-the-hood-security-architecture-of-github-agentic-workflows/">打开发布者原文</a><a href="https://blog.github.com/ai-and-ml/generative-ai/under-the-hood-security-architecture-of-github-agentic-workflows/">当前发布页</a><a href="../../originals/under-the-hood-security-architecture-of-github-agentic-workflows/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>GitHub 将会读到仓库内容的代理作业与高权限写入作业隔开。代理提出安全输出，独立可信步骤按 schema 验证后再执行。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从底层执行环境到分阶段发布</a></li><li><a href="#section-2">缓冲的写入如何通过独立检查</a></li><li><a href="#section-3">即使没有秘密，仍需控制输出的影响</a></li><li><a href="#section-4">用最终仓库记录复核发布过程</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>从底层执行环境到分阶段发布</h2><div class="note-panel"><div class="passage"><h3>三层设计分别能回答哪一类审查问题</h3><p>GitHub 把结构分成 substrate、configuration、planning。底层定义运行所依赖的执行与隔离基础；配置层定义系统有哪些组件、如何互通；计划层进一步决定哪些组件在哪个阶段活动，以及前后怎样交换结果。最后这一层特别适合审查一条自动化：某个写入能力的确存在，并不表示代理在读资料、生成草稿时也能调用它。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>审查问题</th>
+<th>应查看的层</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>作业在哪种执行环境运行？</td>
+<td>运行基础和隔离配置</td>
+</tr>
+<tr>
+<td>哪个组件能连接哪个服务？</td>
+<td>工作流配置及组件之间的通信约定</td>
+</tr>
+<tr>
+<td>拟议修改何时获得写入资格？</td>
+<td>阶段顺序、检查步骤、已允许的输出</td>
+</tr>
+</tbody>
+</table></div>
+<p>分层还有维护上的价值。团队换底层 runner 时，可重新验证环境边界；增添输出类型时，则重点检查该输出对应的阶段与权限。把两种变更写成同一项“更新代理能力”，往往掩盖它们不同的审阅人和验收条件。</p>
+</div><figure><img loading="lazy" src="../../originals/media/46bed1a8ac16ee0dc5.jpg" alt="从代理提议到可信写入"><figcaption><span>从代理提议到可信写入</span><a href="https://blog.github.com/wp-content/uploads/2026/03/image3.jpg">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>缓冲的写入如何通过独立检查</h2><div class="note-panel"><div class="passage"><h3>从一条意向到一条 GitHub 写入，中间经过哪些阶段</h3><p>GitHub Agentic Workflows 的编译器将任务分为显式阶段，规定每一段有哪些组件活动、握有哪些权限、向下一段传递什么。代理阶段读取仓库信息，并通过 safe outputs 服务暂存拟议更新。代理退出后，独立步骤处理缓冲的输出，经过检查才执行允许的写入。仓库维护者因此可以分别审查“代理建议发布什么”和“系统实际发布了什么”。</p>
 <p>文章提醒，哪怕代理完全拿不到秘密，过量的无意义 issue 和 PR 仍会挤占维护者时间。因此检查不只针对内容是否含敏感信息，还要针对动作类型、允许写入的对象和输出数量。把暂存建议、判定与最终 GitHub 对象关联起来，便于查明某次发布为何生效，以及当时的影响上限。</p>
-</section>
-<section><h2 id="section-7">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">凭据由独立代理服务持有</th><td>需要连接模型 API 的任务不必直接看到原始授权令牌。文中将相应令牌放进隔离的 API 代理，由受控通道处理请求认证。</td></tr><tr><th scope="row">safe outputs</th><td>读到外部内容的代理只产生指定类型的建议，后续可信作业按规则核对对象、范围与结构，再执行真实外写。能解析 JSON 只完成了其中一步。</td></tr><tr><th scope="row">证据跨作业关联</th><td>给事件、低权限运行、输出校验和最终外部动作共同的关联标识。审计才能回答实际发生了什么，以及哪项请求被拒绝而没有产生副作用。</td></tr></tbody></table></div></section>
-<section><h2 id="section-8">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/46bed1a8ac16ee0dc5.jpg" alt="从代理提议到可信写入"><figcaption><span>从代理提议到可信写入</span><a href="https://blog.github.com/wp-content/uploads/2026/03/image3.jpg">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-9">结论与取舍</h2><p>避免把高权 token 暴露给模型，限制网络和输出形状，并记录运行和外部写入。</p></section>
-<section class="exercise"><h2 id="section-10">动手练习</h2><p>为自动提草稿 PR 做测试，确认代理可提交提议，超范围输出无法进入真正写入阶段。</p>
-</section>
-<section class="review"><h2 id="section-11">读后自测</h2><p>结构化输出已经通过 JSON 校验，是否应直接更新任何目标仓库？</p><details><summary>展开参考判断</summary><p>格式有效只说明可解析。可信执行层还要核对允许的仓库、动作、内容和数量。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/mcp-security-testing-checklist.html">接着读 · 建立 MCP 集成的防守验收清单 →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article></div>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>即使没有秘密，仍需控制输出的影响</h2><div class="note-panel"><div class="passage"><h3>限制秘密、出站与持久日志</h3><p>工作流运行时可能收到提交、评论和仓库内容等不可信数据。保护敏感凭据不进入模型可见空间，同时对出站和工具类型施加控制。日志让维护者区分代理生成提议、规则验收、批准和实际写入。</p>
+</div><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">凭据由独立代理服务持有</th><td>需要连接模型 API 的任务不必直接看到原始授权令牌。文中将相应令牌放进隔离的 API 代理，由受控通道处理请求认证。</td></tr><tr><th scope="row">safe outputs</th><td>读到外部内容的代理只产生指定类型的建议，后续可信作业按规则核对对象、范围与结构，再执行真实外写。能解析 JSON 只完成了其中一步。</td></tr><tr><th scope="row">证据跨作业关联</th><td>给事件、低权限运行、输出校验和最终外部动作共同的关联标识。审计才能回答实际发生了什么，以及哪项请求被拒绝而没有产生副作用。</td></tr></tbody></table></div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>用最终仓库记录复核发布过程</h2><div class="note-panel"><div class="passage"><h3>把代理的写入建议交给可信作业</h3><p>代理读 issue 和代码，用低权限身份产生结构化建议，例如要在哪项工作上留下哪条备注。单独的可信作业验证输出类型、对象与内容，再用有范围的身份执行真实写入。这样读取不可信内容的步骤不必直接持有写凭据。</p>
+<p>审计同时保留原建议、验证结果与外部事件 ID。即使输出满足 schema，也要检查语义是否符合当前任务。错误建议可以被拒绝，真实写入应能追到具体授权。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>避免把高权 token 暴露给模型，限制网络和输出形状，并记录运行和外部写入。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><p>为自动提草稿 PR 做测试，确认代理可提交提议，超范围输出无法进入真正写入阶段。</p>
+<p><strong>结构化输出已经通过 JSON 校验，是否应直接更新任何目标仓库？</strong></p><details><summary>参考判断</summary><p>格式有效只说明可解析。可信执行层还要核对允许的仓库、动作、内容和数量。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/mcp-security-testing-checklist.html">接着读 · 建立 MCP 集成的防守验收清单 →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

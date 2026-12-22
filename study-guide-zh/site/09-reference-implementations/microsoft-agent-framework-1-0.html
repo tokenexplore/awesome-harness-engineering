@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>了解 Microsoft Agent Framework 1.0 的稳定接口 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,31 +14,26 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">动手搭建与对照实现</p><h1>了解 Microsoft Agent Framework 1.0 的稳定接口</h1><p lang="en" class="original-title">Microsoft Agent Framework Version 1.0 | Microsoft Agent Framework</p><dl class="meta"><div><dt>作者</dt><dd>Shawn Henry</dd></div><div><dt>发布</dt><dd>2026-04-03</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/microsoft-agent-framework-1-0/source.html" class="btn">阅读本地原文</a><a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/">打开发布者原文</a><a href="../../originals/microsoft-agent-framework-1-0/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">1.0 稳定版的迁移视角</a></li><li><a href="#section-3">框架能力与预览特性分别管理</a></li><li><a href="#section-4">用三个场景验收升级</a></li><li><a href="#section-5">团队迁移通常经历三个层次</a></li><li><a href="#section-6">检查点的验收方法</a></li><li><a href="#section-7">从“写文案、审文案”迁移到可恢复的工作流</a></li><li><a href="#section-8">如何从 1.0 公告辨认稳定承诺</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>公告介绍 .NET 和 Python 的 1.0 版本、统一代理抽象、工作流、工具接入与中间件，以及迁移入口。</p></div>
-<section class="section"><h2 id="section-2">1.0 稳定版的迁移视角</h2><p>公告介绍 .NET 和 Python 框架 API 走向稳定。代理抽象、工具、编排、工作流和企业部署构成共同能力。原先使用其他微软代理框架的项目可先对照事件、状态、工具和消息兼容，再迁移实现。</p>
-</section>
-<section class="section"><h2 id="section-3">框架能力与预览特性分别管理</h2><p>核心版本承诺与一些扩展或托管特性有不同发布节奏。中间件、观测、外部工具声明和环境依赖都是迁移面。把现有脚本、测试和权限配置作为基线，保留可回滚版本。声明稳定不能替代应用级回归。</p>
-</section>
-<section class="section"><h2 id="section-4">用三个场景验收升级</h2><p>分别检查单次工具调用、包含持久状态的多轮工作流、一次失败及恢复。核对运行日志及工具授权是否一致。需要迁移整个产品前确认运行时、语言版本、服务接入和部署环境都支持。</p>
-</section>
-<section class="section"><h2 id="section-5">团队迁移通常经历三个层次</h2><p>工作流逻辑最容易拿既有业务验收比较。运行协议需要将事件、工具调用和错误处理逐项映射到新框架。部署还要核对资源、持久化与访问身份。在 .NET 或 Python 选一种宿主跑通端到端证据，再评估其他系统迁移。版本声明对应当时发布窗口，文档的预览例子单独核对。</p>
-</section>
-<section class="section"><h2 id="section-6">检查点的验收方法</h2><p>在草稿已生成、审阅尚未交付时停止应用。重启后从该检查点读取草稿，确认只重做未完成步骤，并且能追溯审阅了哪份文本。这样可以把“支持检查点”换成业务上可观察的恢复结果。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-7">从“写文案、审文案”迁移到可恢复的工作流</h2><p>公告示例让 copywriter 先写一句文案，reviewer 再给反馈。实施时为草稿、审阅意见和最终稿分别指定状态字段，提出返工时保留对应版本。让第二步在同一输入上独立重跑，可以查出低质量来自生成还是审阅规则。</p>
-<p>这次 1.0 将 Semantic Kernel 的企业集成与 AutoGen 的编排经验放在同一套 .NET、Python 概念中。图式工作流可表示顺序、分支与并行；模型可在其中的节点生成结果。把状态保存在可选择的记忆后端后，要核查旧线程在切换实现时能否恢复。</p>
-</section>
-<section class="section"><h2 id="section-8">如何从 1.0 公告辨认稳定承诺</h2><p>微软给出的最小工作流先让文案代理写标语，再由审阅代理给反馈。它用两个小步骤展示图式工作流的意义：开发者确定交接顺序和数据流，每个节点仍能用模型作判断。1.0 的稳定范围包括 Python 和 .NET 的核心代理、服务连接器、中间件、记忆和上下文提供者，以及支持检查点与恢复的图引擎。顺序、并行、handoff 等是可选择的流程形状，并不要求每个应用都建一个团队。</p>
+<header class="hero"><p class="breadcrumb">动手搭建与对照实现</p><h1>了解 Microsoft Agent Framework 1.0 的稳定接口</h1><p lang="en" class="original-title">Microsoft Agent Framework Version 1.0 | Microsoft Agent Framework</p><dl class="meta"><div><dt>作者</dt><dd>Shawn Henry</dd></div><div><dt>发布</dt><dd>2026-04-03</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/microsoft-agent-framework-1-0/source.html" class="btn">阅读本地原文</a><a href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/">打开发布者原文</a><a href="../../originals/microsoft-agent-framework-1-0/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>公告介绍 .NET 和 Python 的 1.0 版本、统一代理抽象、工作流、工具接入与中间件，以及迁移入口。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">1.0 稳定承诺包含哪些接口</a></li><li><a href="#section-2">带批准和检查点的图该如何运行</a></li><li><a href="#section-3">用 writer 与 reviewer 看懂顺序工作流的事件</a></li><li><a href="#section-4">从 RC 或旧框架迁移的三重验收</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>1.0 稳定承诺包含哪些接口</h2><div class="note-panel"><div class="passage"><h3>如何从 1.0 公告辨认稳定承诺</h3><p>微软给出的最小工作流先让文案代理写标语，再由审阅代理给反馈。它用两个小步骤展示图式工作流的意义：开发者确定交接顺序和数据流，每个节点仍能用模型作判断。1.0 的稳定范围包括 Python 和 .NET 的核心代理、服务连接器、中间件、记忆和上下文提供者，以及支持检查点与恢复的图引擎。顺序、并行、handoff 等是可选择的流程形状，并不要求每个应用都建一个团队。</p>
 <p>同一公告另列“可试用、接口仍可能变化”的功能，包括 DevUI、本地 Agent Harness、部分 Foundry 集成和界面适配，以及对外部编码 SDK 的封装。若项目从 AutoGen 或 Semantic Kernel 迁移，要逐项标出所依赖的接口位于哪张清单。以后阅读 Build 公告时再按发布日期核对何者已转正，才能把发布日期与兼容承诺对应起来。</p>
-</section>
-<section><h2 id="section-9">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/d20471937127a41dbe.webp" alt="Microsoft Agent Framework 的开发界面"><figcaption><span>Microsoft Agent Framework 的开发界面</span><a href="https://devblogs.microsoft.com/agent-framework/wp-content/uploads/sites/78/2026/04/Screenshot-2026-04-02-090737-300x170.webp">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-10">结论与取舍</h2><p>团队可复用部署和观测集成。稳定版和后续预览能力在文中分别说明。</p></section>
-<section class="exercise"><h2 id="section-11">动手练习</h2><p>先对已有代理做接口迁移清单，用单代理工具调用、状态恢复和可观察结果验证兼容性。</p>
-</section>
-<section class="review"><h2 id="section-12">读后自测</h2><p>既然主包到了 1.0，DevUI、托管工具集成或前端适配器的 API 是否都已稳定？</p><details><summary>展开参考判断</summary><p>文章分别列出稳定与预览能力。应按实际使用的组件版本维护迁移表，用既有工作流验证消息格式、检查点和人工介入行为。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 09 关 · 动手搭建与对照实现</a><a href="../09-reference-implementations/openai-agents-api.html">接着读 · 按运行控制权选择 OpenAI Agents 入口 →</a><a href="../index.html#challenge-09">进入本关挑战 →</a></nav></article></div>
+</div><figure><img loading="lazy" src="../../originals/media/d20471937127a41dbe.webp" alt="Microsoft Agent Framework 的开发界面"><figcaption><span>Microsoft Agent Framework 的开发界面</span><a href="https://devblogs.microsoft.com/agent-framework/wp-content/uploads/sites/78/2026/04/Screenshot-2026-04-02-090737-300x170.webp">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>带批准和检查点的图该如何运行</h2><div class="note-panel"><div class="passage"><h3>沿一条带检查点的工作图区分稳定与预览</h3><p>1.0 把 Semantic Kernel 的工程基础与 AutoGen 的编排模式收进一套 .NET / Python API。一个可重复流程可以先用普通函数判断条件，让几个代理并行处理独立输入，最后在图上汇合；需要等人审批时存检查点，进程恢复后再继续。图的边定义可走的路径，模型负责各节点内部需要判断的部分。原公告还列出已稳定的顺序、并发、移交和群聊等模式。</p>
+<p>当时的支持边界要按具体功能读取。框架 1.0 有稳定 API 并承诺兼容性，技能等能力仍在预览，A2A 1.0 支持则写作后续工作。迁移一个旧工作流时应先验证一直依赖的模型连接器、工具与暂停恢复语义，再决定是否采用预览特性；同一安装包里的两种能力可能有不同的升级约束。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>用 writer 与 reviewer 看懂顺序工作流的事件</h2><div class="note-panel"><div class="passage"><p>1.0 公告给出的 Python 示例让 writer 写一句简洁标语，reviewer 针对上一条消息给简短意见。SequentialBuilder 的 participants 先列 writer 再列 reviewer，stream=True 启动流式运行，应用只把 type 为 output 的事件收进结果。这个小例子把三件事分开：创建角色与指令、在图里固定先后关系、决定应用要显示哪些事件。</p>
+<p>可先保存作者消息与审阅意见，再变化 writer 的限制重新跑。检查 reviewer 评论的是实际新文案，避免拿旧状态或提示内容冒充作品。然后模拟工作流流式输出暂时断开，让用户界面的消费恢复独立于后端执行；即便页面未展示最后一条消息，也不应自行重复执行已完成的 writer。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>从 RC 或旧框架迁移的三重验收</h2><div class="note-panel"><div class="passage"><h3>团队迁移通常经历三个层次</h3><p>工作流逻辑最容易拿既有业务验收比较。运行协议需要将事件、工具调用和错误处理逐项映射到新框架。部署还要核对资源、持久化与访问身份。在 .NET 或 Python 选一种宿主跑通端到端证据，再评估其他系统迁移。版本声明对应当时发布窗口，文档的预览例子单独核对。</p>
+</div><div class="passage"><h3>检查点的验收方法</h3><p>在草稿已生成、审阅尚未交付时停止应用。重启后从该检查点读取草稿，确认只重做未完成步骤，并且能追溯审阅了哪份文本。这样可以把“支持检查点”换成业务上可观察的恢复结果。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>团队可复用部署和观测集成。稳定版和后续预览能力在文中分别说明。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><h3>从“写文案、审文案”迁移到可恢复的工作流</h3><p>公告示例让 copywriter 先写一句文案，reviewer 再给反馈。实施时为草稿、审阅意见和最终稿分别指定状态字段，提出返工时保留对应版本。让第二步在同一输入上独立重跑，可以查出低质量来自生成还是审阅规则。</p>
+<p>这次 1.0 将 Semantic Kernel 的企业集成与 AutoGen 的编排经验放在同一套 .NET、Python 概念中。图式工作流可表示顺序、分支与并行；模型可在其中的节点生成结果。把状态保存在可选择的记忆后端后，要核查旧线程在切换实现时能否恢复。</p>
+<p>先对已有代理做接口迁移清单，用单代理工具调用、状态恢复和可观察结果验证兼容性。</p>
+<p><strong>既然主包到了 1.0，DevUI、托管工具集成或前端适配器的 API 是否都已稳定？</strong></p><details><summary>参考判断</summary><p>文章分别列出稳定与预览能力。应按实际使用的组件版本维护迁移表，用既有工作流验证消息格式、检查点和人工介入行为。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 09 关 · 动手搭建与对照实现</a><a href="../09-reference-implementations/openai-agents-api.html">接着读 · 按运行控制权选择 OpenAI Agents 入口 →</a><a href="../index.html#challenge-09">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

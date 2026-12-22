@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>为不同编码代理模式准备执行基础设施 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,27 +14,25 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">生产落地、运营与成本</p><h1>为不同编码代理模式准备执行基础设施</h1><p lang="en" class="original-title">Agentic Development: What It Means for Engineering Infrastructure in 2026 | Bunnyshell</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/agentic-development-what-it-means-for-engineering-infrastructure-in-2026/source.html" class="btn">阅读本地原文</a><a href="https://www.bunnyshell.com/guides/agentic-development/">打开发布者原文</a><a href="../../originals/agentic-development-what-it-means-for-engineering-infrastructure-in-2026/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">从工作方式推导基础设施要求</a></li><li><a href="#section-3">关注环境、证据和交付生命周期</a></li><li><a href="#section-4">比较本地任务与可重现后台任务</a></li><li><a href="#section-5">回滚要恢复什么</a></li><li><a href="#section-6">为三种开发模式安排不同基础设施</a></li><li><a href="#section-7">并行开发的瓶颈怎样从生成移到审阅</a></li><li><a href="#section-8">把验收能力提前放进执行环境</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>文章按上下文收集、计划、实现、验证与交付讲运行链路，区分交互式 CLI、共享会话及后台执行等模式。</p></div>
-<section class="section"><h2 id="section-2">从工作方式推导基础设施要求</h2><p>文章列出交互式 CLI、协作会话和后台长任务，经历上下文收集、规划、实现、验证及交付。当前设备能启动与否、用的账号和凭据都影响复现。大量后台任务要求可创建共享标准环境、处理并发并能自动清理。</p>
-</section>
-<section class="section"><h2 id="section-3">关注环境、证据和交付生命周期</h2><p>预配置依赖和分支能加快启动，隔离避免并发产生不想要的共享状态，观测用来追查任务进度和失败。产物进入既有审查或发布前，需要明确哪些自动检查是可靠门禁。平台应计量环境开销与应用进度。</p>
-</section>
-<section class="section"><h2 id="section-4">比较本地任务与可重现后台任务</h2><p>固定仓库版本、测试数据和权限，在两台环境运行同一已知问题。记录准备时间、缓存、工具覆盖、结果及退出。发生进程中断后是否能恢复，决定它目前适合交互式还是可持久化运行。</p>
-</section>
-<section class="section"><h2 id="section-5">回滚要恢复什么</h2><p>对可中断的步骤保留可用检查点。一次工作区回退能还原文件，却不会自动撤销外部 API 的写入。为每种副作用安排审批、可核对的结果和必要的补偿流程。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-6">为三种开发模式安排不同基础设施</h2><p>本地交互式 CLI 的使用者能在几秒内纠偏；多个并行代理需要相互隔离的工作区及清晰的合并顺序；异步后台代理则要在没有在线用户时保留任务标识、快照、超时与交付结果。三种模式都可能修改同一仓库，失败时需要的恢复材料明显不同。</p>
+<header class="hero"><p class="breadcrumb">生产落地、运营与成本</p><h1>为不同编码代理模式准备执行基础设施</h1><p lang="en" class="original-title">Agentic Development: What It Means for Engineering Infrastructure in 2026 | Bunnyshell</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/agentic-development-what-it-means-for-engineering-infrastructure-in-2026/source.html" class="btn">阅读本地原文</a><a href="https://www.bunnyshell.com/guides/agentic-development/">打开发布者原文</a><a href="../../originals/agentic-development-what-it-means-for-engineering-infrastructure-in-2026/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>文章按上下文收集、计划、实现、验证与交付讲运行链路，区分交互式 CLI、共享会话及后台执行等模式。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">本地交互、多分支与异步后台的资源差别</a></li><li><a href="#section-2">工作区清除之后审阅者需要什么证据</a></li><li><a href="#section-3">让一次 PR 的预览演示能够随提交重复验证</a></li><li><a href="#section-4">怎样避免审阅成为并行开发的新瓶颈</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>本地交互、多分支与异步后台的资源差别</h2><div class="note-panel"><div class="passage"><h3>从工作方式推导基础设施要求</h3><p>文章列出交互式 CLI、协作会话和后台长任务，经历上下文收集、规划、实现、验证及交付。当前设备能启动与否、用的账号和凭据都影响复现。大量后台任务要求可创建共享标准环境、处理并发并能自动清理。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>工作区清除之后审阅者需要什么证据</h2><div class="note-panel"><div class="passage"><h3>让临时工作区消失，而交付证据留下来</h3><p>终端里的工程师可以当场指出错误，所以局部变更适合小步提交；若把同一任务放入后台，用户离开后，代理需要能自行拉取依赖、跑测试、展示可审阅结果。原文建议以临时环境执行不确定的代码，失败时回到检查点，成功时保留可审阅的变更或预览，最后清理运行资源。这条流程真正要持久的是提交、验收材料和所处理任务，不必为此保留每个已经用完的运行实例。</p>
+<p>可用同一个网页改动比较三种模式。交互模式里人能纠正布局；并行模式还要为每个分支隔离浏览器、测试服务和数据；后台模式最后必须留下能打开的预览和对应提交，审查者才知道自己在看哪份结果。文章引用了多种第三方数据，不能将不同人群的信任、采用率和审阅时长拼成一个因果结论。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>让一次 PR 的预览演示能够随提交重复验证</h2><div class="note-panel"><div class="passage"><p>示例流程可从一个具体界面需求开始。先写能复现原问题的测试；每次只改一小部分并提交；CI 推送失败时，代理在原 PR 分支修正；通过后，按 PR 启动含真实服务与测试数据的临时预览。审阅者检查同一提交下可运行的页面、API 返回和已有测试，再决定是否合并。关闭 PR 时回收环境，给以后排查留下提交号、构建日志与测试结果。</p>
+<p>这条链同时说明三类恢复动作的差异。撤回未提交的工作目录改动，不会自动还原数据库；退回 Git 提交，不会自动撤销已产生的外部动作；重建预览，也必须载入匹配的测试数据才能重现问题。给演练预置一次错误迁移，对比三种操作的可恢复范围，能比笼统承诺「有 rollback」发现更多遗漏。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>怎样避免审阅成为并行开发的新瓶颈</h2><div class="note-panel"><div class="passage"><h3>并行开发的瓶颈怎样从生成移到审阅</h3><p>文章对比终端内随时可纠偏的代理、多个分支同时运行的代理，以及排队在云端交付 PR 的后台代理。同一仓库开了独立分支，若仍共用测试数据库、依赖目录或端口，测试结果就可能相互影响。作者引用的团队观察里，更多 PR 伴随更长审阅时间和更大的变更；要判断本团队的吞吐，宜计算从接单到通过审阅的总时长，并单列审阅积压。</p>
+</div><div class="passage"><h3>回滚要恢复什么</h3><p>对可中断的步骤保留可用检查点。一次工作区回退能还原文件，却不会自动撤销外部 API 的写入。为每种副作用安排审批、可核对的结果和必要的补偿流程。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>零散本机环境难支撑大量并行任务，隔离的预配置环境、凭据、观测和回收都要用产品化方式管理。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><h3>为三种开发模式安排不同基础设施</h3><p>本地交互式 CLI 的使用者能在几秒内纠偏；多个并行代理需要相互隔离的工作区及清晰的合并顺序；异步后台代理则要在没有在线用户时保留任务标识、快照、超时与交付结果。三种模式都可能修改同一仓库，失败时需要的恢复材料明显不同。</p>
 <p>作者按收集上下文、规划、实现、验证和交付拆出基础设施需求。准备环境、拉取依赖和等待 CI 都在关键路径上。先测一次真实变更的分段时延，把慢点区分为推理、环境启动或验证等待，再决定是否值得预热。</p>
-</section>
-<section class="section"><h2 id="section-7">并行开发的瓶颈怎样从生成移到审阅</h2><p>文章对比终端内随时可纠偏的代理、多个分支同时运行的代理，以及排队在云端交付 PR 的后台代理。同一仓库开了独立分支，若仍共用测试数据库、依赖目录或端口，测试结果就可能相互影响。作者引用的团队观察里，更多 PR 伴随更长审阅时间和更大的变更；要判断本团队的吞吐，宜计算从接单到通过审阅的总时长，并单列审阅积压。</p>
-</section>
-<section class="section"><h2 id="section-8">把验收能力提前放进执行环境</h2><p>原文整理了三种做法：声明式任务先固定可执行测试，小步迭代频繁提交形成可恢复点，规格驱动先写接口、边界与接受条件。三者都要求代理能启动依赖、运行验证并返回证据。以网页改动为例，本轮环境可以销毁，但要留下对应提交、测试结果和可审阅的预览；否则出现错误时，人工只能重新搭环境。文中提到的规格准备时间占比属于实践建议，具体分配仍与任务歧义和现有测试覆盖有关。</p>
-</section>
-<section class="section"><h2 id="section-9">结论与取舍</h2><p>零散本机环境难支撑大量并行任务，隔离的预配置环境、凭据、观测和回收都要用产品化方式管理。</p></section>
-<section class="exercise"><h2 id="section-10">动手练习</h2><p>为一个后台任务记录初始化耗时、缓存、测试依赖和工作区回收，验证换机器仍得到相同验收结果。</p>
-</section>
-<section class="review"><h2 id="section-11">读后自测</h2><p>代理能在开发者笔记本跑通，放到十个并行任务时最先核对什么？</p><details><summary>展开参考判断</summary><p>确认每个任务的目录、身份、服务配额和结果出处独立，并能从提交对应到唯一运行。否则出现干扰时无法归因哪一次验证真正通过。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 10 关 · 生产落地、运营与成本</a><a href="../10-production-and-operations/aws-agent-registry-for-centralized-agent-discovery-and-governance.html">接着读 · 通过私有目录发布和发现可用代理能力 →</a><a href="../index.html#challenge-10">进入本关挑战 →</a></nav></article></div>
+<p>为一个后台任务记录初始化耗时、缓存、测试依赖和工作区回收，验证换机器仍得到相同验收结果。</p>
+<p><strong>代理能在开发者笔记本跑通，放到十个并行任务时最先核对什么？</strong></p><details><summary>参考判断</summary><p>确认每个任务的目录、身份、服务配额和结果出处独立，并能从提交对应到唯一运行。否则出现干扰时无法归因哪一次验证真正通过。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 10 关 · 生产落地、运营与成本</a><a href="../10-production-and-operations/aws-agent-registry-for-centralized-agent-discovery-and-governance.html">接着读 · 通过私有目录发布和发现可用代理能力 →</a><a href="../index.html#challenge-10">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

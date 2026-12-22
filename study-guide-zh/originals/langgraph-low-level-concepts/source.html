@@ -109,7 +109,7 @@
 <span><span>    tags</span><span>:</span><span> Annotated</span><span>[</span><span>list</span><span>[</span><span>str</span><span>],</span><span> append_strings</span><span>]</span></span>
 </code></pre></div></div></div></div><div></div></div>
 <span>Calling the reducer with left and right shows how values combine:</span>
-<div><div><div id="base-ui-_R_3sih9crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>append_strings</span><span>(</span><span>left</span><span>=</span><span>[</span><span>"draft"</span><span>],</span><span> right</span><span>=</span><span>[</span><span>"review"</span><span>])</span><span>  # returns ["draft", "review"]</span></span>
+<div><div><div id="base-ui-_R_3sih9crmhld74t9_"><span></span></div></div><div><div><div><div><pre id="example-4"><code><span><span>append_strings</span><span>(</span><span>left</span><span>=</span><span>[</span><span>"draft"</span><span>],</span><span> right</span><span>=</span><span>[</span><span>"review"</span><span>])</span><span>  # returns ["draft", "review"]</span></span>
 </code></pre></div></div></div></div><div></div></div>
 <h4 id="default-reducer"><a href="#default-reducer"></a><span id="_R_2j9crmhld74t9_">Default reducer</span></h4>
 <span>The default reducer replaces the left value with the right. Nodes return partial updates, not the full state.</span>

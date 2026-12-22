@@ -96,7 +96,7 @@
 <span>To see which mods a terminal session loaded, run <code>/plugin</code> at the Claude Code prompt. A dim line under the tabs gives the count and the names, such as <code>1 mod active · first-mod</code>. If a mod you installed isn’t named there, see <a href="https://code.claude.com/docs/en/plugins/mods/troubleshoot#find-out-why-a-mod-does-nothing">Find out why a mod does nothing</a>.</span>
 <h2 id="how-a-mod-works"><a href="#how-a-mod-works"></a><span id="_R_2r9deehld74t9_">How a mod works</span></h2>
 <span>A mod is a <a href="https://code.claude.com/docs/en/plugins/overview">plugin</a> whose code registers event handlers, called hooks. Claude Code runs a hook when its event happens, such as when Claude calls a tool or when the spinner is drawn. A small mod has three files:</span>
-<div><div><div id="base-ui-_R_7lav9deehld74t9_"></div><div id="base-ui-_R_7pav9deehld74t9_"><span></span></div><div id="base-ui-_R_7tav9deehld74t9_"></div></div><div><div><div><div><pre><code><span><span>first-mod/</span></span>
+<div><div><div id="base-ui-_R_7lav9deehld74t9_"></div><div id="base-ui-_R_7pav9deehld74t9_"><span></span></div><div id="base-ui-_R_7tav9deehld74t9_"></div></div><div><div><div><div><pre id="example-2"><code><span><span>first-mod/</span></span>
 <span><span>├── .claude-plugin/</span></span>
 <span><span>│   └── plugin.json</span></span>
 <span><span>└── hooks/</span></span>

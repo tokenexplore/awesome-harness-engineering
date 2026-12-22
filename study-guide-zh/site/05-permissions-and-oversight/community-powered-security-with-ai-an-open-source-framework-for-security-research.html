@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>用受管环境组织开源项目的防御性安全审查 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,25 +14,23 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>用受管环境组织开源项目的防御性安全审查</h1><p lang="en" class="original-title">Community-powered security with AI: an open source framework for security research</p><dl class="meta"><div><dt>作者</dt><dd>Kevin Backhouse</dd></div><div><dt>发布</dt><dd>2026-01-14</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/community-powered-security-with-ai-an-open-source-framework-for-security-research/source.html" class="btn">阅读本地原文</a><a href="https://github.blog/security/community-powered-security-with-ai-an-open-source-framework-for-security-research/">打开发布者原文</a><a href="https://blog.github.com/security/community-powered-security-with-ai-an-open-source-framework-for-security-research/">当前发布页</a></div></header><p class="status">本地阅读范围 · 公开概述与防护段落</p><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">区分安全结果的发现与确认</a></li><li><a href="#section-3">运行环境与修复权限分开</a></li><li><a href="#section-4">将一个历史已修复问题转成防御回归</a></li><li><a href="#section-5">防守团队怎样接收一份模型分析报告</a></li><li><a href="#section-6">如何读一份开源安全项目的发布说明</a></li><li><a href="#section-7">原文中的关键细节</a></li><li><a href="#section-8">结论与取舍</a></li><li><a href="#section-9">动手练习</a></li><li><a href="#section-10">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>GitHub Security Lab 的案例将分析任务、执行环境、输出和人工核验组织成可复查工作流。开放框架重视共享诊断经验和工具。</p></div>
-<section class="section"><h2 id="section-2">区分安全结果的发现与确认</h2><p>GitHub Security Lab 文章展示可复查的授权安全审查项目。防御侧可借鉴的是以受审版本、授权范围、独立人工验证和修复回归标准组织证据。工具报告只是候选，维护者需确认受影响范围、可复核依据和责任人。</p>
-</section>
-<section class="section"><h2 id="section-3">运行环境与修复权限分开</h2><p>把审查放入隔离环境，使用有限期限和作用域的身份。分析、管理发现和提交修复属于不同职责，应记录事件并保护运行凭据。修复发布使用既有 PR 审查和质量门禁，避免运行器获得对生产仓库的广泛写权。</p>
-</section>
-<section class="section"><h2 id="section-4">将一个历史已修复问题转成防御回归</h2><p>选已知结论和当前授权范围，测试工作流能否提交可核对发现、以受控方式建议修正，并通过组织既有回归。复核时附已审版本、受影响路径和重跑证据。开源框架入口见源站。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">防守团队怎样接收一份模型分析报告</h2><p>报告进入待复核队列时，应列出涉及组件、证据版本、影响范围和已知限制。由维护者先核对事实，在独立环境重放已有修复的回归用例，把未经确认的推测和已证实的缺陷分别标记。</p>
-<p>这篇按公开概述学习协作和复核机制。评估这类工具可看误报消耗、复核耗时以及修复后有没有留下可维护的检查。一份描述很长的报告若缺乏定位信息，依然无法交接。</p>
-</section>
-<section class="section"><h2 id="section-6">如何读一份开源安全项目的发布说明</h2><p>GitHub Security Lab 将项目目的追溯到 2019 年创立时的社区协作目标：共享知识与工具，让更多参与者有机会审阅公开代码、报告问题。发布说明着重介绍这种参与方式。对于想用它学习 harness 的读者，值得观察的是项目如何让独立人员复核证据，以及维护者怎样知道某项结论针对哪个版本、哪个范围。</p>
+<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>用受管环境组织开源项目的防御性安全审查</h1><p lang="en" class="original-title">Community-powered security with AI: an open source framework for security research</p><dl class="meta"><div><dt>作者</dt><dd>Kevin Backhouse</dd></div><div><dt>发布</dt><dd>2026-01-14</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/community-powered-security-with-ai-an-open-source-framework-for-security-research/source.html" class="btn">阅读本地原文</a><a href="https://github.blog/security/community-powered-security-with-ai-an-open-source-framework-for-security-research/">打开发布者原文</a><a href="https://blog.github.com/security/community-powered-security-with-ai-an-open-source-framework-for-security-research/">当前发布页</a></div></header><p class="status">本地阅读范围 · 公开概述与防护段落</p><article class="prose editorial-note"><div class="note-lead"><p>GitHub Security Lab 的案例将分析任务、执行环境、输出和人工核验组织成可复查工作流。开放框架重视共享诊断经验和工具。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">外部参与者与维护者各自负责什么</a></li><li><a href="#section-2">一条可追溯的社区结论需要哪些出处</a></li><li><a href="#section-3">公开报告与实际修复状态如何对照</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>外部参与者与维护者各自负责什么</h2><div class="note-panel"><div class="passage"><h3>如何读一份开源安全项目的发布说明</h3><p>GitHub Security Lab 将项目目的追溯到 2019 年创立时的社区协作目标：共享知识与工具，让更多参与者有机会审阅公开代码、报告问题。发布说明着重介绍这种参与方式。对于想用它学习 harness 的读者，值得观察的是项目如何让独立人员复核证据，以及维护者怎样知道某项结论针对哪个版本、哪个范围。</p>
 <p>产品介绍和安全结论的证据要求不同。介绍可以说明参与者分工、环境管理和公开方法；某个仓库是否已修复、某次审查覆盖多大范围，仍需查看相应的维护者记录与后续结果。引用这篇文章时可把它作为社区如何组织防守工作的一手材料，将具体项目状态另行注明日期和可核实出处。</p>
-</section>
-<section><h2 id="section-7">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">公开协作项目</th><td>报道介绍 GitHub Security Lab Taskflow Agent 的公开协作定位，供防守团队交换诊断经验。索引保留项目背景与复核流程，不将工具自述当成已确认缺陷。</td></tr><tr><th scope="row">维护者确认</th><td>候选报告应附所对应的代码版本、组件范围和证据位置。维护方可以独立判断影响，退回不足以支持结论的记录。</td></tr><tr><th scope="row">修复闭环</th><td>将已解决案例变成可回放的防守回归，分别记录提出、证实、修正和复测时间，比统计生成了多少候选报告更接近维护收益。</td></tr></tbody></table></div></section>
-<section class="section"><h2 id="section-8">结论与取舍</h2><p>对团队学习的价值在治理：限定被授权代码库、使用细粒度的短期身份，保护凭据，分开分析与修复权限。</p></section>
-<section class="exercise"><h2 id="section-9">动手练习</h2><p>将安全审查结果作为待人工确认的发现，记录受审版本、受影响范围和修复验证证据。</p>
-</section>
-<section class="review"><h2 id="section-10">读后自测</h2><p>工具给出高置信度时，可以把记录直接记成“已修复”吗？</p><details><summary>展开参考判断</summary><p>置信度、人工确认、代码修复、回归通过是四个状态。每次状态迁移需要相应证据和责任人。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/agent-skills-hub-how-we-grade.html">接着读 · 用可解释规则做技能安装前筛查 →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article></div>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>一条可追溯的社区结论需要哪些出处</h2><div class="note-panel"><div class="passage"><h3>维护者怎样引用社区发布的安全结论</h3><p>原文将开源置于社区安全工作的中心。代码、项目说明和维护记录可供不同参与者查阅，因而能把“作者称其可靠”转化为“别人可以独立核对所引用的材料”。但工具上线、社区参与和某个具体项目的安全状态，分别需要不同证据。一条发布公告只能直接支持其自身说明的使命、时间和组织方式。</p>
+<p>对于要写进团队治理文档的结论，合理的出处链可以是项目公告用于说明方法背景，维护者记录用于说明某个版本的处置状态，独立复核记录用于说明后续验证情况。若公开材料止步于项目概述，就将结论也停在项目概述。这样以后版本变化时，读者知道该追踪哪条记录更新。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>公开报告与实际修复状态如何对照</h2><div class="note-panel"><div class="passage"><h3>区分安全结果的发现与确认</h3><p>GitHub Security Lab 文章展示可复查的授权安全审查项目。防御侧可借鉴的是以受审版本、授权范围、独立人工验证和修复回归标准组织证据。工具报告只是候选，维护者需确认受影响范围、可复核依据和责任人。</p>
+</div><div class="passage"><h3>防守团队怎样接收一份模型分析报告</h3><p>报告进入待复核队列时，应列出涉及组件、证据版本、影响范围和已知限制。由维护者先核对事实，在独立环境重放已有修复的回归用例，把未经确认的推测和已证实的缺陷分别标记。</p>
+<p>这篇按公开概述学习协作和复核机制。评估这类工具可看误报消耗、复核耗时以及修复后有没有留下可维护的检查。一份描述很长的报告若缺乏定位信息，依然无法交接。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>对团队学习的价值在治理：限定被授权代码库、使用细粒度的短期身份，保护凭据，分开分析与修复权限。</p></aside>
+<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">公开协作项目</th><td>报道介绍 GitHub Security Lab Taskflow Agent 的公开协作定位，供防守团队交换诊断经验。索引保留项目背景与复核流程，不将工具自述当成已确认缺陷。</td></tr><tr><th scope="row">维护者确认</th><td>候选报告应附所对应的代码版本、组件范围和证据位置。维护方可以独立判断影响，退回不足以支持结论的记录。</td></tr><tr><th scope="row">修复闭环</th><td>将已解决案例变成可回放的防守回归，分别记录提出、证实、修正和复测时间，比统计生成了多少候选报告更接近维护收益。</td></tr></tbody></table></div></details>
+<details class="note-practice"><summary>练习与自测</summary><p>将安全审查结果作为待人工确认的发现，记录受审版本、受影响范围和修复验证证据。</p>
+<p><strong>工具给出高置信度时，可以把记录直接记成“已修复”吗？</strong></p><details><summary>参考判断</summary><p>置信度、人工确认、代码修复、回归通过是四个状态。每次状态迁移需要相应证据和责任人。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/agent-skills-hub-how-we-grade.html">接着读 · 用可解释规则做技能安装前筛查 →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

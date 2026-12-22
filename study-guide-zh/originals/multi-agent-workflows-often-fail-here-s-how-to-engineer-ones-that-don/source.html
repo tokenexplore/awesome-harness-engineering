@@ -46,7 +46,7 @@
 <p>“Analyze this issue and help the team take action” sounds clear. But different agents may close, assign, escalate, or do nothing—each reasonable, none automatable.</p>
 <p>Action schemas fix this by defining the exact set of allowed actions and their structure. Not every step needs structure, but the outcome must always resolve to a small, explicit set of actions.</p>
 <p>Here’s what an action schema might look like:</p>
-<pre><code>const ActionSchema = z.discriminatedUnion("type", [
+<pre id="example-2"><code>const ActionSchema = z.discriminatedUnion("type", [
   { type: "request-more-info", missing: string[] },
   { type: "assign", assignee: string },
   { type: "close-as-duplicate", duplicateOf: number },

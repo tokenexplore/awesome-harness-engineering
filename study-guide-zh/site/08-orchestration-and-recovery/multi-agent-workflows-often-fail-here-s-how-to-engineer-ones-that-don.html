@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>把多代理交接变成带类型的契约 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,25 +14,32 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">编排、并行与耐久执行</p><h1>把多代理交接变成带类型的契约</h1><p lang="en" class="original-title">Multi-agent workflows often fail. Here’s how to engineer ones that don’t.</p><dl class="meta"><div><dt>作者</dt><dd>Gwen Davis</dd></div><div><dt>发布</dt><dd>2026-02-24</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/multi-agent-workflows-often-fail-here-s-how-to-engineer-ones-that-don/source.html" class="btn">阅读本地原文</a><a href="https://github.blog/ai-and-ml/generative-ai/multi-agent-workflows-often-fail-heres-how-to-engineer-ones-that-dont/">打开发布者原文</a><a href="https://blog.github.com/ai-and-ml/generative-ai/multi-agent-workflows-often-fail-heres-how-to-engineer-ones-that-dont/">当前发布页</a><a href="../../originals/multi-agent-workflows-often-fail-here-s-how-to-engineer-ones-that-don/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">将语言交接转换成类型契约</a></li><li><a href="#section-3">MCP 帮助统一接口，业务验收跟调用保留</a></li><li><a href="#section-4">从一个乱序交接练起</a></li><li><a href="#section-5">用类型区分“补信息”和“可以交付”</a></li><li><a href="#section-6">用一条失败交接设计可辨认的动作</a></li><li><a href="#section-7">原文中的关键细节</a></li><li><a href="#section-8">结论与取舍</a></li><li><a href="#section-9">动手练习</a></li><li><a href="#section-10">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>文章强调代理之间交换的数据形状、动作范围与共享状态会带来新的失效点。用类型定义载荷，用动作 schema 表达什么操作可做，用稳定接口连接能力。</p></div>
-<section class="section"><h2 id="section-2">将语言交接转换成类型契约</h2><p>多代理容易在字段、动作及状态变化上有不同理解。结构化 schema 指出调用值和返回值，动作 schema 明确允许什么以及要满足哪些条件。对每一步建立成功、失败和部分完成三种清楚的结果，接收方按契约继续。</p>
-</section>
-<section class="section"><h2 id="section-3">MCP 帮助统一接口，业务验收跟调用保留</h2><p>工具能力由协议统一声明，输入输出需要宿主校验。过程刚开始的目标和最终实际状态各应有清楚定义。共享状态要知道由谁写，遇到输错类型、漏项及重复工具请求时主动停止或修正。协议没有替业务检查权限或结果真实性。</p>
-</section>
-<section class="section"><h2 id="section-4">从一个乱序交接练起</h2><p>让上游工作者分别生成正确值、缺字段值和重复提交，检查下游解释与报错。另增加一项工具实际成功但仅返回部分结果的样例，验证汇总阶段不会当成完全通过。记录谁调用、交接 ID、对象和验收。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">用类型区分“补信息”和“可以交付”</h2><p>一个代理读合同后返回“看起来差不多”，下游不知该生成建议还是要求补页。把结果定义为几项可区分的动作，例如缺资料时必须同时附缺少的字段，完成时要附证据和产物。下游逐类处理。</p>
-<p>格式校验先挡住结构错误，业务校验再查金额、日期或引用是否属实。MCP 等接口规范能减少连接差异，却不能定义团队的交付语义。把不合格结果退回上游时也保留错误原因。</p>
-</section>
-<section class="section"><h2 id="section-6">用一条失败交接设计可辨认的动作</h2><p>文章描述过一方刚创建 issue、另一方却把它关闭的情形。两端每个动作单看都符合接口，业务次序却不合理。将请求细化为“需要更多信息、提出修改、运行检查、交付结果”等可辨认动作，每个动作携带其必要字段。</p>
+<header class="hero"><p class="breadcrumb">编排、并行与耐久执行</p><h1>把多代理交接变成带类型的契约</h1><p lang="en" class="original-title">Multi-agent workflows often fail. Here’s how to engineer ones that don’t.</p><dl class="meta"><div><dt>作者</dt><dd>Gwen Davis</dd></div><div><dt>发布</dt><dd>2026-02-24</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/multi-agent-workflows-often-fail-here-s-how-to-engineer-ones-that-don/source.html" class="btn">阅读本地原文</a><a href="https://github.blog/ai-and-ml/generative-ai/multi-agent-workflows-often-fail-heres-how-to-engineer-ones-that-dont/">打开发布者原文</a><a href="https://blog.github.com/ai-and-ml/generative-ai/multi-agent-workflows-often-fail-heres-how-to-engineer-ones-that-dont/">当前发布页</a><a href="../../originals/multi-agent-workflows-often-fail-here-s-how-to-engineer-ones-that-don/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>文章强调代理之间交换的数据形状、动作范围与共享状态会带来新的失效点。用类型定义载荷，用动作 schema 表达什么操作可做，用稳定接口连接能力。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">issue 里的「处理一下」究竟意味着什么</a></li><li><a href="#section-2">让接手者只能选择一种明确动作</a></li><li><a href="#section-3">接口契约与业务许可分别在哪里核对</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>issue 里的「处理一下」究竟意味着什么</h2><div class="note-panel"><div class="passage"><h3>从模糊的 issue 到一次可执行的处置</h3><p>「分析这个 issue 并帮团队采取行动」可以导出关闭、分派、升级或无需操作四个合理结果。如果调查代理只交回一段说明，执行代理还要重新猜一次意图；如果只要求输出合法 JSON，它完全能返回字段齐全、动作仍含糊的一份对象。作者先定义输入和返回字段，使系统能拒收形状不匹配的记录，再把允许的动作做成带判别字段的联合类型。分派分支需要的目标和关闭分支需要的理由，分别在进入相应分支时验证。</p>
+<p>在这条链上，调用方每接收一次消息，就可以做三项独立判断：结构是否可解析，指定动作是否属于已知集合，此时此人是否有权执行。前两项能借助 schema 和 MCP 暴露的接口统一，最后一项仍需在业务服务中核对。用一个字段齐全、但没有处分权限的任务走一遍，最容易看出三项检查分别挡住了什么。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>让接手者只能选择一种明确动作</h2><div class="note-panel"><div class="passage"><h3>将语言交接转换成类型契约</h3><p>多代理容易在字段、动作及状态变化上有不同理解。结构化 schema 指出调用值和返回值，动作 schema 明确允许什么以及要满足哪些条件。对每一步建立成功、失败和部分完成三种清楚的结果，接收方按契约继续。</p>
+</div><div class="passage"><h3>用一条失败交接设计可辨认的动作</h3><p>文章描述过一方刚创建 issue、另一方却把它关闭的情形。两端每个动作单看都符合接口，业务次序却不合理。将请求细化为“需要更多信息、提出修改、运行检查、交付结果”等可辨认动作，每个动作携带其必要字段。</p>
 <p>状态更新时校验当前阶段是否允许该动作，拒绝时给出可恢复的理由。若下游服务暂不可达，把待交任务和最后确认状态留下。这样重启不需从自然语言聊天里猜测上一次究竟是“建议关闭”还是“已经关闭”。</p>
-</section>
-<section><h2 id="section-7">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">输入类型与下一动作</th><td>结构化输入能保证金额、标识或枚举的形状一致，接收者仍可能不清楚该提交还是询问。文章把「接下来允许做什么」单独建成 action schema，使编排层可以根据动作而非自由文字分派。</td></tr><tr><th scope="row">带判别字段的联合类型</th><td>示例以 Zod 的 discriminatedUnion 按 type 区分各类动作，每种动作有自己的必填字段。遇到缺参数就进入澄清或升级分支，不让一个含糊对象同时代表多种有不同副作用的操作。</td></tr><tr><th scope="row">协议外仍有业务决策</th><td>MCP 让调用方能发现工具并按公布的结构传参。真正执行业务动作前仍须由宿主检查当前身份、对象和流程阶段，否则「字段合法」无法推出「此刻可以执行」。</td></tr></tbody></table></div></section>
-<section class="section"><h2 id="section-8">结论与取舍</h2><p>可靠的协调要求每步明确输入、输出以及可观察的成功或失败。MCP 统一工具交互接口，业务授权仍由宿主执行。</p></section>
-<section class="exercise"><h2 id="section-9">动手练习</h2><p>先为一次交接定义必填项和失败返回，模拟上游遗漏字段与重复派发，确认下游能停止并给出原因。</p>
-</section>
-<section class="review"><h2 id="section-10">读后自测</h2><p>两个代理都能输出 JSON，为什么交接仍会失败？</p><details><summary>展开参考判断</summary><p>双方可能对同一字段、动作完成条件或缺值含义理解不同。需要共同 schema、状态转换与业务验收。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 08 关 · 编排、并行与耐久执行</a><a href="../08-orchestration-and-recovery/build-long-running-ai-agents-that-pause-resume-and-never-lose-context-with.html">接着读 · 把可暂停的入职流程建成耐久状态机 →</a><a href="../index.html#challenge-08">进入本关挑战 →</a></nav></article></div>
+</div><div class="passage"><h3>四种返回动作分别要求哪些字段</h3><pre><code class="language-text">const ActionSchema = z.discriminatedUnion(&quot;type&quot;, [
+  { type: &quot;request-more-info&quot;, missing: string[] },
+  { type: &quot;assign&quot;, assignee: string },
+  { type: &quot;close-as-duplicate&quot;, duplicateOf: number },
+  { type: &quot;no-action&quot; }
+]);
+</code></pre>
+<p>这是原文用 TypeScript 风格表达的契约示意，意在展示按 type 区分动作。请求补充信息必须说清缺什么，指派必须有接手者，标重复必须指出参照 issue；没有适当动作也有明确出口。后续组件据此可以分别校验，而无需从自然语言猜动作。</p>
+<p><a href="../../originals/multi-agent-workflows-often-fail-here-s-how-to-engineer-ones-that-don/source.html#example-2">对照归档中的完整示例</a></p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>接口契约与业务许可分别在哪里核对</h2><div class="note-panel"><div class="passage"><h3>MCP 帮助统一接口，业务验收跟调用保留</h3><p>工具能力由协议统一声明，输入输出需要宿主校验。过程刚开始的目标和最终实际状态各应有清楚定义。共享状态要知道由谁写，遇到输错类型、漏项及重复工具请求时主动停止或修正。协议没有替业务检查权限或结果真实性。</p>
+</div><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">输入类型与下一动作</th><td>结构化输入能保证金额、标识或枚举的形状一致，接收者仍可能不清楚该提交还是询问。文章把「接下来允许做什么」单独建成 action schema，使编排层可以根据动作而非自由文字分派。</td></tr><tr><th scope="row">带判别字段的联合类型</th><td>示例以 Zod 的 discriminatedUnion 按 type 区分各类动作，每种动作有自己的必填字段。遇到缺参数就进入澄清或升级分支，不让一个含糊对象同时代表多种有不同副作用的操作。</td></tr><tr><th scope="row">协议外仍有业务决策</th><td>MCP 让调用方能发现工具并按公布的结构传参。真正执行业务动作前仍须由宿主检查当前身份、对象和流程阶段，否则「字段合法」无法推出「此刻可以执行」。</td></tr></tbody></table></div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>可靠的协调要求每步明确输入、输出以及可观察的成功或失败。MCP 统一工具交互接口，业务授权仍由宿主执行。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><h3>用类型区分“补信息”和“可以交付”</h3><p>一个代理读合同后返回“看起来差不多”，下游不知该生成建议还是要求补页。把结果定义为几项可区分的动作，例如缺资料时必须同时附缺少的字段，完成时要附证据和产物。下游逐类处理。</p>
+<p>格式校验先挡住结构错误，业务校验再查金额、日期或引用是否属实。MCP 等接口规范能减少连接差异，却不能定义团队的交付语义。把不合格结果退回上游时也保留错误原因。</p>
+<p>先为一次交接定义必填项和失败返回，模拟上游遗漏字段与重复派发，确认下游能停止并给出原因。</p>
+<p><strong>两个代理都能输出 JSON，为什么交接仍会失败？</strong></p><details><summary>参考判断</summary><p>双方可能对同一字段、动作完成条件或缺值含义理解不同。需要共同 schema、状态转换与业务验收。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 08 关 · 编排、并行与耐久执行</a><a href="../08-orchestration-and-recovery/build-long-running-ai-agents-that-pause-resume-and-never-lose-context-with.html">接着读 · 把可暂停的入职流程建成耐久状态机 →</a><a href="../index.html#challenge-08">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

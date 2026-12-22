@@ -4,7 +4,9 @@
 
 [速记卡片](cards.html)可用左右方向键翻页，每张关卡卡片都链接到中文详读与挑战。[来源档案馆](site/sources.html)可按关卡、标题和资料类型查找发布者地址、下载记录及本地原件。关卡资料和卡片可直接离线阅读。
 
-2026-12-22 版沿用逐篇原文归档，将仓库提供的 24 篇长笔记接入对应关卡。中文案例和自测为学习练习，原始报告、项目简介和论文摘要保留在来源索引。更新编辑稿后，可从仓库根目录运行 `uv run study-guide-zh/scripts/build_site.py` 重建站点，再用 `python3 study-guide-zh/scripts/check_site.py` 核对模块顺序、仓内链接和英文清单覆盖。
+本站共 179 篇中文阅读页。24 篇沿用仓库的 `notes-zh` 长笔记，其余 155 篇按各自原文编排。可从[截图验收一项 PR](site/06-verification-and-evals/how-i-verify-claude-code-output-without-reading-every-line.html)看案例，从[函数调用的请求与回填](site/04-tools-skills-protocols/function-calling-openai-docs.html)对照代码，或从[何时压缩上下文](site/03-context-and-memory/claude-code-compaction-how-context-compression-works.html)跟着操作。每篇保留发布者与本地出处。
+
+文章章节和练习保存在 `scripts/editorial/` 下各模块的 JSON。更新后，在仓库根目录运行 `uv run study-guide-zh/scripts/build_site.py` 重建静态页，再运行 `python3 study-guide-zh/scripts/check_site.py` 核对阅读路径、原文归档与清单覆盖。
 
 **Harness** 是把模型接入真实任务的运行系统。它负责组织上下文、执行工具、保存状态、约束副作用和提供验证。一次请求中，模型根据当前信息选择下一步，运行时执行并回传观察结果，直到达到完成条件或需要暂停。
 
@@ -56,4 +58,4 @@
 
 ## 阅读范围
 
-索引覆盖英文 README 的 **628 个主条目**和条目内 **23 个互补链接**。同一原始链接在多个旧分类出现时，按主要用途收录一次。文章与技术说明使用中文笔记，报告按原文整理，论文、仓库、规范草案和产品入口用摘要或官网简介定位。外部集合保留原站入口。有本地副本的原图随站点提供，其余图保留发布者入口。无法取得正文、版本过期及链接迁移的材料见[来源状态](site/sources.html?kind=unavailable)。
+索引覆盖英文 README 的 **628 个主条目**和条目内 **23 个互补链接**。同一原始链接在多个旧分类出现时，按主要用途收录一次。文章与技术说明使用中文笔记，报告按原文整理，论文、仓库、规范草案和产品入口用摘要或官网简介定位。外部集合保留原站入口。有本地副本的原图随站点提供，其余图保留发布者入口。无法取得正文、版本过期及链接迁移的材料见[收录核对与原文可用范围](site/sources.html#coverage)。

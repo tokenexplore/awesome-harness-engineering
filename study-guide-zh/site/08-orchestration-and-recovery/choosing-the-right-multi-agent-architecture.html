@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>从协调方式选择多代理结构 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,30 +14,21 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">编排、并行与耐久执行</p><h1>从协调方式选择多代理结构</h1><p lang="en" class="original-title">Choosing the Right Multi-Agent Architecture</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/choosing-the-right-multi-agent-architecture/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/choosing-the-right-multi-agent-architecture/">打开发布者原文</a><a href="https://www.langchain.com/blog/choosing-the-right-multi-agent-architecture">当前发布页</a><a href="../../originals/choosing-the-right-multi-agent-architecture/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">四种模式如何表达控制权</a></li><li><a href="#section-3">比较单次任务和持续工作的开销</a></li><li><a href="#section-4">用表面行为选择最小可用结构</a></li><li><a href="#section-5">把一个客服流程代入四种结构</a></li><li><a href="#section-6">把同一个售后请求代入四种架构</a></li><li><a href="#section-7">从重复购买咖啡看有状态与无状态的费用</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>文章比较集中调度的子代理、按需加载的 Skills、基于状态的 Handoffs，以及面向多个领域查询的并行 Router。不同结构改变会话历史、状态所有权和交互方式。</p></div>
-<section class="section"><h2 id="section-2">四种模式如何表达控制权</h2><p>集中子代理便于监督者委派多个专门任务并统一答复。Skills 将专业过程和上下文按需装入同一代理。Handoff 适合角色根据状态接管交互，Router 可先分类或对多域并行调用再汇总。架构选择取决于谁掌握状态、谁直接面对用户以及是否需要并行。</p>
-</section>
-<section class="section"><h2 id="section-3">比较单次任务和持续工作的开销</h2><p>一次交互、反复调用和跨领域请求各有不同费用。把过多技能常驻会扩大输入，反复委派却会带来消息与工具往返。需要将会话历史保留给下一角色时，明确共用数据字段与负责更新它的人。隔离可降低上下文噪声，交接仍要带证据。</p>
-</section>
-<section class="section"><h2 id="section-4">用表面行为选择最小可用结构</h2><p>先写三项约束：是否跨角色共享状态、是否要向用户直接回话、是否有可独立验收的子任务。为同一任务搭单代理与其中一种结构，测最终结果、延迟、成本、失败处理。用结果决定什么时候真正增加代理。</p>
-</section>
-<section class="section"><h2 id="section-5">把一个客服流程代入四种结构</h2><p>如果主要代理收到复杂订单问题，可以让仓储与支付子代理回传两组证据，由主代理统一回复。常见问题仅需要新的领域做法时，给同一代理加载技能。核对身份后需要人工风格的退款专家直接对话时，移交当前轮次及必要状态。只需将问题分到一个业务域时，路由可以在一开始完成。四种方案对进度展示、用户身份和事故回放有不同要求。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-6">把同一个售后请求代入四种架构</h2><p>中央代理需要持续与用户对话、偶尔查物流时，可以把查询交给子代理。只是偶尔需要退货规则，用 Skill 按需提供流程即可。若退款部门要接管接下来的多个来回，则用 handoff 交接状态；一次跨多个产品库的查询更适合并行路由后汇总。</p>
+<header class="hero"><p class="breadcrumb">编排、并行与耐久执行</p><h1>从协调方式选择多代理结构</h1><p lang="en" class="original-title">Choosing the Right Multi-Agent Architecture</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/choosing-the-right-multi-agent-architecture/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/choosing-the-right-multi-agent-architecture/">打开发布者原文</a><a href="https://www.langchain.com/blog/choosing-the-right-multi-agent-architecture">当前发布页</a><a href="../../originals/choosing-the-right-multi-agent-architecture/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>文章比较集中调度的子代理、按需加载的 Skills、基于状态的 Handoffs，以及面向多个领域查询的并行 Router。不同结构改变会话历史、状态所有权和交互方式。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">子代理、Skills、Handoff、Router 各自保留什么</a></li><li><a href="#section-2">同一个请求只做一次，追问两次，或跨三个领域</a></li><li><a href="#section-3">拿客服流程验证上下文与调用开销</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>子代理、Skills、Handoff、Router 各自保留什么</h2><div class="note-panel"><div class="passage"><h3>四种模式如何表达控制权</h3><p>集中子代理便于监督者委派多个专门任务并统一答复。Skills 将专业过程和上下文按需装入同一代理。Handoff 适合角色根据状态接管交互，Router 可先分类或对多域并行调用再汇总。架构选择取决于谁掌握状态、谁直接面对用户以及是否需要并行。</p>
+</div><figure><img loading="lazy" src="../../originals/media/1664a5c71865e1ed77.png" alt="多代理架构示意图"><figcaption><span>多代理架构示意图</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cbaa03649e3ebd9d135314_image--9--1.png">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>同一个请求只做一次，追问两次，或跨三个领域</h2><div class="note-panel"><div class="passage"><h3>一杯咖啡和三份语言文档，为什么选出的结构不同</h3><p>买一杯咖啡的任务只有一个专用工具。原文逐次计算模型调用：路由、技能或移交方案需要三次，集中调度的子代理需要四次，因为最终还要回主代理报告。如果用户紧接着又要一杯，前轮已进入的角色或加载的技能可以复用，第一次分派的成本不必重付。这是一次请求与一段连续会话会选出不同方案的原因。</p>
+<p>换成「比较 Python、JavaScript 和 Rust 的 Web 开发体验」，每个领域约有 2,000 token 文档。主会话若依次加载三项技能，比较后两个语言时会把前面已读的材料一起送入模型；独立子代理各读自己的一份，再交回短结论。该例中子代理总 token 比 Skills 少 67%。实际选型要把同一初问、相同追问和一个跨域问题都跑一次，再按吞吐、延迟、上下文占用与你希望保留的对话状态选择。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>拿客服流程验证上下文与调用开销</h2><div class="note-panel"><div class="passage"><h3>把一个客服流程代入四种结构</h3><p>如果主要代理收到复杂订单问题，可以让仓储与支付子代理回传两组证据，由主代理统一回复。常见问题仅需要新的领域做法时，给同一代理加载技能。核对身份后需要人工风格的退款专家直接对话时，移交当前轮次及必要状态。只需将问题分到一个业务域时，路由可以在一开始完成。四种方案对进度展示、用户身份和事故回放有不同要求。</p>
+</div><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">子代理为何多一次调用</th><td>在作者的单任务示例中，Skills、Handoffs 和 Router 均用 3 次模型调用；子代理的结果还要交还主代理生成最终答复，多出一次调用。这一轮换来了集中检查结果和控制用户界面的机会。</td></tr><tr><th scope="row">同一位用户连续追问</th><td>Handoff 把当前负责角色留在状态中，Skills 将已加载的知识留在会话中，二者可以省掉后续重复选择的调用。代价也不同：长时间加载多套 Skill 会增加之后每次请求携带的历史。</td></tr><tr><th scope="row">跨领域问题怎样合并</th><td>Router 可把独立问题并发发送再综合，子代理也可各用一份短上下文；Handoff 依次移交会拉长串行路径。比较方案时同时记录总调用数、token 和用户等待时间，同一个方案在三项指标上可能排位不同。</td></tr></tbody></table></div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>单次与重复请求的开销可能不同。跨领域汇总更重视隔离，持续对话更重视状态连续，复用领域知识可从按需加载技能起步。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><h3>把同一个售后请求代入四种架构</h3><p>中央代理需要持续与用户对话、偶尔查物流时，可以把查询交给子代理。只是偶尔需要退货规则，用 Skill 按需提供流程即可。若退款部门要接管接下来的多个来回，则用 handoff 交接状态；一次跨多个产品库的查询更适合并行路由后汇总。</p>
 <p>比较时记下对话状态由谁保存、谁决定下一步、工具描述占多少上下文，以及跨角色的延迟。一次性问题与有后续追问的任务应分开测，重复路由和重复读取资料的成本会不同。</p>
-</section>
-<section class="section"><h2 id="section-7">从重复购买咖啡看有状态与无状态的费用</h2><p>原文把“买咖啡”这样的小任务重复几轮，看不同架构需要多少次模型调用。无状态的路由器每次重新判断归属，成本较稳定；保留当前技能或接手角色的模式，可以省掉下一次重新导航的部分工作。文中复购场景的调用节省约 40%–50%，是该设定下的数字。</p>
-<p>换成一次同时比较多种商品的请求，能并行的路由可能有不同优势。选择架构时用自己的连续追问率、共享背景大小和交互时延做对照。一次基准选出的优胜者，不必成为所有任务的唯一入口。</p>
-</section>
-<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">子代理为何多一次调用</th><td>在作者的单任务示例中，Skills、Handoffs 和 Router 均用 3 次模型调用；子代理的结果还要交还主代理生成最终答复，多出一次调用。这一轮换来了集中检查结果和控制用户界面的机会。</td></tr><tr><th scope="row">同一位用户连续追问</th><td>Handoff 把当前负责角色留在状态中，Skills 将已加载的知识留在会话中，二者可以省掉后续重复选择的调用。代价也不同：长时间加载多套 Skill 会增加之后每次请求携带的历史。</td></tr><tr><th scope="row">跨领域问题怎样合并</th><td>Router 可把独立问题并发发送再综合，子代理也可各用一份短上下文；Handoff 依次移交会拉长串行路径。比较方案时同时记录总调用数、token 和用户等待时间，同一个方案在三项指标上可能排位不同。</td></tr></tbody></table></div></section>
-<section><h2 id="section-9">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/1664a5c71865e1ed77.png" alt="多代理架构示意图"><figcaption><span>多代理架构示意图</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cbaa03649e3ebd9d135314_image--9--1.png">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-10">结论与取舍</h2><p>单次与重复请求的开销可能不同。跨领域汇总更重视隔离，持续对话更重视状态连续，复用领域知识可从按需加载技能起步。</p></section>
-<section class="exercise"><h2 id="section-11">动手练习</h2><p>列出消息数、可见上下文、错误恢复和是否需要代理直接和用户对话。依据这些要求选一项最简单可行的结构。</p>
-</section>
-<section class="review"><h2 id="section-12">读后自测</h2><p>用户连续追问已交接的同一笔退款，为什么无状态路由可能浪费？</p><details><summary>展开参考判断</summary><p>每次需要重新判断归属和恢复背景。若业务职责已明确，保留负责该阶段的角色和状态更自然。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 08 关 · 编排、并行与耐久执行</a><a href="../08-orchestration-and-recovery/lightdag-lightagent.html">接着读 · 用 SQLite 保持动态任务图和可验收产物 →</a><a href="../index.html#challenge-08">进入本关挑战 →</a></nav></article></div>
+<p>列出消息数、可见上下文、错误恢复和是否需要代理直接和用户对话。依据这些要求选一项最简单可行的结构。</p>
+<p><strong>用户连续追问已交接的同一笔退款，为什么无状态路由可能浪费？</strong></p><details><summary>参考判断</summary><p>每次需要重新判断归属和恢复背景。若业务职责已明确，保留负责该阶段的角色和状态更自然。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 08 关 · 编排、并行与耐久执行</a><a href="../08-orchestration-and-recovery/lightdag-lightagent.html">接着读 · 用 SQLite 保持动态任务图和可验收产物 →</a><a href="../index.html#challenge-08">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

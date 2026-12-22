@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>区分代理自身和代表用户的两种身份 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,28 +14,26 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>区分代理自身和代表用户的两种身份</h1><p lang="en" class="original-title">Two different types of agent authorization</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/two-different-types-of-agent-authorization/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/two-different-types-of-agent-authorization/">打开发布者原文</a><a href="https://www.langchain.com/blog/two-different-types-of-agent-authorization">当前发布页</a><a href="../../originals/two-different-types-of-agent-authorization/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">授权类型先由业务角色决定</a></li><li><a href="#section-3">同一个代理可同时拥有两类连接</a></li><li><a href="#section-4">用两个用户验证真正的隔离</a></li><li><a href="#section-5">同一个助手用谁的身份开工单</a></li><li><a href="#section-6">同样是助手，日历里出现的是谁的身份</a></li><li><a href="#section-7">原文中的关键细节</a></li><li><a href="#section-8">原文图表</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>文章区分使用代理自己的凭据完成后台职责，以及代表发起者执行并沿用其资源权限。二者适合不同工作流和撤销方式。</p></div>
-<section class="section"><h2 id="section-2">授权类型先由业务角色决定</h2><p>代表用户的动作继承该用户的访问权，例如查询他的私人项目。代理使用自身身份适合共享后台任务，例如读取公开服务状态或处理另有授权的队列。文章以 OpenClaw 等日常代理说明不同场景会催生独立策略。身份不同，审批、撤销和归责也不同。</p>
-</section>
-<section class="section"><h2 id="section-3">同一个代理可同时拥有两类连接</h2><p>应用需要把调用者授权绑在某次请求，把独立服务能力绑在代理负责的任务。不要用共享高权限凭据代替每位用户的连接，否则个人资源可能串用。应保留连接所有者、使用的凭据类型、作用范围和运行标识。</p>
-</section>
-<section class="section"><h2 id="section-4">用两个用户验证真正的隔离</h2><p>让用户甲乙分别用同一个代理读取自己的测试数据，再撤销甲的一项授权。检查乙是否正常、甲是否收到明确拒绝以及系统对共享工具使用什么身份。测试多个租户并发时不能靠会话文本推定实际主体。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">同一个助手用谁的身份开工单</h2><p>用户点“查看我的工单”，执行器应代表该用户查询其可见项目。定时做全队汇总是后台岗位职责，可以给服务身份单独设定范围。把用户请求一律升级为服务身份，会突破用户原有的可见边界。</p>
-<p>交互来自共享频道时，更需要记录请求是谁发起、实际凭据属于谁、结果将向谁展示。撤销用户授权后重做同一查询，确认缓存和异步任务不会悄悄继续用前一次身份。</p>
-</section>
-<section class="section"><h2 id="section-6">同样是助手，日历里出现的是谁的身份</h2><p>作者把两个真实用途并排放置。新员工在 Slack 向入职助手询问 Notion 里的资料，查询应代表这名员工，文档可见性随提问者改变。若消息来自多人共享的频道，平台还需把发言者的 Slack 身份映射到自己的用户记录，才能知道该使用哪一份授权。</p>
+<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>区分代理自身和代表用户的两种身份</h1><p lang="en" class="original-title">Two different types of agent authorization</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/two-different-types-of-agent-authorization/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/two-different-types-of-agent-authorization/">打开发布者原文</a><a href="https://www.langchain.com/blog/two-different-types-of-agent-authorization">当前发布页</a><a href="../../originals/two-different-types-of-agent-authorization/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>文章区分使用代理自己的凭据完成后台职责，以及代表发起者执行并沿用其资源权限。二者适合不同工作流和撤销方式。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">先确定代理究竟代表谁</a></li><li><a href="#section-2">同样是日历助手，换发问者会怎样</a></li><li><a href="#section-3">两种连接在同一任务里共存</a></li><li><a href="#section-4">凭据隔离之后，记忆应该归谁</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>先确定代理究竟代表谁</h2><div class="note-panel"><div class="passage"><h3>授权类型先由业务角色决定</h3><p>代表用户的动作继承该用户的访问权，例如查询他的私人项目。代理使用自身身份适合共享后台任务，例如读取公开服务状态或处理另有授权的队列。文章以 OpenClaw 等日常代理说明不同场景会催生独立策略。身份不同，审批、撤销和归责也不同。</p>
+</div><figure><img loading="lazy" src="../../originals/media/680056b4984a121d07.png" alt="使用代理或用户身份的方式"><figcaption><span>使用代理或用户身份的方式</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cb92bfcc1b0764b5d20114_Fleet-agent-identity.png">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>同样是日历助手，换发问者会怎样</h2><div class="note-panel"><div class="passage"><h3>同样是助手，日历里出现的是谁的身份</h3><p>作者把两个真实用途并排放置。新员工在 Slack 向入职助手询问 Notion 里的资料，查询应代表这名员工，文档可见性随提问者改变。若消息来自多人共享的频道，平台还需把发言者的 Slack 身份映射到自己的用户记录，才能知道该使用哪一份授权。</p>
 <p>处理个人邮件的 Claw 则恰好相反。无论来信者是谁，它都查询同一位所有者的日历，随后可以拟回信、拟邀请；发送邮件或日历邀请仍交给人确认。设计自己的助手时可以做一个替换测试：换一个发问者，资源所有者应不应该跟着换？再单独问，哪一个动作会把内部信息变成外部承诺？两个答案分别决定取谁的凭据，以及在哪里放审批。</p>
-</section>
-<section><h2 id="section-7">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">代表用户执行</th><td>文中用 Alice 和 Bob 区别请求者。运行时先识别用户，再给本次工具调用注入其关联凭据，才能让同一个入口返回不同的资源集合。</td></tr><tr><th scope="row">代理拥有的账户</th><td>某些长期后台代理有自己的 Notion 等账户，所有调用者都共享该工作身份允许的范围。它的优点是交接连续，代价是要单独约束谁有权指挥这个账户。</td></tr><tr><th scope="row">记忆也有作用域</th><td>作者把更细粒度的记忆权限列为后续方向。代表不同用户工作的助手不应把 Alice 的私人上下文直接带入 Bob 的会话，不能用工具授权替代记忆隔离。</td></tr></tbody></table></div></section>
-<section><h2 id="section-8">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/680056b4984a121d07.png" alt="使用代理或用户身份的方式"><figcaption><span>使用代理或用户身份的方式</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cb92bfcc1b0764b5d20114_Fleet-agent-identity.png">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-9">结论与取舍</h2><p>共享服务工具与用户私有数据可以共存，关键是每次调用都能还原实际使用的身份、数据范围和责任。</p></section>
-<section class="exercise"><h2 id="section-10">动手练习</h2><p>为各工具标记主体、账户归属、访问范围和审计对象。用两个用户验证同一代理不会交叉使用凭据。</p>
-</section>
-<section class="review"><h2 id="section-11">读后自测</h2><p>共享代理是否意味着所有使用者共享它能访问的数据？</p><details><summary>展开参考判断</summary><p>选择后台身份或代表用户的身份决定实际权限。共享的是入口，资源可见性要随业务意图和主体确定。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/how-we-contain-claude-across-products.html">接着读 · 根据产品边界组合代理防护层 →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article></div>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>两种连接在同一任务里共存</h2><div class="note-panel"><div class="passage"><h3>同一个代理可同时拥有两类连接</h3><p>应用需要把调用者授权绑在某次请求，把独立服务能力绑在代理负责的任务。不要用共享高权限凭据代替每位用户的连接，否则个人资源可能串用。应保留连接所有者、使用的凭据类型、作用范围和运行标识。</p>
+</div><div class="passage"><h3>同一个助手用谁的身份开工单</h3><p>用户点“查看我的工单”，执行器应代表该用户查询其可见项目。定时做全队汇总是后台岗位职责，可以给服务身份单独设定范围。把用户请求一律升级为服务身份，会突破用户原有的可见边界。</p>
+<p>交互来自共享频道时，更需要记录请求是谁发起、实际凭据属于谁、结果将向谁展示。撤销用户授权后重做同一查询，确认缓存和异步任务不会悄悄继续用前一次身份。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>凭据隔离之后，记忆应该归谁</h2><div class="note-panel"><div class="passage"><h3>同一个共享助手，可以共享什么记忆</h3><p>文章在结尾提出比“取哪张令牌”更细的问题：若 Alice 在自己的会话里向助手透露敏感事项，后来 Bob 打开同一个助手，这段信息是否应进入 Bob 的回答？若系统只按代理 ID 索引长期记忆，则两个用户虽然使用不同的后端凭据，摘要、检索和偏好设置仍可能跨会话混合。身份隔离必须贯彻到资料被读取后的持久化阶段。</p>
+<p>对共享助理，可分别保存团队公开说明、员工本人可见的记忆和本次临时材料。对于以所有者身份服务的个人代理，所有者偏好有理由跨对话延续，但外部来信的发件人并不会因此获得所有者记忆的阅览权。作者把更细粒度的记忆权限列为后续方向；文中的现状通过访问和共享设置管理，设计设想不能误当作已发布的逐条权限特性。</p>
+</div><div class="passage"><h3>用两个用户验证真正的隔离</h3><p>让用户甲乙分别用同一个代理读取自己的测试数据，再撤销甲的一项授权。检查乙是否正常、甲是否收到明确拒绝以及系统对共享工具使用什么身份。测试多个租户并发时不能靠会话文本推定实际主体。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>共享服务工具与用户私有数据可以共存，关键是每次调用都能还原实际使用的身份、数据范围和责任。</p></aside>
+<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">代表用户执行</th><td>文中用 Alice 和 Bob 区别请求者。运行时先识别用户，再给本次工具调用注入其关联凭据，才能让同一个入口返回不同的资源集合。</td></tr><tr><th scope="row">代理拥有的账户</th><td>某些长期后台代理有自己的 Notion 等账户，所有调用者都共享该工作身份允许的范围。它的优点是交接连续，代价是要单独约束谁有权指挥这个账户。</td></tr><tr><th scope="row">记忆也有作用域</th><td>作者把更细粒度的记忆权限列为后续方向。代表不同用户工作的助手不应把 Alice 的私人上下文直接带入 Bob 的会话，不能用工具授权替代记忆隔离。</td></tr></tbody></table></div></details>
+<details class="note-practice"><summary>练习与自测</summary><p>为各工具标记主体、账户归属、访问范围和审计对象。用两个用户验证同一代理不会交叉使用凭据。</p>
+<p><strong>共享代理是否意味着所有使用者共享它能访问的数据？</strong></p><details><summary>参考判断</summary><p>选择后台身份或代表用户的身份决定实际权限。共享的是入口，资源可见性要随业务意图和主体确定。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/how-we-contain-claude-across-products.html">接着读 · 根据产品边界组合代理防护层 →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

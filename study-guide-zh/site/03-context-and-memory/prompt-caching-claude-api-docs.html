@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>用稳定提示前缀节省重复输入成本 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,31 +14,49 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">上下文、压缩与持久记忆</p><h1>用稳定提示前缀节省重复输入成本</h1><p lang="en" class="original-title">Prompt caching</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/prompt-caching-claude-api-docs/source.html" class="btn">阅读本地原文</a><a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching">打开发布者原文</a><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">当前发布页</a><a href="../../originals/prompt-caching-claude-api-docs/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">缓存命中取决于稳定前缀</a></li><li><a href="#section-3">用计量字段和调用频率验证成本</a></li><li><a href="#section-4">在小型服务中测试依赖</a></li><li><a href="#section-5">把请求排成稳定前缀和变化尾部</a></li><li><a href="#section-6">按照消息块计算，两次请求之间为何会失去旧缓存</a></li><li><a href="#section-7">同一请求混用一小时和五分钟缓存</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Claude 支持自动缓存与显式断点，把重复的工具、系统提示和消息前缀保存起来。缓存命中依赖前缀一致，也受模型最小 token 和 TTL 影响。</p></div>
-<section class="section"><h2 id="section-2">缓存命中取决于稳定前缀</h2><p>Claude 请求可按输入前缀复用工具、系统提示和已有消息。自动缓存可随对话移动断点，显式 cache_control 可确定缓存边界。已缓存片段仍作为有效上下文参与推理，关键动态数据放较后位置有利于保持前缀。模型对最小缓存长度和缓存保留时间有支持差异。</p>
-</section>
-<section class="section"><h2 id="section-3">用计量字段和调用频率验证成本</h2><p>创建、读取和常规输入分别有计量。短 TTL 的创建收益要求请求间隔合适，较长 TTL 有不同价格。每轮工具定义改变、工具顺序改变及消息格式变化都要在真实请求中核对，避免凭对话文本猜测命中。考虑中断后续接和重新加载的成本。</p>
-</section>
-<section class="section"><h2 id="section-4">在小型服务中测试依赖</h2><p>连续发两次只有尾部参数不同的请求，观察 cache_read 与 cache_creation。再改稳定前缀一个字段，比对前缀命中和整体质量。若业务使用多个断点，测试不同位置的重复访问。生产输出需记录实际生效模型、TTL 和版本，而不是把文档示例写成永久不变的常量。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">把请求排成稳定前缀和变化尾部</h2><p>一次代码助手请求包含工具定义、项目说明、历史消息和当前问题。让跨请求稳定的部分靠前，将每次变化的时间、查询和用户输入放在后面。在合适的块设断点后，用第二次相同前缀的请求查看缓存读取量，区分写入和命中。</p>
-<p>短 TTL 适合相隔很近的调用，批处理排队或用户长时间思考可能跨过有效期。最小可缓存长度依模型而异。先测真实请求间隔和动态字段的位置，再决定延长 TTL 值不值得。</p>
-</section>
-<section class="section"><h2 id="section-6">按照消息块计算，两次请求之间为何会失去旧缓存</h2><p>API 查找缓存前缀时，每个断点最多向前检查 20 个块，断点本身占一个位置。逐轮在尾部移动断点，在每次新增块数不多时很合适；一次工具密集的轮次若一次塞进许多内容块，旧断点可能落出查找范围。</p>
+<header class="hero"><p class="breadcrumb">上下文、压缩与持久记忆</p><h1>用稳定提示前缀节省重复输入成本</h1><p lang="en" class="original-title">Prompt caching</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/prompt-caching-claude-api-docs/source.html" class="btn">阅读本地原文</a><a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching">打开发布者原文</a><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching">当前发布页</a><a href="../../originals/prompt-caching-claude-api-docs/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>Claude 支持自动缓存与显式断点，把重复的工具、系统提示和消息前缀保存起来。缓存命中依赖前缀一致，也受模型最小 token 和 TTL 影响。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">找出可复用前缀的真实终点</a></li><li><a href="#section-2">图解长短 TTL 的分段计价</a></li><li><a href="#section-3">拆开读取、写入和普通输入的账单</a></li><li><a href="#section-4">用自己服务的请求节奏复测</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>找出可复用前缀的真实终点</h2><div class="note-panel"><div class="passage"><h3>缓存命中取决于稳定前缀</h3><p>Claude 请求可按输入前缀复用工具、系统提示和已有消息。自动缓存可随对话移动断点，显式 cache_control 可确定缓存边界。已缓存片段仍作为有效上下文参与推理，关键动态数据放较后位置有利于保持前缀。模型对最小缓存长度和缓存保留时间有支持差异。</p>
+</div><div class="passage"><h3>按照消息块计算，两次请求之间为何会失去旧缓存</h3><p>API 查找缓存前缀时，每个断点最多向前检查 20 个块，断点本身占一个位置。逐轮在尾部移动断点，在每次新增块数不多时很合适；一次工具密集的轮次若一次塞进许多内容块，旧断点可能落出查找范围。</p>
 <p>可以在稳定的系统说明或大型参考资料结束处保留显式断点，再对增长中的对话使用尾部断点。验证时分别查看缓存读取、缓存新写入和普通输入计数。只看总输入会把三种价格和行为不同的 token 混为同一笔。</p>
-</section>
-<section class="section"><h2 id="section-7">同一请求混用一小时和五分钟缓存</h2><p>文档允许在一个请求里使用不同 TTL，但长 TTL 的部分必须排在短 TTL 之前。可把在多轮不同任务里仍一致的大段固定资料放在较长时效，频繁变化的对话后缀使用较短时效。不同模型的最小可缓存长度仍需按当前版本核查。</p>
+</div><div class="passage"><h3>为什么把一处时间戳移到末尾，有时比增加断点有用</h3><p>文档举例：第一次在第六块写入缓存，哈希覆盖前六块，其中含时间戳。第二次时间戳变化，第六块对应的前缀当然不同。系统向前查找时，若此前没有在更早块写过条目，仍然找不到可复用位置。问题出在变化字段的位置以及实际发生过的写入，无须用模型是否“记住了上次”来解释。</p>
+<p>把时间移动到真正需要它的请求尾部，或者在长而稳定的内容后明确设断点，再比较相同请求的缓存读写字段。序列化工具参数时也要留意语言运行时是否改变键顺序；肉眼看到的信息完全相同，一旦原始输入不再具有相同前缀，精确匹配仍可能失效。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>图解长短 TTL 的分段计价</h2><div class="note-panel"><div class="passage"><h3>同一请求混用一小时和五分钟缓存</h3><p>文档允许在一个请求里使用不同 TTL，但长 TTL 的部分必须排在短 TTL 之前。可把在多轮不同任务里仍一致的大段固定资料放在较长时效，频繁变化的对话后缀使用较短时效。不同模型的最小可缓存长度仍需按当前版本核查。</p>
 <p>一次命中依赖“时效未过”和“前缀一致”同时成立。给每轮变化的时间戳设置更长 TTL 并不会创造可重用前缀。比较方案时，可用相同内容、不同请求间隔复跑，直接观察读取量和新写入量怎样变化。</p>
-</section>
-<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">cache_creation_input_tokens</th><td>表示写入缓存的 token。首次写入成功并不意味着后续一定会命中，前缀相同且仍在有效期内才可能复用。</td></tr><tr><th scope="row">cache_read_input_tokens</th><td>表示从缓存读取的部分。它与新输入、缓存写入一起解释本轮输入构成。若写与读同时为零，应检查最小长度等条件。</td></tr><tr><th scope="row">TTL</th><td>原文讨论短时和更长缓存的不同成本。长间隔批任务可受益于更长 TTL，但在即时交互里多付的写入成本未必有回报。</td></tr></tbody></table></div></section>
-<section><h2 id="section-9">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/3dafca07e968a41429.png" alt="混用缓存有效期的三种请求。A 是已命中前缀的终点，B 与 C 划出随后的一小时写入和五分钟写入；全未命中时 A 为零，五分钟断点命中整个可缓存前缀时 A、B、C 重合。原文为嵌入式图，此处保存离线渲染。"><figcaption><span>混用缓存有效期的三种请求。A 是已命中前缀的终点，B 与 C 划出随后的一小时写入和五分钟写入；全未命中时 A 为零，五分钟断点命中整个可缓存前缀时 A、B、C 重合。原文为嵌入式图，此处保存离线渲染。</span><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching#mixing-different-ttls">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-10">结论与取舍</h2><p>缓存创建和读取分别计费与计量。顺序及易变输入影响前缀复用，5 分钟和 1 小时 TTL 适合不同请求频率。</p></section>
-<section class="exercise"><h2 id="section-11">动手练习</h2><p>把稳定资料放在可缓存前缀，把每次变化的数据放到后部。追踪 cache creation、cache read 与真实成本。</p>
-</section>
-<section class="review"><h2 id="section-12">读后自测</h2><p>为什么相同的项目说明在两次请求里都出现，第二次仍可能没有命中？</p><details><summary>展开参考判断</summary><p>缓存按连续前缀匹配。前面插入变化字段、顺序不同、前缀过短或已到期，都可能使后面的相同说明无法复用。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 03 关 · 上下文、压缩与持久记忆</a><a href="../03-context-and-memory/context-management-in-agent-harnesses-memory-files-and-subagents.html">接着读 · 用文件、截断和子代理管理上下文增长 →</a><a href="../index.html#challenge-03">进入本关挑战 →</a></nav></article></div>
+</div><figure><img loading="lazy" src="../../originals/media/3dafca07e968a41429.png" alt="混用缓存有效期的三种请求。A 是已命中前缀的终点，B 与 C 划出随后的一小时写入和五分钟写入；全未命中时 A 为零，五分钟断点命中整个可缓存前缀时 A、B、C 重合。原文为嵌入式图，此处保存离线渲染。"><figcaption><span>混用缓存有效期的三种请求。A 是已命中前缀的终点，B 与 C 划出随后的一小时写入和五分钟写入；全未命中时 A 为零，五分钟断点命中整个可缓存前缀时 A、B、C 重合。原文为嵌入式图，此处保存离线渲染。</span><a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching#mixing-different-ttls">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>拆开读取、写入和普通输入的账单</h2><div class="note-panel"><div class="passage"><h3>用账单字段找出“命中很多却没省钱”的原因</h3><p>文档将一次输入分成 cache_read_input_tokens、cache_creation_input_tokens、input_tokens。三项合起来才是这次实际处理的完整输入。第一次写入公共前缀，第二次读到它并写入两轮新对话，第三次若改了早期工具定义，就要重新看哪些部分仍在缓存中。只追踪“是否出现过命中”会掩盖反复写入长前缀的成本。</p>
+<p>时间要从写入或读取缓存那次请求<strong>开始</strong>计算。文档的例子是：五分钟 TTL 的请求流式生成四分钟，响应结束后要想复用前缀，留给下一次请求的时间约一分钟。若长子任务就是常态，可以比较更长 TTL 的写入价与重复冷写成本；若请求频繁且前缀稳定，五分钟条目会在后续命中时刷新，无须为了“长期使用同一项目”一律延长 TTL。</p>
+</div><div class="passage"><h3>用计量字段和调用频率验证成本</h3><p>创建、读取和常规输入分别有计量。短 TTL 的创建收益要求请求间隔合适，较长 TTL 有不同价格。每轮工具定义改变、工具顺序改变及消息格式变化都要在真实请求中核对，避免凭对话文本猜测命中。考虑中断后续接和重新加载的成本。</p>
+</div><div class="passage"><h3>从一份 usage 返回拆出读、写和普通输入</h3><pre><code class="language-json">{
+  &quot;usage&quot;: {
+    &quot;input_tokens&quot;: 2048,
+    &quot;cache_read_input_tokens&quot;: 1800,
+    &quot;cache_creation_input_tokens&quot;: 248,
+    &quot;output_tokens&quot;: 503,
+
+    &quot;cache_creation&quot;: {
+      &quot;ephemeral_5m_input_tokens&quot;: 148,
+      &quot;ephemeral_1h_input_tokens&quot;: 100
+    }
+  }
+}
+</code></pre>
+<p>原文给出 1,800 个缓存读取 token，248 个缓存创建 token。创建明细中的 148 与 100 分别对应两种 TTL，恰好合计 248；计费时不能把明细再加一次。input_tokens 还记录普通输入，output_tokens 单列。分栏观察才能看出“命中过缓存但这一轮仍有新的写入”。</p>
+<p><a href="../../originals/prompt-caching-claude-api-docs/source.html#example-25">对照归档中的完整示例</a></p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>用自己服务的请求节奏复测</h2><div class="note-panel"><div class="passage"><h3>把请求排成稳定前缀和变化尾部</h3><p>一次代码助手请求包含工具定义、项目说明、历史消息和当前问题。让跨请求稳定的部分靠前，将每次变化的时间、查询和用户输入放在后面。在合适的块设断点后，用第二次相同前缀的请求查看缓存读取量，区分写入和命中。</p>
+<p>短 TTL 适合相隔很近的调用，批处理排队或用户长时间思考可能跨过有效期。最小可缓存长度依模型而异。先测真实请求间隔和动态字段的位置，再决定延长 TTL 值不值得。</p>
+</div><div class="passage"><h3>在小型服务中测试依赖</h3><p>连续发两次只有尾部参数不同的请求，观察 cache_read 与 cache_creation。再改稳定前缀一个字段，比对前缀命中和整体质量。若业务使用多个断点，测试不同位置的重复访问。生产输出需记录实际生效模型、TTL 和版本，而不是把文档示例写成永久不变的常量。</p>
+</div><div class="passage"><h3>把预热请求写对：用户还没提问，服务能缓存什么</h3><p>文档给出一个独立于正常对话的场景。应用刚启动时已有稳定的系统说明与工具定义，预计第一位用户到来时很在意首 token 延迟。可发一个 max_tokens 为 0 的预热请求，让服务处理共享输入并在明确断点写缓存。正常响应的 content 为空、stop_reason 为 max_tokens，并有用量字段；此时没有可展示的模型话语，前端也不应把它添进用户会话。</p>
+<p>预热请求仍需一条有内容的占位用户消息。断点应该放在下一次真实请求也完全相同的最后一个区块，例如系统说明末尾。如果把自动缓存留在占位消息末尾，写入时计算的前缀会包含这个占位内容，而真实问题不同；“已付了缓存写入费”和“真实请求能命中”于是同时成立不了。文档也提醒核对 thinking 配置与 effort 等影响提示前缀的设置。对客户端可见的同一问题，若后台配置不同，仍可能复用不到预热条目。</p>
+<p>验证时把预热和正式请求的 usage 并排：预热有写入，随后的真实请求要有可解释的读取，随后再比较冷、热两种首 token 延迟。此接口有明确组合限制：例如流式输出、需要生成结果的强制工具调用、结构化输出和已启用的扩展思考不能与零输出预算直接并用。预热又受 TTL 限制，低频流量下反复预热却没人读取，是成本而非性能收益。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>缓存创建和读取分别计费与计量。顺序及易变输入影响前缀复用，5 分钟和 1 小时 TTL 适合不同请求频率。</p></aside>
+<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">cache_creation_input_tokens</th><td>表示写入缓存的 token。首次写入成功并不意味着后续一定会命中，前缀相同且仍在有效期内才可能复用。</td></tr><tr><th scope="row">cache_read_input_tokens</th><td>表示从缓存读取的部分。它与新输入、缓存写入一起解释本轮输入构成。若写与读同时为零，应检查最小长度等条件。</td></tr><tr><th scope="row">TTL</th><td>原文讨论短时和更长缓存的不同成本。长间隔批任务可受益于更长 TTL，但在即时交互里多付的写入成本未必有回报。</td></tr></tbody></table></div></details>
+<details class="note-practice"><summary>练习与自测</summary><p>把稳定资料放在可缓存前缀，把每次变化的数据放到后部。追踪 cache creation、cache read 与真实成本。</p>
+<p><strong>为什么相同的项目说明在两次请求里都出现，第二次仍可能没有命中？</strong></p><details><summary>参考判断</summary><p>缓存按连续前缀匹配。前面插入变化字段、顺序不同、前缀过短或已到期，都可能使后面的相同说明无法复用。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 03 关 · 上下文、压缩与持久记忆</a><a href="../03-context-and-memory/context-management-in-agent-harnesses-memory-files-and-subagents.html">接着读 · 用文件、截断和子代理管理上下文增长 →</a><a href="../index.html#challenge-03">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

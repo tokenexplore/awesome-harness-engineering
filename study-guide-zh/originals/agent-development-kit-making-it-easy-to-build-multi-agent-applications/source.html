@@ -128,7 +128,7 @@ dice_agent = LlmAgent(
 <div>
 <h2>Building Multi-Agent Applications with ADK</h2><p>ADK truly shines when you move beyond single agents to build collaborative multi-agent systems that leverage tools. Imagine creating a team of specialized agents where a primary agent can delegate tasks based on the conversation. ADK makes this easy through hierarchical structures and intelligent routing.</p><p>Let's walk through an illustrative example – a <code>WeatherAgent</code> that handles weather queries but delegates greetings to a specialized GreetingAgent.</p><p><b><br/>1. Define a Tool:</b> Agents use tools to perform actions. Here, our <code>WeatherAgent</code> needs a tool to fetch weather data. We define a Python function; ADK uses its <code>docstring</code> to understand when and how to use it.</p>
 </div> <div>
-<pre><code>def get_weather(city: str) -&gt; Dict:
+<pre id="example-2"><code>def get_weather(city: str) -&gt; Dict:
 
     # Best Practice: Log tool execution for easier debugging
     print(f"--- Tool: get_weather called for city: {city} ---")

@@ -61,7 +61,7 @@
 <p>The model proposes a structured call. The host validates and executes it, then returns the result.</p>
 <div><p>A tool definition normally contains a name, a description and an input schema. The model does not execute the function itself. It emits a tool call, and the host program decides whether the call is allowed, validates its arguments, performs the operation and records the result.</p></div>
 <div><div><span>Tool calling flow</span><span>Host-controlled execution</span></div><div><div><strong>User goal</strong><small>What should happen?</small></div><span>-&gt;</span><div><strong>Model call</strong><small>Tool name and arguments</small></div><span>-&gt;</span><div><strong>Host</strong><small>Validate and execute</small></div><span>-&gt;</span><div><strong>Result</strong><small>Return evidence</small></div></div></div>
-<div><span>Illustrative tool definition</span><pre><code>{
+<div><span>Illustrative tool definition</span><pre id="example-1"><code>{
   "name": "read_file",
   "description": "Read a file in the active workspace",
   "inputSchema": {

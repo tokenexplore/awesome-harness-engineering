@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>按任务选择隔离或分叉的子代理上下文 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,31 +14,68 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">上下文、压缩与持久记忆</p><h1>按任务选择隔离或分叉的子代理上下文</h1><p lang="en" class="original-title">Organizing Context in a Multi-Agent Harness</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/organizing-context-in-a-multi-agent-harness/source.html" class="btn">阅读本地原文</a><a href="https://www.langchain.com/blog/organizing-context-in-a-multi-agent-harness">打开发布者原文</a><a href="../../originals/organizing-context-in-a-multi-agent-harness/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">隔离与分叉给子代理不同的信息起点</a></li><li><a href="#section-3">按角色选择上下文模式</a></li><li><a href="#section-4">在同一任务上对照</a></li><li><a href="#section-5">实现者与复核者为什么要拿到不同材料</a></li><li><a href="#section-6">复用前缀让 fork 的成本不等于从头重读</a></li><li><a href="#section-7">同一任务为什么要另外配置工具与权限</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>隔离模式从目标与必要输入开始，减少噪声和偏见。分叉模式继承父级会话，适合延续既有工作或用已有交互提取记忆。</p></div>
-<section class="section"><h2 id="section-2">隔离与分叉给子代理不同的信息起点</h2><p>隔离代理从新窗口开始，只收到明确任务和少量必要输入。分叉继承父代理已有对话，适合沿用许多背景或继续尚未结束的工作。前者更省上下文及减少前人判断偏见，后者避免大量重新查资料，仍需明确给它哪些结果和权限。</p>
-</section>
-<section class="section"><h2 id="section-3">按角色选择上下文模式</h2><p>执行者延续当前改动时可继承背景，验证者只读原规格和产物可提高独立性；调查者常用隔离模式去探索并报告证据；记忆代理为了提取历史知识需要更大可见范围。将结果做成结构化字段和原始证据链接，避免子代理结果含有无来源的结论。</p>
-</section>
-<section class="section"><h2 id="section-4">在同一任务上对照</h2><p>让两个 verifier 分别从独立验收规格和继承开发过程开始，比较发现了哪些遗漏、错误和花费。验证成功后确认返回只给主代理所需信息。分叉越大，原会话中的机密或过时信息越可能暴露到不需要的角色。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">实现者与复核者为什么要拿到不同材料</h2><p>超时原因已经查明，让修复代理继承父会话，可以继续沿用日志和判断。修复交付后让独立审查代理只拿需求、差异和测试入口，要求它主动寻找遗漏。把实现者对方案的信心一并传入，可能使本应独立的检查带上先入结论。</p>
-<p>研究代理适合用隔离窗口完成可独立回答的问题，返回链接和简要证据。提取长期记忆的代理要看到更长历史，但它只需要读取事实和受限的记忆写入权限。继承上下文的范围和可以调用的工具应分别决定。</p>
-</section>
-<section class="section"><h2 id="section-6">复用前缀让 fork 的成本不等于从头重读</h2><p>Deep Agents 的 fork 模式把父代理已有会话作为子代理起点，既保留问题调查的来龙去脉，也利用相同前缀的缓存。若父代理已经追到某个函数并确定要修改超时处理，让执行者继承这段轨迹，可以省去再次找仓库路径、日志与相关测试的工作。</p>
+<header class="hero"><p class="breadcrumb">上下文、压缩与持久记忆</p><h1>按任务选择隔离或分叉的子代理上下文</h1><p lang="en" class="original-title">Organizing Context in a Multi-Agent Harness</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/organizing-context-in-a-multi-agent-harness/source.html" class="btn">阅读本地原文</a><a href="https://www.langchain.com/blog/organizing-context-in-a-multi-agent-harness">打开发布者原文</a><a href="../../originals/organizing-context-in-a-multi-agent-harness/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>隔离模式从目标与必要输入开始，减少噪声和偏见。分叉模式继承父级会话，适合延续既有工作或用已有交互提取记忆。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">用两种上下文模式传递任务</a></li><li><a href="#section-2">修复、审查、研究和记忆该分别继承什么</a></li><li><a href="#section-3">给子代理匹配可用工具与最小权限</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>用两种上下文模式传递任务</h2><div class="note-panel"><div class="passage"><h3>隔离与分叉给子代理不同的信息起点</h3><p>隔离代理从新窗口开始，只收到明确任务和少量必要输入。分叉继承父代理已有对话，适合沿用许多背景或继续尚未结束的工作。前者更省上下文及减少前人判断偏见，后者避免大量重新查资料，仍需明确给它哪些结果和权限。</p>
+</div><figure><img loading="lazy" src="../../originals/media/3193a099adc4940627.png" alt="子代理上下文的传递方式"><figcaption><span>子代理上下文的传递方式</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6a9f9ebb18c02828b5e69194_image.png">查看发布者原图</a></figcaption></figure><div class="passage"><h3>复用前缀让 fork 的成本不等于从头重读</h3><p>Deep Agents 的 fork 模式把父代理已有会话作为子代理起点，既保留问题调查的来龙去脉，也利用相同前缀的缓存。若父代理已经追到某个函数并确定要修改超时处理，让执行者继承这段轨迹，可以省去再次找仓库路径、日志与相关测试的工作。</p>
 <p>isolated 子代理起始信息更少，却可能需要重新搜集材料。选择时先列出需要继承的事实及其查回成本；如果只靠需求和一份 diff 就足够独立验收，继承全部过程未必划算。</p>
-</section>
-<section class="section"><h2 id="section-7">同一任务为什么要另外配置工具与权限</h2><p>原文为研究者、复核者与记忆提取者写出不同配置。研究者拿清楚的问题和检索能力，在隔离窗口给出带出处的答案；记忆提取者要看足够长的交互才能识别持久偏好，因此可用 fork，但读写路径仍可单独约束。</p>
+</div><div class="passage"><h3>reviewer 为什么用 isolated 模式</h3><pre><code class="language-TypeScript">const reviewerSubagent: SubAgent = {
+  mode: &quot;isolated&quot;,
+  name: &quot;reviewer&quot;,
+  description:
+    &quot;Use after an implementation is complete and needs an independent review&quot;,
+  systemPrompt: &quot;...&quot;,
+}
+</code></pre>
+<p>示例把审阅者配置为独立上下文。在调用它时交付具体产物、要求和证据位置，它便能重新检查结果。如果连作者为缺陷辩解的对话也一起传过去，审阅结论更容易沿用前一轮假设。</p>
+<p><a href="../../originals/organizing-context-in-a-multi-agent-harness/source.html#example-2">对照归档中的完整示例</a></p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>修复、审查、研究和记忆该分别继承什么</h2><div class="note-panel"><div class="passage"><h3>四种子代理工作，哪一种应该继承原对话</h3><p>文章在“共享多少上下文”和“允许做什么”两个维度上分别配置。以下是原文四个角色的合并对照；父代理收到的是子代理最后的交付，不必带回它所有中间工具记录。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>需要哪些背景</th>
+<th>交付给主管什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>修复者</td>
+<td>已查明原因和相关代码，fork 减少重查</td>
+<td>改动与验证结果</td>
+</tr>
+<tr>
+<td>审查者</td>
+<td>单独给 diff、验收条件，隔离原作者的结论</td>
+<td>可复查的问题及影响</td>
+</tr>
+<tr>
+<td>研究者</td>
+<td>一个独立问题与查找范围，不带无关历史</td>
+<td>精简结论与原始出处</td>
+</tr>
+<tr>
+<td>记忆整理者</td>
+<td>原对话含有尚未提取的决定，fork 有价值</td>
+<td>供以后使用的持久记录</td>
+</tr>
+</tbody>
+</table></div>
+<p>技术细节是 fork 会拿到主管状态，但移除末尾那次委派工具调用，将子任务说明变成新的用户消息。否则被委派者可能看见一条未闭合、自己又不该完成的工具调用。继承状态也不意味着角色自然获得全部工具权限，执行与证据需求仍需单独限定。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>给子代理匹配可用工具与最小权限</h2><div class="note-panel"><div class="passage"><h3>同一任务为什么要另外配置工具与权限</h3><p>原文为研究者、复核者与记忆提取者写出不同配置。研究者拿清楚的问题和检索能力，在隔离窗口给出带出处的答案；记忆提取者要看足够长的交互才能识别持久偏好，因此可用 fork，但读写路径仍可单独约束。</p>
 <p>这两个维度可分别画在表里：一列是“已经知道什么”，另一列是“允许改变什么”。把父对话交给子代理不意味着应该把父凭据和所有工具也一并交给它，尤其当它的交付只是几条提炼后的记录。</p>
-</section>
-<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">Fork 模式</th><td>子代理继承父级已有历史。适合原因已经查明、仅需继续修复的执行者，可减少重复查看文件和日志。</td></tr><tr><th scope="row">Isolated 模式</th><td>仅给独立任务与必要证据。原文的审查者对照差异、兼容性和测试范围；不给实现者的自评，可以维持复核独立性。</td></tr><tr><th scope="row">角色与权限</th><td>调查者可以拥有其调查必需的搜索工具，记忆代理只在指定范围保存持久知识。继承多少历史与授予哪些动作应分别治理。</td></tr></tbody></table></div></section>
-<section><h2 id="section-9">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/3193a099adc4940627.png" alt="子代理上下文的传递方式"><figcaption><span>子代理上下文的传递方式</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/6a9f9ebb18c02828b5e69194_image.png">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-10">结论与取舍</h2><p>验证者适合独立接收规格与产物。延续工作的 worker 常需继承背景。调查者和记忆代理需要分别约定回传数据。</p></section>
-<section class="exercise"><h2 id="section-11">动手练习</h2><p>定义交接字段，优先传可定位的证据与结果。用一个验证用例比较继承原实现推理和独立启动的结果。</p>
-</section>
-<section class="review"><h2 id="section-12">读后自测</h2><p>给独立验证者的信息越少越好吗？</p><details><summary>展开参考判断</summary><p>至少要有独立判定所需的规格、产物和验收口径。隔离的是实现过程中的假设，不应拿掉判断正确性的依据。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 03 关 · 上下文、压缩与持久记忆</a><a href="../03-context-and-memory/how-we-built-agent-builder-s-memory-system.html">接着读 · 用文件呈现和编辑长期记忆 →</a><a href="../index.html#challenge-03">进入本关挑战 →</a></nav></article></div>
+</div><div class="passage"><h3>实现者与复核者为什么要拿到不同材料</h3><p>超时原因已经查明，让修复代理继承父会话，可以继续沿用日志和判断。修复交付后让独立审查代理只拿需求、差异和测试入口，要求它主动寻找遗漏。把实现者对方案的信心一并传入，可能使本应独立的检查带上先入结论。</p>
+<p>研究代理适合用隔离窗口完成可独立回答的问题，返回链接和简要证据。提取长期记忆的代理要看到更长历史，但它只需要读取事实和受限的记忆写入权限。继承上下文的范围和可以调用的工具应分别决定。</p>
+</div><div class="passage"><h3>为什么复核人员需要独立读 diff</h3><p>文中的 verifier 示例要求审查正确性、向后兼容和测试覆盖。若主管已长篇解释“修复应该有效”，再把整份对话 fork 给复核者，会让它沿原解释寻找佐证。较合适的交接是把 diff、验收条件和必要基线给独立上下文，让复核者给出能由另一个人重现的反例或通过理由。</p>
+<p>依此构造对照：让同一个审查模型在两种上下文中审相同变更，分别记录它抓到的真实回归、误报，以及额外重新查阅了哪些资料。隔离应当改善判断独立性，但若把必要的业务约定也省掉，复核会变成无依据猜测；独立与缺信息并不是一回事。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>验证者适合独立接收规格与产物。延续工作的 worker 常需继承背景。调查者和记忆代理需要分别约定回传数据。</p></aside>
+<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">Fork 模式</th><td>子代理继承父级已有历史。适合原因已经查明、仅需继续修复的执行者，可减少重复查看文件和日志。</td></tr><tr><th scope="row">Isolated 模式</th><td>仅给独立任务与必要证据。原文的审查者对照差异、兼容性和测试范围；不给实现者的自评，可以维持复核独立性。</td></tr><tr><th scope="row">角色与权限</th><td>调查者可以拥有其调查必需的搜索工具，记忆代理只在指定范围保存持久知识。继承多少历史与授予哪些动作应分别治理。</td></tr></tbody></table></div></details>
+<details class="note-practice"><summary>练习与自测</summary><p>定义交接字段，优先传可定位的证据与结果。用一个验证用例比较继承原实现推理和独立启动的结果。</p>
+<p><strong>给独立验证者的信息越少越好吗？</strong></p><details><summary>参考判断</summary><p>至少要有独立判定所需的规格、产物和验收口径。隔离的是实现过程中的假设，不应拿掉判断正确性的依据。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 03 关 · 上下文、压缩与持久记忆</a><a href="../03-context-and-memory/how-we-built-agent-builder-s-memory-system.html">接着读 · 用文件呈现和编辑长期记忆 →</a><a href="../index.html#challenge-03">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

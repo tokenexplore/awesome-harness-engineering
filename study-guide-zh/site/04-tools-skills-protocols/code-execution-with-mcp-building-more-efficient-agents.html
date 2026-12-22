@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>在受限执行环境处理 MCP 的大批量数据 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,31 +14,28 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>在受限执行环境处理 MCP 的大批量数据</h1><p lang="en" class="original-title">Code execution with MCP for efficient agents</p><dl class="meta"><div><dt>发布</dt><dd>2025-11-04</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/code-execution-with-mcp-building-more-efficient-agents/source.html" class="btn">阅读本地原文</a><a href="https://www.anthropic.com/engineering/code-execution-with-mcp">打开发布者原文</a><a href="https://www.anthropic.com/research/code-execution-with-mcp">当前发布页</a><a href="../../originals/code-execution-with-mcp-building-more-efficient-agents/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">工具规模增长时上下文在哪里花掉</a></li><li><a href="#section-3">把可重复执行与隔离结合</a></li><li><a href="#section-4">测一条真实大查询的往返次数</a></li><li><a href="#section-5">把两套服务之间的一次数据搬运移出模型窗口</a></li><li><a href="#section-6">把一万行表格的筛选移到执行环境</a></li><li><a href="#section-7">跨调用保存什么，以及谁能看到原始字段</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>将 MCP 工具映射为代码 API 和可按需查看的目录。模型用代码调用多个工具、过滤或聚合结果，只将必要字段返回模型。</p></div>
-<section class="section"><h2 id="section-2">工具规模增长时上下文在哪里花掉</h2><p>原文指出全量预载工具定义和把多个工具中间结果逐次传回模型占据大部分输入。可将工具映射为代码调用接口，模型按需读取相关文件并在执行环境里处理连接、筛选、汇总等多步操作。最终仅回传够用结果和证据。</p>
-</section>
-<section class="section"><h2 id="section-3">把可重复执行与隔离结合</h2><p>文件系统便于按需披露工具，也可保存常用脚本和阶段状态。代码处理大量字段时可在运行环境屏蔽不该进入推理窗口的敏感数据，再返回最小结果。该实现需要独立的沙箱、网络政策、工具授权及代码执行成本控制。</p>
-</section>
-<section class="section"><h2 id="section-4">测一条真实大查询的往返次数</h2><p>对照将每次结果直接回填和让受控代码完成过滤聚合的路线，记录工具定义开销、数据规模、最终结果是否一致以及失败如何传递。若链路需要用户逐步确认，保留工具调用和副作用的记录，不牺牲审计来追求减少模型轮数。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">把两套服务之间的一次数据搬运移出模型窗口</h2><p>假设要把会议记录归档到客户系统。传统调用可能把整份逐字稿回传模型，再由模型把相同文本写入另一个工具。文中改为让代码读取源数据、抽取目标字段并调用目标 API，模型只看到归档记录号和摘要。</p>
-<p>可按目录发现函数签名，在代码里处理过滤、循环和条件。节省的是反复把中间数据送给模型的开销。执行这段代码仍需受控身份、隔离环境和明确的数据边界，尤其是两端权限不同时。</p>
-</section>
-<section class="section"><h2 id="section-6">把一万行表格的筛选移到执行环境</h2><p>直接工具调用会把整张表作为结果带回模型，下一步若只需要五条，剩下的数据仍已占用输入。文章把 MCP 服务映射成文件系统中的函数：代理先浏览有哪些服务器，再只读需要的函数签名，编写代码查询并筛选 10,000 行，最终把五行传给模型。</p>
+<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>在受限执行环境处理 MCP 的大批量数据</h1><p lang="en" class="original-title">Code execution with MCP for efficient agents</p><dl class="meta"><div><dt>发布</dt><dd>2025-11-04</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/code-execution-with-mcp-building-more-efficient-agents/source.html" class="btn">阅读本地原文</a><a href="https://www.anthropic.com/engineering/code-execution-with-mcp">打开发布者原文</a><a href="https://www.anthropic.com/research/code-execution-with-mcp">当前发布页</a><a href="../../originals/code-execution-with-mcp-building-more-efficient-agents/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>将 MCP 工具映射为代码 API 和可按需查看的目录。模型用代码调用多个工具、过滤或聚合结果，只将必要字段返回模型。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">大型工具目录和中间数据如何占满窗口</a></li><li><a href="#section-2">把过滤、转交及等待都放进代码</a></li><li><a href="#section-3">持久化结果与隐私字段采用什么路径</a></li><li><a href="#section-4">实际查询少走了哪些往返</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>大型工具目录和中间数据如何占满窗口</h2><div class="note-panel"><div class="passage"><h3>工具规模增长时上下文在哪里花掉</h3><p>原文指出全量预载工具定义和把多个工具中间结果逐次传回模型占据大部分输入。可将工具映射为代码调用接口，模型按需读取相关文件并在执行环境里处理连接、筛选、汇总等多步操作。最终仅回传够用结果和证据。</p>
+</div><figure><img loading="lazy" src="../../originals/media/4c744c9390ee5a4ff9.webp" alt="将工具定义和结果送进模型的默认方式"><figcaption><span>将工具定义和结果送进模型的默认方式</span><a href="https://assets.claude.com/9ecf165020005c09a22a9472cee6309555485619.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>把过滤、转交及等待都放进代码</h2><div class="note-panel"><div class="passage"><h3>把一万行表格的筛选移到执行环境</h3><p>直接工具调用会把整张表作为结果带回模型，下一步若只需要五条，剩下的数据仍已占用输入。文章把 MCP 服务映射成文件系统中的函数：代理先浏览有哪些服务器，再只读需要的函数签名，编写代码查询并筛选 10,000 行，最终把五行传给模型。</p>
 <p>跨系统移动数据也有同样的差别。会议逐字稿从 Google Drive 取出后可以在执行环境直接传入 Salesforce；只有目标记录和执行状态需要进入后续判断时，便无需把全文读进窗口再由模型照抄出来。执行日志和写入结果仍应能说明操作发生在哪个记录上。</p>
-</section>
-<section class="section"><h2 id="section-7">跨调用保存什么，以及谁能看到原始字段</h2><p>文章举例把查询出的线索整理成 CSV 写到工作区，以便中断后继续处理；若某段程序以后还会用，也可把它连同使用说明保存成技能。中间文件记录本次任务处理到哪里，技能记录下次如何完成同类操作，两者应有不同的生命周期。</p>
+</div><div class="passage"><h3>轮询部署通知时，谁应该决定下一次检查</h3><p>文中让代理等待 Slack 频道出现部署完成通知。如果每次列历史之后都把频道内容送回模型，让它判断、休眠、再发同一工具请求，整个循环不断重复几乎相同的推理。在代码执行环境中，可以让一次程序读取最近消息、检查匹配、按条件继续，只把相关消息或最终状态打印出来。模型只在真正需要理解结果时支付上下文成本。</p>
+<p>这带来新的实施责任。教学上可给轮询设置总截止时间，记录已看到的消息位置并在结束时区分“找到通知”和“等到超时”；原文例子展示了循环机制，生产中的超时与资源限额仍需自行实现。只记最终一句话而没有执行状态，虽然输入很短，也会让调用者无法区分“没发版”和“监视器已经停掉”。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>持久化结果与隐私字段采用什么路径</h2><div class="note-panel"><div class="passage"><h3>跨调用保存什么，以及谁能看到原始字段</h3><p>文章举例把查询出的线索整理成 CSV 写到工作区，以便中断后继续处理；若某段程序以后还会用，也可把它连同使用说明保存成技能。中间文件记录本次任务处理到哪里，技能记录下次如何完成同类操作，两者应有不同的生命周期。</p>
 <p>原文还讨论将可识别个人的字段在进入模型前换成占位标识，再由受控工具在授权的后续步骤恢复。减少模型窗口里的敏感文本并不能自动隔离运行程序。沙箱、文件访问和工具授权仍决定了真实数据能被谁读取或写向何处。</p>
-</section>
-<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">发现与渐进加载</th><td>原文让代理像浏览源码一样查看服务器目录，按需打开特定工具的函数签名。这样大目录中的其他定义不会在每次请求都占输入。</td></tr><tr><th scope="row">中间数据不回灌</th><td>原例在代码中将会议材料从一个系统转到另一个，避免长逐字稿在模型输入中反复出现。要提供审计所需的来源和目标记录标识。</td></tr><tr><th scope="row">示例成本</th><td>文章举过从约 150,000 到 2,000 token 的场景。它衡量的是指定工作流上下文的变化，部署还需计执行环境和额外的代码运行成本。</td></tr></tbody></table></div></section>
-<section><h2 id="section-9">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/4c744c9390ee5a4ff9.webp" alt="将工具定义和结果送进模型的默认方式"><figcaption><span>将工具定义和结果送进模型的默认方式</span><a href="https://assets.claude.com/9ecf165020005c09a22a9472cee6309555485619.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-10">结论与取舍</h2><p>执行环境可减少定义与中间结果所占 token，保留可复用流程和持久化状态。隐私过滤和沙箱权限要同时落实。</p></section>
-<section class="exercise"><h2 id="section-11">动手练习</h2><p>把一条取回大量数据的查询改为受控聚合脚本，比对结果完整性、上下文用量和外部副作用。</p>
-</section>
-<section class="review"><h2 id="section-12">读后自测</h2><p>为什么输出一个成功标志有时仍然太少？</p><details><summary>展开参考判断</summary><p>若任务要求核对归档，至少还要有来源和目标记录标识、处理数量或可追溯的产物。最小化模型输入应保留验收所需信息。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../04-tools-skills-protocols/mcp-streamable-http-transport.html">接着读 · 核对旧版 MCP 的 Streamable HTTP 传输约定 →</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article></div>
+</div><div class="passage"><h3>把可重复执行与隔离结合</h3><p>文件系统便于按需披露工具，也可保存常用脚本和阶段状态。代码处理大量字段时可在运行环境屏蔽不该进入推理窗口的敏感数据，再返回最小结果。该实现需要独立的沙箱、网络政策、工具授权及代码执行成本控制。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>实际查询少走了哪些往返</h2><div class="note-panel"><div class="passage"><h3>把两套服务之间的一次数据搬运移出模型窗口</h3><p>假设要把会议记录归档到客户系统。传统调用可能把整份逐字稿回传模型，再由模型把相同文本写入另一个工具。文中改为让代码读取源数据、抽取目标字段并调用目标 API，模型只看到归档记录号和摘要。</p>
+<p>可按目录发现函数签名，在代码里处理过滤、循环和条件。节省的是反复把中间数据送给模型的开销。执行这段代码仍需受控身份、隔离环境和明确的数据边界，尤其是两端权限不同时。</p>
+</div><div class="passage"><h3>测一条真实大查询的往返次数</h3><p>对照将每次结果直接回填和让受控代码完成过滤聚合的路线，记录工具定义开销、数据规模、最终结果是否一致以及失败如何传递。若链路需要用户逐步确认，保留工具调用和副作用的记录，不牺牲审计来追求减少模型轮数。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>执行环境可减少定义与中间结果所占 token，保留可复用流程和持久化状态。隐私过滤和沙箱权限要同时落实。</p></aside>
+<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">发现与渐进加载</th><td>原文让代理像浏览源码一样查看服务器目录，按需打开特定工具的函数签名。这样大目录中的其他定义不会在每次请求都占输入。</td></tr><tr><th scope="row">中间数据不回灌</th><td>原例在代码中将会议材料从一个系统转到另一个，避免长逐字稿在模型输入中反复出现。要提供审计所需的来源和目标记录标识。</td></tr><tr><th scope="row">示例成本</th><td>文章举过从约 150,000 到 2,000 token 的场景。它衡量的是指定工作流上下文的变化，部署还需计执行环境和额外的代码运行成本。</td></tr></tbody></table></div></details>
+<details class="note-practice"><summary>练习与自测</summary><p>把一条取回大量数据的查询改为受控聚合脚本，比对结果完整性、上下文用量和外部副作用。</p>
+<p><strong>为什么输出一个成功标志有时仍然太少？</strong></p><details><summary>参考判断</summary><p>若任务要求核对归档，至少还要有来源和目标记录标识、处理数量或可追溯的产物。最小化模型输入应保留验收所需信息。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../04-tools-skills-protocols/mcp-streamable-http-transport.html">接着读 · 核对旧版 MCP 的 Streamable HTTP 传输约定 →</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

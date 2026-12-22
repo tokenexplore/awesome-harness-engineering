@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>分别测试技能触发、执行和产物 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,28 +14,27 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">验收、评估与回归</p><h1>分别测试技能触发、执行和产物</h1><p lang="en" class="original-title">Evaluating Skills</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/evaluating-skills/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/evaluating-skills/">打开发布者原文</a><a href="https://www.langchain.com/blog/evaluating-skills">当前发布页</a><a href="../../originals/evaluating-skills/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">按真实安装条件做受控实验</a></li><li><a href="#section-3">触发和产物质量分别判定</a></li><li><a href="#section-4">让长变更也可复测</a></li><li><a href="#section-5">评估一次真实的技能安装</a></li><li><a href="#section-6">五条轨迹的任务该怎样评分</a></li><li><a href="#section-7">原文中的关键细节</a></li><li><a href="#section-8">原文图表</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>LangChain 用干净环境、明确任务、自动指标和人工或模型判断评估技能。可以比较同一 Harness 有无技能的表现。</p></div>
-<section class="section"><h2 id="section-2">按真实安装条件做受控实验</h2><p>LangChain 的方法从干净环境开始，同一任务、模型、依赖及步骤记录有无技能时的变化。任务应覆盖需要该技能以及看起相似但不应触发的情况。把运行输出、轨迹和文件产物保存，方便将得分变化归因到技能。</p>
-</section>
-<section class="section"><h2 id="section-3">触发和产物质量分别判定</h2><p>第一层观察模型是否找到技能，第二层检查是否按技能约定操作，第三层以程序取证或人工评分验收产物。文章以生成轨迹数据集等任务说明字段检查和标准答案的用途。模型没加载技能却成功，和技能已加载但结果有错，应落在不同判据。</p>
-</section>
-<section class="section"><h2 id="section-4">让长变更也可复测</h2><p>选择一个可回放技能版本，保存 SDK、文件定义和结果，加入少量不同上下文下的同类请求。重复运行匹配工具轨迹和输出用途。质量改善也可能附带更多时间或 token，需要同时记录。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">评估一次真实的技能安装</h2><p>在新工作目录安装技能，清除前次任务留下的文件和缓存，在固定的工具集合下跑任务。先问技能有没有被正确选中，再问选中后是否交付目标产物。只测强制加载无法验证真实发现过程。</p>
-<p>对同一个技能同时设正例、负例和没有安装的基线。若改了文档格式后结果改变，检查触发、内容读取和后续执行各环节。作者对较长技能观察到局部措辞变化的影响有限，不能据此省去自己的任务评估。</p>
-</section>
-<section class="section"><h2 id="section-6">五条轨迹的任务该怎样评分</h2><p>原文的任务要求用最近五条项目轨迹生成一个五例数据集，并附检查工具调用匹配度的 evaluator。只看 trajectory_dataset.json 是否存在能抓到漏交文件，却放过五条重复、内容无关或评分器完全不执行的情况。</p>
+<header class="hero"><p class="breadcrumb">验收、评估与回归</p><h1>分别测试技能触发、执行和产物</h1><p lang="en" class="original-title">Evaluating Skills</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/evaluating-skills/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/evaluating-skills/">打开发布者原文</a><a href="https://www.langchain.com/blog/evaluating-skills">当前发布页</a><a href="../../originals/evaluating-skills/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>LangChain 用干净环境、明确任务、自动指标和人工或模型判断评估技能。可以比较同一 Harness 有无技能的表现。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">如何为装与不装技能建立共同起点</a></li><li><a href="#section-2">技能未触发与执行失败有什么不同</a></li><li><a href="#section-3">五条目标轨迹要怎样逐项判分</a></li><li><a href="#section-4">把长任务放回同样环境复测</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>如何为装与不装技能建立共同起点</h2><div class="note-panel"><div class="passage"><h3>首先让两次试验真的从同一个目录开始</h3><p>编码代理会先探索目录，所以 LangChain 评技能时把每轮放进干净的 Docker 环境，控制测试资料、技能文件和提示。上轮留下来的成功制品可能让下轮看起来很强；同理，既有项目说明也可能悄悄提示了任务答案。对“装技能”和“不装技能”的比较，首先要让两边能看到的非技能材料相同。</p>
+<p>文章观察到，一项创建 LangChain agent 的任务里，Claude Code 有时完全没有加载对应技能。若只读最终正确率，就会把没有触发、加载后没有遵循、以及遵循后任务仍失败混在一起。作者让代理检查自身运行轨迹，确认读过哪些材料，再比较技能内容不同拆分方式的表现。最终产物给出成功率，轨迹才解释该改描述、文件组织还是执行说明。</p>
+</div><figure><img loading="lazy" src="../../originals/media/30e5210633a4cecd8b.png" alt="技能评估流程图"><figcaption><span>技能评估流程图</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cfb6d32795415db868cddf_69cfb23f9d2aa9ed9c6228c8_69cfa3fbb101f6a5628d97b5_69cba9c337082f0531073b74_skill_trace.png">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>技能未触发与执行失败有什么不同</h2><div class="note-panel"><div class="passage"><h3>触发和产物质量分别判定</h3><p>第一层观察模型是否找到技能，第二层检查是否按技能约定操作，第三层以程序取证或人工评分验收产物。文章以生成轨迹数据集等任务说明字段检查和标准答案的用途。模型没加载技能却成功，和技能已加载但结果有错，应落在不同判据。</p>
+</div><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">干净环境对照</th><td>原文用轻量 Docker 环境运行 Claude Code，变体包含技能本身以及总会加载的说明文件。分别改变安装、发现和内容，能定位哪层真正产生影响。</td></tr><tr><th scope="row">调用率与完成率</th><td>在文中一项创建 LangChain 代理的任务上，主动提示使用技能也只让调用率达到约 70%。是否调用与任务最终是否完成应分别计量。</td></tr><tr><th scope="row">内容拆分与迁移</th><td>作者发现数百行技能的轻微排版或措辞调整有时影响有限，不同内容分配则在不同任务上表现不同。比较应保留任务级结果、基线和归档版本。</td></tr></tbody></table></div><div class="passage"><h3>82% 和 9% 背后还有第三个实验条件</h3><p>LangChain 并非只把一个装好的代理和空白代理相比。三种条件包括不提供技能、把资料放进一个大技能、把同样领域的资料拆成多个小技能。研究里提供技能时总体任务完成率为 82%，无技能时为 9%；不同拆法在不同任务上却各有输赢。前两个数字描述这组试验的总体结果，不能直接推出“任何项目拆得越细越好”，也不能说“只要安装一个技能就一定有同样的提升”。</p>
+<p>大技能的代价在于一旦被选中，可能读入与当前步骤无关的说明。小技能可以按需读取，但正确的材料必须先被发现；某个任务若要连续做三件事，少选其中一个技能就可能漏掉最后的产物。作者观察了具体轨迹，能看到代理实际打开的文件、创建的脚本，以及某个技能究竟有没有被调用。拿同一条失败任务对比三种配置，这些记录比汇总百分比更能解释是命名、发现还是内容组织出了问题。</p>
+<p>若要在自己的仓库复核，可保留同一批任务、初始目录和模型，只改变资料的拆分方式；分别记录“相关技能是否读到”“项目是否构建成功”“目标制品是否合格”。比如只改善第一个指标，说明资料更容易找到，并不能证明内容教会了代理完成工作。应根据逐题差别择取组织方式，而不是挑整张表里的最高一格照搬。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>五条目标轨迹要怎样逐项判分</h2><div class="note-panel"><div class="passage"><h3>五条轨迹的任务该怎样评分</h3><p>原文的任务要求用最近五条项目轨迹生成一个五例数据集，并附检查工具调用匹配度的 evaluator。只看 trajectory_dataset.json 是否存在能抓到漏交文件，却放过五条重复、内容无关或评分器完全不执行的情况。</p>
 <p>第一层检查文件可解析、条数和字段；第二层核对样本与指定轨迹是否对应；第三层给 evaluator 一条已匹配和一条未匹配样本，确认它的输出有区分力。不同层的失败要分别保留。相同最终分数可能要求修生成说明、权限配置或评分程序。</p>
-</section>
-<section><h2 id="section-7">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">干净环境对照</th><td>原文用轻量 Docker 环境运行 Claude Code，变体包含技能本身以及总会加载的说明文件。分别改变安装、发现和内容，能定位哪层真正产生影响。</td></tr><tr><th scope="row">调用率与完成率</th><td>在文中一项创建 LangChain 代理的任务上，主动提示使用技能也只让调用率达到约 70%。是否调用与任务最终是否完成应分别计量。</td></tr><tr><th scope="row">内容拆分与迁移</th><td>作者发现数百行技能的轻微排版或措辞调整有时影响有限，不同内容分配则在不同任务上表现不同。比较应保留任务级结果、基线和归档版本。</td></tr></tbody></table></div></section>
-<section><h2 id="section-8">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/30e5210633a4cecd8b.png" alt="技能评估流程图"><figcaption><span>技能评估流程图</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cfb6d32795415db868cddf_69cfb23f9d2aa9ed9c6228c8_69cfa3fbb101f6a5628d97b5_69cba9c337082f0531073b74_skill_trace.png">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-9">结论与取舍</h2><p>任务配置、依赖和评估条件需要版本化，真实产物和过程轨迹共同解释结果。</p></section>
-<section class="exercise"><h2 id="section-10">动手练习</h2><p>取一个技能建对照实验，测模型有没有选对技能、动作是否符合规则，以及最后产物是否可用。</p>
-</section>
-<section class="review"><h2 id="section-11">读后自测</h2><p>为何“不装技能”的基线也必须从干净目录开始？</p><details><summary>展开参考判断</summary><p>残留的模板或生成文件会泄露正确答案，看似没有技能的任务可能实际复用了前一轮产物。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 06 关 · 验收、评估与回归</a><a href="../06-verification-and-evals/claude-design-skills-tested.html">接着读 · 用相同任务评审设计技能的影响 →</a><a href="../index.html#challenge-06">进入本关挑战 →</a></nav></article></div>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>把长任务放回同样环境复测</h2><div class="note-panel"><div class="passage"><h3>让长变更也可复测</h3><p>选择一个可回放技能版本，保存 SDK、文件定义和结果，加入少量不同上下文下的同类请求。重复运行匹配工具轨迹和输出用途。质量改善也可能附带更多时间或 token，需要同时记录。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>任务配置、依赖和评估条件需要版本化，真实产物和过程轨迹共同解释结果。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><h3>评估一次真实的技能安装</h3><p>在新工作目录安装技能，清除前次任务留下的文件和缓存，在固定的工具集合下跑任务。先问技能有没有被正确选中，再问选中后是否交付目标产物。只测强制加载无法验证真实发现过程。</p>
+<p>对同一个技能同时设正例、负例和没有安装的基线。若改了文档格式后结果改变，检查触发、内容读取和后续执行各环节。作者对较长技能观察到局部措辞变化的影响有限，不能据此省去自己的任务评估。</p>
+<p>取一个技能建对照实验，测模型有没有选对技能、动作是否符合规则，以及最后产物是否可用。</p>
+<p><strong>为何“不装技能”的基线也必须从干净目录开始？</strong></p><details><summary>参考判断</summary><p>残留的模板或生成文件会泄露正确答案，看似没有技能的任务可能实际复用了前一轮产物。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 06 关 · 验收、评估与回归</a><a href="../06-verification-and-evals/claude-design-skills-tested.html">接着读 · 用相同任务评审设计技能的影响 →</a><a href="../index.html#challenge-06">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

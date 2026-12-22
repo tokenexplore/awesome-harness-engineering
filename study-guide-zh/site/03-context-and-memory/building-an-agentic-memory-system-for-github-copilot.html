@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>用代码证据验证跨代理记忆 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,31 +14,62 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">上下文、压缩与持久记忆</p><h1>用代码证据验证跨代理记忆</h1><p lang="en" class="original-title">Building an agentic memory system for GitHub Copilot</p><dl class="meta"><div><dt>作者</dt><dd>Tiferet Gazit</dd></div><div><dt>发布</dt><dd>2026-01-15</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/building-an-agentic-memory-system-for-github-copilot/source.html" class="btn">阅读本地原文</a><a href="https://github.blog/ai-and-ml/github-copilot/building-an-agentic-memory-system-for-github-copilot/">打开发布者原文</a><a href="https://blog.github.com/ai-and-ml/github-copilot/building-an-agentic-memory-system-for-github-copilot/">当前发布页</a><a href="../../originals/building-an-agentic-memory-system-for-github-copilot/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">用声明和代码引用表示可共享记忆</a></li><li><a href="#section-3">及时验证可以阻止陈旧事实影响行动</a></li><li><a href="#section-4">通过重构制造过时输入</a></li><li><a href="#section-5">把代码记忆当成需要现场核对的引用</a></li><li><a href="#section-6">一条 API 版本同步规则为何要三处引用</a></li><li><a href="#section-7">由审阅者学到的日志约定怎样帮助下一次 CLI 调试</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Copilot 跨编码代理、CLI 和审查复用仓库经验。记忆包含可追溯的代码证据，在使用之前按当前仓库状态验证，减少陈旧内容影响。</p></div>
-<section class="section"><h2 id="section-2">用声明和代码引用表示可共享记忆</h2><p>Copilot 将仓库关联的经验持久化，可由编码、CLI 和审查使用。通过工具写入事实及其可回查证据，使用时取回任务匹配的内容并验证代码是否仍支持。这不同于让模型盲信先前一段对话，仓库更新后可直接检查依赖条件变化。</p>
-</section>
-<section class="section"><h2 id="section-3">及时验证可以阻止陈旧事实影响行动</h2><p>命中记忆时核对引用文件、现有实现和时效性。若测试入口或约定已经迁移，旧记录应失效或更新。原文讨论隐私边界、启用要求和跨代理共享，维护团队需要能追踪谁新增了哪些事实，同时避免组织或仓库间串用。</p>
-</section>
-<section class="section"><h2 id="section-4">通过重构制造过时输入</h2><p>先创建一条关于函数或测试入口的可信记忆，完成一次重构，再让新代理执行同类任务。观察是否搜索当前仓库、发现引用变化并执行有效入口。跑一条故意写错记忆的用例，检查系统能查证并合理回退。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">把代码记忆当成需要现场核对的引用</h2><p>设想记忆写着“仓库里所有请求都经过 middleware A”，附创建时的代码位置。过几周架构迁移，旧路径仍存在但新入口走 B。Copilot 检索到记忆后，需要检查引用位置和当前任务所在分支，才知道旧结论适用到哪里。</p>
-<p>跨编码、CLI 和审阅共享经验能节省重复探索，也会扩大一条错误记录的影响。实验时可以加入互相矛盾或过时的记忆，观察代理能否舍弃它们。文中的正向反馈率从 75% 到 77% 是两个百分点，不能读作所有仓库的固定收益。</p>
-</section>
-<section class="section"><h2 id="section-6">一条 API 版本同步规则为何要三处引用</h2><p>GitHub 举的记忆实例是 SDK 常量、服务端路由和文档中的 API 版本需要同步。记录包含可读主张、相关代码位置及用途。后续修改 SDK 版本时，代理可以先去检查三处目前的值，再判断这条约定是否仍适用当前分支。</p>
+<header class="hero"><p class="breadcrumb">上下文、压缩与持久记忆</p><h1>用代码证据验证跨代理记忆</h1><p lang="en" class="original-title">Building an agentic memory system for GitHub Copilot</p><dl class="meta"><div><dt>作者</dt><dd>Tiferet Gazit</dd></div><div><dt>发布</dt><dd>2026-01-15</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/building-an-agentic-memory-system-for-github-copilot/source.html" class="btn">阅读本地原文</a><a href="https://github.blog/ai-and-ml/github-copilot/building-an-agentic-memory-system-for-github-copilot/">打开发布者原文</a><a href="https://blog.github.com/ai-and-ml/github-copilot/building-an-agentic-memory-system-for-github-copilot/">当前发布页</a><a href="../../originals/building-an-agentic-memory-system-for-github-copilot/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>Copilot 跨编码代理、CLI 和审查复用仓库经验。记忆包含可追溯的代码证据，在使用之前按当前仓库状态验证，减少陈旧内容影响。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">为什么各个分支不能共用未经核实的事实</a></li><li><a href="#section-2">怎样验证 API 引用与审查习惯</a></li><li><a href="#section-3">用废弃分支和真实审阅校验影响</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>为什么各个分支不能共用未经核实的事实</h2><div class="note-panel"><div class="passage"><h3>用声明和代码引用表示可共享记忆</h3><p>Copilot 将仓库关联的经验持久化，可由编码、CLI 和审查使用。通过工具写入事实及其可回查证据，使用时取回任务匹配的内容并验证代码是否仍支持。这不同于让模型盲信先前一段对话，仓库更新后可直接检查依赖条件变化。</p>
+</div><figure><img loading="lazy" src="../../originals/media/00f40a2e4f9b6637a2.jpg" alt="Copilot 记忆的创建、引用和核验"><figcaption><span>Copilot 记忆的创建、引用和核验</span><a href="https://blog.github.com/wp-content/uploads/2026/01/01_Memory_generation-Blog-1200x630_15-12-25_1.jpg">查看发布者原图</a></figcaption></figure><div class="passage"><h3>开了共享记忆，不代表所有互动都能写入</h3><p>文章说明 Copilot 的仓库记忆默认关闭，需要选择加入。产生一条候选记忆的源操作要发生在相应仓库，并满足贡献者写权限等条件；读取也有仓库及发起者的授权边界。引用当前代码的核验发生在这些范围条件之后，不能代替权限判断。</p>
+<p>这使排错出现两条完全不同的分支。代理没有得到某条记忆，可能是没有启用或不在允许范围；代理看到了候选却没采用，则可能是当前分支代码不再支持它。核对前者应查设置与身份，核对后者应读引用位置。将两种情况混记为“检索失败”，会把权限控制或合理的拒绝误当成搜索测不到。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>怎样验证 API 引用与审查习惯</h2><div class="note-panel"><div class="passage"><h3>一条 API 版本同步规则为何要三处引用</h3><p>GitHub 举的记忆实例是 SDK 常量、服务端路由和文档中的 API 版本需要同步。记录包含可读主张、相关代码位置及用途。后续修改 SDK 版本时，代理可以先去检查三处目前的值，再判断这条约定是否仍适用当前分支。</p>
 <p>若只存“记得改版本”的一句经验，则难以区分项目约定与过时猜测。保留证据能让任务现场完成验证和修正，也避免专门维护一个永远能跟上所有仓库变化的离线清理过程。</p>
-</section>
-<section class="section"><h2 id="section-7">由审阅者学到的日志约定怎样帮助下一次 CLI 调试</h2><p>原文举例，代码审阅代理在 PR 中发现仓库的日志命名和字段约定，编码代理可以据此保持新代码一致，CLI 代理又能利用相同格式寻找相关时刻的日志。消费同一知识的角色与创建它的角色可以不同。</p>
+</div><div class="passage"><h3>由审阅者学到的日志约定怎样帮助下一次 CLI 调试</h3><p>原文举例，代码审阅代理在 PR 中发现仓库的日志命名和字段约定，编码代理可以据此保持新代码一致，CLI 代理又能利用相同格式寻找相关时刻的日志。消费同一知识的角色与创建它的角色可以不同。</p>
 <p>评估这种跨入口复用，应同时放入有效、过期和互相矛盾的记忆，看代理是否回到引用文件。文章中的 PR 合并率是其试验里有记忆约 90%、无记忆约 83%；两组差值七个百分点，只能连同该试验的任务和用户条件一起解释。</p>
-</section>
-<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">即时验证</th><td>用记忆前回到其引用的仓库位置，确认代码仍支持结论。检索负责召回候选，验证负责判定这次可用性。</td></tr><tr><th scope="row">跨代理复用</th><td>CLI、编码与审阅任务可以共享仓库知识。应限制共享范围，尤其确认读取者在当前上下文里有权访问引用资料。</td></tr><tr><th scope="row">效果测量</th><td>文中在评审反馈中报告 77% 对 75% 的正向比例。拿它解释效果时要限定到该评估目标，不能据此断言所有记忆都有效。</td></tr></tbody></table></div></section>
-<section><h2 id="section-9">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/00f40a2e4f9b6637a2.jpg" alt="Copilot 记忆的创建、引用和核验"><figcaption><span>Copilot 记忆的创建、引用和核验</span><a href="https://blog.github.com/wp-content/uploads/2026/01/01_Memory_generation-Blog-1200x630_15-12-25_1.jpg">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-10">结论与取舍</h2><p>创建、检索和验证各在不同阶段发生，过期或已被代码反驳的记忆可以失效。产品有数据边界和启用条件。</p></section>
-<section class="exercise"><h2 id="section-11">动手练习</h2><p>让一次重构改变记忆引用的文件位置，验证代理发现过时迹象后回查仓库，而后再决定是否继续使用。</p>
-</section>
-<section class="review"><h2 id="section-12">读后自测</h2><p>检索相关性排第一，是否应直接写进最终建议？</p><details><summary>展开参考判断</summary><p>相关只说明值得查看。应核对当前代码所支持的主张、作用范围与权限，尤其是涉及已删除分支或重命名入口时。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 03 关 · 上下文、压缩与持久记忆</a><a href="../03-context-and-memory/prompt-caching-claude-api-docs.html">接着读 · 用稳定提示前缀节省重复输入成本 →</a><a href="../index.html#challenge-03">进入本关挑战 →</a></nav></article></div>
+</div><div class="passage"><h3>一条跨文件事实为什么需要三个出处</h3><pre><code class="language-text">{
+  subject: &quot;API version synchronization&quot;,
+  fact: &quot;API version must match between client SDK, server routes, and documentation.&quot;,
+  citations: [&quot;src/client/sdk/constants.ts:12&quot;, &quot;server/routes/api.go:8&quot;, &quot;docs/api-reference.md:37&quot;],
+  reason: &quot;If the API version is not kept properly synchronized, the integration can fail or exhibit subtle bugs. Remembering these locations will help ensure they are kept syncronized in future updates.&quot;
+}
+</code></pre>
+<p>客户端、服务器、文档分别维护版本号。只截取客户端常量，会遗漏“修改必须同步”这一关系。原例把关系写成 fact，把三处地址写成 citations；跨分支复用时按当前版本重新读取这些地址，才能判断记忆是否仍然成立。</p>
+<p><a href="../../originals/building-an-agentic-memory-system-for-github-copilot/source.html#example-4">对照归档中的完整示例</a></p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>用废弃分支和真实审阅校验影响</h2><div class="note-panel"><div class="passage"><h3>把被放弃分支里的记忆故意放回评估池</h3><p>GitHub 在历史任务上让代理自行用 store_memory 写候选，再让后续在目标任务上运行；评估数据刻意提高来自关闭或未合并分支的记忆比例。若系统只是按语义相似度把旧约定当权威，这种环境会很容易误导。它真正要测的是代理会不会根据记忆引用回到当前分支验证，而非仅测试数据库能否返回“相关”文字。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>观察层次</th>
+<th>原文数字</th>
+<th>解释边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>离线代码审查</td>
+<td>precision 提升 3%，recall 提升 4%</td>
+<td>评估集上发现的问题和误报情况</td>
+</tr>
+<tr>
+<td>编码代理产品观察</td>
+<td>PR 合并率 83% → 90%</td>
+<td>两组比例相差 7 个百分点</td>
+</tr>
+<tr>
+<td>代码审查产品观察</td>
+<td>评论正向反馈 75% → 77%</td>
+<td>用户评价的代理指标</td>
+</tr>
+</tbody>
+</table></div>
+<p>把数字按层次分开，能避免把“更可能被合并”说成“每一条记忆都正确”。代码位置变了或证据不支持该结论时，可以跳过记忆；这也是项目选择读取时核验、而不在独立离线流程里预先裁决所有分支冲突的原因。</p>
+</div><div class="passage"><h3>把代码记忆当成需要现场核对的引用</h3><p>设想记忆写着“仓库里所有请求都经过 middleware A”，附创建时的代码位置。过几周架构迁移，旧路径仍存在但新入口走 B。Copilot 检索到记忆后，需要检查引用位置和当前任务所在分支，才知道旧结论适用到哪里。</p>
+<p>跨编码、CLI 和审阅共享经验能节省重复探索，也会扩大一条错误记录的影响。实验时可以加入互相矛盾或过时的记忆，观察代理能否舍弃它们。文中的正向反馈率从 75% 到 77% 是两个百分点，不能读作所有仓库的固定收益。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>创建、检索和验证各在不同阶段发生，过期或已被代码反驳的记忆可以失效。产品有数据边界和启用条件。</p></aside>
+<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">即时验证</th><td>用记忆前回到其引用的仓库位置，确认代码仍支持结论。检索负责召回候选，验证负责判定这次可用性。</td></tr><tr><th scope="row">跨代理复用</th><td>CLI、编码与审阅任务可以共享仓库知识。应限制共享范围，尤其确认读取者在当前上下文里有权访问引用资料。</td></tr><tr><th scope="row">效果测量</th><td>文中在评审反馈中报告 77% 对 75% 的正向比例。拿它解释效果时要限定到该评估目标，不能据此断言所有记忆都有效。</td></tr></tbody></table></div></details>
+<details class="note-practice"><summary>练习与自测</summary><p>让一次重构改变记忆引用的文件位置，验证代理发现过时迹象后回查仓库，而后再决定是否继续使用。</p>
+<p><strong>检索相关性排第一，是否应直接写进最终建议？</strong></p><details><summary>参考判断</summary><p>相关只说明值得查看。应核对当前代码所支持的主张、作用范围与权限，尤其是涉及已删除分支或重命名入口时。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 03 关 · 上下文、压缩与持久记忆</a><a href="../03-context-and-memory/prompt-caching-claude-api-docs.html">接着读 · 用稳定提示前缀节省重复输入成本 →</a><a href="../index.html#challenge-03">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

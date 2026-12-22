@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>在新版 OpenAI Agents SDK 中运行受控的长任务 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,29 +14,26 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">动手搭建与对照实现</p><h1>在新版 OpenAI Agents SDK 中运行受控的长任务</h1><p lang="en" class="original-title">The next evolution of the Agents SDK</p><dl class="meta"><div><dt>发布</dt><dd>2026-04-15</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/the-next-evolution-of-the-agents-sdk/source.html" class="btn">阅读本地原文</a><a href="https://openai.com/index/the-next-evolution-of-the-agents-sdk/">打开发布者原文</a><a href="../../originals/the-next-evolution-of-the-agents-sdk/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">让 SDK 支持原生执行环境</a></li><li><a href="#section-3">控制面与沙箱算力可以独立组织</a></li><li><a href="#section-4">验证目录和运行恢复闭环</a></li><li><a href="#section-5">哪些能力属于文章发布时的承诺</a></li><li><a href="#section-6">把一份数据分析任务迁入原生沙箱</a></li><li><a href="#section-7">控制循环能存活，算力环境可以更换</a></li><li><a href="#section-8">原文图表</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>新版 SDK 为代理提供原生沙箱工具，让模型检查文件、运行任务和生成产物。运行清单记录环境所需内容，应用设置执行范围。</p></div>
-<section class="section"><h2 id="section-2">让 SDK 支持原生执行环境</h2><p>新版 Agents SDK 将文件读取、命令执行、代码改动和长任务产物纳入沙箱能力。运行清单配置路径、技能与接入，工具根据实际权限在执行环境行动。业务侧仍负责任务定义、配置和结果验收。</p>
-</section>
-<section class="section"><h2 id="section-3">控制面与沙箱算力可以独立组织</h2><p>代理循环、会话和权限策略可在独立控制环境，工具动作在沙箱运行。部署能按性能与数据边界更换后端，应用要实现工作区挂载、凭据注入、产物取回与恢复。托管特性和价格应随实际版本核对。</p>
-</section>
-<section class="section"><h2 id="section-4">验证目录和运行恢复闭环</h2><p>用只写测试目录的任务生成一个可核验文件，确认读写范围和产物收集。销毁执行实例再尝试恢复，归档所需工作记录，并检查越界或超时是否可解释。用真实文件内容与工具日志验收。</p>
-</section>
-<section class="section"><h2 id="section-5">哪些能力属于文章发布时的承诺</h2><p>发布首先覆盖 Python，TypeScript 与部分新增能力当时列为后续方向。比较供应方时用同一份 Manifest、同一工作负载和相同可写边界测试启动、结果取回、故障恢复。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-6">把一份数据分析任务迁入原生沙箱</h2><p>应用挂载一份只读原始表，并准备单独的报告目录。代理查看列名、运行分析、写出结果及复核脚本。输出中用相对路径指向图表和汇总表，宿主回收沙箱前先取回这些产物，使下次会话仍能核对计算。</p>
-<p>Manifest 描述工作区、挂载来源与输出，这是更换计算供应方时的契约。宿主保管凭据与决策状态，按需创建受控计算环境。状态快照和重建机制使新沙箱能接手原运行，但外部写入仍要用记录与幂等规则避免重复。</p>
-</section>
-<section class="section"><h2 id="section-7">控制循环能存活，算力环境可以更换</h2><p>2026 年 4 月的 Agents SDK 更新把 harness 与 compute 拆开。模型读写的工作区由 Manifest 描述，可以挂载本地文件，约定输出目录，也能引入 S3、Google Cloud Storage、Azure Blob 或 R2 中的数据。这样，模型知道输入和结果应放在哪里，应用也能在更换沙箱后沿用相同布局。真正使用哪个存储后端、如何提供凭据仍由集成方决定。</p>
+<header class="hero"><p class="breadcrumb">动手搭建与对照实现</p><h1>在新版 OpenAI Agents SDK 中运行受控的长任务</h1><p lang="en" class="original-title">The next evolution of the Agents SDK</p><dl class="meta"><div><dt>发布</dt><dd>2026-04-15</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/the-next-evolution-of-the-agents-sdk/source.html" class="btn">阅读本地原文</a><a href="https://openai.com/index/the-next-evolution-of-the-agents-sdk/">打开发布者原文</a><a href="../../originals/the-next-evolution-of-the-agents-sdk/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>新版 SDK 为代理提供原生沙箱工具，让模型检查文件、运行任务和生成产物。运行清单记录环境所需内容，应用设置执行范围。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">用财务资料室说明为什么需要工作文件</a></li><li><a href="#section-2">从 metrics.md 手算三项指标，验证沙箱真的读到了证据</a></li><li><a href="#section-3">沙箱消失后控制环从哪里恢复</a></li><li><a href="#section-4">检查原生执行环境的能力与发布范围</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>用财务资料室说明为什么需要工作文件</h2><div class="note-panel"><div class="passage"><h3>给财务资料室代理一份可查证的证据</h3><p>Python 演示先在临时目录写入 metrics.md，列出两个财年的收入、营业利润和经营现金流，其中收入分别为 124.3 与 98.7 百万美元。再把目录加入沙箱清单，要求 Dataroom Analyst 仅从资料室作答。这样检查答案时可以在同一文件定位原始行、币种与单位；答出一个看似合理但资料表未列出的指标，就能直接被识别。</p>
+<p>这个例子里的本地沙箱让读者容易理解挂载关系，生产中还需决定由谁提供隔离计算。SDK 把推理循环和沙箱解耦，长任务容器过期时，可在新容器用快照和外部状态恢复。检查恢复是否正确时，应对照使用的是同一版资料、哪些工具动作已经完成；重新启动一个空壳并不等同于继续原任务。公告首发这些能力的语言为 Python。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>从 metrics.md 手算三项指标，验证沙箱真的读到了证据</h2><div class="note-panel"><div class="passage"><p>示例通过 Manifest(entries={&quot;data&quot;: LocalDir(src=dataroom)}) 把宿主准备的目录映射成沙箱里的 data；Runner 用指定的 sandbox client 执行，并要求回答引用源文件。用表中 FY2025 减去 FY2024，可得到收入增加 25.6、营业利润增加 6.2、经营现金流增加 6.2，单位均为百万美元。后两项正好相同，是检查代理有没有读错列的好机会。</p>
+<p>作为复验，保持问题不动，只改资料室一个字段，再启动一轮独立运行。验收三个点：答复是否只在相关列变化，是否给出正确财年及单位，是否能明确引用 metrics.md。如果仍然输出上次的值，先看挂载的快照与实际打开的文件，再讨论要不要换模型。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>沙箱消失后控制环从哪里恢复</h2><div class="note-panel"><div class="passage"><h3>控制循环能存活，算力环境可以更换</h3><p>2026 年 4 月的 Agents SDK 更新把 harness 与 compute 拆开。模型读写的工作区由 Manifest 描述，可以挂载本地文件，约定输出目录，也能引入 S3、Google Cloud Storage、Azure Blob 或 R2 中的数据。这样，模型知道输入和结果应放在哪里，应用也能在更换沙箱后沿用相同布局。真正使用哪个存储后端、如何提供凭据仍由集成方决定。</p>
 <p>文章给出的故障场景是容器失效或过期。把状态保存在执行环境之外，才有机会在新容器中恢复最近的检查点；单纯创建一个空容器不会自动找回上轮任务。这样的分离还允许按需启动隔离环境，而不把长期凭据一起放进去。公告发布时 Python 首发，TypeScript 支持、code mode 与 subagents 列在后续规划；查阅较晚的 SDK 参考页时应保留这个时间差。</p>
-</section>
-<section><h2 id="section-8">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/b2a80e8eb774637bb1.svg" alt="SDK 与沙箱执行环境的编排"><figcaption><span>SDK 与沙箱执行环境的编排</span><a href="https://images.ctfassets.net/kftzwdyauwt9/0CDmKna4q9MihFzOSA6x/1d84c545399ba4487a404beee8864ff3/AgentSDK_HarnessSeparate-LightMode-500px__1_.svg?w=3840&amp;q=90">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-9">结论与取舍</h2><p>文章把 Agent loop 与执行计算环境分开，讨论安全、持久化、可扩展性及可替换的沙箱后端。</p></section>
-<section class="exercise"><h2 id="section-10">动手练习</h2><p>先用零副作用任务验证环境初始化、可见文件范围、产物回传与恢复。再按当前 SDK 版确认能力和后端兼容性。</p>
-</section>
-<section class="review"><h2 id="section-11">读后自测</h2><p>把 SDK 进程和计算沙箱都关掉，是否还能保证续跑？</p><details><summary>展开参考判断</summary><p>只有已外置的状态、可恢复的工作区快照及仍可获取的输入能支撑恢复。用一次真实中断检查文件内容和下一步动作，不能只验证聊天记录还在。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 09 关 · 动手搭建与对照实现</a><a href="../09-reference-implementations/building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety.html">接着读 · 将多模态、语音和安全能力分配给不同组件 →</a><a href="../index.html#challenge-09">进入本关挑战 →</a></nav></article></div>
+</div><figure><img loading="lazy" src="../../originals/media/b2a80e8eb774637bb1.svg" alt="SDK 与沙箱执行环境的编排"><figcaption><span>SDK 与沙箱执行环境的编排</span><a href="https://images.ctfassets.net/kftzwdyauwt9/0CDmKna4q9MihFzOSA6x/1d84c545399ba4487a404beee8864ff3/AgentSDK_HarnessSeparate-LightMode-500px__1_.svg?w=3840&amp;q=90">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>检查原生执行环境的能力与发布范围</h2><div class="note-panel"><div class="passage"><h3>验证目录和运行恢复闭环</h3><p>用只写测试目录的任务生成一个可核验文件，确认读写范围和产物收集。销毁执行实例再尝试恢复，归档所需工作记录，并检查越界或超时是否可解释。用真实文件内容与工具日志验收。</p>
+</div><div class="passage"><h3>哪些能力属于文章发布时的承诺</h3><p>发布首先覆盖 Python，TypeScript 与部分新增能力当时列为后续方向。比较供应方时用同一份 Manifest、同一工作负载和相同可写边界测试启动、结果取回、故障恢复。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>文章把 Agent loop 与执行计算环境分开，讨论安全、持久化、可扩展性及可替换的沙箱后端。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><h3>把一份数据分析任务迁入原生沙箱</h3><p>应用挂载一份只读原始表，并准备单独的报告目录。代理查看列名、运行分析、写出结果及复核脚本。输出中用相对路径指向图表和汇总表，宿主回收沙箱前先取回这些产物，使下次会话仍能核对计算。</p>
+<p>Manifest 描述工作区、挂载来源与输出，这是更换计算供应方时的契约。宿主保管凭据与决策状态，按需创建受控计算环境。状态快照和重建机制使新沙箱能接手原运行，但外部写入仍要用记录与幂等规则避免重复。</p>
+<p>先用零副作用任务验证环境初始化、可见文件范围、产物回传与恢复。再按当前 SDK 版确认能力和后端兼容性。</p>
+<p><strong>把 SDK 进程和计算沙箱都关掉，是否还能保证续跑？</strong></p><details><summary>参考判断</summary><p>只有已外置的状态、可恢复的工作区快照及仍可获取的输入能支撑恢复。用一次真实中断检查文件内容和下一步动作，不能只验证聊天记录还在。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 09 关 · 动手搭建与对照实现</a><a href="../09-reference-implementations/building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety.html">接着读 · 将多模态、语音和安全能力分配给不同组件 →</a><a href="../index.html#challenge-09">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

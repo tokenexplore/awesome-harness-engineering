@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>用 Stripe Minions 看稳定的大规模后台编码 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,32 +14,26 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">生产落地、运营与成本</p><h1>用 Stripe Minions 看稳定的大规模后台编码</h1><p lang="en" class="original-title">Minions: Stripe’s one-shot, end-to-end coding agents—Part 2</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/minions-stripe-s-one-shot-end-to-end-coding-agents-part-2/source.html" class="btn">阅读本地原文</a><a href="https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2">打开发布者原文</a><a href="../../originals/minions-stripe-s-one-shot-end-to-end-coding-agents-part-2/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">预热 Devbox 支持快启动与一致验证</a></li><li><a href="#section-3">Blueprints 将确定步骤与模型节点组合</a></li><li><a href="#section-4">用一类重复改动验证能否迁移</a></li><li><a href="#section-5">Blue­print 哪些节点值得固定</a></li><li><a href="#section-6">Stripe 怎样把一次性任务送到 PR</a></li><li><a href="#section-7">为什么一台可替换的开发机可以在十秒内交给 Minion</a></li><li><a href="#section-8">把反馈尽量放在提交之前，再限制昂贵重试</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Minions 使用预热 Devbox、仓库规则和精选 MCP 工具。Blue­prints 将固定的确定性步骤与模型可自行决策的步骤连起来。</p></div>
-<section class="section"><h2 id="section-2">预热 Devbox 支持快启动与一致验证</h2><p>Stripe 为代码任务准备有依赖和运行环境的 Devbox，使 Minions 接到工单后能较快检查仓库并执行测试。环境隔离和预定义权限限制代理活动。工具、仓库规则及检索入口提供团队已有约定，执行产物交回已有 PR 过程。</p>
-</section>
-<section class="section"><h2 id="section-3">Blueprints 将确定步骤与模型节点组合</h2><p>任务前后有可预编排步骤，例如获取环境、检出目标、lint、测试和提交反馈，中间由模型根据证据实现及迭代。是否进下一阶段取决于运行结果，不需要每项都由模型决定。MCP 工具按任务选取，避免堆工具占上下文。</p>
-</section>
-<section class="section"><h2 id="section-4">用一类重复改动验证能否迁移</h2><p>定义工作区起始状态、可改目录、验收命令和 PR 输出。试一次测试失败看蓝图是否把错误反馈给代理，审阅者复查真实产物。文章的合并量为案例自己的实践，评估时按本地返工、成功率与交付时间衡量。</p>
-</section>
-<section class="section"><h2 id="section-5">Blue­print 哪些节点值得固定</h2><p>“推送到已知目标”与“运行本仓库配置的检查”有明确定义，写入程序更便于约束和复现。“根据失败日志修复代码”则需要判断，可以给代理独立空间。将两种节点画在同一流程图上，能指出何时由谁决定继续。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-6">Stripe 怎样把一次性任务送到 PR</h2><p>Minion 领取任务后进入预热 Devbox，从适用目录加载仓库规则，按任务可见性选择 Toolshed 中的一小组工具。Blueprint 中由代理完成“实现修改”，固定节点做 lint、推送、CI；发生失败，则把证据交给修复节点。人最终在原有 PR 流程审查。</p>
-<p>规则按目录或文件模式加载可保护上下文预算。内部 Toolshed 即使包含近五百个工具，也不意味着每次都要让模型选择全部。把执行环境做成确定、可快速取得的基础设施，同样能惠及人类工程师。</p>
-</section>
-<section class="section"><h2 id="section-7">为什么一台可替换的开发机可以在十秒内交给 Minion</h2><p>Stripe 的 Devbox 原本服务人类开发者，每个任务独占一台标准化 EC2 工作机，可以并行也便于替换。为了接近十秒就绪，平台提前从池中准备实例、克隆大型仓库、预热 Bazel 和类型检查缓存、启动代码生成服务。领取实例时，代码和检验工具已可用，代理不必用多个回合等待和猜测环境状态。</p>
+<header class="hero"><p class="breadcrumb">生产落地、运营与成本</p><h1>用 Stripe Minions 看稳定的大规模后台编码</h1><p lang="en" class="original-title">Minions: Stripe’s one-shot, end-to-end coding agents—Part 2</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/minions-stripe-s-one-shot-end-to-end-coding-agents-part-2/source.html" class="btn">阅读本地原文</a><a href="https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2">打开发布者原文</a><a href="../../originals/minions-stripe-s-one-shot-end-to-end-coding-agents-part-2/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>Minions 使用预热 Devbox、仓库规则和精选 MCP 工具。Blue­prints 将固定的确定性步骤与模型可自行决策的步骤连起来。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">为什么先预热整台 devbox</a></li><li><a href="#section-2">沿蓝图看实现、静态检查、推送和 CI</a></li><li><a href="#section-3">把可预期失败留给本地廉价反馈</a></li><li><a href="#section-4">用两轮 CI 看清无人值守的停止规则</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>为什么先预热整台 devbox</h2><div class="note-panel"><div class="passage"><h3>为什么一台可替换的开发机可以在十秒内交给 Minion</h3><p>Stripe 的 Devbox 原本服务人类开发者，每个任务独占一台标准化 EC2 工作机，可以并行也便于替换。为了接近十秒就绪，平台提前从池中准备实例、克隆大型仓库、预热 Bazel 和类型检查缓存、启动代码生成服务。领取实例时，代码和检验工具已可用，代理不必用多个回合等待和猜测环境状态。</p>
 <p>这些工作机位于 QA 环境，本来就与真实客户数据、生产服务和任意外网访问隔离。无人值守编码由此复用了工程团队已有的验证和隔离条件。文章报告的每周超过 1,300 个已合并 PR 指代码由 Minion 生成且经过人工审阅，不代表系统自动决定接受这些变更。</p>
-</section>
-<section class="section"><h2 id="section-8">把反馈尽量放在提交之前，再限制昂贵重试</h2><p>Stripe 的测试超过三百万项，无法在每台开发机运行全部测试。后台进程预先算出改动适用的 lint 规则并缓存结果，常见问题能在推送前很快修正。Blueprint 把 lint 安排为确定性节点，本地未过就先循环修；推送后才跑相关 CI，先应用已有自动修复，再把剩余失败交给代理调整。第二次推送并运行 CI 后，无论如何都转给人审阅。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>沿蓝图看实现、静态检查、推送和 CI</h2><div class="note-panel"><div class="passage"><h3>一次无人值守任务如何走过 devbox、蓝图和 CI</h3><p>收到任务时，Stripe 从预热池取一个独立 devbox，仓库、Bazel 和类型检查缓存已准备。默认只加载必要的项目说明，进入特定目录后再引入相应规则，动态的工单、构建状态等则由 Toolshed 提供所选工具。环境预热的目标约为十秒，这与模型修改代码所花的时间是两笔延迟。</p>
+<p>蓝图把「实现」或「修复 CI」留给模型，把「跑配置好的 lint」「推送变更」交给确定性代码。先将便宜、反馈快的检查尽量前移，再将分支送入已有的大型测试体系。最终统计为每周超过 1,300 个由 minion 编写且已合并的 PR，这些 PR 仍经人审。原文的 one-shot 指交付目标，而蓝图内的验证与修正恰恰是无需人在每一步干预的前提。</p>
+</div><figure><img loading="lazy" src="../../originals/media/f9abd6ea8f0e912334.png" alt="Stripe 的 Minion 蓝图节选。模型实现任务后，固定步骤运行 lint、推送分支并等待 CI，得到错误才进入对应的修复节点。箭头标明哪些检查必须经过、哪些推理只在失败时发生。"><figcaption><span>Stripe 的 Minion 蓝图节选。模型实现任务后，固定步骤运行 lint、推送分支并等待 CI，得到错误才进入对应的修复节点。箭头标明哪些检查必须经过、哪些推理只在失败时发生。</span><a href="https://stripe.dev/images/minions-how-stripe-ships-code-end-to-end-with-llms-part-2/image2.png">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>把可预期失败留给本地廉价反馈</h2><div class="note-panel"><div class="passage"><h3>把反馈尽量放在提交之前，再限制昂贵重试</h3><p>Stripe 的测试超过三百万项，无法在每台开发机运行全部测试。后台进程预先算出改动适用的 lint 规则并缓存结果，常见问题能在推送前很快修正。Blueprint 把 lint 安排为确定性节点，本地未过就先循环修；推送后才跑相关 CI，先应用已有自动修复，再把剩余失败交给代理调整。第二次推送并运行 CI 后，无论如何都转给人审阅。</p>
 <p>代理还能按目录或文件模式加载 Cursor 规则，相关指导同步供其他客户端使用；动态资料则从 Toolshed 近五百项工具中选与任务有关的一小组。提供合适的输入、在本地尽快发现错误和限制 CI 的重试次数，一起决定一次任务可以花多少推理与验证成本。</p>
-</section>
-<section><h2 id="section-9">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/f9abd6ea8f0e912334.png" alt="Stripe 的 Minion 蓝图节选。模型实现任务后，固定步骤运行 lint、推送分支并等待 CI，得到错误才进入对应的修复节点。箭头标明哪些检查必须经过、哪些推理只在失败时发生。"><figcaption><span>Stripe 的 Minion 蓝图节选。模型实现任务后，固定步骤运行 lint、推送分支并等待 CI，得到错误才进入对应的修复节点。箭头标明哪些检查必须经过、哪些推理只在失败时发生。</span><a href="https://stripe.dev/images/minions-how-stripe-ships-code-end-to-end-with-llms-part-2/image2.png">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-10">结论与取舍</h2><p>运行环境准备好依赖与系统权限。到达提交 PR 前有 lint、测试及反馈回路，团队仍用现有审核流程。</p></section>
-<section class="exercise"><h2 id="section-11">动手练习</h2><p>从一类重复修复任务选模板，定义可修改范围、起始状态、自动验证和人工合并责任。</p>
-</section>
-<section class="review"><h2 id="section-12">读后自测</h2><p>为什么不让代理无限重跑 CI 直到变绿？</p><details><summary>展开参考判断</summary><p>每次跑完整 CI 都花时间、算力和 token，边际回报会下降。原文限制一到两轮，之后保留证据交给审阅者；自己采用何种上限取决于失败分布与交付成本。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 10 关 · 生产落地、运营与成本</a><a href="../10-production-and-operations/finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics.html">接着读 · 把调用预算映射到每次成功交付的成本 →</a><a href="../index.html#challenge-10">进入本关挑战 →</a></nav></article></div>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>用两轮 CI 看清无人值守的停止规则</h2><div class="note-panel"><div class="passage"><p>第一轮推送触发 CI，能自动修复的失败先应用修复；仍有失败才将相应反馈送回蓝图中的模型节点，允许 minion 在本地修一次并再次推送。第二轮 CI 后，把分支交给人审。这样定义的是一次完整 CI 回合数，而非模型每次编辑文件都算一次失败，也没有承诺所有分支都能自动变绿。</p>
+<p>在自己的小任务上仿照这条交付链，对照记录 lint 首次发现问题的时间、两轮 CI 各自成本、需要人工处理的剩余故障。若绝大多数失败在第二轮仍原样出现，下一项投入应是把诊断或测试反馈提前，而不是把上限简单调成无限。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>运行环境准备好依赖与系统权限。到达提交 PR 前有 lint、测试及反馈回路，团队仍用现有审核流程。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><h3>Stripe 怎样把一次性任务送到 PR</h3><p>Minion 领取任务后进入预热 Devbox，从适用目录加载仓库规则，按任务可见性选择 Toolshed 中的一小组工具。Blueprint 中由代理完成“实现修改”，固定节点做 lint、推送、CI；发生失败，则把证据交给修复节点。人最终在原有 PR 流程审查。</p>
+<p>规则按目录或文件模式加载可保护上下文预算。内部 Toolshed 即使包含近五百个工具，也不意味着每次都要让模型选择全部。把执行环境做成确定、可快速取得的基础设施，同样能惠及人类工程师。</p>
+<p>从一类重复修复任务选模板，定义可修改范围、起始状态、自动验证和人工合并责任。</p>
+<p><strong>为什么不让代理无限重跑 CI 直到变绿？</strong></p><details><summary>参考判断</summary><p>每次跑完整 CI 都花时间、算力和 token，边际回报会下降。原文限制一到两轮，之后保留证据交给审阅者；自己采用何种上限取决于失败分布与交付成本。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 10 关 · 生产落地、运营与成本</a><a href="../10-production-and-operations/finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics.html">接着读 · 把调用预算映射到每次成功交付的成本 →</a><a href="../index.html#challenge-10">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

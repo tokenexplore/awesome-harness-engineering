@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>把人工确认作为 Dify 流程的可恢复节点 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,27 +14,27 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>把人工确认作为 Dify 流程的可恢复节点</h1><p lang="en" class="original-title">1.13.0 - Human-in-the-Loop and Workflow Execution Upgrades · langgenius/dify · Discussion #32245</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/dify-human-in-the-loop-node/source.html" class="btn">阅读本地原文</a><a href="https://github.com/langgenius/dify/discussions/32245">打开发布者原文</a><a href="../../originals/dify-human-in-the-loop-node/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">人工输入节点会暂停并恢复流程</a></li><li><a href="#section-3">路由要能处理拒绝、取消与超时</a></li><li><a href="#section-4">从一个待付款或发布的无害演示入门</a></li><li><a href="#section-5">人工节点与模型的输出不必锁在一个进程</a></li><li><a href="#section-6">一份表单如何暂停工单处理</a></li><li><a href="#section-7">表单已提交，为什么工作流还停在原地</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>发布说明中的 Human Input 节点可以暂停流程、发出审核表单，等待人修改、确认或选择后续路径。流程按响应或超时继续。</p></div>
-<section class="section"><h2 id="section-2">人工输入节点会暂停并恢复流程</h2><p>Dify 1.13 发布说明中的节点让工作流进入等待状态，向用户发出表单并等待确认或选择。回复可携带修改内容、选择的分支和下一步指令。模型不需要占着在线对话，工作流可在收到答复后继续处理。</p>
-</section>
-<section class="section"><h2 id="section-3">路由要能处理拒绝、取消与超时</h2><p>把人工动作定义为同意、驳回和修改等明确事件。超时应结束风险动作或改交人工处理。工作流持久的 task ID 对应原上下文和工具参数；用户可能晚到或重复回复，需要拒绝过期、记录实际触发结果。</p>
-</section>
-<section class="section"><h2 id="section-4">从一个待付款或发布的无害演示入门</h2><p>用沙盘数据暂时停在外部操作前，生成可核查的预览。重启服务再继续，检查只执行一次并返回实际完成或拒绝。发布说明其它并发和执行功能随着版本发展，生产前以当前 Dify 版本实际行为为准。</p>
-</section>
-<section class="section"><h2 id="section-5">人工节点与模型的输出不必锁在一个进程</h2><p>审核可能晚于原来的用户会话或实例生命周期。业务流程可先持久化正在等待的任务及主要资料，稍后由表单提交或超时信号推进。测试时可以观察输入节点及继续执行路径，确保服务重启后仍有上下文，并检查重复答复不会被当成两个独立授权。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-6">一份表单如何暂停工单处理</h2><p>Dify 的 Human Input 节点将流程挂起并向审核者展示必要数据。审核者可能修改说明、批准进入下一步、拒绝或一直不回复。画状态图时给每种结果单独的出口，并保存回到哪个任务实例的关联。</p>
+<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>把人工确认作为 Dify 流程的可恢复节点</h1><p lang="en" class="original-title">1.13.0 - Human-in-the-Loop and Workflow Execution Upgrades · langgenius/dify · Discussion #32245</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/dify-human-in-the-loop-node/source.html" class="btn">阅读本地原文</a><a href="https://github.com/langgenius/dify/discussions/32245">打开发布者原文</a><a href="../../originals/dify-human-in-the-loop-node/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>发布说明中的 Human Input 节点可以暂停流程、发出审核表单，等待人修改、确认或选择后续路径。流程按响应或超时继续。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">人工输入如何成为可恢复节点</a></li><li><a href="#section-2">表单的投递、等待与七天全局超时</a></li><li><a href="#section-3">用户已经提交，后台为何不推进</a></li><li><a href="#section-4">如何区分拒绝、取消和超时</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>人工输入如何成为可恢复节点</h2><div class="note-panel"><div class="passage"><h3>人工输入节点会暂停并恢复流程</h3><p>Dify 1.13 发布说明中的节点让工作流进入等待状态，向用户发出表单并等待确认或选择。回复可携带修改内容、选择的分支和下一步指令。模型不需要占着在线对话，工作流可在收到答复后继续处理。</p>
+</div><div class="passage"><h3>一份表单如何暂停工单处理</h3><p>Dify 的 Human Input 节点将流程挂起并向审核者展示必要数据。审核者可能修改说明、批准进入下一步、拒绝或一直不回复。画状态图时给每种结果单独的出口，并保存回到哪个任务实例的关联。</p>
 <p>邮件或其他渠道仅负责送达消息。送达成功并不等于批准，更不等于后续动作完成。升级到文章对应的版本还要关注工作流运行架构的变更，让挂起中的旧实例也能被正确恢复。</p>
-</section>
-<section class="section"><h2 id="section-7">表单已提交，为什么工作流还停在原地</h2><p>Dify 1.13 把人工输入作为可暂停并恢复的工作流步骤。自托管团队升级时，除了看设计器里是否出现新节点，还要看后端是否有 worker 消费新增的 Celery 队列 <code>workflow_based_app_execution</code>。它承载工作流应用的执行工作。表单提交成功说明用户输入已抵达服务，恢复后的任务能否继续推进则取决于队列消费；高吞吐部署还应按实际积压调整 worker 数量。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>表单的投递、等待与七天全局超时</h2><div class="note-panel"><div class="passage"><h3>一张人工表单有交付、等待和超时三段生命周期</h3><p>Dify 1.13 发布说明支持通过 Webapp 或 Email 投递人工输入表单，云环境中的邮件交付还可能受套餐或功能开关影响。表单可以到达审批人，工作流随后在暂停状态等待答复。投递成功、用户已经答复和执行已经恢复，是三个不同时间点；一个长时间停在“处理中”的页面没有把这三个时点交代给用户。</p>
+<p>自托管版给出全局配置 <code>HUMAN_INPUT_GLOBAL_TIMEOUT_SECONDS</code>，默认 604800 秒即七天。如果业务要求一天内审核，不能只缩短邮件提醒的间隔，还要明确超时后由谁接办、如何重新发起。发布页的评论区有人提出逐节点超时等诉求；阅读 release 时要把已公布的全局设置与读者提出的功能建议分开。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>用户已经提交，后台为何不推进</h2><div class="note-panel"><div class="passage"><h3>表单已提交，为什么工作流还停在原地</h3><p>Dify 1.13 把人工输入作为可暂停并恢复的工作流步骤。自托管团队升级时，除了看设计器里是否出现新节点，还要看后端是否有 worker 消费新增的 Celery 队列 <code>workflow_based_app_execution</code>。它承载工作流应用的执行工作。表单提交成功说明用户输入已抵达服务，恢复后的任务能否继续推进则取决于队列消费；高吞吐部署还应按实际积压调整 worker 数量。</p>
 <p>同一发布说明还列出 <code>api_token</code> 队列。启用相应配置时，它负责周期性批量更新令牌的最近使用时间。两条队列可以各自堆积，观测指标和排查责任也应分开。升级后的端到端验收宜走完暂停、提交、恢复到下一节点，而不止于确认表单能够打开。</p>
-</section>
-<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">Human Input 的暂停期限</th><td>Dify 1.13.0 发布说明给出的全局等待默认值是 604800 秒，即 7 天；超时检查是周期任务。表单展示“等待”时应同时能查到流程的实际状态与截止时间。</td></tr><tr><th scope="row">恢复队列</th><td>支持流式工作流及恢复的 worker 要监听 workflow_based_app_execution。升级后若表单成功送达但业务一直不继续，先查队列和消费者，再查模型。</td></tr><tr><th scope="row">提交限制与业务幂等</th><td>文中表单默认每 IP 在 60 秒内最多 30 次尝试。限流用于控制请求频率；同一审批被提交两次是否造成两笔业务动作，仍需状态转换与幂等措施。</td></tr></tbody></table></div></section>
-<section class="section"><h2 id="section-9">结论与取舍</h2><p>发布还涉及工作流执行基础设施。本文适合研究人工节点的状态与路由约定，实际功能按版本核对。</p></section>
-<section class="exercise"><h2 id="section-10">动手练习</h2><p>为一个外部写动作加入批准、拒绝和超时路径，检查重启后仍能绑定原任务并且审批只生效一次。</p>
-</section>
-<section class="review"><h2 id="section-11">读后自测</h2><p>当超时后才收到表单响应，下一步应由什么决定？</p><details><summary>展开参考判断</summary><p>查看任务当前是否仍处于等待状态、响应是否对应同一版本。若已超时结束，应显示过期而非重复推进。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/autogen-human-in-the-loop.html">接着读 · 了解 AutoGen 0.2 的人工输入模式 →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article></div>
+</div><div class="passage"><h3>审批人已点提交，为什么另一侧仍没出现新输出</h3><p>Dify 的发布说明把后台的执行队列和流式事件的传递分成两条链。等待者看到表单提交成功，至少说明表单接收端收到了请求。要让工作继续，必须有 worker 消费恢复任务；要让浏览器看见接下来的事件，API 与执行 worker 还需要能经同一套 PubSub 配置通信。因此“没有新文字”至少对应两个不同故障位置，不能从前端症状直接断言审批被丢弃。</p>
+<p>自托管时可先查看本次工作流的执行记录：若一直没有进入恢复后的节点，先核对 <code>workflow_based_app_execution</code> 的消费者；若执行记录已推进而浏览器一直沉默，再对照 <code>PUBSUB_REDIS_URL</code> 与通道类型。没有单独配置该 URL 时会回退到标准 Redis 配置。文中将普通 pubsub 列为默认，大吞吐场景建议采用分片；若使用集群，还需相应启用集群模式。这些选项针对事件输送能力，单独扩充执行 worker 不会修正错误的订阅地址。</p>
+<p>另有表单提交入口的限流，默认按每个 IP 在 60 秒窗口内最多 30 次。它调节短时提交量，七天全局超时则决定一次运行允许等待人的最长时间，两者单位和对象都不同。做升级验收时，保存表单接收时间、恢复任务被消费时间以及首个后续事件送达时间，比简单截图“审批完成”更能定位延迟。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>如何区分拒绝、取消和超时</h2><div class="note-panel"><div class="passage"><h3>路由要能处理拒绝、取消与超时</h3><p>把人工动作定义为同意、驳回和修改等明确事件。超时应结束风险动作或改交人工处理。工作流持久的 task ID 对应原上下文和工具参数；用户可能晚到或重复回复，需要拒绝过期、记录实际触发结果。</p>
+</div><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">Human Input 的暂停期限</th><td>Dify 1.13.0 发布说明给出的全局等待默认值是 604800 秒，即 7 天；超时检查是周期任务。表单展示“等待”时应同时能查到流程的实际状态与截止时间。</td></tr><tr><th scope="row">恢复队列</th><td>支持流式工作流及恢复的 worker 要监听 workflow_based_app_execution。升级后若表单成功送达但业务一直不继续，先查队列和消费者，再查模型。</td></tr><tr><th scope="row">提交限制与业务幂等</th><td>文中表单默认每 IP 在 60 秒内最多 30 次尝试。限流用于控制请求频率；同一审批被提交两次是否造成两笔业务动作，仍需状态转换与幂等措施。</td></tr></tbody></table></div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>发布还涉及工作流执行基础设施。本文适合研究人工节点的状态与路由约定，实际功能按版本核对。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><p>为一个外部写动作加入批准、拒绝和超时路径，检查重启后仍能绑定原任务并且审批只生效一次。</p>
+<p><strong>当超时后才收到表单响应，下一步应由什么决定？</strong></p><details><summary>参考判断</summary><p>查看任务当前是否仍处于等待状态、响应是否对应同一版本。若已超时结束，应显示过期而非重复推进。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/autogen-human-in-the-loop.html">接着读 · 了解 AutoGen 0.2 的人工输入模式 →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>从编码评估中找出基础设施噪声 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,28 +14,28 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">验收、评估与回归</p><h1>从编码评估中找出基础设施噪声</h1><p lang="en" class="original-title">Infrastructure noise in agentic coding evals</p><dl class="meta"><div><dt>发布</dt><dd>2026-02-05</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/quantifying-infrastructure-noise-in-agentic-coding-evals/source.html" class="btn">阅读本地原文</a><a href="https://www.anthropic.com/engineering/infrastructure-noise">打开发布者原文</a><a href="https://www.anthropic.com/research/infrastructure-noise">当前发布页</a><a href="../../originals/quantifying-infrastructure-noise-in-agentic-coding-evals/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">环境资源会移动相同代理的基准成绩</a></li><li><a href="#section-3">控制环境并记录失效分类</a></li><li><a href="#section-4">让资源变量成为实验对象</a></li><li><a href="#section-5">把基础设施变成实验变量</a></li><li><a href="#section-6">给基准写明资源下限和上限</a></li><li><a href="#section-7">原文中的关键细节</a></li><li><a href="#section-8">原文图表</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Anthropic 在编码基准中改变资源配置，观察计算和执行环境如何移动分数。网络、容器、限额、并发和超时也可能造成差异。</p></div>
-<section class="section"><h2 id="section-2">环境资源会移动相同代理的基准成绩</h2><p>Anthropic 在编码评估中观察资源配置可改变能够完成的任务或测试时限。CPU、内存、容器和 I/O 可影响构建与测试，某些失败来自超时或执行环境，而非工具选择或代码补丁本身。排行榜边际差距需要结合对应的环境解读。</p>
-</section>
-<section class="section"><h2 id="section-3">控制环境并记录失效分类</h2><p>对比固定模型、Harness、任务、资源与并发。网络、配额、评测运行器和超时也写进结果记录。一次运行中超时、启动失败和功能验证不通过应可单独统计，必要时多次复跑区分随机干扰。报告环境足够精确，才能让读者重现测量。</p>
-</section>
-<section class="section"><h2 id="section-4">让资源变量成为实验对象</h2><p>对同批任务做两组只改 CPU 或超时的配置，输出按任务的失败类型、耗时和结果差异。修复基础设施后重跑失败样本，并将原有失败保留作对照。横向比较时明确每次运行允许的资源和预算。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">把基础设施变成实验变量</h2><p>同一模型提交相同解法，在资源紧张的容器里编译超时，在有余量的容器里通过。若只按题目通过率对比两个代理，机器差异会被错误计入模型或提示收益。保存 CPU、内存、超时、并发与任务版本。</p>
-<p>先在相同配置复跑取得自然波动，再单独改变资源余量，分开统计业务错误、进程被终止与等待超时。真实部署仍要计入资源故障，但归因时应同时给出分布和环境。</p>
-</section>
-<section class="section"><h2 id="section-6">给基准写明资源下限和上限</h2><p>研究团队在 Kubernetes 上复测 Terminal-Bench 2.0，观察到资源限制会改变基础设施错误率。紧贴声明的最小资源，与允许任务短时占用额外资源，即便机器和代理没变，也不是同一套执行条件。只有在两种条件间得分差距落入噪声范围，比较才较稳定。</p>
+<header class="hero"><p class="breadcrumb">验收、评估与回归</p><h1>从编码评估中找出基础设施噪声</h1><p lang="en" class="original-title">Infrastructure noise in agentic coding evals</p><dl class="meta"><div><dt>发布</dt><dd>2026-02-05</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/quantifying-infrastructure-noise-in-agentic-coding-evals/source.html" class="btn">阅读本地原文</a><a href="https://www.anthropic.com/engineering/infrastructure-noise">打开发布者原文</a><a href="https://www.anthropic.com/research/infrastructure-noise">当前发布页</a><a href="../../originals/quantifying-infrastructure-noise-in-agentic-coding-evals/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>Anthropic 在编码基准中改变资源配置，观察计算和执行环境如何移动分数。网络、容器、限额、并发和超时也可能造成差异。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">先固定模型，再看基础设施造成的分差</a></li><li><a href="#section-2">资源保证、硬上限与失败的类型</a></li><li><a href="#section-3">一次基础设施失败减少，并不等于多解出一道题</a></li><li><a href="#section-4">为什么三倍以上的曲线换了走势</a></li><li><a href="#section-5">把资源设定写进可复现实验记录</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>先固定模型，再看基础设施造成的分差</h2><div class="note-panel"><div class="passage"><h3>环境资源会移动相同代理的基准成绩</h3><p>Anthropic 在编码评估中观察资源配置可改变能够完成的任务或测试时限。CPU、内存、容器和 I/O 可影响构建与测试，某些失败来自超时或执行环境，而非工具选择或代码补丁本身。排行榜边际差距需要结合对应的环境解读。</p>
+</div><figure><img loading="lazy" src="../../originals/media/7bae9a5fc78f19328b.webp" alt="执行基础设施对评估成绩的影响"><figcaption><span>执行基础设施对评估成绩的影响</span><a href="https://assets.claude.com/36ce2ba5ce208fb8531d1a840a9cd35ff4959a02.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>资源保证、硬上限与失败的类型</h2><div class="note-panel"><div class="passage"><h3>给基准写明资源下限和上限</h3><p>研究团队在 Kubernetes 上复测 Terminal-Bench 2.0，观察到资源限制会改变基础设施错误率。紧贴声明的最小资源，与允许任务短时占用额外资源，即便机器和代理没变，也不是同一套执行条件。只有在两种条件间得分差距落入噪声范围，比较才较稳定。</p>
 <p>遇到执行失败先标出是工作空间确实没有实现，还是工具链在限额下被终止。再按任务报出波动以及资源使用，防止少数资源敏感任务主导总体结论。对生产容量规划，超时仍是用户可感知的失败；对研究归因，则需提供单独口径。</p>
-</section>
-<section><h2 id="section-7">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">资源余量影响错误率</th><td>在 Terminal-Bench 2.0 的试验中，严格执行资源限制有 5.8% 基础设施错误；给到三倍余量降至约 2.1%，不设上限时约 0.5%。这里分子是基础设施错误，不是全部任务失败。</td></tr><tr><th scope="row">保底与上限</th><td>作者建议公布资源下限、可接受的上限与实际使用条件，并校准范围，尽量让上下界的得分差异落入噪声。超过某个资源量后也可能真的改变能解决的任务集合。</td></tr><tr><th scope="row">跨环境复现</th><td>除了沙箱 CPU 和内存，还需记录推理设置、调度与超时。小幅榜单变化如果与基础设施方差同量级，不能直接判定模型进步。</td></tr></tbody></table></div></section>
-<section><h2 id="section-8">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/7bae9a5fc78f19328b.webp" alt="执行基础设施对评估成绩的影响"><figcaption><span>执行基础设施对评估成绩的影响</span><a href="https://assets.claude.com/36ce2ba5ce208fb8531d1a840a9cd35ff4959a02.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-9">结论与取舍</h2><p>排名差距可能与基础设施差异处在同一量级。应记录执行配置并重复运行，区分超时和任务真实错误。</p></section>
-<section class="exercise"><h2 id="section-10">动手练习</h2><p>固定容器、CPU、内存和并行度，分组测量超时与未通过，并和基准的报告配置一起发布。</p>
-</section>
-<section class="review"><h2 id="section-11">读后自测</h2><p>提升分数的提交恰好换了一批机器，能立刻归因到新提示吗？</p><details><summary>展开参考判断</summary><p>先在相同资源条件交叉复跑。同一模型对基础设施的敏感性本身也是值得报告的实验结果。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 06 关 · 验收、评估与回归</a><a href="../06-verification-and-evals/testing-agent-skills-systematically-with-evals.html">接着读 · 用小型可重复评估测试技能 →</a><a href="../index.html#challenge-06">进入本关挑战 →</a></nav></article></div>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>一次基础设施失败减少，并不等于多解出一道题</h2><div class="note-panel"><div class="passage"><p>作者在 Terminal-Bench 2.0 上设置六组资源配置，保持同一 Claude 模型、harness 和任务集合。从严格 1× 到 3× 余量，基础设施错误率从 5.8% 降到 2.1%；但这段范围内成功率的差别仍在统计波动内，原文给出 p=0.40。一种观察到的情形是：代理不断尝试，最终撞上资源边界，即使给它更多资源，这次尝试原本也未走向正确解答。</p>
+<p>因此在逐题成绩表上，至少保留“正确完成”“可运行但做错”“基础设施终止”三种结局。把资源放宽后，如果某题仅从第三种转成第二种，那是测量环境更稳定，尚不能算新增能力；从第二种转为第一种，才需要进一步看解题策略是否因额外资源改变。总通过率和系统错误率并列，才能读懂曲线不同区段的原因。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>为什么三倍以上的曲线换了走势</h2><div class="note-panel"><div class="passage"><h3>资源上限有时会改变题目本身</h3><p>这项实验先改变编码评测的资源余量，再分别观察基础设施错误和任务成功率。严格执行分配上限时，基础设施错误率为 5.8%；取消上限时降至 0.5%。若把所有中途退出都算模型失败，评分必然随资源增加而上升，即使代理策略毫无改变。</p>
+<p>曲线在约三倍余量后出现另一种现象：从三倍到不封顶，基础设施错误再降约 1.6 个百分点，成功率却提高近 4 个百分点。作者解释为额外资源使代理能够采用本来不可行的办法，例如引入较大的依赖。这时测试衡量的策略空间也改变了。复核排行榜时应同时记录保证分配、硬上限、退出原因和得分；原文提醒，在配置未说明或未对齐前，应谨慎解读不足三个百分点的差距。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-5"><h2 id="section-5"><span aria-hidden="true">05</span>把资源设定写进可复现实验记录</h2><div class="note-panel"><div class="passage"><h3>让资源变量成为实验对象</h3><p>对同批任务做两组只改 CPU 或超时的配置，输出按任务的失败类型、耗时和结果差异。修复基础设施后重跑失败样本，并将原有失败保留作对照。横向比较时明确每次运行允许的资源和预算。</p>
+</div><div class="passage"><h3>把基础设施变成实验变量</h3><p>同一模型提交相同解法，在资源紧张的容器里编译超时，在有余量的容器里通过。若只按题目通过率对比两个代理，机器差异会被错误计入模型或提示收益。保存 CPU、内存、超时、并发与任务版本。</p>
+<p>先在相同配置复跑取得自然波动，再单独改变资源余量，分开统计业务错误、进程被终止与等待超时。真实部署仍要计入资源故障，但归因时应同时给出分布和环境。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>排名差距可能与基础设施差异处在同一量级。应记录执行配置并重复运行，区分超时和任务真实错误。</p></aside>
+<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">资源余量影响错误率</th><td>在 Terminal-Bench 2.0 的试验中，严格执行资源限制有 5.8% 基础设施错误；给到三倍余量降至约 2.1%，不设上限时约 0.5%。这里分子是基础设施错误，不是全部任务失败。</td></tr><tr><th scope="row">保底与上限</th><td>作者建议公布资源下限、可接受的上限与实际使用条件，并校准范围，尽量让上下界的得分差异落入噪声。超过某个资源量后也可能真的改变能解决的任务集合。</td></tr><tr><th scope="row">跨环境复现</th><td>除了沙箱 CPU 和内存，还需记录推理设置、调度与超时。小幅榜单变化如果与基础设施方差同量级，不能直接判定模型进步。</td></tr></tbody></table></div></details>
+<details class="note-practice"><summary>练习与自测</summary><p>固定容器、CPU、内存和并行度，分组测量超时与未通过，并和基准的报告配置一起发布。</p>
+<p><strong>提升分数的提交恰好换了一批机器，能立刻归因到新提示吗？</strong></p><details><summary>参考判断</summary><p>先在相同资源条件交叉复跑。同一模型对基础设施的敏感性本身也是值得报告的实验结果。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 06 关 · 验收、评估与回归</a><a href="../06-verification-and-evals/testing-agent-skills-systematically-with-evals.html">接着读 · 用小型可重复评估测试技能 →</a><a href="../index.html#challenge-06">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

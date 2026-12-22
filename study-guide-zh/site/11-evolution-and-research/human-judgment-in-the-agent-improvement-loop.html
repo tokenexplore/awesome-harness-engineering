@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>把专家判断反馈到工作流、上下文和评分器 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,32 +14,26 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">跟进研究与 Harness 演进</p><h1>把专家判断反馈到工作流、上下文和评分器</h1><p lang="en" class="original-title">Human judgment in the agent improvement loop</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/human-judgment-in-the-agent-improvement-loop/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/human-judgment-in-the-agent-improvement-loop/">打开发布者原文</a><a href="https://www.langchain.com/blog/human-judgment-in-the-agent-improvement-loop">当前发布页</a><a href="../../originals/human-judgment-in-the-agent-improvement-loop/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">把领域专家判断分配到各组件</a></li><li><a href="#section-3">用专家样例校准可规模运行的评分器</a></li><li><a href="#section-4">设计能节省人时间的复核闭环</a></li><li><a href="#section-5">专家时间应该放在哪里</a></li><li><a href="#section-6">市场查询为什么需要两位不同的专家</a></li><li><a href="#section-7">一次市场查询需要哪些人的判断</a></li><li><a href="#section-8">用线上分歧校准自动评分器</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>文章以交易团队需要可靠市场信息为例，说明专家怎样指出数据、工具行为及工作方式应如何改变。</p></div>
-<section class="section"><h2 id="section-2">把领域专家判断分配到各组件</h2><p>文章以交易人员需要市场数据帮助为例，专家能说明正确的数据、工具限制、何时应澄清或由人接手。可将领域判断写进工作流、工具输出或上下文，然后保留少量待审核情形。专业知识与质量反馈都可产生下一轮修改。</p>
-</section>
-<section class="section"><h2 id="section-3">用专家样例校准可规模运行的评分器</h2><p>从真实场景选好、坏和边缘实例，领域专家说明理由。开发期构建自动 eval 校准于这些样例，生产期从异常轨迹与使用反馈标注新情形。看专家与模型逐例分歧的证据，防止平均分把重要失误遮盖。</p>
-</section>
-<section class="section"><h2 id="section-4">设计能节省人时间的复核闭环</h2><p>给一条结果记录期望、证据、失败类型、改进措施及负责人。确定的验收交给脚本，语义判断由校准的 rubric 或人工复核。将高频失败做回归，重新分配人力到新样本和风险高的决定。</p>
-</section>
-<section class="section"><h2 id="section-5">专家时间应该放在哪里</h2><p>让专家标注对决策有影响的错误、边缘样本和高质量示例，再把它们转成可重复评估的回归集。部署后按不确定性、业务影响和失败类型选取代表性 trace，持续补充而非逐条人工复核所有回答。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-6">市场查询为什么需要两位不同的专家</h2><p>交易员提问“今天的敞口”。领域人员知道“今天”采用哪个市场日历、敞口按哪种口径；数据人员知道权威表、更新时间以及哪些视图已废弃。要把两者共同确认的口径带入上下文，让工具返回可核查的时间窗和来源。</p>
-<p>工作流中必须执行的规则可写成程序，难以枚举的查询可以留给模型。通用 SQL 工具灵活，但需要限制身份、范围和成本；固定参数查询控制更清楚，覆盖问题较窄。用真实问题检查选择取舍，专家可标记哪一步缺了领域判断。</p>
-</section>
-<section class="section"><h2 id="section-7">一次市场查询需要哪些人的判断</h2><p>原文是一个假想交易团队的设计案例。交易员提出自然语言问题，数据人员原本负责写 SQL、检查口径并解释结果。如果只测 SQL 能否运行，就会漏掉问题本身的口径、结果时效性和输出要求。文中把定义“好答案”的工作拆给熟悉业务数据的人，把适用于每份输出的合规检查交给风控人员，再由工程师写成必经步骤。</p>
-<p>工具设计也要接受检验。允许任意 SQL 可以接住更多问题，限定参数的查询更容易限定成本和访问范围。先用历史问题比较两种入口各自漏掉的正常请求、放行的异常请求及响应时间，利益相关者才能判断可接受的边界。</p>
-</section>
-<section class="section"><h2 id="section-8">用线上分歧校准自动评分器</h2><p>团队可先把自然语言问题与确认过的答案配对，另建一组高质量查询样例，分别检验回答与工具行为。上线后，慢查询可交给程序检查，用户表露挫败感这样的信号可由模型标记。自动分数用来筛选待审样本，让专家回看完整交互，判断是不是误判。原文用“专业程度”评分器比人工更严举例：这种分歧要求改评分器，直接调整业务代理会修错对象。</p>
+<header class="hero"><p class="breadcrumb">跟进研究与 Harness 演进</p><h1>把专家判断反馈到工作流、上下文和评分器</h1><p lang="en" class="original-title">Human judgment in the agent improvement loop</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/human-judgment-in-the-agent-improvement-loop/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/human-judgment-in-the-agent-improvement-loop/">打开发布者原文</a><a href="https://www.langchain.com/blog/human-judgment-in-the-agent-improvement-loop">当前发布页</a><a href="../../originals/human-judgment-in-the-agent-improvement-loop/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>文章以交易团队需要可靠市场信息为例，说明专家怎样指出数据、工具行为及工作方式应如何改变。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从交易问题走到数据科学家的判断标准</a></li><li><a href="#section-2">怎样把个案分歧转成自动评审的标尺</a></li><li><a href="#section-3">把评分最低和评分模棱两可的样本送往不同队列</a></li><li><a href="#section-4">怎样将有限的人工复查留给最难的例外</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>从交易问题走到数据科学家的判断标准</h2><div class="note-panel"><div class="passage"><h3>交易员问数时，领域专家需要看什么</h3><p>示例里的交易员原本向数据科学家提问，由后者查 schema、写 SQL、取数并解释。自动化以后，生成了一条语法合法的查询仍可能用了错误口径。专家的最小贡献不是逐条替代理写 SQL，而是挑出能区分两种近似口径的问题，说明应选哪个字段、为什么，连同期望结果写成样例。工具层可以分别提供资料、schema 与执行能力，让每一步看到与职责相称的东西。</p>
+<p>上线后将慢查询、明显不当的操作与用户表达不满意的轨迹送入不同审阅队列。程序核对可机械验证的约束，领域专家优先标注有争议的轨迹，再用这些标签校准自动评审，最后把新例子纳入发布前回归。在这条循环里，专家给出的解释可以变成工作流约束、工具说明、业务上下文或评分标准，取决于错误实际发生的位置。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>怎样把个案分歧转成自动评审的标尺</h2><div class="note-panel"><div class="passage"><h3>用线上分歧校准自动评分器</h3><p>团队可先把自然语言问题与确认过的答案配对，另建一组高质量查询样例，分别检验回答与工具行为。上线后，慢查询可交给程序检查，用户表露挫败感这样的信号可由模型标记。自动分数用来筛选待审样本，让专家回看完整交互，判断是不是误判。原文用“专业程度”评分器比人工更严举例：这种分歧要求改评分器，直接调整业务代理会修错对象。</p>
 <p>高分样本也值得抽查。经人工认可的好结果可进入基准集，在下一次发布时检验旧优点是否仍然保留。低分样本补上失败边界，两类样本一起保留，回归曲线才有意义。</p>
-</section>
-<section><h2 id="section-9">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/189edeb220dd57fb20.png" alt="专家判断加入代理迭代循环"><figcaption><span>专家判断加入代理迭代循环</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69dce8f18d5f7e336d258f2c_agent-improvement-loop.png">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-10">结论与取舍</h2><p>在开发期收集带证据的好坏样本并校准评估，在生产中挑选失败和边缘轨迹进行复核。让规则随业务经验更新。</p></section>
-<section class="exercise"><h2 id="section-11">动手练习</h2><p>建立可复用的评审记录，包含期望、证据、建议修改层和确认人。将可靠的标准移入自动评估。</p>
-</section>
-<section class="review"><h2 id="section-12">读后自测</h2><p>“语气专业”的自动评审分很高，足以验收这次财务问答吗？</p><details><summary>展开参考判断</summary><p>先核对数据口径、查询结果和证据。语气评分也要拿专家标注做逐例校准。原文例子中自动裁判比人工更严，修订后应再用独立样本比较。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 11 关 · 跟进研究与 Harness 演进</a><a href="../11-evolution-and-research/hyperagents-self-improving-ai-systems.html">接着读 · 通过评估循环理解可修改的代理实现 →</a><a href="../index.html#challenge-11">进入本关挑战 →</a></nav></article></div>
+</div><figure><img loading="lazy" src="../../originals/media/189edeb220dd57fb20.png" alt="专家判断加入代理迭代循环"><figcaption><span>专家判断加入代理迭代循环</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69dce8f18d5f7e336d258f2c_agent-improvement-loop.png">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>把评分最低和评分模棱两可的样本送往不同队列</h2><div class="note-panel"><div class="passage"><p>一个在线评审若给交易对话极低分，应先检查是否出现了真实业务错误；分数总在边界、专家意见也分歧，则更可能暴露评分规则不够明确。原文建议沿两条路径送人工标注，还要抽查高分轨迹，因为只有专家确认后，才适合将它们当成今后版本应维持的黄金样本。每条记录保留原问题、查询、数据库版本、答案与接受理由。</p>
+<p>下一版同时在新纠正集和旧黄金集回放。只修低分实例而丢掉旧的良好行为，是评测回归；评审者对同一输出打分剧变，可能是标准变了。二者都需要人工解释，但其修复目标分别是代理和评分器。这样安排能使有限的领域专家时间改变下一轮测试能力。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>怎样将有限的人工复查留给最难的例外</h2><div class="note-panel"><div class="passage"><h3>设计能节省人时间的复核闭环</h3><p>给一条结果记录期望、证据、失败类型、改进措施及负责人。确定的验收交给脚本，语义判断由校准的 rubric 或人工复核。将高频失败做回归，重新分配人力到新样本和风险高的决定。</p>
+</div><div class="passage"><h3>专家时间应该放在哪里</h3><p>让专家标注对决策有影响的错误、边缘样本和高质量示例，再把它们转成可重复评估的回归集。部署后按不确定性、业务影响和失败类型选取代表性 trace，持续补充而非逐条人工复核所有回答。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>在开发期收集带证据的好坏样本并校准评估，在生产中挑选失败和边缘轨迹进行复核。让规则随业务经验更新。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><h3>市场查询为什么需要两位不同的专家</h3><p>交易员提问“今天的敞口”。领域人员知道“今天”采用哪个市场日历、敞口按哪种口径；数据人员知道权威表、更新时间以及哪些视图已废弃。要把两者共同确认的口径带入上下文，让工具返回可核查的时间窗和来源。</p>
+<p>工作流中必须执行的规则可写成程序，难以枚举的查询可以留给模型。通用 SQL 工具灵活，但需要限制身份、范围和成本；固定参数查询控制更清楚，覆盖问题较窄。用真实问题检查选择取舍，专家可标记哪一步缺了领域判断。</p>
+<p>建立可复用的评审记录，包含期望、证据、建议修改层和确认人。将可靠的标准移入自动评估。</p>
+<p><strong>“语气专业”的自动评审分很高，足以验收这次财务问答吗？</strong></p><details><summary>参考判断</summary><p>先核对数据口径、查询结果和证据。语气评分也要拿专家标注做逐例校准。原文例子中自动裁判比人工更严，修订后应再用独立样本比较。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 11 关 · 跟进研究与 Harness 演进</a><a href="../11-evolution-and-research/hyperagents-self-improving-ai-systems.html">接着读 · 通过评估循环理解可修改的代理实现 →</a><a href="../index.html#challenge-11">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

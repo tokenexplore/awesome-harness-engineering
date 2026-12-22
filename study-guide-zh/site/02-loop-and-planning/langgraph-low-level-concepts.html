@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>用节点、状态和边表达 LangGraph 工作流 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,30 +14,37 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">循环、停止条件与任务规划</p><h1>用节点、状态和边表达 LangGraph 工作流</h1><p lang="en" class="original-title">Graph API overview - Docs by LangChain</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/langgraph-low-level-concepts/source.html" class="btn">阅读本地原文</a><a href="https://langchain-ai.github.io/langgraph/concepts/low_level/">打开发布者原文</a><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">当前发布页</a><a href="../../originals/langgraph-low-level-concepts/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">状态、节点和边的各自责任</a></li><li><a href="#section-3">理解 super-step 与恢复语义</a></li><li><a href="#section-4">以并行收集与汇总测试图</a></li><li><a href="#section-5">把图 API 的三种运行动作放在同一示例</a></li><li><a href="#section-6">并行节点同时更新状态时会发生什么</a></li><li><a href="#section-7">图在运行时怎样从消息推进到下一步</a></li><li><a href="#section-8">动态扇出和带状态路由分别用哪个原语</a></li><li><a href="#section-9">原文中的关键细节</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>图以 schema 定义共享状态，节点执行工作，边决定下一步。条件边和 Command 可依据结果路由，reducer 定义多个更新怎样合并。</p></div>
-<section class="section"><h2 id="section-2">状态、节点和边的各自责任</h2><p>StateGraph 用 schema 定义业务共享状态，节点接状态并返回更新，边决定接下来如何调度。默认 reducer 覆盖键，自定义 reducer 可追加消息或合并并行结果。条件边适合根据已知状态选路线，Command 能将状态变更和路由写在同次决策。图编译时选择 checkpointer 等运行能力。</p>
-</section>
-<section class="section"><h2 id="section-3">理解 super-step 与恢复语义</h2><p>同一个 super-step 可能运行多个节点，合并策略要能解释并发更新。检查点让图可用线程 ID 继续，节点被重新进入时可能发生重复执行。将外部不可逆动作拆成独立的可核验工作，保存外部操作标识，减少重试造成双写。节点缓存和业务持久化处理的职责不同。</p>
-</section>
-<section class="section"><h2 id="section-4">以并行收集与汇总测试图</h2><p>让两个只读节点读取不同资料，接共享 reducer 汇总结果。给一个节点插入中断和重启，确认恢复时只处理需要重做的部分。图仍需上限控制如 recursion limit，避免条件边回到自身且没有可观察的退出信号。旧链接迁到当前 Graph API，字段和示例应以阅读入口版本为准。</p>
-</section>
-<section class="section"><h2 id="section-5">把图 API 的三种运行动作放在同一示例</h2><p>例如处理资料时，节点可返回待提交的状态更新，条件边按结果选择下一步，若需要针对每份资料动态派发，可在分支中传入对应输入。汇总节点用 reducer 合并结果，对相同键的覆盖和合并行为须明确。把线程 ID、状态字段和目标节点持久化，运行期才可从正确的状态恢复。核对字段更新不会因并发写入而丢失。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-6">并行节点同时更新状态时会发生什么</h2><p>两个节点分别检索文档，各返回一个 documents 更新。先定义这项状态怎样合并，再允许并行。若字段采用直接替换语义，并发更新可能冲突；用合适的 reducer 可以累积结果。之后的节点读取的是这一超级步完成后的合并状态。</p>
-<p>需要在人工确认前恢复、在不同结果间路由，或从中间检查点重放时，节点边界就是重要的恢复位置。升级 schema 前拿旧线程的持久状态实际恢复一次。原文特别指出将旧字段收窄或改为必填可能破坏旧检查点。</p>
-</section>
-<section class="section"><h2 id="section-7">图在运行时怎样从消息推进到下一步</h2><p>文档用 super-step 解释调度。某节点收到消息时变为活跃并运行，产生状态更新和给后续节点的消息。并行分支可以属于同一超级步。处理完后，没有待处理消息的节点转为非活跃；没有活跃节点和传输中消息时，本轮执行结束。</p>
+<header class="hero"><p class="breadcrumb">循环、停止条件与任务规划</p><h1>用节点、状态和边表达 LangGraph 工作流</h1><p lang="en" class="original-title">Graph API overview - Docs by LangChain</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/langgraph-low-level-concepts/source.html" class="btn">阅读本地原文</a><a href="https://langchain-ai.github.io/langgraph/concepts/low_level/">打开发布者原文</a><a href="https://docs.langchain.com/oss/python/langgraph/graph-api">当前发布页</a><a href="../../originals/langgraph-low-level-concepts/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>图以 schema 定义共享状态，节点执行工作，边决定下一步。条件边和 Command 可依据结果路由，reducer 定义多个更新怎样合并。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">状态如何在 super-step 之间传递</a></li><li><a href="#section-2">并行汇总时怎样处理同一字段</a></li><li><a href="#section-3">运行时决定任务数与路线</a></li><li><a href="#section-4">把恢复位置放在正确的工作边界</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>状态如何在 super-step 之间传递</h2><div class="note-panel"><div class="passage"><h3>状态、节点和边的各自责任</h3><p>StateGraph 用 schema 定义业务共享状态，节点接状态并返回更新，边决定接下来如何调度。默认 reducer 覆盖键，自定义 reducer 可追加消息或合并并行结果。条件边适合根据已知状态选路线，Command 能将状态变更和路由写在同次决策。图编译时选择 checkpointer 等运行能力。</p>
+</div><div class="passage"><h3>图在运行时怎样从消息推进到下一步</h3><p>文档用 super-step 解释调度。某节点收到消息时变为活跃并运行，产生状态更新和给后续节点的消息。并行分支可以属于同一超级步。处理完后，没有待处理消息的节点转为非活跃；没有活跃节点和传输中消息时，本轮执行结束。</p>
 <p>这给设计边界提供了具体标准：要让两个检查独立进行，可以让它们在同一轮从共同输入启动；后续汇总要说明怎样合并二者的状态更新。把并行更新的合并语义留给执行顺序会造成难以复现的结果。</p>
-</section>
-<section class="section"><h2 id="section-8">动态扇出和带状态路由分别用哪个原语</h2><p>文档的笑话生成例将一组主题动态映射为多个 <code>Send</code>，每个工作节点收到自己的主题。主题数量直到运行时才知道，各分支处理不同输入，汇总状态需要相应的 reducer。固定连几条边无法直接表达这种可变宽度的任务。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>并行汇总时怎样处理同一字段</h2><div class="note-panel"><div class="passage"><h3>以并行收集与汇总测试图</h3><p>让两个只读节点读取不同资料，接共享 reducer 汇总结果。给一个节点插入中断和重启，确认恢复时只处理需要重做的部分。图仍需上限控制如 recursion limit，避免条件边回到自身且没有可观察的退出信号。旧链接迁到当前 Graph API，字段和示例应以阅读入口版本为准。</p>
+</div><div class="passage"><h3>并行节点同时更新状态时会发生什么</h3><p>两个节点分别检索文档，各返回一个 documents 更新。先定义这项状态怎样合并，再允许并行。若字段采用直接替换语义，并发更新可能冲突；用合适的 reducer 可以累积结果。之后的节点读取的是这一超级步完成后的合并状态。</p>
+<p>需要在人工确认前恢复、在不同结果间路由，或从中间检查点重放时，节点边界就是重要的恢复位置。升级 schema 前拿旧线程的持久状态实际恢复一次。原文特别指出将旧字段收窄或改为必填可能破坏旧检查点。</p>
+</div><div class="passage"><h3>用两个字符串观察 reducer 的方向</h3><pre><code class="language-Python">append_strings(left=[&quot;draft&quot;], right=[&quot;review&quot;])  # returns [&quot;draft&quot;, &quot;review&quot;]
+</code></pre>
+<p>调用记录同时给出已有值和本次更新。若某个键要积累多个节点的发现，归并函数应保留先前的记录；若键表示当前草稿，覆盖可能才合适。先用一个容易算出预期的小例子检验，再引入并行节点。</p>
+<p><a href="../../originals/langgraph-low-level-concepts/source.html#example-4">对照归档中的完整示例</a></p>
+</div><div class="passage"><h3>给图状态加一个字段时，先把“合并”的含义写清</h3><p>LangGraph 的状态 schema 可以让不同字段使用不同写入语义。节点读到本步状态，只返回它要更新的字段；普通字段采用替换语义，带 reducer 的字段则调用指定函数，将旧值与节点此次更新合并。教程中的同一个状态可以既有只需最后值的整数，也有需要累积的字符串列表。采用列表累积之后，返回空列表通常表示“此次没有追加内容”；如果原意是清空旧列表，就需要明确使用覆盖语义，而非期待加上空列表后原值自行消失。</p>
+<p>消息记录比普通列表多一层身份。文档用 add_messages 管理会话，能接受消息对象，也能序列化、反序列化标准表示。若某条既有消息被人修订，应该保留该消息身份来更新它；盲目把两份文本都追加进去，旧内容与修订内容会同时出现在窗口。反过来，一条独立的人类追问就应当成为新消息。两次操作表面上都是“写一条消息”，实际想保留的历史含义不同。</p>
+<p>一个容易复现的验证办法是先建立两条有标识的消息，只修正第一条，再另添第三条；分别核对最终顺序、消息数和第一条的内容。平行节点汇总资料时也类似：例如 reviewers 保存多人的发现，approval 存单个获批结论，两处不适合因为同属一张图就使用相同 reducer。先定业务含义，再选默认覆盖、追加或专门的合并策略，才能让回放和人工编辑都得到预期状态。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>运行时决定任务数与路线</h2><div class="note-panel"><div class="passage"><h3>动态扇出和带状态路由分别用哪个原语</h3><p>文档的笑话生成例将一组主题动态映射为多个 <code>Send</code>，每个工作节点收到自己的主题。主题数量直到运行时才知道，各分支处理不同输入，汇总状态需要相应的 reducer。固定连几条边无法直接表达这种可变宽度的任务。</p>
 <p><code>Command(update=…, goto=…)</code> 适合在一个节点同时提交状态更新和决定接下来去哪里。恢复已中断的线程与给旧线程发起一次新请求也要区别：恢复使用对应中断语义，普通的后续请求可以携新输入从图入口开始。选择原语前先说明要“新开一次”还是“接回旧断点”。</p>
-</section>
-<section><h2 id="section-9">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">Super-step</th><td>同一个执行步里的节点可并行，从状态读取输入并提交字段更新。下一步看到更新后的共享状态，节点间依赖需通过边和状态表达。</td></tr><tr><th scope="row">Reducer</th><td>合并函数接收旧值与本次更新。例如列表累积会把 draft 和 review 都保留；直接覆盖则只留下新值。选择合并策略也是业务语义。</td></tr><tr><th scope="row">Command 与条件边</th><td>根据节点结果改变后续路线。若节点同时需要更新状态与决定去哪，可以考虑 Command；明确路由责任可减少多条意外路径同时执行。</td></tr></tbody></table></div></section>
-<section class="section"><h2 id="section-10">结论与取舍</h2><p>图可按 super-step 执行，节点恢复时可能重跑。采用 checkpointer 和稳定线程 ID 时，副作用必须有清楚的幂等设计。</p></section>
-<section class="exercise"><h2 id="section-11">动手练习</h2><p>建两个条件分支及一个共享状态字段。模拟节点中断后恢复，验证状态合并和终止条件。</p>
-</section>
-<section class="review"><h2 id="section-12">读后自测</h2><p>能把所有工作都写在一个长节点里吗？</p><details><summary>展开参考判断</summary><p>顺序计算可以。若要在中间暂停、路由或恢复，就要在那个动作前后留下独立边界。重跑节点时也应考虑前面的外部操作是否会重复。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 02 关 · 循环、停止条件与任务规划</a><a href="../02-loop-and-planning/unlocking-the-codex-harness-how-we-built-the-app-server.html">接着读 · 把 Codex 的运行时和客户端解耦 →</a><a href="../index.html#challenge-02">进入本关挑战 →</a></nav></article></div>
+</div><div class="passage"><h3>把图 API 的三种运行动作放在同一示例</h3><p>例如处理资料时，节点可返回待提交的状态更新，条件边按结果选择下一步，若需要针对每份资料动态派发，可在分支中传入对应输入。汇总节点用 reducer 合并结果，对相同键的覆盖和合并行为须明确。把线程 ID、状态字段和目标节点持久化，运行期才可从正确的状态恢复。核对字段更新不会因并发写入而丢失。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>把恢复位置放在正确的工作边界</h2><div class="note-panel"><div class="passage"><h3>下一次恢复会重跑几步，取决于把代码放在哪一层</h3><p>LangGraph 文档除了节点与边，还给出一个实用选择：一个普通函数写在节点内部，会随节点重新执行；单独的任务可以记录局部操作结果；独立节点能形成 super-step 之后的检查点；具有自己的状态和路由、又被多张图共用的过程，可以做成子图。选择边界要看哪里可能中断、哪些外部动作可以安全重做。</p>
+<p>按这个区别看一个教学例：先取输入，再发通知，最后更新状态。如果三步挤在一个可重跑节点，通知已经送达而更新失败时，恢复可能再发一次。可以把可重复读取与有副作用的发送拆开，并让发送端按业务操作标识核对历史结果。若已有线程在旧版本图上暂停，还要检查新 schema 是否允许缺省旧检查点里没有的字段；代码能编译不保证历史状态能恢复。</p>
+</div><div class="passage"><h3>修改一张正在运行的图，哪些改名会使旧线程断掉</h3><p>LangGraph 把已结束线程和中断中的线程区别对待。对已结束的任务，可以自由调整下一次启动使用的节点和边。对中断线程，恢复时会通过节点名字寻找待进入的位置；直接删除或改名，旧快照就可能再也找不到下一站。服务升级成功启动，只说明新任务有入口。</p>
+<p>若要把教学图里的 review 改名为 final_review，可先保留兼容入口，把旧线程从已保存位置恢复，再让新任务走新节点。同时检查旧状态是否缺少新增必填字段。把“从 START 新跑一次”和“从升级前检查点续跑一次”各留一份结果，比仅跑类型检查更贴近迁移真实风险。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>图可按 super-step 执行，节点恢复时可能重跑。采用 checkpointer 和稳定线程 ID 时，副作用必须有清楚的幂等设计。</p></aside>
+<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">Super-step</th><td>同一个执行步里的节点可并行，从状态读取输入并提交字段更新。下一步看到更新后的共享状态，节点间依赖需通过边和状态表达。</td></tr><tr><th scope="row">Reducer</th><td>合并函数接收旧值与本次更新。例如列表累积会把 draft 和 review 都保留；直接覆盖则只留下新值。选择合并策略也是业务语义。</td></tr><tr><th scope="row">Command 与条件边</th><td>根据节点结果改变后续路线。若节点同时需要更新状态与决定去哪，可以考虑 Command；明确路由责任可减少多条意外路径同时执行。</td></tr></tbody></table></div></details>
+<details class="note-practice"><summary>练习与自测</summary><p>建两个条件分支及一个共享状态字段。模拟节点中断后恢复，验证状态合并和终止条件。</p>
+<p><strong>能把所有工作都写在一个长节点里吗？</strong></p><details><summary>参考判断</summary><p>顺序计算可以。若要在中间暂停、路由或恢复，就要在那个动作前后留下独立边界。重跑节点时也应考虑前面的外部操作是否会重复。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 02 关 · 循环、停止条件与任务规划</a><a href="../02-loop-and-planning/unlocking-the-codex-harness-how-we-built-the-app-server.html">接着读 · 把 Codex 的运行时和客户端解耦 →</a><a href="../index.html#challenge-02">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

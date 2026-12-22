@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>理解 MCP 的宿主、客户端与服务器角色 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,28 +14,23 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>理解 MCP 的宿主、客户端与服务器角色</h1><p lang="en" class="original-title">What is the Model Context Protocol (MCP)? - Model Context Protocol</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/model-context-protocol/source.html" class="btn">阅读本地原文</a><a href="https://modelcontextprotocol.io/introduction">打开发布者原文</a><a href="https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro">当前发布页</a><a href="../../originals/model-context-protocol/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">宿主、客户端和服务器怎样配合</a></li><li><a href="#section-3">工具、资源和提示解决不同问题</a></li><li><a href="#section-4">用一个本地连接理解基本闭环</a></li><li><a href="#section-5">日历助手的一次 MCP 连接</a></li><li><a href="#section-6">通过日历和设计稿理解 MCP 解决哪一层问题</a></li><li><a href="#section-7">原文中的关键细节</a></li><li><a href="#section-8">原文图表</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>MCP 统一 AI 应用连接外部数据与能力的方式。宿主可连接多个服务器，每个适配器提供可发现的工具、资源或提示等能力。</p></div>
-<section class="section"><h2 id="section-2">宿主、客户端和服务器怎样配合</h2><p>宿主应用负责模型、UI 和许可，并可与多台 MCP 服务器连接。每条连接由客户端管理，服务器声明可以发现的工具、资源和提示。使用者可在同一助理里访问不同应用的能力。协议让服务器与模型、编辑器及宿主实现解耦。</p>
-</section>
-<section class="section"><h2 id="section-3">工具、资源和提示解决不同问题</h2><p>工具执行查询或动作，资源暴露可读取内容，提示提供可复用的交互样式。主机决定何时将能力交给模型以及如何提示用户确认。MCP 中的传输、授权代码与模型调用分开，连接存在不能替代数据最小化和业务鉴权。</p>
-</section>
-<section class="section"><h2 id="section-4">用一个本地连接理解基本闭环</h2><p>选只读工具，检查初始化、能力发现、模型请求、宿主权限核对和结果回填。故意返回无数据与不可用，观察应用如何呈现；在接远端前核对协议版本、传输和 OAuth 适用范围。官方入门入口版本会更新，部署行为要看当前规范。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">日历助手的一次 MCP 连接</h2><p>宿主负责用户界面和可用权限，通过一个客户端连接日历服务器。服务器公布可发现的能力，模型选择查询空档，宿主组织工具调用。工具返回的是日历数据，最后是否创建会议则是另一个需要写权限的动作。</p>
-<p>MCP 将能力暴露方式标准化，仍需分清三类接口：工具执行动作，资源提供可读取的内容，提示提供可复用交互模板。一个宿主可以连接多个服务器，各自的权限与生命周期应独立。</p>
-</section>
-<section class="section"><h2 id="section-6">通过日历和设计稿理解 MCP 解决哪一层问题</h2><p>官网从多个信息源举例：个人助理可以结合 Google Calendar 与 Notion，编码代理可以读取 Figma 设计稿生成网页，企业聊天应用可以查询多个数据库。一个接口标准让多个应用复用数据源提供的连接能力，减少逐对编写适配代码的工作。</p>
+<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>理解 MCP 的宿主、客户端与服务器角色</h1><p lang="en" class="original-title">What is the Model Context Protocol (MCP)? - Model Context Protocol</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/model-context-protocol/source.html" class="btn">阅读本地原文</a><a href="https://modelcontextprotocol.io/introduction">打开发布者原文</a><a href="https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro">当前发布页</a><a href="../../originals/model-context-protocol/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>MCP 统一 AI 应用连接外部数据与能力的方式。宿主可连接多个服务器，每个适配器提供可发现的工具、资源或提示等能力。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从官网的日历与设计稿看连接能力</a></li><li><a href="#section-2">什么时候该写服务器、客户端或 Apps</a></li><li><a href="#section-3">在本地把读取、动作与结果连起来</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>从官网的日历与设计稿看连接能力</h2><div class="note-panel"><div class="passage"><h3>通过日历和设计稿理解 MCP 解决哪一层问题</h3><p>官网从多个信息源举例：个人助理可以结合 Google Calendar 与 Notion，编码代理可以读取 Figma 设计稿生成网页，企业聊天应用可以查询多个数据库。一个接口标准让多个应用复用数据源提供的连接能力，减少逐对编写适配代码的工作。</p>
 <p>以设计稿为例，取得结构化的设计内容之后，仍由编码代理选择项目框架、实现页面并检验效果。同理，读到日历信息后，用户能否改动某个事件，还取决于宿主身份和服务端能力。由此能分清应该实现 MCP 客户端来连接现有服务，还是在自己拥有数据的一侧提供服务器。</p>
-</section>
-<section><h2 id="section-7">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">宿主、客户端、服务器</th><td>宿主提供用户与代理运行环境，客户端保持与一个服务器的连接，服务器公开能力。这种分层允许一个应用同时使用多个数据源。</td></tr><tr><th scope="row">工具、资源、提示</th><td>分别对应执行动作、读取内容和可复用交互入口。设计接口时先问希望调用者采取行动，还是只取得事实。</td></tr><tr><th scope="row">发现与授权</th><td>公布某能力使宿主知道如何请求。结果能否返回取决于真实用户、凭据、目标资源和部署策略。</td></tr></tbody></table></div></section>
-<section><h2 id="section-8">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/365089a029640729dd.png" alt="AI 应用通过 MCP 连接外部能力"><figcaption><span>AI 应用通过 MCP 连接外部能力</span><a href="https://mintcdn.com/mcp/bEUxYpZqie0DsluH/images/mcp-simple-diagram.png?fit=max&amp;auto=format&amp;n=bEUxYpZqie0DsluH&amp;q=85&amp;s=35268aa0ad50b8c385913810e7604550">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-9">结论与取舍</h2><p>规范将接入接口与模型推理分开。实际许可、确认、传输和数据范围仍在相应的宿主与服务器规则里执行。</p></section>
-<section class="exercise"><h2 id="section-10">动手练习</h2><p>用本地演示服务梳理能力发现、调用和返回的顺序，再读同版本的权限与传输章节。</p>
-</section>
-<section class="review"><h2 id="section-11">读后自测</h2><p>换了支持 MCP 的宿主以后，还需重新检查什么？</p><details><summary>展开参考判断</summary><p>身份、作用域、已启用的能力和确认界面都属于宿主与部署配置。协议互通不能替代业务授权。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../04-tools-skills-protocols/shell-skills-compaction-tips-for-long-running-agents.html">接着读 · 组合技能、Shell 和压缩支持长程执行 →</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article></div>
+</div><figure><img loading="lazy" src="../../originals/media/365089a029640729dd.png" alt="AI 应用通过 MCP 连接外部能力"><figcaption><span>AI 应用通过 MCP 连接外部能力</span><a href="https://mintcdn.com/mcp/bEUxYpZqie0DsluH/images/mcp-simple-diagram.png?fit=max&amp;auto=format&amp;n=bEUxYpZqie0DsluH&amp;q=85&amp;s=35268aa0ad50b8c385913810e7604550">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>什么时候该写服务器、客户端或 Apps</h2><div class="note-panel"><div class="passage"><h3>从“我要写一个 MCP 项目”缩小到提供哪一侧接口</h3><p>MCP 首页末尾把起步路径分成 Build servers、Build clients 与 Build MCP Apps。选择时先看已经拥有哪一端。若你有文档库或设计工具，希望许多助手能发现并读取它，工作在服务器侧；若你做的是一个能连接多个现有来源的桌面助理，工作在宿主与客户端侧；若结果需要在宿主界面中交互，再研究 Apps。</p>
+<p>原文的 Blender 与 3D 打印例子尤其直观。取得设计或调用建模能力是一个环节，发起实体设备操作是另一个环节。教学上可先验证只读设计信息能不能进助手，再由设备端独立报告作业状态。这样读者能从“两个系统能连通”继续追问谁决定开工、谁能证明成品完成，而不必先把整套协议术语背下来。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>在本地把读取、动作与结果连起来</h2><div class="note-panel"><div class="passage"><h3>工具、资源和提示解决不同问题</h3><p>工具执行查询或动作，资源暴露可读取内容，提示提供可复用的交互样式。主机决定何时将能力交给模型以及如何提示用户确认。MCP 中的传输、授权代码与模型调用分开，连接存在不能替代数据最小化和业务鉴权。</p>
+</div><div class="passage"><h3>日历助手的一次 MCP 连接</h3><p>宿主负责用户界面和可用权限，通过一个客户端连接日历服务器。服务器公布可发现的能力，模型选择查询空档，宿主组织工具调用。工具返回的是日历数据，最后是否创建会议则是另一个需要写权限的动作。</p>
+<p>MCP 将能力暴露方式标准化，仍需分清三类接口：工具执行动作，资源提供可读取的内容，提示提供可复用交互模板。一个宿主可以连接多个服务器，各自的权限与生命周期应独立。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>规范将接入接口与模型推理分开。实际许可、确认、传输和数据范围仍在相应的宿主与服务器规则里执行。</p></aside>
+<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">宿主、客户端、服务器</th><td>宿主提供用户与代理运行环境，客户端保持与一个服务器的连接，服务器公开能力。这种分层允许一个应用同时使用多个数据源。</td></tr><tr><th scope="row">工具、资源、提示</th><td>分别对应执行动作、读取内容和可复用交互入口。设计接口时先问希望调用者采取行动，还是只取得事实。</td></tr><tr><th scope="row">发现与授权</th><td>公布某能力使宿主知道如何请求。结果能否返回取决于真实用户、凭据、目标资源和部署策略。</td></tr></tbody></table></div></details>
+<details class="note-practice"><summary>练习与自测</summary><p>用本地演示服务梳理能力发现、调用和返回的顺序，再读同版本的权限与传输章节。</p>
+<p><strong>换了支持 MCP 的宿主以后，还需重新检查什么？</strong></p><details><summary>参考判断</summary><p>身份、作用域、已启用的能力和确认界面都属于宿主与部署配置。协议互通不能替代业务授权。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../04-tools-skills-protocols/shell-skills-compaction-tips-for-long-running-agents.html">接着读 · 组合技能、Shell 和压缩支持长程执行 →</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>通过 Agentic Resource Discovery 发现外部能力 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,31 +14,51 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>通过 Agentic Resource Discovery 发现外部能力</h1><p lang="en" class="original-title">Announcing the Agentic Resource Discovery specification- Google Developers Blog</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/announcing-the-agentic-resource-discovery-specification/source.html" class="btn">阅读本地原文</a><a href="https://developers.googleblog.com/announcing-the-agentic-resource-discovery-specification/">打开发布者原文</a><a href="../../originals/announcing-the-agentic-resource-discovery-specification/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">动态环境欠缺的是能力的发现与验证</a></li><li><a href="#section-3">把发现流程与执行策略连成两个步骤</a></li><li><a href="#section-4">用私有小目录验证跨团队接入</a></li><li><a href="#section-5">从目录条目追到真正可用的资源</a></li><li><a href="#section-6">事故调查时怎样找到跨团队的工具</a></li><li><a href="#section-7">开放目录与企业注册服务各自承诺什么</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Google 介绍通过开放规范发布和发现工具、技能及代理，消费方可以在动态场景发现资源、解析元数据并执行验证。</p></div>
-<section class="section"><h2 id="section-2">动态环境欠缺的是能力的发现与验证</h2><p>Agentic Resource Discovery 计划覆盖跨团队发布的技能、代理、工具和其他资源。给发布方有结构的发布元数据，消费方按需发现和查证所找资源。发现有不同实现，目标是让同一组织之外的能力可在统一形状下找得到。</p>
-</section>
-<section class="section"><h2 id="section-3">把发现流程与执行策略连成两个步骤</h2><p>代理查目录可以得到资源位置、能力和来源。确认证书、发布者或资源元数据后，再通过各自的工具接口、MCP 或 A2A 与其交互。企业自治仍负责认证、授权、审计及数据限制。网络搜索到的能力不能自动升级为可执行权限。</p>
-</section>
-<section class="section"><h2 id="section-4">用私有小目录验证跨团队接入</h2><p>为一项工具和一项技能记录名称、谁发布、读取范围、版本和联系维护人的方法。消费方先读取并核对，再申请或执行有权限的调用。测当资源签名错误、版本替换或服务已撤销时能否拒绝，降低动态发现扩大误信的风险。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">从目录条目追到真正可用的资源</h2><p>一家组织发布工具和技能目录，消费方先按任务查到候选，再解析资源类型、发布方和描述，确认它指向预期来源，最后才在本地准许的执行面运行。把目录直接当可执行清单，会把发现和信任两个决定混为一谈。</p>
-<p>文章将 ARD 定位为发现和验证这一层。保存发现时的版本与选择理由，资源移动或能力变化时重查。若目标是一项工具调用，还要遵循工具自己的运行协议和权限模型。</p>
-</section>
-<section class="section"><h2 id="section-6">事故调查时怎样找到跨团队的工具</h2><p>文章让读者设想一个调查线上事件的代理：监控、部署记录、工程文档和支持工单分属多个团队，事先维护一份工具名清单很快就会过期。ARD 的做法是由服务提供方在自己的域发布 ai-catalog.json，描述 MCP 服务器、A2A 代理或 OpenAPI 工具，也可以链接子目录。注册服务爬取各域目录，形成可搜索索引。</p>
+<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>通过 Agentic Resource Discovery 发现外部能力</h1><p lang="en" class="original-title">Announcing the Agentic Resource Discovery specification- Google Developers Blog</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/announcing-the-agentic-resource-discovery-specification/source.html" class="btn">阅读本地原文</a><a href="https://developers.googleblog.com/announcing-the-agentic-resource-discovery-specification/">打开发布者原文</a><a href="../../originals/announcing-the-agentic-resource-discovery-specification/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>Google 介绍通过开放规范发布和发现工具、技能及代理，消费方可以在动态场景发现资源、解析元数据并执行验证。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">为什么运营事故需要跨团队寻找能力</a></li><li><a href="#section-2">从授权域名到可调用资源的四次定位</a></li><li><a href="#section-3">开放规范和企业治理产品承担什么</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>为什么运营事故需要跨团队寻找能力</h2><div class="note-panel"><div class="passage"><h3>事故调查时怎样找到跨团队的工具</h3><p>文章让读者设想一个调查线上事件的代理：监控、部署记录、工程文档和支持工单分属多个团队，事先维护一份工具名清单很快就会过期。ARD 的做法是由服务提供方在自己的域发布 ai-catalog.json，描述 MCP 服务器、A2A 代理或 OpenAPI 工具，也可以链接子目录。注册服务爬取各域目录，形成可搜索索引。</p>
 <p>查询方可以按自然语言意图找到候选，也可以直接读取已知合作方的目录。两条路径都要解析条目并核对提供方与目标端点，之后才按资源原有协议建连。这样，目录更新、搜索匹配与最终调用的成败可以逐段定位。</p>
-</section>
-<section class="section"><h2 id="section-7">开放目录与企业注册服务各自承诺什么</h2><p>规范描述发布、检索和交接资源元数据的方式。Google 文中另列旗下 Agent Registry 的治理能力，包括命名空间中的资源名、固定工具或规范版本，以及组织的出站策略。这些属于具体服务，不能从“实现 ARD 目录”推断每个注册服务都有同样的管理界面。</p>
+</div><div class="passage"><h3>动态环境欠缺的是能力的发现与验证</h3><p>Agentic Resource Discovery 计划覆盖跨团队发布的技能、代理、工具和其他资源。给发布方有结构的发布元数据，消费方按需发现和查证所找资源。发现有不同实现，目标是让同一组织之外的能力可在统一形状下找得到。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>从授权域名到可调用资源的四次定位</h2><div class="note-panel"><div class="passage"><h3>排查“能搜索却用不了”时应先找谁</h3><p>沿 ARD 的发布路径看，目录维护者在组织域名下发布 ai-catalog.json；注册服务爬取该目录，为资源建立索引；客户端拿到匹配资源及可信来源元数据后，才转用该资源自己的协议。已知域名的合作方可以直接读取目录，这也是将搜索与发布问题区分开的一条对照路径。</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>对照所见</th>
+<th>首先要核对的层</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>已知域的目录也没有新工具</td>
+<td>发布者是否更新正确目录，条目是否指向预期资源</td>
+</tr>
+<tr>
+<td>目录已有，按自然语言搜不到</td>
+<td>注册服务的索引与查询匹配</td>
+</tr>
+<tr>
+<td>找到了条目，却无法确认发行者或端点</td>
+<td>解析出的地址、身份与可信元数据</td>
+</tr>
+<tr>
+<td>身份与端点已确认，实际调用仍拒绝</td>
+<td>原生协议、调用凭据和资源权限</td>
+</tr>
+</tbody>
+</table></div>
+<p>这是从公告流程提取的故障定位表。Google 的企业 Agent Registry 还提供产品级治理，文章并未要求所有参与联邦的目录实现都具备同样的托管功能。</p>
+</div><figure><img loading="lazy" src="../../originals/media/da6a77fb10b43fd5f1.png" alt="Agentic Resource Discovery 流程图"><figcaption><span>Agentic Resource Discovery 流程图</span><a href="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/ard-infographics.original.png">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>开放规范和企业治理产品承担什么</h2><div class="note-panel"><div class="passage"><h3>开放目录与企业注册服务各自承诺什么</h3><p>规范描述发布、检索和交接资源元数据的方式。Google 文中另列旗下 Agent Registry 的治理能力，包括命名空间中的资源名、固定工具或规范版本，以及组织的出站策略。这些属于具体服务，不能从“实现 ARD 目录”推断每个注册服务都有同样的管理界面。</p>
 <p>选择结果时可以把三件事分别记录：哪个域声明了该能力、返回的是哪个版本和地址、当前主体能对它做什么。前两项有利于追踪来源，最后一项须由实际调用的目标服务和本地策略决定。</p>
-</section>
-<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">Catalog</th><td>组织可在自己的域发布对外能力清单。使用者可以直接解析已知目录，或通过注册服务按意图找到候选。</td></tr><tr><th scope="row">解析与验证</th><td>找到条目后再核对资源描述及来源，把服务更名、版本变化和部署方身份与运行时权限分开。</td></tr><tr><th scope="row">与执行协议配合</th><td>目录解决寻找及辨认，最终连接工具、载入技能或委派代理各有自己的执行方式。把两步分别记录可解释失败。</td></tr></tbody></table></div></section>
-<section><h2 id="section-9">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/da6a77fb10b43fd5f1.png" alt="Agentic Resource Discovery 流程图"><figcaption><span>Agentic Resource Discovery 流程图</span><a href="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/ard-infographics.original.png">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-10">结论与取舍</h2><p>发现层描述可复用资源与来源。后续的调用由对应的运行时、协议和认证策略完成。</p></section>
-<section class="exercise"><h2 id="section-11">动手练习</h2><p>从小范围可信目录开始，记录来源、版本、负责人、允许的接入方式。将发现与授权分别测试。</p>
-</section>
-<section class="review"><h2 id="section-12">读后自测</h2><p>已有 MCP 连接为何还会用到资源发现？</p><details><summary>展开参考判断</summary><p>连接解决怎样和已知服务器交换消息。目录解决从多个发布方找到合适的资源及其元数据，两者范围不同。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../04-tools-skills-protocols/supercharge-your-ai-agents-the-new-adk-integrations-ecosystem.html">接着读 · 把 ADK 连接器按能力选择 →</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article></div>
+</div><div class="passage"><h3>从目录条目追到真正可用的资源</h3><p>一家组织发布工具和技能目录，消费方先按任务查到候选，再解析资源类型、发布方和描述，确认它指向预期来源，最后才在本地准许的执行面运行。把目录直接当可执行清单，会把发现和信任两个决定混为一谈。</p>
+<p>文章将 ARD 定位为发现和验证这一层。保存发现时的版本与选择理由，资源移动或能力变化时重查。若目标是一项工具调用，还要遵循工具自己的运行协议和权限模型。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>发现层描述可复用资源与来源。后续的调用由对应的运行时、协议和认证策略完成。</p></aside>
+<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">Catalog</th><td>组织可在自己的域发布对外能力清单。使用者可以直接解析已知目录，或通过注册服务按意图找到候选。</td></tr><tr><th scope="row">解析与验证</th><td>找到条目后再核对资源描述及来源，把服务更名、版本变化和部署方身份与运行时权限分开。</td></tr><tr><th scope="row">与执行协议配合</th><td>目录解决寻找及辨认，最终连接工具、载入技能或委派代理各有自己的执行方式。把两步分别记录可解释失败。</td></tr></tbody></table></div></details>
+<details class="note-practice"><summary>练习与自测</summary><p>从小范围可信目录开始，记录来源、版本、负责人、允许的接入方式。将发现与授权分别测试。</p>
+<p><strong>已有 MCP 连接为何还会用到资源发现？</strong></p><details><summary>参考判断</summary><p>连接解决怎样和已知服务器交换消息。目录解决从多个发布方找到合适的资源及其元数据，两者范围不同。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../04-tools-skills-protocols/supercharge-your-ai-agents-the-new-adk-integrations-ecosystem.html">接着读 · 把 ADK 连接器按能力选择 →</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

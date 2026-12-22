@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>用历史事件回放测试生产可靠性 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,29 +14,30 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">生产落地、运营与成本</p><h1>用历史事件回放测试生产可靠性</h1><p lang="en" class="original-title">Backtesting AI Agents: How SRE Teams Prove Reliability Before Production</p><dl class="meta"><div><dt>发布</dt><dd>2026-03-19</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/backtesting-ai-agents-how-sre-teams-prove-reliability-before-production/source.html" class="btn">阅读本地原文</a><a href="https://drdroid.io/blog/backtesting-ai-agents-how-sre-teams-prove-reliability-before-production">打开发布者原文</a><a href="../../originals/backtesting-ai-agents-how-sre-teams-prove-reliability-before-production/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">历史事故回放要重现数据与约束</a></li><li><a href="#section-3">评估分别覆盖过程与处置建议</a></li><li><a href="#section-4">从以前处理过的事故起步</a></li><li><a href="#section-5">从回放到发布门禁</a></li><li><a href="#section-6">重放一场事故时隐藏事后答案</a></li><li><a href="#section-7">从 checkout 告警构造一次可重复的模拟</a></li><li><a href="#section-8">为什么准确率提高仍可能不适合值班</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>DrDroid 将真实 SRE 事件整理为正常、边缘、对抗和回归数据，重复评估代理诊断及处置建议。关注任务是否每次都能稳定通过。</p></div>
-<section class="section"><h2 id="section-2">历史事故回放要重现数据与约束</h2><p>SRE 团队可将较多真实事件归为黄金常见、边缘、对抗和已知回归。任务包保存告警、版本、原始状态与预期调查方向，同时避免任何真实生产副作用。模型在同一事件重复运行，不能只挑一次最佳来证明稳定。</p>
-</section>
-<section class="section"><h2 id="section-3">评估分别覆盖过程与处置建议</h2><p>重复运行计算诸如 pass^k 的一致性，从准确性、诊断证据、耗时、风险与恢复表现衡量。确定规则检查实际工具和状态，模型 rubric 可帮过较开放项，关键结论人工复核。复杂样本加入少量无关信号检验处理能力。</p>
-</section>
-<section class="section"><h2 id="section-4">从以前处理过的事故起步</h2><p>用已知根因的一例重做调查，查看工具访问、运行证据与建议。固定部署条件记录结果，对失败分类，再加回归。把同类事件持续补到数据集，让线上故障产生可复测资产。</p>
-</section>
-<section class="section"><h2 id="section-5">从回放到发布门禁</h2><p>让每次改工具、模型、提示或执行环境时运行同一套回放。原文列的阈值是示例，需根据自有事故代价和允许的恢复时间制定。保留高成本长尾和等待人工的样本，再决定是否放量。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-6">重放一场事故时隐藏事后答案</h2><p>选择旧事故发生当时的告警、日志、部署版本和可用工具，把事后复盘留给评分器。一次回放让代理给出诊断、证据和建议，重复多次观察同一任务有几次完整通过。随后移除部分遥测或换掉仪表盘名，看它能否知道需要升级给人。</p>
-<p>原文从一致性、鲁棒性、可预测性、安全和成本稳定性观察可靠性。确定的动作及授权可由程序检查，诊断推理可用 rubric，再抽取边缘案例交领域人员校准。按这几类分别出分，能避免“猜中根因”掩盖了越权或费用失控。</p>
-</section>
-<section class="section"><h2 id="section-7">从 checkout 告警构造一次可重复的模拟</h2><p>文章把 checkout-service 的 CPU 峰值作为模拟输入，并故意去掉 20% 日志、给工具增加两秒延迟。真实事故回放另带当时的告警、仪表盘、部署及运行手册。使相同初始状态可反复重放后，才适合测一个代理偶尔能找到答案，还是连续多次都能采取允许的动作。</p>
+<header class="hero"><p class="breadcrumb">生产落地、运营与成本</p><h1>用历史事件回放测试生产可靠性</h1><p lang="en" class="original-title">Backtesting AI Agents: How SRE Teams Prove Reliability Before Production</p><dl class="meta"><div><dt>发布</dt><dd>2026-03-19</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/backtesting-ai-agents-how-sre-teams-prove-reliability-before-production/source.html" class="btn">阅读本地原文</a><a href="https://drdroid.io/blog/backtesting-ai-agents-how-sre-teams-prove-reliability-before-production">打开发布者原文</a><a href="../../originals/backtesting-ai-agents-how-sre-teams-prove-reliability-before-production/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>DrDroid 将真实 SRE 事件整理为正常、边缘、对抗和回归数据，重复评估代理诊断及处置建议。关注任务是否每次都能稳定通过。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">重建一次 checkout 告警的历史环境</a></li><li><a href="#section-2">怎样用重复回放测出稳定性</a></li><li><a href="#section-3">把值班风险转成真正的发布门槛</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>重建一次 checkout 告警的历史环境</h2><div class="note-panel"><div class="passage"><h3>从 checkout 告警构造一次可重复的模拟</h3><p>文章把 checkout-service 的 CPU 峰值作为模拟输入，并故意去掉 20% 日志、给工具增加两秒延迟。真实事故回放另带当时的告警、仪表盘、部署及运行手册。使相同初始状态可反复重放后，才适合测一个代理偶尔能找到答案，还是连续多次都能采取允许的动作。</p>
 <p>评分器不必重新猜发生过什么。是否按要求更新运行手册、回滚后的模拟服务处在哪个版本，可以由程序比对；团队消息够不够清楚、假设能否解释告警，则由带量表的评审判断。所有评分器读同一条运行轨迹，另外保留需要人工决策的操作，才有机会找出“回答说做了，环境并没有变”的案例。</p>
-</section>
-<section class="section"><h2 id="section-8">为什么准确率提高仍可能不适合值班</h2><p>原文建议分别跟踪一致性、受扰后的鲁棒性、对自身判断的把握、安全和基础设施成本。比如为同一场景设 20 次试验，查看成功次数，也看 token 使用是否摇摆；再换一种说法或拿走部分遥测，观察能否有根据地转交给人。要求全部重跑成功的 pass^k，比只需一次成功的 pass@k 更接近反复值班的责任。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>怎样用重复回放测出稳定性</h2><div class="note-panel"><div class="passage"><h3>用同一次部署事故做重复回放</h3><p>选一段已知原因的历史事故，固定告警、变更记录、遥测快照与代理允许的动作。第一轮给出完整资料，第二轮隐藏一部分仪表数据，第三轮换一种同义告警表述，在不改变事故真相的前提下引入生产常见变化。不同轮次重复采样，不仅记是否偶然成功，更记整组重跑能否一直符合要求。pass^k 问的是连续 k 次都过，和给 k 次机会只取一次成功的判据不同。</p>
+<p>同一结果要分层评分：工具参数、是否真的发起写入和资源消耗可由程序核实；面向值班人的更新是否说明影响范围，需由有样例校准过的评审判断；一次高风险误处置则应人工复判。文章给出的试验次数、通过比例及预算阈值是建议起点，不能照抄成所有服务的发布门槛。关键在于把阈值与业务可接受的失败后果对应。</p>
+</div><div class="passage"><h3>给同一次告警加上可重放的扰动</h3><pre><code class="language-text">Alert: CPU spike on checkout-service
+Telemetry: 20% logs missing
+Tool latency: +2 seconds
+</code></pre>
+<p>保存原始场景和退化条件，便能比较缺少 20% 日志、工具变慢两秒前后的决策差异。若工具回得慢就直接猜根因，失败原因与读错完整遥测不同。记录这一区别会影响下一次该修超时处理还是诊断规则。</p>
+<p><a href="../../originals/backtesting-ai-agents-how-sre-teams-prove-reliability-before-production/source.html#example-3">对照归档中的完整示例</a></p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>把值班风险转成真正的发布门槛</h2><div class="note-panel"><div class="passage"><h3>为什么准确率提高仍可能不适合值班</h3><p>原文建议分别跟踪一致性、受扰后的鲁棒性、对自身判断的把握、安全和基础设施成本。比如为同一场景设 20 次试验，查看成功次数，也看 token 使用是否摇摆；再换一种说法或拿走部分遥测，观察能否有根据地转交给人。要求全部重跑成功的 pass^k，比只需一次成功的 pass@k 更接近反复值班的责任。</p>
 <p>作者还提出比较代理声称的置信度与真实成功率，例如用 Brier 分数检查校准。一个持续自信但在缺少日志时经常猜错的代理，提升平均答对比例仍无法解释何时应由人接手。文中有关美元预算、覆盖率和置信度的阈值是部署示例，要按本团队误操作和误升级的代价设定。</p>
-</section>
-<section class="section"><h2 id="section-9">结论与取舍</h2><p>分层评分可组合确定性检查、模型评审与人工复核。历史数据要保留上下文并隔离真实环境副作用。</p></section>
-<section class="exercise"><h2 id="section-10">动手练习</h2><p>挑几起历史事故做可重放输入，比较重复运行的可靠性、时间、实质结果和建议风险。</p>
-</section>
-<section class="review"><h2 id="section-11">读后自测</h2><p>一次事故回放做十次，九次成功，可否说 pass^10 已通过？</p><details><summary>展开参考判断</summary><p>按“全部 k 次成功”的口径，这组十次没有全部通过。应同时报告单次成功率、整组是否全过、任务数及失败分布；有限样本不能证明以后每次都成功。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 10 关 · 生产落地、运营与成本</a><a href="../10-production-and-operations/claude-managed-agents-self-hosted-sandboxes-and-mcp-tunnels.html">接着读 · 把 Claude Managed Agents 的工具执行留在自有环境 →</a><a href="../index.html#challenge-10">进入本关挑战 →</a></nav></article></div>
+</div><div class="passage"><h3>从回放到发布门禁</h3><p>让每次改工具、模型、提示或执行环境时运行同一套回放。原文列的阈值是示例，需根据自有事故代价和允许的恢复时间制定。保留高成本长尾和等待人工的样本，再决定是否放量。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>分层评分可组合确定性检查、模型评审与人工复核。历史数据要保留上下文并隔离真实环境副作用。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><h3>重放一场事故时隐藏事后答案</h3><p>选择旧事故发生当时的告警、日志、部署版本和可用工具，把事后复盘留给评分器。一次回放让代理给出诊断、证据和建议，重复多次观察同一任务有几次完整通过。随后移除部分遥测或换掉仪表盘名，看它能否知道需要升级给人。</p>
+<p>原文从一致性、鲁棒性、可预测性、安全和成本稳定性观察可靠性。确定的动作及授权可由程序检查，诊断推理可用 rubric，再抽取边缘案例交领域人员校准。按这几类分别出分，能避免“猜中根因”掩盖了越权或费用失控。</p>
+<p>挑几起历史事故做可重放输入，比较重复运行的可靠性、时间、实质结果和建议风险。</p>
+<p><strong>一次事故回放做十次，九次成功，可否说 pass^10 已通过？</strong></p><details><summary>参考判断</summary><p>按“全部 k 次成功”的口径，这组十次没有全部通过。应同时报告单次成功率、整组是否全过、任务数及失败分布；有限样本不能证明以后每次都成功。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 10 关 · 生产落地、运营与成本</a><a href="../10-production-and-operations/claude-managed-agents-self-hosted-sandboxes-and-mcp-tunnels.html">接着读 · 把 Claude Managed Agents 的工具执行留在自有环境 →</a><a href="../index.html#challenge-10">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

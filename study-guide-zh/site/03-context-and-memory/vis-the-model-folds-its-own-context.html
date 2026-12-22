@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>让模型折叠已完成的步骤并保留底层记录 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,28 +14,36 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">上下文、压缩与持久记忆</p><h1>让模型折叠已完成的步骤并保留底层记录</h1><p lang="en" class="original-title">vis/resources/vis-docs/context-management.md at main · Blockether/vis</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/vis-the-model-folds-its-own-context/source.html" class="btn">阅读本地原文</a><a href="https://github.com/Blockether/vis/blob/main/resources/vis-docs/context-management.md">打开发布者原文</a><a href="../../originals/vis-the-model-folds-its-own-context/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">Vis 的折叠怎样管理历史</a></li><li><a href="#section-3">搜索过去会话也需核对当前证据</a></li><li><a href="#section-4">训练代理写好接续摘要</a></li><li><a href="#section-5">折叠一次排查，再按证据访问原步骤</a></li><li><a href="#section-6">Vis 的 fold 有明确的操作边界</a></li><li><a href="#section-7">为什么 Shell 状态和 helper 目录只返回短描述</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Vis 把 settled work 的 gist 写回当前上下文，原始步骤继续存储并可查。执行时只送回实际打印内容，可调用过去会话的结果再验证。</p></div>
-<section class="section"><h2 id="section-2">Vis 的折叠怎样管理历史</h2><p>模型在当前轮把确认过的一批动作和结论写成 gist，原步骤仍保留在历史记录。不同于等到上限统一摘要，折叠可在完成一段工作时发生。只有打印的工具结果进入当前上下文，代理可在后续通过引用打开完整记录。</p>
-</section>
-<section class="section"><h2 id="section-3">搜索过去会话也需核对当前证据</h2><p>Vis 支持寻找过去运行中的发现，再用现在的工作区检验。接近预算会提醒折叠，超限可要求先缩短，再继续。记录的生命周期和摘要策略不同，折叠减少工作上下文占用，原始记录提供调试依据。</p>
-</section>
-<section class="section"><h2 id="section-4">训练代理写好接续摘要</h2><p>以一次查库为例保留已确认的结论、失败查询、文件引用和下一步假设，避免只写「查过相关资料」。在折叠后故意追问一个最初的边缘事实，确认代理可定位历史并验证。使用模型辅助摘要仍应保护真实出处。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">折叠一次排查，再按证据访问原步骤</h2><p>修好超时问题后，把已确认的原因、测试状态、未决项和涉及文件写成 gist。接着切换任务，模型只看到较短的工作背景。稍后若需精确错误文本，可以读取之前保存的会话步骤；无需把整段历史重新塞进当前窗口。</p>
-<p>Vis 的资料给出了不同预算水位下的提醒和强制折叠行为。折叠太频繁也会扰动前缀缓存。选择有明确成果的小阶段收尾时折叠，并在摘要里留下原记录的定位方式，可兼顾记忆精度和输入长度。</p>
-</section>
-<section class="section"><h2 id="section-6">Vis 的 fold 有明确的操作边界</h2><p>资料要求只折叠已经完成的步骤。可以指定区间并写入 gist，省略 gist 则从当前上下文去除这些步骤而不放入新摘要。历史仍已保存，但没有一次普通的内联撤销。主代理和各子代理分别收到自己会话的预算提醒，调用谁的 fold 只影响谁的窗口。</p>
+<header class="hero"><p class="breadcrumb">上下文、压缩与持久记忆</p><h1>让模型折叠已完成的步骤并保留底层记录</h1><p lang="en" class="original-title">vis/resources/vis-docs/context-management.md at main · Blockether/vis</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/vis-the-model-folds-its-own-context/source.html" class="btn">阅读本地原文</a><a href="https://github.com/Blockether/vis/blob/main/resources/vis-docs/context-management.md">打开发布者原文</a><a href="../../originals/vis-the-model-folds-its-own-context/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>Vis 把 settled work 的 gist 写回当前上下文，原始步骤继续存储并可查。执行时只送回实际打印内容，可调用过去会话的结果再验证。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">什么阶段的 Vis 步骤可以折叠</a></li><li><a href="#section-2">预算提醒如何映射到折叠测量</a></li><li><a href="#section-3">读旧会话、Shell 状态和 helper 目录</a></li><li><a href="#section-4">为下一阶段留下足够短的摘要</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>什么阶段的 Vis 步骤可以折叠</h2><div class="note-panel"><div class="passage"><h3>Vis 的 fold 有明确的操作边界</h3><p>资料要求只折叠已经完成的步骤。可以指定区间并写入 gist，省略 gist 则从当前上下文去除这些步骤而不放入新摘要。历史仍已保存，但没有一次普通的内联撤销。主代理和各子代理分别收到自己会话的预算提醒，调用谁的 fold 只影响谁的窗口。</p>
 <p>这使折叠成为需要决策的动作。阶段结束时把结论、未决项、相关文件和测试状态写好再折叠，比正比较两条日志时随手清理更可控。需要细节时用历史读取能力回查，避免持续携带全部输出。</p>
-</section>
-<section class="section"><h2 id="section-7">为什么 Shell 状态和 helper 目录只返回短描述</h2><p>Vis 可以用类似“终端空闲多少秒”或“进程结束且退出码为零”的短行表示长寿命对象，模型无需每轮收到对象本体。helper 目录也只公布有限条目的名称、简短说明与调用提示，需要更完整文档时再按名称读取。</p>
+</div><div class="passage"><h3>Vis 的折叠怎样管理历史</h3><p>模型在当前轮把确认过的一批动作和结论写成 gist，原步骤仍保留在历史记录。不同于等到上限统一摘要，折叠可在完成一段工作时发生。只有打印的工具结果进入当前上下文，代理可在后续通过引用打开完整记录。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>预算提醒如何映射到折叠测量</h2><div class="note-panel"><div class="passage"><h3>一次 fold 如何从提醒变成可测的上下文变化</h3><p>Vis 的软预算提醒逐渐增强：约 75% 开始提示，约 90% 要求在下一次作答前折叠，持续高于 100% 则要求执行。提醒包含已完成步骤的具体范围；领导者与子代理各有各的预算和折叠边界。fold_session 替换的是调用方的当前表示，原始步骤仍可由 read_session 查看。</p>
+<p>按文档规则改写一个例子：查清配置后，给已结束的一段写下“已检查的两个文件、选择哪个配置、尚未验证的环境和下一条测试”，再开始实现；如果略去 gist，这些步骤会从当前窗口消失，历史虽在却失去导航提示。原文还把 fold_measurement 单独放在请求健康记录中，并允许同两次请求之间的多次折叠共享测量。解释节省量时应归给这段请求间隔，不能把同一读数连续算成每一次折叠各自的收益。</p>
+</div><div class="passage"><h3>receipt 的“减少量”为什么不会等于下一请求节省的 token</h3><p>Vis 在 fold 后给出收据，估算从当前表示移除的文本；后续真实提供方响应用量衡量的是整次请求。两次之间可能加入新的用户消息、工具输出和折叠摘要。即使删掉的区段很长，只要新加入的材料也长，最终输入的净下降就会比收据小。</p>
+<p>文档还举例，已知 204k 输入上限时，软预算最多按其 90% 计算，即 183,600 token。提醒中的 75% 或 90% 是再相对于软预算，不能直接当作提供方硬窗口的相同百分比。观察具体运行时，将软预算提醒、收据估计、后续请求实测分别记录，就能分辨代理是否及时折叠、折叠选择是否有效，以及之后又多加了什么。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>读旧会话、Shell 状态和 helper 目录</h2><div class="note-panel"><div class="passage"><h3>为什么 Shell 状态和 helper 目录只返回短描述</h3><p>Vis 可以用类似“终端空闲多少秒”或“进程结束且退出码为零”的短行表示长寿命对象，模型无需每轮收到对象本体。helper 目录也只公布有限条目的名称、简短说明与调用提示，需要更完整文档时再按名称读取。</p>
 <p>这种设计将“发现能力”和“把全部细节送进窗口”分开。能从状态行判断要不要继续等待，却仍需在验证任务时读取具体产物或错误。若接口只给短状态又没有访问详细结果的途径，就会从减少噪声变成丢失证据。</p>
-</section>
-<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">gist</th><td>把已完成阶段改写为结论、重要文件、测试状态和未解问题。原始步骤仍可访问，因此摘要可专注于接下来会用到的信息。</td></tr><tr><th scope="row">read_session()</th><td>查回保存步骤时可定向读取，避免整份历史回灌。返回短行或必要字段能让模型继续控制输入预算。</td></tr><tr><th scope="row">预算水位</th><td>该版本从软预算 75% 开始提醒、90% 起要求下次回答前折叠；超过 100% 时强制限制。数字是实现策略，迁移应结合自己的模型与负载。</td></tr></tbody></table></div></section>
-<section class="section"><h2 id="section-9">结论与取舍</h2><p>系统接近预算时提示压缩，超过上限则要求 fold。折叠给当前会话留出空间，后续需要细节时可以回访已保存的步骤。</p></section>
-<section class="exercise"><h2 id="section-10">动手练习</h2><p>将一个阶段的结论、证据链接、待定项和下一步写成摘要，再测试从保存记录找回遗漏信息。</p>
-</section>
-<section class="review"><h2 id="section-11">读后自测</h2><p>为什么只把命令输出写进持久存储还不够？</p><details><summary>展开参考判断</summary><p>代理需要知道某项证据存在、去哪里读以及读哪一段。没有索引的历史即使保存完整，也很难在下一次决策时利用。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 03 关 · 上下文、压缩与持久记忆</a><a href="../03-context-and-memory/organizing-context-in-a-multi-agent-harness.html">接着读 · 按任务选择隔离或分叉的子代理上下文 →</a><a href="../index.html#challenge-03">进入本关挑战 →</a></nav></article></div>
+</div><div class="passage"><h3>搜索过去会话也需核对当前证据</h3><p>Vis 支持寻找过去运行中的发现，再用现在的工作区检验。接近预算会提醒折叠，超限可要求先缩短，再继续。记录的生命周期和摘要策略不同，折叠减少工作上下文占用，原始记录提供调试依据。</p>
+</div><div class="passage"><h3>先列 helper，再查看实现细节</h3><pre><code class="language-Python">print(defs(pattern=&quot;summar|count&quot;))
+print(defs(&quot;summarize_rows&quot;))
+print(defs(&quot;summarize_rows&quot;, details=True))
+</code></pre>
+<p>三行按成本递增：先按名字找相关定义，接着查指定函数，最后才请求详细信息。旧步骤折叠后，模型可按需找回已定义的 helper，无须一直把代码正文留在当前窗口。是否仍要重读原始结果，取决于后续判断所需的精度。</p>
+<p><a href="../../originals/vis-the-model-folds-its-own-context/source.html#example-1">对照归档中的完整示例</a></p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>为下一阶段留下足够短的摘要</h2><div class="note-panel"><div class="passage"><h3>折叠一次排查，再按证据访问原步骤</h3><p>修好超时问题后，把已确认的原因、测试状态、未决项和涉及文件写成 gist。接着切换任务，模型只看到较短的工作背景。稍后若需精确错误文本，可以读取之前保存的会话步骤；无需把整段历史重新塞进当前窗口。</p>
+<p>Vis 的资料给出了不同预算水位下的提醒和强制折叠行为。折叠太频繁也会扰动前缀缓存。选择有明确成果的小阶段收尾时折叠，并在摘要里留下原记录的定位方式，可兼顾记忆精度和输入长度。</p>
+</div><div class="passage"><h3>训练代理写好接续摘要</h3><p>以一次查库为例保留已确认的结论、失败查询、文件引用和下一步假设，避免只写「查过相关资料」。在折叠后故意追问一个最初的边缘事实，确认代理可定位历史并验证。使用模型辅助摘要仍应保护真实出处。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>系统接近预算时提示压缩，超过上限则要求 fold。折叠给当前会话留出空间，后续需要细节时可以回访已保存的步骤。</p></aside>
+<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">gist</th><td>把已完成阶段改写为结论、重要文件、测试状态和未解问题。原始步骤仍可访问，因此摘要可专注于接下来会用到的信息。</td></tr><tr><th scope="row">read_session()</th><td>查回保存步骤时可定向读取，避免整份历史回灌。返回短行或必要字段能让模型继续控制输入预算。</td></tr><tr><th scope="row">预算水位</th><td>该版本从软预算 75% 开始提醒、90% 起要求下次回答前折叠；超过 100% 时强制限制。数字是实现策略，迁移应结合自己的模型与负载。</td></tr></tbody></table></div></details>
+<details class="note-practice"><summary>练习与自测</summary><p>将一个阶段的结论、证据链接、待定项和下一步写成摘要，再测试从保存记录找回遗漏信息。</p>
+<p><strong>为什么只把命令输出写进持久存储还不够？</strong></p><details><summary>参考判断</summary><p>代理需要知道某项证据存在、去哪里读以及读哪一段。没有索引的历史即使保存完整，也很难在下一次决策时利用。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 03 关 · 上下文、压缩与持久记忆</a><a href="../03-context-and-memory/organizing-context-in-a-multi-agent-harness.html">接着读 · 按任务选择隔离或分叉的子代理上下文 →</a><a href="../index.html#challenge-03">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

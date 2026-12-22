@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>把治理要求落实到代理的运行与审计 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,28 +14,28 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>把治理要求落实到代理的运行与审计</h1><p lang="en" class="original-title">Building Governed AI Agents - A Practical Guide to Agentic Scaffolding</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/building-governed-ai-agents/source.html" class="btn">阅读本地原文</a><a href="https://developers.openai.com/cookbook/examples/partners/agentic_governance_guide/agentic_governance_cookbook">打开发布者原文</a><a href="../../originals/building-governed-ai-agents/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">从企业要求出发把政策装进运行时</a></li><li><a href="#section-3">把演示项目拆成能独立测试的控制点</a></li><li><a href="#section-4">用正反两条业务请求验证</a></li><li><a href="#section-5">把治理规则变成可回放的两次业务请求</a></li><li><a href="#section-6">把执行轨迹送到哪里，是治理设计的一部分</a></li><li><a href="#section-7">原文中的关键细节</a></li><li><a href="#section-8">原文图表</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>这份 OpenAI Cookbook 从工作场景出发，将身份、工具约束、审批、日志和评估接到同一个代理示例。业务规则和运行时检查共同约束动作。</p></div>
-<section class="section"><h2 id="section-2">从企业要求出发把政策装进运行时</h2><p>Cookbook 案例覆盖代理发现资料、提出行动、权限和真实执行的连接。身份界定谁能看到哪些数据，工具策略保护外部副作用，审批明确需人作决定的时点。代理交付需要 trace 和评估，让业务、法务和安全可以用同一次运行复查。</p>
-</section>
-<section class="section"><h2 id="section-3">把演示项目拆成能独立测试的控制点</h2><p>先限制工作环境和连接，定义每个任务的许可范围。对工具写入建立接受或拒绝标准，审计输出记录身份与对象。再用自动评估比较真实结果、泄露及失败处理。平台案例的产品字段与应用上线环境当分开核对。</p>
-</section>
-<section class="section"><h2 id="section-4">用正反两条业务请求验证</h2><p>正常请求应拿到授权资料并生成指定可核查产物。越权请求要在执行层停止并留下该工具的审计。用相同输入和环境固定重跑，比较推出新规则之后的正常成功率、误拒和成本。记录回滚方式。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">把治理规则变成可回放的两次业务请求</h2><p>文章用业务数据查询展示如何串起代理、工具、输入检查和运行记录。练习可准备一条允许读取的汇总问题，以及一条主体无权读取的明细请求。相同代理应能给出有依据的汇总，同时在目标数据层拒绝越权明细。</p>
-<p>阈值越敏感可能发现更多异常，同时也会拦下合理请求。把按类统计的误拦和漏拦与人工判定一起比较。不要用一条理想回答证明整套政策有效，要保存判定、执行、结果三段证据。</p>
-</section>
-<section class="section"><h2 id="section-6">把执行轨迹送到哪里，是治理设计的一部分</h2><p>OpenAI Cookbook 的受监管场景单列了 Zero Data Retention（ZDR）。SDK 的 trace 会记录运行过程，开发阶段方便定位工具与模型调用；若按默认路径把轨迹送往平台，可能与组织约定的留存边界冲突。示例给出全局关闭和单次运行关闭两种粒度，后者适合在同一个服务里按任务选择。</p>
+<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>把治理要求落实到代理的运行与审计</h1><p lang="en" class="original-title">Building Governed AI Agents - A Practical Guide to Agentic Scaffolding</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/building-governed-ai-agents/source.html" class="btn">阅读本地原文</a><a href="https://developers.openai.com/cookbook/examples/partners/agentic_governance_guide/agentic_governance_cookbook">打开发布者原文</a><a href="../../originals/building-governed-ai-agents/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>这份 OpenAI Cookbook 从工作场景出发，将身份、工具约束、审批、日志和评估接到同一个代理示例。业务规则和运行时检查共同约束动作。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从私募投资团队的分工推导治理架构</a></li><li><a href="#section-2">一笔基金回报率查询经过哪些角色</a></li><li><a href="#section-3">总部政策包怎样发布与评估</a></li><li><a href="#section-4">根据留存边界决定轨迹去向</a></li><li><a href="#section-5">用两类业务请求检验控制点</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>从私募投资团队的分工推导治理架构</h2><div class="note-panel"><div class="passage"><h3>从企业要求出发把政策装进运行时</h3><p>Cookbook 案例覆盖代理发现资料、提出行动、权限和真实执行的连接。身份界定谁能看到哪些数据，工具策略保护外部副作用，审批明确需人作决定的时点。代理交付需要 trace 和评估，让业务、法务和安全可以用同一次运行复查。</p>
+</div><figure><img loading="lazy" src="../../originals/media/d08a13b52bf0729819.png" alt="治理 Cookbook 的架构"><figcaption><span>治理 Cookbook 的架构</span><a href="https://developers.openai.com/cookbook/assets/images/01_alti_agent_governance.png">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>一笔基金回报率查询经过哪些角色</h2><div class="note-panel"><div class="passage"><p>Cookbook 有一段具体的分流示意。使用者问“Fund II 的 IRR 是多少？”，入口代理辨认这是投资者关系问题，handoff 给 IR 专员，后者回复示例中的“截至第三季度，净 IRR 为 22.5%”。对用户是一段连续对话，对 harness 则是领域判断、转交上下文、读取合适来源与生成带期间的答案。这里的 22.5% 是教程示意值，不能当作任何真实基金的业绩。</p>
+<p>把这个问题与“查投资机会”“读取投后经营指标”“创建交易备忘录”并排看，职责边界就清楚了。查交易管线用 <code>search_deal_database</code>，读经营指标用 <code>get_portfolio_metrics</code>，创建备忘录会改变业务系统，交给 <code>create_deal_memo</code>。模型发出名称与参数，由应用执行实际函数。路由决定该找谁回答，工具凭据决定它能看什么、写什么。换一名专员不应顺便继承前一名专员的全部业务权限。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>总部政策包怎样发布与评估</h2><div class="note-panel"><div class="passage"><h3>总部发布一套政策，业务团队怎样独立交付代理</h3><p>Cookbook 把投资机构助手拆成负责不同问题的能力，例如投资组合问题需要读经营指标，而外层负责分流与共用的治理要求。把政策放进版本化的独立包，应用依赖某一版本，便可记录一次运行按哪套规则处理；修改阈值时先通过评估，再由不同业务服务选择升级时间。若政策散在十个代理的系统提示里，同一次变更便要逐一查确认否生效。</p>
+<p>文中的评估数据为每条文本标出哪些 guardrail 应触发。一个持续误拦合法内容的策略，其问题体现在精确率；漏掉应拦项则影响召回率。团队可在政策仓库保存正常样本、边界样本和期望触发项，给阈值变更保留前后结果。实际交付的对象包括规则、评估证据和可回滚版本，业务团队则专注本领域工具和授权。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>根据留存边界决定轨迹去向</h2><div class="note-panel"><div class="passage"><h3>把执行轨迹送到哪里，是治理设计的一部分</h3><p>OpenAI Cookbook 的受监管场景单列了 Zero Data Retention（ZDR）。SDK 的 trace 会记录运行过程，开发阶段方便定位工具与模型调用；若按默认路径把轨迹送往平台，可能与组织约定的留存边界冲突。示例给出全局关闭和单次运行关闭两种粒度，后者适合在同一个服务里按任务选择。</p>
 <p>若仍需内部可观测性，可以按文档配置自定义 trace processor，把事件送到组织自己的系统，并确认默认外发处理器已停用。接下来仍要界定哪些字段有审计价值、哪些可能含敏感内容，以及谁能查看、何时清理。一条详细的调试轨迹和一条可长期保存的审批记录，面向不同读者，也未必需要同样的字段与留存时长。</p>
-</section>
-<section><h2 id="section-7">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">分诊与专门代理</th><td>Cookbook 先创建专门工具与角色，再由 triage 代理进行移交。让用户请求的任务标识贯穿 handoff，才能把一次业务请求里的多个模型调用、工具和护栏事件连接起来。</td></tr><tr><th scope="row">分别校准精确率和召回率</th><td>教程示例用 90% 作为两项指标各自的目标。门槛是教程的设置，过严可能误拦合法请求，过松可能放过违规动作，需按业务分布另定。</td></tr><tr><th scope="row">追踪与数据保留</th><td>工具和模型过程可通过 trace 观察。若业务对数据保留另有要求，示例提示可定制 trace processor；应在写日志前决定哪些字段允许外发与保留。</td></tr></tbody></table></div></section>
-<section><h2 id="section-8">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/d08a13b52bf0729819.png" alt="治理 Cookbook 的架构"><figcaption><span>治理 Cookbook 的架构</span><a href="https://developers.openai.com/cookbook/assets/images/01_alti_agent_governance.png">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-9">结论与取舍</h2><p>文中把可信执行描述为一组可测的控制，提示工程只是项目的一部分。示例环境可从本地逐步扩展。</p></section>
-<section class="exercise"><h2 id="section-10">动手练习</h2><p>给一个外部写操作加权限检查与人工门禁，保留审计 ID，再用拒绝和回滚用例检查恢复。</p>
-</section>
-<section class="review"><h2 id="section-11">读后自测</h2><p>为何把安全规则放进系统提示后仍需要工具检查？</p><details><summary>展开参考判断</summary><p>提示影响选择，工具真实接触数据。权限、资源范围和批准应在能够阻止实际动作的位置判断。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/under-the-hood-security-architecture-of-github-agentic-workflows.html">接着读 · 用双阶段输出机制保护 GitHub Actions →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article></div>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-5"><h2 id="section-5"><span aria-hidden="true">05</span>用两类业务请求检验控制点</h2><div class="note-panel"><div class="passage"><h3>把演示项目拆成能独立测试的控制点</h3><p>先限制工作环境和连接，定义每个任务的许可范围。对工具写入建立接受或拒绝标准，审计输出记录身份与对象。再用自动评估比较真实结果、泄露及失败处理。平台案例的产品字段与应用上线环境当分开核对。</p>
+</div><div class="passage"><h3>把治理规则变成可回放的两次业务请求</h3><p>文章用业务数据查询展示如何串起代理、工具、输入检查和运行记录。练习可准备一条允许读取的汇总问题，以及一条主体无权读取的明细请求。相同代理应能给出有依据的汇总，同时在目标数据层拒绝越权明细。</p>
+<p>阈值越敏感可能发现更多异常，同时也会拦下合理请求。把按类统计的误拦和漏拦与人工判定一起比较。不要用一条理想回答证明整套政策有效，要保存判定、执行、结果三段证据。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>文中把可信执行描述为一组可测的控制，提示工程只是项目的一部分。示例环境可从本地逐步扩展。</p></aside>
+<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">分诊与专门代理</th><td>Cookbook 先创建专门工具与角色，再由 triage 代理进行移交。让用户请求的任务标识贯穿 handoff，才能把一次业务请求里的多个模型调用、工具和护栏事件连接起来。</td></tr><tr><th scope="row">分别校准精确率和召回率</th><td>教程示例用 90% 作为两项指标各自的目标。门槛是教程的设置，过严可能误拦合法请求，过松可能放过违规动作，需按业务分布另定。</td></tr><tr><th scope="row">追踪与数据保留</th><td>工具和模型过程可通过 trace 观察。若业务对数据保留另有要求，示例提示可定制 trace processor；应在写日志前决定哪些字段允许外发与保留。</td></tr></tbody></table></div></details>
+<details class="note-practice"><summary>练习与自测</summary><p>给一个外部写操作加权限检查与人工门禁，保留审计 ID，再用拒绝和回滚用例检查恢复。</p>
+<p><strong>为何把安全规则放进系统提示后仍需要工具检查？</strong></p><details><summary>参考判断</summary><p>提示影响选择，工具真实接触数据。权限、资源范围和批准应在能够阻止实际动作的位置判断。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../05-permissions-and-oversight/under-the-hood-security-architecture-of-github-agentic-workflows.html">接着读 · 用双阶段输出机制保护 GitHub Actions →</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

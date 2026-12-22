@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>走通 OpenAI Function Calling 的五步协议 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,31 +14,37 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>走通 OpenAI Function Calling 的五步协议</h1><p lang="en" class="original-title">Function calling | OpenAI API</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/function-calling-openai-docs/source.html" class="btn">阅读本地原文</a><a href="https://platform.openai.com/docs/guides/function-calling">打开发布者原文</a><a href="https://developers.openai.com/api/docs/guides/function-calling">当前发布页</a><a href="../../originals/function-calling-openai-docs/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">函数调用是一次可持续的协议</a></li><li><a href="#section-3">结构约束、选择策略和执行权限</a></li><li><a href="#section-4">单轮调通以后测错误和重放</a></li><li><a href="#section-5">并行查询两家门店如何配对结果</a></li><li><a href="#section-6">把函数设计成一个合法的业务动作</a></li><li><a href="#section-7">一次响应中逐项处理函数请求</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>客户端带工具定义发起请求，收到函数调用后解析并验证参数，运行应用代码，按调用 ID 回填工具输出，再接收最终回复或下一轮动作。</p></div>
-<section class="section"><h2 id="section-2">函数调用是一次可持续的协议</h2><p>提交工具定义和输入，接收 function_call 项，解释并验证参数，执行自己的函数，然后发送 function_call_output，与调用 ID 匹配。服务返回下一轮调用或最终文本。运行时要保留所需项，不能只拿最后字符串替代完整对话。</p>
-</section>
-<section class="section"><h2 id="section-3">结构约束、选择策略和执行权限</h2><p>strict schema 可提高参数按定义输出的稳定性，工具名称、说明和常见例子降低选错概率。tool_choice 和并行配置影响模型是否选择工具、可以选哪些以及一次调用数量。真正的权限由业务代码执行。结构合法的请求仍可能访问未授权对象，务必在目标动作处判定。</p>
-</section>
-<section class="section"><h2 id="section-4">单轮调通以后测错误和重放</h2><p>创建具有正常输出、查询无数据、无效参数和执行超时的四条测试，验证每种返回如何回填。模型请求多个调用时测试 ID 不串位，重试不会重复做有副作用操作。另记录多个工具定义造成的输入开销，必要时缩小可选工具或按任务渐进披露。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">并行查询两家门店如何配对结果</h2><p>一次回复要求查两家门店库存。宿主按名称找到实现，用 schema 验证两组参数，再启动查询。较远门店先返回也没关系，按调用 ID 附上工具输出，模型才能将商品数量归到正确门店。</p>
-<p>定义函数时把宿主已知的值固定在程序里。若两步在任何场景下都必须连做，可合成一个有清晰业务含义的工具。严格的参数格式能减轻解析负担，但“数量是整数”不能证明请求者有权访问该门店。</p>
-</section>
-<section class="section"><h2 id="section-6">把函数设计成一个合法的业务动作</h2><p>指南用灯光开关说明参数怎样制造矛盾：独立的 on 和 off 两个布尔值会允许两者同时成立。只有一个状态字段和明确的可选值，调用者就无需自行猜测冲突规则。退款示例则进一步减少字段：用户在前一界面已选定订单，宿主可以直接绑定订单号，无需再让模型生成一次。</p>
+<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>走通 OpenAI Function Calling 的五步协议</h1><p lang="en" class="original-title">Function calling | OpenAI API</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/function-calling-openai-docs/source.html" class="btn">阅读本地原文</a><a href="https://platform.openai.com/docs/guides/function-calling">打开发布者原文</a><a href="https://developers.openai.com/api/docs/guides/function-calling">当前发布页</a><a href="../../originals/function-calling-openai-docs/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>客户端带工具定义发起请求，收到函数调用后解析并验证参数，运行应用代码，按调用 ID 回填工具输出，再接收最终回复或下一轮动作。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">给函数的输入排除不合法状态</a></li><li><a href="#section-2">逐项对齐函数请求、结果与调用标识</a></li><li><a href="#section-3">当正确函数也可能提出错误业务请求</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>给函数的输入排除不合法状态</h2><div class="note-panel"><div class="passage"><h3>把函数设计成一个合法的业务动作</h3><p>指南用灯光开关说明参数怎样制造矛盾：独立的 on 和 off 两个布尔值会允许两者同时成立。只有一个状态字段和明确的可选值，调用者就无需自行猜测冲突规则。退款示例则进一步减少字段：用户在前一界面已选定订单，宿主可以直接绑定订单号，无需再让模型生成一次。</p>
 <p>严格模式要求对象关闭额外字段，并把声明的属性都列为 required。业务上允许缺省的值可通过允许 null 表达。这个约束便于验证和执行，订单是否存在、是否已经退款仍要由业务服务读回确认。总是连续发生、前一步结果无须模型解释的两个动作，也可收拢成一次调用。</p>
-</section>
-<section class="section"><h2 id="section-7">一次响应中逐项处理函数请求</h2><p>Responses API 把调用放在输出数组中，每个 function_call 包含名称、call_id 和 JSON 编码的 arguments。应用遍历所有调用，解析并验证参数，执行后为每一个 call_id 交回 function_call_output。没有自然返回值的动作也要提供明确执行状态，否则模型无法知道是否已完成。</p>
+</div><div class="passage"><h3>结构约束、选择策略和执行权限</h3><p>strict schema 可提高参数按定义输出的稳定性，工具名称、说明和常见例子降低选错概率。tool_choice 和并行配置影响模型是否选择工具、可以选哪些以及一次调用数量。真正的权限由业务代码执行。结构合法的请求仍可能访问未授权对象，务必在目标动作处判定。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>逐项对齐函数请求、结果与调用标识</h2><div class="note-panel"><div class="passage"><h3>一次响应中逐项处理函数请求</h3><p>Responses API 把调用放在输出数组中，每个 function_call 包含名称、call_id 和 JSON 编码的 arguments。应用遍历所有调用，解析并验证参数，执行后为每一个 call_id 交回 function_call_output。没有自然返回值的动作也要提供明确执行状态，否则模型无法知道是否已完成。</p>
 <p>一次模型响应允许零个、一个或多个调用。两个查询同时完成时，用调用标识配对，不能依赖返回先后。希望某一步只提出一个动作，可以设置 parallel_tool_calls；最终答复仍以执行返回的结果为依据。</p>
-</section>
-<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">函数定义</th><td>函数名、描述和参数 schema 一起构成模型所见接口。少暴露可以由宿主确定的参数，能减少无效状态和重复询问。</td></tr><tr><th scope="row">调用关联</th><td>在返回工具输出时沿用本次调用标识。模型一次请求多个函数也必须逐项配对，不能用到达顺序推测所属。</td></tr><tr><th scope="row">严格格式的范围</th><td>满足 schema 仅说明参数形状正确。日期是否合法、库存能否读取、真实写入是否成功，仍要依赖业务代码判断。</td></tr></tbody></table></div></section>
-<section><h2 id="section-9">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/c18c958da91c962ede.png" alt="函数工具调用步骤"><figcaption><span>函数工具调用步骤</span><a href="https://cdn.openai.com/API/docs/images/function-calling-diagram-steps.png">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-10">结论与取舍</h2><p>严格 schema 有助于约束参数结构。工具选择策略和并行调用行为应随模型及任务配置，权限和领域校验仍由应用负责。</p></section>
-<section class="exercise"><h2 id="section-11">动手练习</h2><p>为单调用、多调用和工具报错分别写契约测试，验证工具结果能回到对应请求。</p>
-</section>
-<section class="review"><h2 id="section-12">读后自测</h2><p>收到函数调用就等于模型已经读取数据库了吗？</p><details><summary>展开参考判断</summary><p>数据库操作发生在应用执行函数时。若结果尚未回填，模型没有这次查询的外部证据。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../04-tools-skills-protocols/a-failed-network-check-is-a-finding-not-a-tool-crash.html">接着读 · 分开记录工具执行失败和检查发现异常 →</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article></div>
+</div><figure><img loading="lazy" src="../../originals/media/c18c958da91c962ede.png" alt="函数工具调用步骤"><figcaption><span>函数工具调用步骤</span><a href="https://cdn.openai.com/API/docs/images/function-calling-diagram-steps.png">查看发布者原图</a></figcaption></figure><div class="passage"><h3>参数正在流式到达时，何时可以真正调用函数</h3><p>Responses API 可以在生成过程中发出 response.function_call_arguments.delta。事件携带的只是本次参数文本的一段。接收端可先显示“正在准备查询”，并按对应输出项累积字符串；拿到完整参数后，再解析、校验、执行业务调用。如果多项函数交错生成，要分别累积，不能把到达顺序当成一条合并字符串。</p>
+<p>按文档机制改写一个例子：地点刚流出“San”时，可能是 San Francisco，也可能是 San Diego；此刻就查询一次、字段补完再查一次，会浪费查询并留下前后矛盾的轨迹。流式 UI 可以提前反馈“要调用哪项能力”，执行应以完整、可验证的参数和真正的调用标识为准。对于带副作用的动作，这条边界更加重要。</p>
+</div><div class="passage"><h3>函数请求里为什么有两种 ID</h3><pre><code class="language-json">    {
+        &quot;id&quot;: &quot;fc_12345xyz&quot;,
+        &quot;call_id&quot;: &quot;call_12345xyz&quot;,
+        &quot;type&quot;: &quot;function_call&quot;,
+        &quot;name&quot;: &quot;get_weather&quot;,
+        &quot;arguments&quot;: &quot;{\&quot;location\&quot;:\&quot;Paris, France\&quot;}&quot;
+    }
+</code></pre>
+<p>原例同批请求还包括另一个城市。宿主用 name 选择实现，解析 arguments，并把每个结果按 call_id 配回；id 标记输出项本身。若把返回顺序当作对应关系，慢请求最后完成时就可能把天气报错城市。这里摘出第一项，方便对照字段。</p>
+<p><a href="../../originals/function-calling-openai-docs/source.html#example-21">对照归档中的完整示例</a></p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>当正确函数也可能提出错误业务请求</h2><div class="note-panel"><div class="passage"><h3>选择哪种约束来处理“有权调用但请求不对”</h3><p>OpenAI 文档提供多个彼此独立的决定：tool_choice 决定当轮可否或必须调用某工具；parallel_tool_calls 决定能否一轮提出多个函数；strict 校验参数结构；业务服务检验这些参数在当前状态下是否允许。按 CRM、billing、shipping 等域分 namespace 则帮助区分同名或相近动作，本身不产生任何业务授权。</p>
+<p>依文档机制举例，用户请退款时，若订单已由界面选定，宿主可绑定订单号；只有退款原因由模型构造并限制在枚举内。即使 schema 校验通过，被选择的函数也正确，服务仍可能因已退款而拒绝。应用要把该次 call_id 对应的失败结果交回去，并在最后回答实际结果。调用“发送成功”、参数“形式正确”、退款“实际成功”可以分别写测试，不能由一次 JSON 校验替代。</p>
+</div><div class="passage"><h3>并行查询两家门店如何配对结果</h3><p>一次回复要求查两家门店库存。宿主按名称找到实现，用 schema 验证两组参数，再启动查询。较远门店先返回也没关系，按调用 ID 附上工具输出，模型才能将商品数量归到正确门店。</p>
+<p>定义函数时把宿主已知的值固定在程序里。若两步在任何场景下都必须连做，可合成一个有清晰业务含义的工具。严格的参数格式能减轻解析负担，但“数量是整数”不能证明请求者有权访问该门店。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>严格 schema 有助于约束参数结构。工具选择策略和并行调用行为应随模型及任务配置，权限和领域校验仍由应用负责。</p></aside>
+<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">函数定义</th><td>函数名、描述和参数 schema 一起构成模型所见接口。少暴露可以由宿主确定的参数，能减少无效状态和重复询问。</td></tr><tr><th scope="row">调用关联</th><td>在返回工具输出时沿用本次调用标识。模型一次请求多个函数也必须逐项配对，不能用到达顺序推测所属。</td></tr><tr><th scope="row">严格格式的范围</th><td>满足 schema 仅说明参数形状正确。日期是否合法、库存能否读取、真实写入是否成功，仍要依赖业务代码判断。</td></tr></tbody></table></div></details>
+<details class="note-practice"><summary>练习与自测</summary><p>为单调用、多调用和工具报错分别写契约测试，验证工具结果能回到对应请求。</p>
+<p><strong>收到函数调用就等于模型已经读取数据库了吗？</strong></p><details><summary>参考判断</summary><p>数据库操作发生在应用执行函数时。若结果尚未回填，模型没有这次查询的外部证据。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../04-tools-skills-protocols/a-failed-network-check-is-a-finding-not-a-tool-crash.html">接着读 · 分开记录工具执行失败和检查发现异常 →</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

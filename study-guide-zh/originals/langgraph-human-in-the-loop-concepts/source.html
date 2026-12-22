@@ -641,7 +641,7 @@ This ensures each response is paired with the correct interrupt at runtime.</spa
 <ul>
 <li>✅ Keep <a href="https://reference.langchain.com/python/langgraph/types/interrupt"><code>interrupt</code></a> calls consistent across node executions</li>
 </ul>
-<div><div><div id="base-ui-_R_1ud79crmhld74t9_"><span></span></div></div><div><div><div><div><pre><code><span><span>def</span><span> node_a</span><span>(</span><span>state</span><span>:</span><span> State</span><span>):</span></span>
+<div><div><div id="base-ui-_R_1ud79crmhld74t9_"><span></span></div></div><div><div><div><div><pre id="example-19"><code><span><span>def</span><span> node_a</span><span>(</span><span>state</span><span>:</span><span> State</span><span>):</span></span>
 <span><span>    # ✅ Good: interrupt calls happen in the same order every time</span></span>
 <span><span>    name </span><span>=</span><span> interrupt</span><span>(</span><span>"What's your name?"</span><span>)</span></span>
 <span><span>    age </span><span>=</span><span> interrupt</span><span>(</span><span>"What's your age?"</span><span>)</span></span>

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>按交互边界选择 Agent 协议 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,31 +14,25 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>按交互边界选择 Agent 协议</h1><p lang="en" class="original-title">Developer’s Guide to AI Agent Protocols- Google Developers Blog</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/developer-s-guide-to-ai-agent-protocols/source.html" class="btn">阅读本地原文</a><a href="https://developers.googleblog.com/en/developers-guide-to-ai-agent-protocols/">打开发布者原文</a><a href="../../originals/developer-s-guide-to-ai-agent-protocols/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">MCP 与 A2A 跨越不同的连接边界</a></li><li><a href="#section-3">商务、支付和前端通过各自的消息形状协作</a></li><li><a href="#section-4">画一张协议责任图做验收</a></li><li><a href="#section-5">以一餐预约拆开六种协议所解决的问题</a></li><li><a href="#section-6">厨房采购如何从“查库存”进展到“允许付款”</a></li><li><a href="#section-7">让审批卡片可视、可更新，还要能等待人</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>文章以采购和餐厅场景串联 MCP 的数据与工具访问、A2A 的跨代理委派、UCP 和 AP2 的商务和支付，以及 UI 协议。</p></div>
-<section class="section"><h2 id="section-2">MCP 与 A2A 跨越不同的连接边界</h2><p>文章用餐厅采购场景串起几个标准。MCP 将库存、内部手册和供货工具接给代理。A2A 可发现另一个代理能处理什么任务并交换任务状态。两者可以在同一工作流里同时出现，前者连接可调用能力，后者交给别的执行主体负责一段任务。</p>
-</section>
-<section class="section"><h2 id="section-3">商务、支付和前端通过各自的消息形状协作</h2><p>UCP 关心买卖过程的商品、购物车和结账。AP2 对支付授权和委托关系提供表达方式。A2UI、AG-UI 等围绕界面渲染或运行事件，让客户端知道该显示怎样的输入、进度、结果。按业务条件选择协议组合，无需为一个普通查询接入所有标准。</p>
-</section>
-<section class="section"><h2 id="section-4">画一张协议责任图做验收</h2><p>在采购案例里标清是谁提出请求、谁能操作外部数据、谁存任务状态、谁对付款授权以及谁展示确认状态。若协议只负责传输或描述能力，部署层仍要实施用户身份和可撤销授权。用一条异常链测试当下游拒绝时上层能否解释。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">以一餐预约拆开六种协议所解决的问题</h2><p>查菜单与档期是读取服务能力，可由 MCP 接入。若把“找出合适餐厅”整个目标托给其他代理，则用任务、进度和产物描述跨代理委派。到交易阶段，商品与订单语义、付款授权、交互 UI 又各有独立边界。</p>
-<p>先画出参与者和每次交接的问题：我要数据、要人替我完成目标、要支付凭证，还是要前端显示可确认的选项？再选 MCP、A2A、UCP、AP2、A2UI 或 AG-UI。保留一个小场景走通每个真实需要的接口即可。</p>
-</section>
-<section class="section"><h2 id="section-6">厨房采购如何从“查库存”进展到“允许付款”</h2><p>餐厅管理代理读取数据库库存、Notion 的菜单和用料，这是 MCP 工具调用。若要取得供应商的等级、价格和交付时间，则可用 A2A 把目标交给有专业知识的远端代理。拿到报价后，UCP 的结构化目录与结账接口才开始处理供应商之间不一致的交易流程。</p>
+<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>按交互边界选择 Agent 协议</h1><p lang="en" class="original-title">Developer’s Guide to AI Agent Protocols- Google Developers Blog</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/developer-s-guide-to-ai-agent-protocols/source.html" class="btn">阅读本地原文</a><a href="https://developers.googleblog.com/en/developers-guide-to-ai-agent-protocols/">打开发布者原文</a><a href="../../originals/developer-s-guide-to-ai-agent-protocols/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>文章以采购和餐厅场景串联 MCP 的数据与工具访问、A2A 的跨代理委派、UCP 和 AP2 的商务和支付，以及 UI 协议。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">库存工具与远程采购专家如何分工</a></li><li><a href="#section-2">从报价到下单再到支付授权</a></li><li><a href="#section-3">界面结构和流式运行状态各如何交付</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>库存工具与远程采购专家如何分工</h2><div class="note-panel"><div class="passage"><h3>MCP 与 A2A 跨越不同的连接边界</h3><p>文章用餐厅采购场景串起几个标准。MCP 将库存、内部手册和供货工具接给代理。A2A 可发现另一个代理能处理什么任务并交换任务状态。两者可以在同一工作流里同时出现，前者连接可调用能力，后者交给别的执行主体负责一段任务。</p>
+</div><figure><img loading="lazy" src="../../originals/media/d5bbae96b826dae04c.png" alt="餐厅采购示例里的协议组合"><figcaption><span>餐厅采购示例里的协议组合</span><a href="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/kichen_manager_agent_overall.original.png">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>从报价到下单再到支付授权</h2><div class="note-panel"><div class="passage"><h3>厨房采购如何从“查库存”进展到“允许付款”</h3><p>餐厅管理代理读取数据库库存、Notion 的菜单和用料，这是 MCP 工具调用。若要取得供应商的等级、价格和交付时间，则可用 A2A 把目标交给有专业知识的远端代理。拿到报价后，UCP 的结构化目录与结账接口才开始处理供应商之间不一致的交易流程。</p>
 <p>原文采购清单包含三文鱼和橄榄油。AP2 将店主允许的商家、期限等条件保存在 IntentMandate 中，用 PaymentMandate 绑定具体购物篮与金额，超出自动批准额度时等待经理确认，最后以收据闭环。因此“我找到合适的报价”“我已经生成订单”“这笔金额已获准”是三个可单独验证的事实。</p>
-</section>
-<section class="section"><h2 id="section-7">让审批卡片可视、可更新，还要能等待人</h2><p>A2UI 示例将标题、价格和购买按钮拆成带 ID 的组件，再单独发送数据。客户端用 Lit、Flutter 等本地渲染器解释组件清单，价格变化时只需更新数据，不必重造全部界面。</p>
+</div><div class="passage"><h3>同一张采购单，怎样分辨四个“成功”</h3><p>原文把餐厅采购写成一条连续交互。仓库有多少货，是内部库存工具返回的事实；供应商代理向本店报了什么价，是对方任务的交付；UCP 结账请求生成了什么订单，是交易状态；AP2 对购物篮和金额的授权及后续收据，才是支付证据。同一界面可以把这些信息画在一起，但对任一环节说“已成功”，都应该能说清是哪一个系统留下的记录。</p>
+<p>一个实施细节解释了为什么文中既出现 ADK 又直接使用 a2a-sdk：文中的 RemoteA2aAgent 每轮路由到一个远程代理，若要在同一次调查中向多个专家询价、比质量、查配送，示例改用底层 SDK。读示例时，把“协议能否表达这类委派”和“当前框架封装每轮支持几个目的地”分别看待，才能把样例迁往另一个运行时。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>界面结构和流式运行状态各如何交付</h2><div class="note-panel"><div class="passage"><h3>让审批卡片可视、可更新，还要能等待人</h3><p>A2UI 示例将标题、价格和购买按钮拆成带 ID 的组件，再单独发送数据。客户端用 Lit、Flutter 等本地渲染器解释组件清单，价格变化时只需更新数据，不必重造全部界面。</p>
 <p>AG-UI 处理的是另一条路径：运行期间文字逐步生成、工具开始或结束、代理等待交互，这些都要及时送到前端。一个审批页面可能同时消费两者，前者决定可呈现的控件，后者推进交互状态。只有查看状态和提交结果分别有事件，用户才看得出点击后究竟在等待哪一步。</p>
-</section>
-<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">MCP 与 A2A</th><td>MCP 将外部能力接入宿主，A2A 用可跟踪任务委派目标。向价格服务读一个值与请另一代理完成整套采购调查属于不同交接。</td></tr><tr><th scope="row">UCP 与 AP2</th><td>通用商务协议描述交易过程，支付协议涉及对支付动作的许可。下单、付款和询价不应有相同默认权限。</td></tr><tr><th scope="row">A2UI 与 AG-UI</th><td>前者让代理描述要呈现的界面，后者可把消息增量和工具动作等事件流接入客户端。界面结构和事件传输各自解决一个问题。</td></tr></tbody></table></div></section>
-<section><h2 id="section-9">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/d5bbae96b826dae04c.png" alt="餐厅采购示例里的协议组合"><figcaption><span>餐厅采购示例里的协议组合</span><a href="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/kichen_manager_agent_overall.original.png">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-10">结论与取舍</h2><p>协议之间可以组合。工具调用、异步协作和界面显示各自涉及不同身份、状态与验收信号。</p></section>
-<section class="exercise"><h2 id="section-11">动手练习</h2><p>先明确谁发起交互、谁拥有状态、谁验证结果，再选择相应协议。避免由缩写决定架构。</p>
-</section>
-<section class="review"><h2 id="section-12">读后自测</h2><p>为何把“列出候选餐馆”和“替用户付款”作为一个无差别工具很难治理？</p><details><summary>展开参考判断</summary><p>读取数据和代表用户进行交易所需的授权及失败补偿不同。界面还要让人核对金额、收款方与最终状态。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../04-tools-skills-protocols/tool-use-claude-api-docs.html">接着读 · 理解 Claude 的客户端与服务器工具语义 →</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article></div>
+</div><div class="passage"><h3>以一餐预约拆开六种协议所解决的问题</h3><p>查菜单与档期是读取服务能力，可由 MCP 接入。若把“找出合适餐厅”整个目标托给其他代理，则用任务、进度和产物描述跨代理委派。到交易阶段，商品与订单语义、付款授权、交互 UI 又各有独立边界。</p>
+<p>先画出参与者和每次交接的问题：我要数据、要人替我完成目标、要支付凭证，还是要前端显示可确认的选项？再选 MCP、A2A、UCP、AP2、A2UI 或 AG-UI。保留一个小场景走通每个真实需要的接口即可。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>协议之间可以组合。工具调用、异步协作和界面显示各自涉及不同身份、状态与验收信号。</p></aside>
+<details class="note-reference"><summary>原文细节速查</summary><div class="table-wrap"><table><thead><tr><th>原文细节</th><th>含义与适用条件</th></tr></thead><tbody><tr><th scope="row">MCP 与 A2A</th><td>MCP 将外部能力接入宿主，A2A 用可跟踪任务委派目标。向价格服务读一个值与请另一代理完成整套采购调查属于不同交接。</td></tr><tr><th scope="row">UCP 与 AP2</th><td>通用商务协议描述交易过程，支付协议涉及对支付动作的许可。下单、付款和询价不应有相同默认权限。</td></tr><tr><th scope="row">A2UI 与 AG-UI</th><td>前者让代理描述要呈现的界面，后者可把消息增量和工具动作等事件流接入客户端。界面结构和事件传输各自解决一个问题。</td></tr></tbody></table></div></details>
+<details class="note-practice"><summary>练习与自测</summary><p>先明确谁发起交互、谁拥有状态、谁验证结果，再选择相应协议。避免由缩写决定架构。</p>
+<p><strong>为何把“列出候选餐馆”和“替用户付款”作为一个无差别工具很难治理？</strong></p><details><summary>参考判断</summary><p>读取数据和代表用户进行交易所需的授权及失败补偿不同。界面还要让人核对金额、收款方与最终状态。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../04-tools-skills-protocols/tool-use-claude-api-docs.html">接着读 · 理解 Claude 的客户端与服务器工具语义 →</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

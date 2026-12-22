@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>通过评估循环理解可修改的代理实现 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,27 +14,24 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">跟进研究与 Harness 演进</p><h1>通过评估循环理解可修改的代理实现</h1><p lang="en" class="original-title">HyperAgents Explained: Self-Improving AI Systems from Meta Research - Pooya Golchian</p><dl class="meta"><div><dt>作者</dt><dd>Pooya Golchian</dd></div><div><dt>发布</dt><dd>2026-03-30</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/hyperagents-self-improving-ai-systems/source.html" class="btn">阅读本地原文</a><a href="https://web.archive.org/web/20260408090850/https://pooya.blog/blog/hyperagents-self-improving-ai-meta-research-2026/">打开发布者原文</a><a href="../../originals/hyperagents-self-improving-ai-systems/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">自我修改方法由表示、候选与部署组成</a></li><li><a href="#section-3">两个层面需要不同检测</a></li><li><a href="#section-4">用有界配置更新做小型实践</a></li><li><a href="#section-5">用最小反例检查“更优”的定义</a></li><li><a href="#section-6">把“改进自己”缩小成一次可验证配置变更</a></li><li><a href="#section-7">区分可修改的任务代码和改进引擎</a></li><li><a href="#section-8">把二手文章的性能数字变成待核对问题</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>二手文章用表示、候选修改和部署三层描述代理如何改动自身的任务模块，再由评估筛选版本。作者把修改外层改进引擎列为进一步的研究问题。</p></div>
-<section class="section"><h2 id="section-2">自我修改方法由表示、候选与部署组成</h2><p>第三方文章把当前实现、工具和配置描述为代理可读取的对象。改进引擎选择局部变更，在隔离环境评估，部署阶段保留版本并监测影响。若未来允许系统连改进方法本身也调整，就需要另一层验证。</p>
-</section>
-<section class="section"><h2 id="section-3">两个层面需要不同检测</h2><p>功能改动应复测任务表现，改进策略变化还要测候选能否稳定产生、费用、越界改动和是否干扰评估。相同模型提升某项分数可能是适配特定任务。文章把长期稳定和安全作为开放问题。</p>
-</section>
-<section class="section"><h2 id="section-4">用有界配置更新做小型实践</h2><p>选一个可回滚的规则和一组保留用例，限制候选只能修改这一项。每次生成的候选都先过独立 verifier，比较基线与回退。人工确认上线版本，观察新失败是否来自新策略。避免让系统同时改动规则与评分依据。</p>
-</section>
-<section class="section"><h2 id="section-5">用最小反例检查“更优”的定义</h2><p>一项批处理改动可能减少请求次数，却让单个用户等更久。把正确性、单用户等待、总体开销、过期数据和失败恢复都列入验收，再决定允许哪类修改自动进入下一轮。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-6">把“改进自己”缩小成一次可验证配置变更</h2><p>例设代理频繁重复调用同一个只读 API。把当前行为和费用作为基线，允许改动局部缓存配置，在隔离环境比较相同请求的结果一致性、耗时和失效行为。由外部流程核准新版本，少量放量后可按版本回滚。</p>
+<header class="hero"><p class="breadcrumb">跟进研究与 Harness 演进</p><h1>通过评估循环理解可修改的代理实现</h1><p lang="en" class="original-title">HyperAgents Explained: Self-Improving AI Systems from Meta Research - Pooya Golchian</p><dl class="meta"><div><dt>作者</dt><dd>Pooya Golchian</dd></div><div><dt>发布</dt><dd>2026-03-30</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/hyperagents-self-improving-ai-systems/source.html" class="btn">阅读本地原文</a><a href="https://web.archive.org/web/20260408090850/https://pooya.blog/blog/hyperagents-self-improving-ai-meta-research-2026/">打开发布者原文</a><a href="../../originals/hyperagents-self-improving-ai-systems/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>二手文章用表示、候选修改和部署三层描述代理如何改动自身的任务模块，再由评估筛选版本。作者把修改外层改进引擎列为进一步的研究问题。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">分清写业务代码与修改改进程序</a></li><li><a href="#section-2">给能够变动的组件设置独立验证边界</a></li><li><a href="#section-3">对二手报道的性能与安全声明逐项核实</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>分清写业务代码与修改改进程序</h2><div class="note-panel"><div class="passage"><h3>先确定被修改的是执行程序还是修改程序</h3><p>这是一篇面向公众的二手研究解读。它从「读取自身实现、提出补丁、运行验证、采用新版本」说明自修改。学习时先画出两个对象：负责完成业务任务的程序，以及负责提出和筛选改动的程序。例如一次把重复读取改成批处理的补丁，即使让业务任务更快，也只证明前者改变；要证明改进过程本身变强，还要在相同预算下比较后者能否在未见任务上持续提出更好的补丁。</p>
+<p>原文还提到形式验证、稳定性和性能数字，这些都是作者对研究的转述。若要作为实证引用，需要回到论文核对具体满足了哪些不变量、实验任务、参照系统和样本数。工程上可以先保存旧实现、候选补丁、独立测试结果及回退点；若改动同时更改了评分器，通过率提高将很难解释。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>给能够变动的组件设置独立验证边界</h2><div class="note-panel"><div class="passage"><h3>两个层面需要不同检测</h3><p>功能改动应复测任务表现，改进策略变化还要测候选能否稳定产生、费用、越界改动和是否干扰评估。相同模型提升某项分数可能是适配特定任务。文章把长期稳定和安全作为开放问题。</p>
+</div><div class="passage"><h3>用一对候选补丁理解「自己改自己」的界线</h3><p>可以做一个不触及模型权重的局部实验。执行程序按顺序访问两个只读数据源，把程序分为工具选择、读取和汇总三块。候选 A 只合并可并发的读取，候选 B 改成按准确性要求挑选价格不同的接口。给两者使用同一组输入和固定的外部判定，记录最终质量、调用费用、时延及失败条件；如果 B 用更便宜的接口答错一个原来答对的样例，就不能在结果表中只写「成本下降」。这是对二手文章批处理、缓存、工具选择几个例子的演练，不是复现其研究结果。</p>
+<p>进一步验证改进器时，应冻结这两份执行补丁，转而改变提出补丁、筛选补丁的规则，再给两版改进器相同的新任务与候选预算。需要回答的是「在同样多次机会里，它找到好补丁的能力有没有变」，这和某次运行变快完全不同。文章一面谈自我修改，另一处又称目前改进引擎保持固定；仅凭归档文章无法据此确认原研究所覆盖的机制、保证或 23% 时延数字的比较基线。引用这些断言时应回到一手论文逐项核对。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>对二手报道的性能与安全声明逐项核实</h2><div class="note-panel"><div class="passage"><h3>把二手文章的性能数字变成待核对问题</h3><p>博文举出了批处理和缓存降低时延的例子，也谈到局部优化可能让评审标准逐渐漂移。要用它做技术选型，需要回查研究的一手实验：基线是什么，负载及缓存命中率如何，报告的是首个响应、单请求尾延迟还是整批完成耗时。这里可以用这个案例学习如何审查主张，不能仅凭博文给出的百分数估计自己的系统收益。关于系统能长期自主演化的文字也应按展望阅读。</p>
+</div><div class="passage"><h3>用最小反例检查“更优”的定义</h3><p>一项批处理改动可能减少请求次数，却让单个用户等更久。把正确性、单用户等待、总体开销、过期数据和失败恢复都列入验收，再决定允许哪类修改自动进入下一轮。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>作者讨论一致性、运行稳定性和评估能否长期跟上变化，这些是递归改进的工程边界。文中部分内容属于展望。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><h3>把“改进自己”缩小成一次可验证配置变更</h3><p>例设代理频繁重复调用同一个只读 API。把当前行为和费用作为基线，允许改动局部缓存配置，在隔离环境比较相同请求的结果一致性、耗时和失效行为。由外部流程核准新版本，少量放量后可按版本回滚。</p>
 <p>这篇二手文章将流程概括为自身实现的表示、候选改进引擎、部署机制。最难的问题在于旧系统评价新系统，容易让评分标准随候选一起漂移。把不可编辑的目标、权限和验证集放到改动范围之外，并监控累积小改动的长期影响。</p>
-</section>
-<section class="section"><h2 id="section-7">区分可修改的任务代码和改进引擎</h2><p>这篇网页是第三方对研究方向的解读。在它的描述里，表示层让代理读到自己的模块与配置，改进引擎提出候选，部署层保留版本、逐步放量。文章后文又明确限定：它讨论的现阶段例子改的是特定模块，外层改进引擎仍视为固定。于是“下一轮能使用上一轮的优化”和“下一轮能改写产生优化的方法”是两种需要分别证明的主张。阅读时应保留这项区分。</p>
-</section>
-<section class="section"><h2 id="section-8">把二手文章的性能数字变成待核对问题</h2><p>博文举出了批处理和缓存降低时延的例子，也谈到局部优化可能让评审标准逐渐漂移。要用它做技术选型，需要回查研究的一手实验：基线是什么，负载及缓存命中率如何，报告的是首个响应、单请求尾延迟还是整批完成耗时。这里可以用这个案例学习如何审查主张，不能仅凭博文给出的百分数估计自己的系统收益。关于系统能长期自主演化的文字也应按展望阅读。</p>
-</section>
-<section class="section"><h2 id="section-9">结论与取舍</h2><p>作者讨论一致性、运行稳定性和评估能否长期跟上变化，这些是递归改进的工程边界。文中部分内容属于展望。</p></section>
-<section class="exercise"><h2 id="section-10">动手练习</h2><p>用小范围可回滚的规则修改说明候选、评估和发布三步，再用保留用例检查回归。</p>
-</section>
-<section class="review"><h2 id="section-11">读后自测</h2><p>作者写到时延改善或未来能演化系统，哪些结论可以据此成立？</p><details><summary>展开参考判断</summary><p>可理解文中表达的架构和风险。定量数字及所谓保障需要回到原论文、实现和实验条件核对，远期设想不能代替对当前产品的验证。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 11 关 · 跟进研究与 Harness 演进</a><a href="../index.html#challenge-11">进入本关挑战 →</a></nav></article></div>
+<p>用小范围可回滚的规则修改说明候选、评估和发布三步，再用保留用例检查回归。</p>
+<p><strong>作者写到时延改善或未来能演化系统，哪些结论可以据此成立？</strong></p><details><summary>参考判断</summary><p>可理解文中表达的架构和风险。定量数字及所谓保障需要回到原论文、实现和实验条件核对，远期设想不能代替对当前产品的验证。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 11 关 · 跟进研究与 Harness 演进</a><a href="../index.html#challenge-11">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

@@ -1,0 +1,42 @@
+/* Article typography follows the long-form pages in notes-zh. */
+:root {
+  --max: 1040px;
+  --paper: #191e27;
+  --accent: #e39a77;
+}
+.shell { max-width: var(--max); }
+main.shell { padding-top: clamp(24px, 4vw, 48px); }
+.hero { border: 0; padding: 0; border-radius: 0; background: transparent; }
+.hero h1 { font-size: clamp(28px, 4.2vw, 44px); line-height: 1.22; }
+.hero .original-title { font-size: clamp(16px, 2.2vw, 23px); line-height: 1.45; }
+.meta { gap: 7px 20px; }
+.meta > div { display: flex; gap: 6px; }
+.meta dd { margin: 0; }
+.prose.editorial-note { max-width: none; margin-top: 28px; }
+.note-lead { padding: 17px 22px; border: 1px solid #704c3c; border-left: 4px solid var(--accent); border-radius: 12px; background: #292421; }
+.note-lead p, .note-conclusion p { margin: 0; }
+.note-contents, .note-reference, .note-practice { margin-block: 16px; padding: 9px 0; }
+.note-contents summary, .note-reference summary, .note-practice summary { cursor: pointer; font-weight: 620; }
+.note-contents ol { columns: 2; padding-inline-start: 28px; }
+.note-contents li { break-inside: avoid; padding-right: 16px; }
+.note-part { margin: clamp(26px, 4vw, 42px) 0; }
+.note-part > h2 { display: flex; align-items: baseline; gap: 12px; font-size: clamp(21px, 2.6vw, 28px); margin: 0 0 13px; }
+.note-part > h2 span { font: 600 13px/1.9 ui-monospace, monospace; color: var(--accent); border: 1px solid #765342; border-radius: 5px; padding-inline: 7px; }
+.note-panel { background: var(--paper); border: 1px solid var(--line); padding: clamp(16px, 2.6vw, 28px); border-radius: 14px; }
+.note-panel h3 { color: #f0d1bb; font-size: clamp(17px, 2vw, 20px); margin: 0 0 .55em; }
+.note-panel .passage + .passage { padding-top: 15px; margin-top: 19px; border-top: 1px solid #353d48; }
+.note-panel .passage > :last-child { margin-bottom: 0; }
+.note-panel .passage p { line-height: 1.85; }
+.note-panel table { font-size: 14px; }
+.note-panel .table-wrap { max-width: 100%; overflow-x: auto; }
+.note-panel th, .note-panel td { min-width: 7em; }
+.note-panel figure { margin: 18px 0 4px; }
+.note-panel figcaption { color: var(--dim); }
+.note-panel pre { max-width: 100%; overflow: auto; }
+.note-conclusion { border-left: 3px solid #81ac91; padding: 4px 0 4px 18px; margin: 26px 0; }
+.note-conclusion h2 { margin: 0 0 9px; font-size: 20px; }
+.note-practice details { padding-inline-start: 14px; }
+@media (max-width: 650px) {
+  .note-contents ol { columns: 1; }
+  .note-part > h2 { gap: 8px; }
+}

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>将多模态、语音和安全能力分配给不同组件 · Harness Engineering</title>
   <link rel="stylesheet" href="../assets/library.css">
-
+<link rel="stylesheet" href="../assets/notes.css">
   <script defer src="../assets/navigation.js"></script>
 </head>
 <body>
@@ -14,30 +14,22 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">动手搭建与对照实现</p><h1>将多模态、语音和安全能力分配给不同组件</h1><p lang="en" class="original-title">Building NVIDIA Nemotron 3 Agents for Reasoning, Multimodal RAG, Voice, and Safety | NVIDIA Technical Blog</p><dl class="meta"><div><dt>发布</dt><dd>2026-03-24</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety/source.html" class="btn">阅读本地原文</a><a href="https://developer.nvidia.com/blog/building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety/">打开发布者原文</a><a href="../../originals/building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">多模态代理按输入、行动和反馈选组件</a></li><li><a href="#section-3">部署收益取决于端到端时间和结果</a></li><li><a href="#section-4">用一个场景做最小可运行系统</a></li><li><a href="#section-5">如何比较组件的数字</a></li><li><a href="#section-6">把语音问答拆成能独立判断的组件</a></li><li><a href="#section-7">图表检索与流式语音，为什么应分开评估</a></li><li><a href="#section-8">为语音、推理和审核分别设定指标</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>NVIDIA 文章展示 Nemotron 系列如何覆盖多代理推理、内容安全、语音交互和多模态检索。各组件通过可组合的运行框架接入。</p></div>
-<section class="section"><h2 id="section-2">多模态代理按输入、行动和反馈选组件</h2><p>NVIDIA 介绍推理、内容安全、实时语音与多模态 RAG 的组件。模型可负责理解请求和选择计划，检索找文本、图片或语音证据，语音能力管理连续交互和打断，安全层按场景检查输入与输出。框架组合让各环节单独评估。</p>
-</section>
-<section class="section"><h2 id="section-3">部署收益取决于端到端时间和结果</h2><p>对于语音，首包响应、正进行时可打断、长任务中进度可见都影响体验。多模态检索要保留来源和能否证实结论，不能只用语言答案评分。发布图中的模型性能与版本、硬件和样本相关，需要带条件比较。</p>
-</section>
-<section class="section"><h2 id="section-4">用一个场景做最小可运行系统</h2><p>选用户问一项多模态知识的例子，列每步输入、输出、延迟和证据。若需要实时语音加一条中断测试，文字和工具结果保持同一任务。再用内容检查和权限去限制真实副作用。</p>
-</section>
-<section class="section"><h2 id="section-5">如何比较组件的数字</h2><p>文章给出的 Content Safety 约 84% 指特定多语言、多模态基准上的准确率。生产时按输入类型分开报告误判与漏判，再检查是否会拖慢语音首响应。长窗口、每 GPU 吞吐、任务质量测量的是不同属性。</p>
-</section>
-<section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-6">把语音问答拆成能独立判断的组件</h2><p>用户对设备故障图发起语音提问。系统既需听懂问句，也要识别图表内容、检索对应手册、生成有证据的答复并及时开口。分别保留输入图片、检索页、推理结果和首次播放时刻，才能发现问题出在识图、取证还是交互延迟。</p>
+<header class="hero"><p class="breadcrumb">动手搭建与对照实现</p><h1>将多模态、语音和安全能力分配给不同组件</h1><p lang="en" class="original-title">Building NVIDIA Nemotron 3 Agents for Reasoning, Multimodal RAG, Voice, and Safety | NVIDIA Technical Blog</p><dl class="meta"><div><dt>发布</dt><dd>2026-03-24</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety/source.html" class="btn">阅读本地原文</a><a href="https://developer.nvidia.com/blog/building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety/">打开发布者原文</a><a href="../../originals/building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety/download.html.gz">下载归档原件</a></div></header><article class="prose editorial-note"><div class="note-lead"><p>NVIDIA 文章展示 Nemotron 系列如何覆盖多代理推理、内容安全、语音交互和多模态检索。各组件通过可组合的运行框架接入。</p></div>
+<details class="note-contents"><summary>本篇目录</summary><nav aria-label="本篇目录"><ol><li><a href="#section-1">从图表 PDF 找出处，到重排候选页面</a></li><li><a href="#section-2">语音对话和内容审核要测不同指标</a></li><li><a href="#section-3">怎样把单组件结果放回端到端请求</a></li></ol></nav></details>
+<section class="note-part" aria-labelledby="section-1"><h2 id="section-1"><span aria-hidden="true">01</span>从图表 PDF 找出处，到重排候选页面</h2><div class="note-panel"><div class="passage"><h3>一页含图表的 PDF 如何成为模型可引用的证据</h3><p>NVIDIA 文章里，图文检索被拆成两段。Embed VL 先为文字和页面图像建立可检索表示，按相似度从资料库找出候选；Rerank VL 再把问题与候选页面一起评分，调整顺序。若问题指向某张图的轴或表格列，纯文本切块可能在第一段就漏掉它。检查这类故障要先看正确页有没有进入候选池，再看重排后能否进入生成上下文。</p>
+<p>其他组件解决不同问题。VoiceChat 用输入输出一体的语音路径支持打断，文中标为 early access；Content Safety 在多语言、多模态安全测试上报告约 84% 的准确率。这些数字不能代替一次文档问答的事实正确率。将图文检索、语音完成时间与内容审核各用对应样本验收，才能知道应该调整哪一层。</p>
+</div></div></section>
+<section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>语音对话和内容审核要测不同指标</h2><div class="note-panel"><div class="passage"><h3>为语音、推理和审核分别设定指标</h3><p>演示中的 VoiceChat 直接接受并生成音频，面向全双工对话，80 毫秒音频块以及低于 300 毫秒的端到端目标都属于该模型的早期访问阶段。图 4 分别比较交互节奏与语音推理表现。长上下文推理另有 Nemotron 3 Super；Content Safety 处理文本和图像的内容审核。由 harness 把这些角色连起来时，可分别看检索是否找到对的页、说话能否及时打断、输出审核是否可靠，再用整体轨迹定位哪一段拖慢真实任务。</p>
+</div><figure><img loading="lazy" src="../../originals/media/aeb98c41afc828eeb9.webp" alt="语音代理组件的性能对照"><figcaption><span>语音代理组件的性能对照</span><a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/03/image1-11.webp">查看发布者原图</a></figcaption></figure></div></section>
+<section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>怎样把单组件结果放回端到端请求</h2><div class="note-panel"><div class="passage"><h3>部署收益取决于端到端时间和结果</h3><p>对于语音，首包响应、正进行时可打断、长任务中进度可见都影响体验。多模态检索要保留来源和能否证实结论，不能只用语言答案评分。发布图中的模型性能与版本、硬件和样本相关，需要带条件比较。</p>
+</div><div class="passage"><h3>如何比较组件的数字</h3><p>文章给出的 Content Safety 约 84% 指特定多语言、多模态基准上的准确率。生产时按输入类型分开报告误判与漏判，再检查是否会拖慢语音首响应。长窗口、每 GPU 吞吐、任务质量测量的是不同属性。</p>
+</div></div></section>
+<aside class="note-conclusion"><h2>结论与适用边界</h2><p>组件选择应看端到端延迟、事件流和输出验证。公开介绍中的模型参数及兼容性与当时版本相关。</p></aside>
+<details class="note-practice"><summary>练习与自测</summary><h3>把语音问答拆成能独立判断的组件</h3><p>用户对设备故障图发起语音提问。系统既需听懂问句，也要识别图表内容、检索对应手册、生成有证据的答复并及时开口。分别保留输入图片、检索页、推理结果和首次播放时刻，才能发现问题出在识图、取证还是交互延迟。</p>
 <p>原文将 Super 对应长上下文推理，将 Content Safety 用于多模态内容判断，VoiceChat 面向端到端语音；Nano Omni 在文章发布时列为后续能力。用单一模型参数量描述整条服务无法预测真实体验。</p>
-</section>
-<section class="section"><h2 id="section-7">图表检索与流式语音，为什么应分开评估</h2><p>NVIDIA 以含图表的 PDF、扫描合同和幻灯片为例说明多模态检索。Embed VL 将文本或整页图像映射为可进普通向量库的表示，先取回一批候选；Rerank VL 再同时看查询与候选页面，为相关性重新排序。两者各为 1.7B 参数，处在不同阶段。图 5 的横纵关系是单张 H100、ViDoRe V3 基准上的处理吞吐与检索准确度，读这张图不能推导出整个问答系统的响应时间。</p>
-</section>
-<section class="section"><h2 id="section-8">为语音、推理和审核分别设定指标</h2><p>演示中的 VoiceChat 直接接受并生成音频，面向全双工对话，80 毫秒音频块以及低于 300 毫秒的端到端目标都属于该模型的早期访问阶段。图 4 分别比较交互节奏与语音推理表现。长上下文推理另有 Nemotron 3 Super；Content Safety 处理文本和图像的内容审核。由 harness 把这些角色连起来时，可分别看检索是否找到对的页、说话能否及时打断、输出审核是否可靠，再用整体轨迹定位哪一段拖慢真实任务。</p>
-</section>
-<section><h2 id="section-9">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/aeb98c41afc828eeb9.webp" alt="语音代理组件的性能对照"><figcaption><span>语音代理组件的性能对照</span><a href="https://developer-blogs.nvidia.com/wp-content/uploads/2026/03/image1-11.webp">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-10">结论与取舍</h2><p>组件选择应看端到端延迟、事件流和输出验证。公开介绍中的模型参数及兼容性与当时版本相关。</p></section>
-<section class="exercise"><h2 id="section-11">动手练习</h2><p>从一个文本或语音场景出发，先列出每阶段需要的输入、输出和时延预算，再决定如何组合。</p>
-</section>
-<section class="review"><h2 id="section-12">读后自测</h2><p>“目标低于 300 毫秒”是不是用户随时都能在 300 毫秒内得到准确答案？</p><details><summary>展开参考判断</summary><p>这是 VoiceChat 的交互时延目标，文章注明 early access。检索、业务工具、网络与播放还会增加时间。需另测完整用户请求在正常和长尾负载下的表现。</p>
-</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 09 关 · 动手搭建与对照实现</a><a href="../09-reference-implementations/aws-bedrock-agentcore-with-webrtc-support.html">接着读 · 用 WebRTC 支撑语音代理的双向流 →</a><a href="../index.html#challenge-09">进入本关挑战 →</a></nav></article></div>
+<p>从一个文本或语音场景出发，先列出每阶段需要的输入、输出和时延预算，再决定如何组合。</p>
+<p><strong>“目标低于 300 毫秒”是不是用户随时都能在 300 毫秒内得到准确答案？</strong></p><details><summary>参考判断</summary><p>这是 VoiceChat 的交互时延目标，文章注明 early access。检索、业务工具、网络与播放还会增加时间。需另测完整用户请求在正常和长尾负载下的表现。</p>
+</details></details><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 09 关 · 动手搭建与对照实现</a><a href="../09-reference-implementations/aws-bedrock-agentcore-with-webrtc-support.html">接着读 · 用 WebRTC 支撑语音代理的双向流 →</a><a href="../index.html#challenge-09">进入本关挑战 →</a></nav></article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

@@ -133,6 +133,11 @@ def build_catalog():
     counts = Counter(r["state"] for r in rows)
     primaries = sum(not r.get("parent") for r in rows)
     raw_count = len({r["download"] for r in rows if r.get("download")})
+    missing = [r for r in rows if r["state"] == "blocked"]
+    limited = [r for r in rows if r["state"] == "note" and r["kind"] in {"防守概述", "评估概述"}]
+    migrated = [r for r in rows if r["kind"] == "原页已迁移"]
+    def source_links(items):
+        return "、".join(anchor(r["title"], f'#source-{r["id"]}') for r in items)
     types = {"reading":"文章与读本", "paper":"论文摘要", "project":"项目简介", "reference":"其他资料", "unavailable":"三次访问失败"}
     options = lambda items: "".join(f'<option value="{esc(k)}">{esc(v)}</option>' for k,v in items)
     body = [f'''<header class="hero"><p class="breadcrumb">Harness 工程 · 资料检索</p><h1>来源档案馆</h1>
@@ -142,9 +147,12 @@ def build_catalog():
 <label>资料类型<select id="filter-kind"><option value="">全部类型</option>{options(types.items())}</select></label>
 <label class="source-check"><input id="filter-downloads" type="checkbox"> 有原件下载</label>
 <p id="filter-count" role="status">共 {len(rows)} 个来源</p></section>
-<details class="source-log source-intro"><summary>归档范围及访问记录</summary>
-<p>{counts["note"]} 个文章来源有本地阅读页，{counts["blocked"]} 个来源在连续三次访问失败后跳过。此目录链接到 {raw_count} 份不同的主要下载原件。网页快照以 gzip 压缩，可下载解压。无网络时外部字体、图像或动态服务可能无法载入。</p>
-<p>同源条目保留各自的原始地址。论文按摘要页、项目按公开说明页索引，部分材料只保留防御概述与书目信息。日期和跳转以各条“访问记录”为准。</p></details>''']
+<details class="source-log source-intro" id="coverage"><summary>收录核对与原文可用范围</summary>
+<p>按英文清单逐项核对，共 {counts["note"]} 个文章来源可以从本页打开中文详读，另有 {counts["alias"]} 个同源入口。
+{counts["reference"]} 项按论文、仓库、规范或其他参考资料索引。下载链接对应 {raw_count} 份不同的主要原件，网页以 gzip 压缩，PDF 保留原格式。</p>
+<p>以下 {len(missing)} 项多次访问仍未取得正文，保留原址与访问记录。{source_links(missing)}</p>
+<p>以下 {len(limited)} 篇的本地来源为评估或防守节选。{source_links(limited)}</p>
+<p>原文章地址已变为产品页。{source_links(migrated)}</p></details>''']
     for m in modules:
         group = [r for r in rows if r["module"] == m["key"]]
         if not group:

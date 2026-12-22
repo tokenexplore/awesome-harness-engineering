@@ -39,4 +39,5 @@
     if ([...select.options].some(option => option.value === value)) select.value = value;
   }
   filter();
+  if (location.hash === "#coverage") document.getElementById("coverage").open = true;
 })();
