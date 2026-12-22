@@ -14,7 +14,7 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>让 Claude 按需发现和加载工具定义</h1><p lang="en" class="original-title">Tool search tool</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/tool-search-tool-claude-api-docs/source.html" class="btn">阅读本地原文</a><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool">打开发布者原文</a><a href="../../originals/tool-search-tool-claude-api-docs/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">将低频工具从初始上下文移到目录</a></li><li><a href="#section-3">题型、搜索方式和错误信号</a></li><li><a href="#section-4">以任务质量和成本比较前置加载</a></li><li><a href="#section-5">工具目录很大时怎样只加载当前定义</a></li><li><a href="#section-6">原文中的关键细节</a></li><li><a href="#section-7">结论与取舍</a></li><li><a href="#section-8">动手练习</a></li><li><a href="#section-9">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>为低频工具标记 defer_loading，模型可用 regex 或 BM25 搜索目录，由工具引用加载实际 schema。也可提供自建搜索并返回引用结果。</p></div>
+<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>让 Claude 按需发现和加载工具定义</h1><p lang="en" class="original-title">Tool search tool</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/tool-search-tool-claude-api-docs/source.html" class="btn">阅读本地原文</a><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool">打开发布者原文</a><a href="../../originals/tool-search-tool-claude-api-docs/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">将低频工具从初始上下文移到目录</a></li><li><a href="#section-3">题型、搜索方式和错误信号</a></li><li><a href="#section-4">以任务质量和成本比较前置加载</a></li><li><a href="#section-5">工具目录很大时怎样只加载当前定义</a></li><li><a href="#section-6">延迟加载节省的是模型窗口里的定义</a></li><li><a href="#section-7">从响应区分“没匹配”与“没注册”</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>为低频工具标记 defer_loading，模型可用 regex 或 BM25 搜索目录，由工具引用加载实际 schema。也可提供自建搜索并返回引用结果。</p></div>
 <section class="section"><h2 id="section-2">将低频工具从初始上下文移到目录</h2><p>Claude Tool Search 可将可用工具标为 defer_loading。模型用 regex 或 BM25 找到候选，工具引用会加载相关定义，随后模型按加载的具体 schema 调用。常用基础工具继续提供在初始上下文，利于快速发现及稳定缓存前缀。</p>
 </section>
 <section class="section"><h2 id="section-3">题型、搜索方式和错误信号</h2><p>Regex 适合匹配清楚的名称与词形，BM25 便于相关性检索。应用可自建搜索并按要求返回引用。工具目录缺定义或推迟所有不可缺工具造成配置错误，没找到合适候选则属于运行问题。给工具写有区分度的名称和描述，避免一堆近义接口竞争。</p>
@@ -24,11 +24,17 @@
 <section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">工具目录很大时怎样只加载当前定义</h2><p>常用搜索工具始终可见，把低频工资、工单、日历工具标为延迟加载。用户问下周空闲时间时，模型先在目录中检索日历相关条目，拿到引用后读取对应 schema，再构造真正的业务调用。搜索成功和预约成功是两项独立事件。</p>
 <p>正则检索依赖命名一致，BM25 对词汇匹配更灵活。自建搜索返回的引用仍须能解析到顶层实际注册的定义。用真实用户用词准备召回样本，同时量模型误选工具、额外往返和常驻 token 的变化。</p>
 </section>
-<section><h2 id="section-6">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">defer_loading</th><td>低频工具仍须注册，只是不在启动时把完整定义送入上下文。通常保持搜索工具可见，否则模型缺少发现入口。</td></tr><tr><th scope="row">tool_reference</th><td>搜索返回的引用应解析到顶层定义。若目录与实际注册表脱节，搜索结果再相关也不能形成合法业务调用。</td></tr><tr><th scope="row">减少输入的口径</th><td>文档描述典型场景可只载入当前需要的约 3–5 项工具。收益取决于原目录大小及检索是否准确，还要算额外一次往返的代价。</td></tr></tbody></table></div></section>
-<section class="section"><h2 id="section-7">结论与取舍</h2><p>高频基础工具可提前暴露，延迟工具定义可以减少初始输入并保持缓存前缀稳定。错误分为声明配置与搜索执行两类。</p></section>
-<section class="exercise"><h2 id="section-8">动手练习</h2><p>对同一批复杂任务比较全部预载和按需查找的调用准确度、首轮 token 与失败重试，保持检索结果可追踪。</p>
+<section class="section"><h2 id="section-6">延迟加载节省的是模型窗口里的定义</h2><p>接入方仍把可发现工具的完整定义列在顶层 tools，低频项标 defer_loading，搜索本身保持可见。选择正则版时，模型按模式匹配工具名、说明及参数文字；选择 BM25 版时，以查询词给候选排序。给同一服务的工具统一前缀、写清常见用户用语，会直接影响这些候选能否找到。</p>
+<p>找到天气工具后，服务返回 tool_reference，由 API 解析成已注册的定义。无需自己把定义拼成提示词，也无需给服务端搜索调用的 ID 伪造 tool_result。真正的客户端天气调用仍由本地执行并回传。</p>
 </section>
-<section class="review"><h2 id="section-9">读后自测</h2><p>为什么搜索返回了近义工具名，却不能凭显示名直接调用？</p><details><summary>展开参考判断</summary><p>显示名不是已注册的工具引用，权限和参数契约也没有完成解析。必须匹配真实工具并检查它在本次任务可用。</p>
+<section class="section"><h2 id="section-7">从响应区分“没匹配”与“没注册”</h2><p>若工具搜索本身也延迟加载，模型连搜索入口都看不到，配置会被拒绝。若自建检索返回了一个名称却没把相应定义注册到顶层，请求同样无法完成。工具存在但词汇匹配不到，则应检视名称、参数与说明，改查询或补充描述。三者需要不同的修复。</p>
+<p>继续对话时保留前一轮搜索调用与结果的原始内容块，发送一致的工具注册表，再补进业务工具的结果。对规模不大的高频工具集，文章建议直接保留几个常用项，避免把每次都要做的动作变成两次往返。</p>
+</section>
+<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">defer_loading</th><td>低频工具仍须注册，只是不在启动时把完整定义送入上下文。通常保持搜索工具可见，否则模型缺少发现入口。</td></tr><tr><th scope="row">tool_reference</th><td>搜索返回的引用应解析到顶层定义。若目录与实际注册表脱节，搜索结果再相关也不能形成合法业务调用。</td></tr><tr><th scope="row">减少输入的口径</th><td>文档描述典型场景可只载入当前需要的约 3–5 项工具。收益取决于原目录大小及检索是否准确，还要算额外一次往返的代价。</td></tr></tbody></table></div></section>
+<section class="section"><h2 id="section-9">结论与取舍</h2><p>高频基础工具可提前暴露，延迟工具定义可以减少初始输入并保持缓存前缀稳定。错误分为声明配置与搜索执行两类。</p></section>
+<section class="exercise"><h2 id="section-10">动手练习</h2><p>对同一批复杂任务比较全部预载和按需查找的调用准确度、首轮 token 与失败重试，保持检索结果可追踪。</p>
+</section>
+<section class="review"><h2 id="section-11">读后自测</h2><p>为什么搜索返回了近义工具名，却不能凭显示名直接调用？</p><details><summary>展开参考判断</summary><p>显示名不是已注册的工具引用，权限和参数契约也没有完成解析。必须匹配真实工具并检查它在本次任务可用。</p>
 </details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article></div>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>

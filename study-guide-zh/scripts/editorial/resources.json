@@ -8544,7 +8544,7 @@
       }
     ],
     "kind": "文章与技术文档",
-    "summary": "二手文章介绍 HyperAgents 让系统把自身改进逻辑表示为可修改的程序，生成候选并在评估下筛选可保留更新。",
+    "summary": "二手文章用表示、候选修改和部署三层描述代理如何改动自身的任务模块，再由评估筛选版本。作者把修改外层改进引擎列为进一步的研究问题。",
     "reading": "site/11-evolution-and-research/hyperagents-self-improving-ai-systems.html",
     "archive": "originals/hyperagents-self-improving-ai-systems/source.html",
     "download": "originals/hyperagents-self-improving-ai-systems/download.html.gz"

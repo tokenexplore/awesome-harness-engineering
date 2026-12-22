@@ -14,7 +14,7 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">上下文、压缩与持久记忆</p><h1>用实际教学任务比较缓存和压缩</h1><p lang="en" class="original-title">Context Engineering in 2026: Why We Stopped Compacting Our Agent&#x27;s Context</p><dl class="meta"><div><dt>作者</dt><dd>Louis-François Bouchard</dd></div><div><dt>发布</dt><dd>2026-08-18</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context/source.html" class="btn">阅读本地原文</a><a href="https://www.louisbouchard.ai/context-engineering-2026/">打开发布者原文</a><a href="../../originals/context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">为什么缓存会改变压缩成本</a></li><li><a href="#section-3">如何同时测记忆和答题质量</a></li><li><a href="#section-4">把巨型工具输出作为独立选项</a></li><li><a href="#section-5">用辅导会话测出缓存和摘要的真实账单</a></li><li><a href="#section-6">原文中的关键细节</a></li><li><a href="#section-7">原文图表</a></li><li><a href="#section-8">结论与取舍</a></li><li><a href="#section-9">动手练习</a></li><li><a href="#section-10">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>作者在 AI 辅导产品中用真实轨迹、分级评分和门禁比较上下文策略。缓存命中高时，保持原会话前缀在其测试中可能比周期开新摘要便宜。</p></div>
+<header class="hero"><p class="breadcrumb">上下文、压缩与持久记忆</p><h1>用实际教学任务比较缓存和压缩</h1><p lang="en" class="original-title">Context Engineering in 2026: Why We Stopped Compacting Our Agent&#x27;s Context</p><dl class="meta"><div><dt>作者</dt><dd>Louis-François Bouchard</dd></div><div><dt>发布</dt><dd>2026-08-18</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context/source.html" class="btn">阅读本地原文</a><a href="https://www.louisbouchard.ai/context-engineering-2026/">打开发布者原文</a><a href="../../originals/context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">为什么缓存会改变压缩成本</a></li><li><a href="#section-3">如何同时测记忆和答题质量</a></li><li><a href="#section-4">把巨型工具输出作为独立选项</a></li><li><a href="#section-5">用辅导会话测出缓存和摘要的真实账单</a></li><li><a href="#section-6">用四格对照分开“截短工具输出”和“生成摘要”</a></li><li><a href="#section-7">长窗口记忆测试为什么还要区分事实的可辨认程度</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>作者在 AI 辅导产品中用真实轨迹、分级评分和门禁比较上下文策略。缓存命中高时，保持原会话前缀在其测试中可能比周期开新摘要便宜。</p></div>
 <section class="section"><h2 id="section-2">为什么缓存会改变压缩成本</h2><p>作者用 AI 导师的真实使用条件对比保留全历史、定期压缩和清理旧工具输出。缓存可减少重复前缀的计费。摘要调用本身要花 token，有时还让后续请求失去长前缀命中。作者在其任务中看到保留全历史或轻度裁剪更划算，结论受会话长度与实际请求模式影响。</p>
 </section>
 <section class="section"><h2 id="section-3">如何同时测记忆和答题质量</h2><p>评估以操作轨迹、植入后延迟询问的事实以及真实教学样本观察回忆。把测试运行、评分和通过门禁分开。重要维度包括早期要求是否记住，近期问题是否准确，以及总成本和上下文窗口是否溢出。来源多张图提供不同实验条件，结果适用于原作者所用系统。</p>
@@ -24,14 +24,20 @@
 <section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">用辅导会话测出缓存和摘要的真实账单</h2><p>作者在一段辅导早期埋入学生的具体事实，之后继续对话，再测模型能否回忆。整体质量分仍在 97%–99% 时，特定记忆召回曾只有 58%。质量总分掩盖了压缩策略最可能伤害的目标。</p>
 <p>原文比较原始历史、有长度上限的历史和摘要方案。在该负载下稳定前缀可以命中缓存，另做摘要反而增加调用成本。复现实验要保留用户等待间隔、长度分布和价格，另测超长会话。换服务或换负载以后结论可能翻转。</p>
 </section>
-<section><h2 id="section-6">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">对照组</th><td>分别比较原始历史、设上限的历史和自动摘要，不能将摘要方案只与最昂贵的基线比较。原文中摘要相对两个基线的额外成本幅度不同。</td></tr><tr><th scope="row">缓存价格</th><td>重复历史可按缓存读价格计费，重写摘要可能打断稳定前缀。估算时需区分新增、写缓存、读缓存、输出和额外的摘要调用。</td></tr><tr><th scope="row">质量的分母</th><td>早期事实回忆针对的是学生个体信息。若测试主要是普通知识问答，大量容易题会稀释个体信息丢失，给出误导性的总通过率。</td></tr></tbody></table></div></section>
-<section><h2 id="section-7">原文图表</h2>
+<section class="section"><h2 id="section-6">用四格对照分开“截短工具输出”和“生成摘要”</h2><p>辅导产品的团队在 DeepSeek 上交叉比较两项操作：是否限制工具输出、是否另行生成摘要。每个实验分支在三次试验中覆盖 414 个轮次。限制过长工具输出无需多一次摘要调用，两项操作对缓存、输入量和后续召回也有不同影响。</p>
+<p>这项设计能定位成本究竟来自无用工具内容，还是来自为改写历史额外发起模型调用。若只比较“老版压缩流程”和“新版完整历史”，多个变量一起变化，很难知道应该留下哪一项优化。</p>
+</section>
+<section class="section"><h2 id="section-7">长窗口记忆测试为什么还要区分事实的可辨认程度</h2><p>团队后续尝试在关闭检索的情况下延长上下文，用代号、日期等可辨认事实测试回忆。原文报告，某些清楚且独特的事实在其条件下到约 80 万 token 仍能取回；相似或歧义事实的表现明显下降。</p>
+<p>这比报“支持某个窗口长度”提供了更具体的解释。对真实辅导，学生独有的项目代号和几次相似题目里的易错点不是同一难度。把两组分开评价，才能判断是否需要增加结构化笔记或按需检索。</p>
+</section>
+<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">对照组</th><td>分别比较原始历史、设上限的历史和自动摘要，不能将摘要方案只与最昂贵的基线比较。原文中摘要相对两个基线的额外成本幅度不同。</td></tr><tr><th scope="row">缓存价格</th><td>重复历史可按缓存读价格计费，重写摘要可能打断稳定前缀。估算时需区分新增、写缓存、读缓存、输出和额外的摘要调用。</td></tr><tr><th scope="row">质量的分母</th><td>早期事实回忆针对的是学生个体信息。若测试主要是普通知识问答，大量容易题会稀释个体信息丢失，给出误导性的总通过率。</td></tr></tbody></table></div></section>
+<section><h2 id="section-9">原文图表</h2>
 <figure><img loading="lazy" src="../../originals/media/204af6c1563b890a4b.webp" alt="AI 导师测试的会话记忆召回"><figcaption><span>AI 导师测试的会话记忆召回</span><a href="https://www.louisbouchard.ai/media/posts/context-engineering-2026/memory-recall-results.webp">查看发布者原图</a></figcaption></figure>
 </section>
-<section class="section"><h2 id="section-8">结论与取舍</h2><p>对重复、庞大的工具返回进行裁剪仍有收益。缓存命中率、会话长度、复用模式和质量要求会改变结论。</p></section>
-<section class="exercise"><h2 id="section-9">动手练习</h2><p>从缓存读取率和流量形态开始测量，用实际对话对照质量、延迟与成本后再设压缩阈值。</p>
+<section class="section"><h2 id="section-10">结论与取舍</h2><p>对重复、庞大的工具返回进行裁剪仍有收益。缓存命中率、会话长度、复用模式和质量要求会改变结论。</p></section>
+<section class="exercise"><h2 id="section-11">动手练习</h2><p>从缓存读取率和流量形态开始测量，用实际对话对照质量、延迟与成本后再设压缩阈值。</p>
 </section>
-<section class="review"><h2 id="section-10">读后自测</h2><p>哪两个数字最能帮助决定自己的辅导产品是否压缩？</p><details><summary>展开参考判断</summary><p>针对早期事实的召回表现，以及按真实缓存命中计算的每次成功任务总成本。再检查尾端会话能否装进窗口和满足延迟要求。</p>
+<section class="review"><h2 id="section-12">读后自测</h2><p>哪两个数字最能帮助决定自己的辅导产品是否压缩？</p><details><summary>展开参考判断</summary><p>针对早期事实的召回表现，以及按真实缓存命中计算的每次成功任务总成本。再检查尾端会话能否装进窗口和满足延迟要求。</p>
 </details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 03 关 · 上下文、压缩与持久记忆</a><a href="../index.html#challenge-03">进入本关挑战 →</a></nav></article></div>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>

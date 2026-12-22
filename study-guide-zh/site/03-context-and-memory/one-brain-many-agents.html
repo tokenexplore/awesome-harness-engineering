@@ -14,7 +14,7 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">上下文、压缩与持久记忆</p><h1>用人工审核的知识库给多个代理共享记忆</h1><p lang="en" class="original-title">One Brain, Many Agents: A Reviewed Memory Shared by Claude Code and Codex</p><dl class="meta"><div><dt>发布</dt><dd>2026-12-01</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/one-brain-many-agents/source.html" class="btn">阅读本地原文</a><a href="https://mm7382.github.io/pec-ai-agent-training/journal-one-brain-many-agents-deep-dive.html">打开发布者原文</a><a href="../../originals/one-brain-many-agents/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">多代理共享一份用户可管的知识</a></li><li><a href="#section-3">候选经过审核才进入共享记忆</a></li><li><a href="#section-4">把共享知识当成带版本的工程产物</a></li><li><a href="#section-5">从提议、入库到引用分开审阅</a></li><li><a href="#section-6">原文中的关键细节</a></li><li><a href="#section-7">原文图表</a></li><li><a href="#section-8">结论与取舍</a></li><li><a href="#section-9">动手练习</a></li><li><a href="#section-10">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>作者让多个代理读同一份用户拥有的知识库，结合向量和关键词检索。代理提交候选，经过单独的审阅流程才发布。该系统兼有人工和按规则自动批准。</p></div>
+<header class="hero"><p class="breadcrumb">上下文、压缩与持久记忆</p><h1>用人工审核的知识库给多个代理共享记忆</h1><p lang="en" class="original-title">One Brain, Many Agents: A Reviewed Memory Shared by Claude Code and Codex</p><dl class="meta"><div><dt>发布</dt><dd>2026-12-01</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/one-brain-many-agents/source.html" class="btn">阅读本地原文</a><a href="https://mm7382.github.io/pec-ai-agent-training/journal-one-brain-many-agents-deep-dive.html">打开发布者原文</a><a href="../../originals/one-brain-many-agents/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">多代理共享一份用户可管的知识</a></li><li><a href="#section-3">候选经过审核才进入共享记忆</a></li><li><a href="#section-4">把共享知识当成带版本的工程产物</a></li><li><a href="#section-5">从提议、入库到引用分开审阅</a></li><li><a href="#section-6">有效期为何不能由文件修改时间推断</a></li><li><a href="#section-7">审阅队列为什么会在看似健康的系统里堆积</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>作者让多个代理读同一份用户拥有的知识库，结合向量和关键词检索。代理提交候选，经过单独的审阅流程才发布。该系统兼有人工和按规则自动批准。</p></div>
 <section class="section"><h2 id="section-2">多代理共享一份用户可管的知识</h2><p>作者有多个编码代理，每个单独会话早期都缺少一致背景。后来以用户拥有的知识库管理，代理按权限检索共同资料。混合搜索同时利用关键词和语义。recency 权重按其需求设为零，避免时间较新的无关记录压过证据。</p>
 </section>
 <section class="section"><h2 id="section-3">候选经过审核才进入共享记忆</h2><p>代理可提出修订，审阅流程根据规则自动处理一部分，其余由人核对内容、范围和出处再发布。检索回答引用来源，对覆盖范围外的问题明确表达未知。分开写入和批准能力有利于控制单次错误影响多代理。文章公开四个月个人使用观察，团队环境应自己估计维护负担。</p>
@@ -24,14 +24,20 @@
 <section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">从提议、入库到引用分开审阅</h2><p>在共享知识库里，代理找到的新偏好先形成候选，可能被合并、拒绝、改成任务或批准。文中列出的审阅决定也含自动批准，复用时要说明哪些低风险候选满足既定规则，哪些需要人作决定。正式知识和待审区有不同的可见范围。</p>
 <p>作者用混合检索结合关键词与向量，在排序中不靠文件最近修改时间推断事实有效性。对“上周是否决定迁移”这类问题，答案应带证据等级；没有记录时明确说明。定期抽看检索失误、遗漏率和错误引用，比只看查询量更能说明库是否可靠。</p>
 </section>
-<section><h2 id="section-6">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">brain_search 与 brain_get</th><td>搜索结果只是候选线索。依赖具体事实前打开完整笔记，核对来源、范围和有效期，避免把片段当完整结论。</td></tr><tr><th scope="row">候选收件箱</th><td>brain_remember 提供新知识候选，审阅系统决定是否入库、合并或退回。需让自动批准阈值与界面展示原因一致。</td></tr><tr><th scope="row">检索盲区</th><td>作者记录 6,251 次非自测查询中有 547 次未找到有用资料，约 8.8%。这些缺口可指导下一批知识维护，不代表模型有相同比率的错误回答。</td></tr></tbody></table></div></section>
-<section><h2 id="section-7">原文图表</h2>
+<section class="section"><h2 id="section-6">有效期为何不能由文件修改时间推断</h2><p>作者给笔记记录 validFrom、validUntil，以及替代或冲突关系，把排序中的文件新近性权重设为零。给旧决定补一个错别字会改变修改时间，却不会让它重新成为有效政策。相反，新记录也可能是在回补历史决定。</p>
+<p>每次检索还给答案一个证据标签。没有记录时应说明缺证，相互冲突时展示来源让人判断，刚检索到的候选也不能直接冒充已正式确认的结论。这个机制使不同代理读同一批文件时有共同的解释规则。</p>
+</section>
+<section class="section"><h2 id="section-7">审阅队列为什么会在看似健康的系统里堆积</h2><p>作者记录过一个具体故障：向用户解释“为何符合批准条件”的逻辑与真正执行批准的逻辑使用了不同阈值。界面有看似合理的解释，候选却一直积压。只核对每条说明文本，很难发现状态从未真正迁移。</p>
+<p>改进时可以挑一条已知满足条件的候选，从提交、判断、批准到可检索的正式笔记完整走一遍。再用一条应拒绝与一条应合并的实例验证队列，不把候选数量增长误读为知识积累。</p>
+</section>
+<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">brain_search 与 brain_get</th><td>搜索结果只是候选线索。依赖具体事实前打开完整笔记，核对来源、范围和有效期，避免把片段当完整结论。</td></tr><tr><th scope="row">候选收件箱</th><td>brain_remember 提供新知识候选，审阅系统决定是否入库、合并或退回。需让自动批准阈值与界面展示原因一致。</td></tr><tr><th scope="row">检索盲区</th><td>作者记录 6,251 次非自测查询中有 547 次未找到有用资料，约 8.8%。这些缺口可指导下一批知识维护，不代表模型有相同比率的错误回答。</td></tr></tbody></table></div></section>
+<section><h2 id="section-9">原文图表</h2>
 <figure><img loading="lazy" src="../../originals/media/b89f4c5ad1c382d0a8.webp" alt="跨代理共用的经审核知识库"><figcaption><span>跨代理共用的经审核知识库</span><a href="https://mm7382.github.io/pec-ai-agent-training/assets/journal/one-brain-many-agents.webp">查看发布者原图</a></figcaption></figure>
 </section>
-<section class="section"><h2 id="section-8">结论与取舍</h2><p>文章记录了四个月的个人场景。混合检索可找回专有词和近义描述，来源约束和明确无答案能减少凭空补全。</p></section>
-<section class="exercise"><h2 id="section-9">动手练习</h2><p>为一条共享记忆写候选、来源和审核记录。修改源事实后验证检索与问答是否反映更新。</p>
+<section class="section"><h2 id="section-10">结论与取舍</h2><p>文章记录了四个月的个人场景。混合检索可找回专有词和近义描述，来源约束和明确无答案能减少凭空补全。</p></section>
+<section class="exercise"><h2 id="section-11">动手练习</h2><p>为一条共享记忆写候选、来源和审核记录。修改源事实后验证检索与问答是否反映更新。</p>
 </section>
-<section class="review"><h2 id="section-10">读后自测</h2><p>许多代理都重复了一条偏好，能算多份独立证据吗？</p><details><summary>展开参考判断</summary><p>若它们都读自同一条笔记，来源仍只有一个。追到原始决定及其有效日期，再决定是否继续作为正式知识使用。</p>
+<section class="review"><h2 id="section-12">读后自测</h2><p>许多代理都重复了一条偏好，能算多份独立证据吗？</p><details><summary>展开参考判断</summary><p>若它们都读自同一条笔记，来源仍只有一个。追到原始决定及其有效日期，再决定是否继续作为正式知识使用。</p>
 </details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 03 关 · 上下文、压缩与持久记忆</a><a href="../index.html#challenge-03">进入本关挑战 →</a></nav></article></div>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>

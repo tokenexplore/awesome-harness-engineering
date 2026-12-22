@@ -14,7 +14,7 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">上下文、压缩与持久记忆</p><h1>让模型在合适的阶段主动压缩上下文</h1><p lang="en" class="original-title">Autonomous context compression</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/autonomous-context-compression/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/autonomous-context-compression/">打开发布者原文</a><a href="https://www.langchain.com/blog/autonomous-context-compression">当前发布页</a><a href="../../originals/autonomous-context-compression/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">把压缩时机公开给模型</a></li><li><a href="#section-3">摘要必须带哪些信息</a></li><li><a href="#section-4">建立压缩对照试验</a></li><li><a href="#section-5">让代理在一段调查收尾时主动压缩</a></li><li><a href="#section-6">原文中的关键细节</a></li><li><a href="#section-7">原文图表</a></li><li><a href="#section-8">结论与取舍</a></li><li><a href="#section-9">动手练习</a></li><li><a href="#section-10">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Deep Agents 提供显式工具，使模型在完成一段搜索或子任务后提出压缩。运行时把更早的消息转换为包含进度和剩余问题的摘要。</p></div>
+<header class="hero"><p class="breadcrumb">上下文、压缩与持久记忆</p><h1>让模型在合适的阶段主动压缩上下文</h1><p lang="en" class="original-title">Autonomous context compression</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/autonomous-context-compression/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/autonomous-context-compression/">打开发布者原文</a><a href="https://www.langchain.com/blog/autonomous-context-compression">当前发布页</a><a href="../../originals/autonomous-context-compression/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">把压缩时机公开给模型</a></li><li><a href="#section-3">摘要必须带哪些信息</a></li><li><a href="#section-4">建立压缩对照试验</a></li><li><a href="#section-5">让代理在一段调查收尾时主动压缩</a></li><li><a href="#section-6">为什么“压缩本身”也出现在最近消息里</a></li><li><a href="#section-7">“原始历史还在”为什么不等于压缩无代价</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Deep Agents 提供显式工具，使模型在完成一段搜索或子任务后提出压缩。运行时把更早的消息转换为包含进度和剩余问题的摘要。</p></div>
 <section class="section"><h2 id="section-2">把压缩时机公开给模型</h2><p>固定阈值通常只知道接近预算。本案例让代理在做完一次调查、计划切换或发现历史重复时调用专门压缩工具，由运行时生成新摘要。这样模型可按任务结构选择压缩时间，硬限制仍防止超出预算。连续过早压缩也会产生额外调用并损失细节。</p>
 </section>
 <section class="section"><h2 id="section-3">摘要必须带哪些信息</h2><p>适合交接给同一任务的摘要可描述目标、当前进展、有效路径、失败过的办法和接下来要验证的点。保留外部产物链接，方便模型需要时找回详细结果。压缩工具的状态需要明确告诉后续轮次，恢复时避免重复加载本来已完成的工作。</p>
@@ -24,14 +24,20 @@
 <section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">让代理在一段调查收尾时主动压缩</h2><p>假设刚排查完构建失败，接下来要写修复。此时可以把原因、证据文件、未决问题整理进摘要，近期消息继续保留。若正对照两个相似错误堆栈，中途强制压缩更容易丢掉区分它们的细节。</p>
 <p>Deep Agents 的既有中间件按窗口使用率触发。文中示例还让模型调用显式工具，保留近期消息并汇总较旧部分。比较两种策略时要记录触发位置和事后重新检索的次数。模型倾向保守触发是这套实验中的观察。</p>
 </section>
-<section><h2 id="section-6">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">阈值的盲区</th><td>文中 Deep Agents 的阈值例子是在模型窗口达到约 85% 时压缩。它知道剩余空间，却不知道当前是否正处在需要精确比较的中途。</td></tr><tr><th scope="row">保留近期窗口</th><td>显式工具沿用摘要中间件配置，例子保留约 10% 的可用上下文作为近消息。新近工具回报与更老的阶段成果因而有不同保真度。</td></tr><tr><th scope="row">主动调用的代价</th><td>作者观察到模型选择主动压缩较保守。评价时除发生次数，还应查是否在自然边界、省下多少后续输入以及是否增加重查。</td></tr></tbody></table></div></section>
-<section><h2 id="section-7">原文图表</h2>
+<section class="section"><h2 id="section-6">为什么“压缩本身”也出现在最近消息里</h2><p>Deep Agents 新增一个显式工具供代理在研究阶段收尾时触发。它沿用摘要中间件的参数：较老消息压成工作摘要，最近约占可用上下文一成的消息保留，其中包含触发压缩的工具调用和对应响应。这样下一轮知道前一步主动改变了上下文。</p>
+<p>工具适合一个问题已经找到结论、许多岔路可归并或即将切换子任务时。正在精确比对两份输出时主动压缩则可能抹平差异。作者把触发调得保守，仍保留按模型上下文预算触发的保护机制。</p>
+</section>
+<section class="section"><h2 id="section-7">“原始历史还在”为什么不等于压缩无代价</h2><p>Deep Agents 把对话历史保存在虚拟文件系统中，压缩后仍能回访早期内容。但删除当前工作记忆中的信息会改变下一次推理的起点，而且重新定位某条证据也要花额外工具调用。可恢复解决数据丢失问题，不能完全消除注意力切换的成本。</p>
+<p>评估主动压缩时，可以记录何时调用、压缩后第一项动作、后来是否反复查回同一材料，以及有没有丢掉正在使用的约束。仅比较窗口缩短多少看不出这些结果。</p>
+</section>
+<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">阈值的盲区</th><td>文中 Deep Agents 的阈值例子是在模型窗口达到约 85% 时压缩。它知道剩余空间，却不知道当前是否正处在需要精确比较的中途。</td></tr><tr><th scope="row">保留近期窗口</th><td>显式工具沿用摘要中间件配置，例子保留约 10% 的可用上下文作为近消息。新近工具回报与更老的阶段成果因而有不同保真度。</td></tr><tr><th scope="row">主动调用的代价</th><td>作者观察到模型选择主动压缩较保守。评价时除发生次数，还应查是否在自然边界、省下多少后续输入以及是否增加重查。</td></tr></tbody></table></div></section>
+<section><h2 id="section-9">原文图表</h2>
 <figure><img loading="lazy" src="../../originals/media/02938525dd171d82c4.png" alt="Deep Agents 自主压缩"><figcaption><span>Deep Agents 自主压缩</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cba9a7649e3ebd9d1326b4_image-3.png">查看发布者原图</a></figcaption></figure>
 </section>
-<section class="section"><h2 id="section-8">结论与取舍</h2><p>基于模型的时机判断可以比固定阈值更贴合阶段，硬预算仍可兜底。过早压缩会增加调用成本并丢掉近距离有用的细节。</p></section>
-<section class="exercise"><h2 id="section-9">动手练习</h2><p>对阶段触发和阈值触发使用同一长任务，检查成本、丢失信息和最终成功率。</p>
+<section class="section"><h2 id="section-10">结论与取舍</h2><p>基于模型的时机判断可以比固定阈值更贴合阶段，硬预算仍可兜底。过早压缩会增加调用成本并丢掉近距离有用的细节。</p></section>
+<section class="exercise"><h2 id="section-11">动手练习</h2><p>对阶段触发和阈值触发使用同一长任务，检查成本、丢失信息和最终成功率。</p>
 </section>
-<section class="review"><h2 id="section-10">读后自测</h2><p>自动阈值与显式工具为何可以同时存在？</p><details><summary>展开参考判断</summary><p>前者给窗口留硬余量，后者利用任务阶段主动选更合适的时间。主动调用消耗时间且可能丢细节，所以仍需监控调用后的表现。</p>
+<section class="review"><h2 id="section-12">读后自测</h2><p>自动阈值与显式工具为何可以同时存在？</p><details><summary>展开参考判断</summary><p>前者给窗口留硬余量，后者利用任务阶段主动选更合适的时间。主动调用消耗时间且可能丢细节，所以仍需监控调用后的表现。</p>
 </details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 03 关 · 上下文、压缩与持久记忆</a><a href="../index.html#challenge-03">进入本关挑战 →</a></nav></article></div>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
