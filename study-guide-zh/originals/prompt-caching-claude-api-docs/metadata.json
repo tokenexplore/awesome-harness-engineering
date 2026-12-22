@@ -12,7 +12,13 @@
   "note": "03-context-and-memory/prompt-caching-claude-api-docs.md",
   "download": "download.html.gz",
   "variant": "正文视图",
-  "figures": [],
+  "figures": [
+    {
+      "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching#mixing-different-ttls",
+      "alt": "混用缓存有效期的三种请求。A 是已命中前缀的终点，B 与 C 划出随后的一小时写入和五分钟写入；全未命中时 A 为零，五分钟断点命中整个可缓存前缀时 A、B、C 重合。原文为嵌入式图，此处保存离线渲染。",
+      "file": "3dafca07e968a41429.png"
+    }
+  ],
   "status": "archived",
   "chars": 126278
 }

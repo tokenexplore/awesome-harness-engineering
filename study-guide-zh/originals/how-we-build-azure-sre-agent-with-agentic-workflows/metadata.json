@@ -12,7 +12,18 @@
   "note": "10-production-and-operations/how-we-build-azure-sre-agent-with-agentic-workflows.md",
   "download": "download.html.gz",
   "variant": "正文视图",
-  "figures": [],
+  "figures": [
+    {
+      "url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NTA4NzUzLXFjbnpSaA?image-dimensions=730x410&revision=4",
+      "alt": "Azure SRE Agent 团队的软件生命周期。图把计划、编码、验证、测试、部署及运营连成回路，各阶段旁标出承担工作或提供反馈的代理。中央的测试连接了交付与运行两侧。",
+      "file": "83d4886d6b9733be67.png"
+    },
+    {
+      "url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NTA4NzUzLWZuRzFTVw?image-dimensions=732x412&revision=4",
+      "alt": "微软团队报告的运营口径。图中分别列出事件管理、发布管理和安全管理的工作量，底部另列自动处理的事件和团队估计节省的工时。这些数字反映其内部部署规模。",
+      "file": "04fd6c251cdc1a7871.png"
+    }
+  ],
   "status": "archived",
   "chars": 10678
 }

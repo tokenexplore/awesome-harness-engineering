@@ -12,7 +12,28 @@
   "note": "03-context-and-memory/context-engineering-for-reliable-ai-agents-lessons-from-building-azure-sre-agent.md",
   "download": "download.html.gz",
   "variant": "正文视图",
-  "figures": [],
+  "figures": [
+    {
+      "url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NDgxMjAwLXV3bEE5ZQ?image-dimensions=808x540&revision=42",
+      "alt": "Azure SRE Agent 的多代理协调问题。上层代理要在若干专家代理间发现能力、拆分任务并合并结果，规模扩大后，提示重叠与上下文散落会增加调度负担。",
+      "file": "afdbddecc12715d90b.png"
+    },
+    {
+      "url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NDgxMjAwLUZqMjY4VQ?image-dimensions=911x386&revision=42",
+      "alt": "从窄工具到通用代理的三种设计。图中把大量按动作定制的工具，与 Azure CLI、kubectl 等宽接口并置，说明团队如何减少工具清单带来的上下文开销。",
+      "file": "d6fc283bd7c45dea64.png"
+    },
+    {
+      "url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NDgxMjAwLUVkSVdybQ?image-dimensions=940x334&revision=42",
+      "alt": "指标分析的数据路径。旧方案把原始指标放入模型上下文；新方案让代码解释器处理数据，只将计算结果返回，模型与解释器各自承担不同工作。",
+      "file": "2656af0a4e282fc8ca.png"
+    },
+    {
+      "url": "https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NDgxMjAwLTRsV3ZzTA?image-dimensions=999x245&revision=42",
+      "alt": "四种管理上下文的手段。代码替模型计算；大输出留在可筛选、汇总的沙箱会话；外置清单由模型逐项更新；历史压缩为摘要和关键事实。每一列都标出原始数据或状态最终留在哪里。",
+      "file": "5ac6421b9dfd3fdf5b.png"
+    }
+  ],
   "status": "archived",
   "chars": 13545
 }

@@ -12,7 +12,13 @@
   "note": "10-production-and-operations/minions-stripe-s-one-shot-end-to-end-coding-agents-part-2.md",
   "download": "download.html.gz",
   "variant": "正文视图",
-  "figures": [],
+  "figures": [
+    {
+      "url": "https://stripe.dev/images/minions-how-stripe-ships-code-end-to-end-with-llms-part-2/image2.png",
+      "alt": "Stripe 的 Minion 蓝图节选。模型实现任务后，固定步骤运行 lint、推送分支并等待 CI，得到错误才进入对应的修复节点。箭头标明哪些检查必须经过、哪些推理只在失败时发生。",
+      "file": "f9abd6ea8f0e912334.png"
+    }
+  ],
   "status": "archived",
   "chars": 16200
 }

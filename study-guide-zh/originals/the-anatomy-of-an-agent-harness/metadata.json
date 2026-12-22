@@ -12,7 +12,23 @@
   "note": "01-foundations/the-anatomy-of-an-agent-harness.md",
   "download": "download.html.gz",
   "variant": "正文视图",
-  "figures": [],
+  "figures": [
+    {
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cba9b378fbdcbc9db3067e_image.png",
+      "alt": "模型与 harness 的边界。中心的模型接收上下文、决定下一步；外层负责控制循环、工具执行与持久化，并把观察和验证结果送回模型。",
+      "file": "11379cbe5dfc2a1a6a.png"
+    },
+    {
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cba9b378fbdcbc9db30681_image-1.png",
+      "alt": "从目标反推组件。要跨会话保存成果，需文件系统与版本控制；要在长上下文中持续工作，需压缩与卸载工具输出；长时任务还需要计划和验证。",
+      "file": "e3affba93b34698e97.png"
+    },
+    {
+      "url": "https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cba9b378fbdcbc9db30684_image-2.png",
+      "alt": "模型与 harness 的共同演化。团队先发现有效的工具或上下文机制，把它纳入产品，再让下一代模型在这种环境中训练；图中回路解释了为何工具接口与模型表现会相互影响。",
+      "file": "a802481ca3bf3d4d83.png"
+    }
+  ],
   "status": "archived",
   "chars": 15482
 }

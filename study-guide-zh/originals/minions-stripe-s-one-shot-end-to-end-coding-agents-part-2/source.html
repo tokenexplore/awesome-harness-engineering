@@ -40,7 +40,7 @@
 <p>Minions are orchestrated with a primitive we call “blueprints.” Blueprints are workflows defined in code that direct a minion run. Blueprints combine the determinism of workflows with agents’ flexibility in dealing with the unknown: a given node can run either deterministic code or an agent loop focused on a task. In essence, a blueprint is like a collection of agent skills interwoven with deterministic code so that particular subtasks can be handled most appropriately.</p>
 <p>In the blueprint that powers minions, for example, there are agent-like nodes with labels such as “Implement task” or “Fix CI failures.” Those agent nodes are given wide latitude to make their own decisions based on input. However, the blueprint also has nodes with labels such as “Run configured linters” or “Push changes,” which are fully deterministic: those particular nodes don’t invoke an LLM at all—they just run code.</p>
 <p>Thus, blueprints are a way to guarantee certain subtasks are completed deterministically within the agentic run. The minion blueprint ends up looking like a state machine that intermixes deterministic code nodes and free-flowing agent nodes.</p>
-<p><span><span><img alt="" loading="lazy" src="https://stripe.dev/images/minions-how-stripe-ships-code-end-to-end-with-llms-part-2/image2.png"/></span></span></p>
+<p><span><span><img alt="" loading="lazy" src="../media/f9abd6ea8f0e912334.png"/></span></span></p>
 <blockquote>
 <p>Example blueprint. Deterministic nodes are indicated with rectangles, and agentic subtasks are indicated with the cloud shape.</p>
 </blockquote>

@@ -12,7 +12,13 @@
   "note": "04-tools-skills-protocols/announcing-official-mcp-support-for-google-services.md",
   "download": "download.html.gz",
   "variant": "正文视图",
-  "figures": [],
+  "figures": [
+    {
+      "url": "https://storage.googleapis.com/gweb-cloudblog-publish/original_images/adk_bq_maps_mcp.gif",
+      "alt": "Google 的零售选址演示。ADK 代理通过远程 MCP 工具读取 BigQuery 数据，并结合地图服务评估地理位置；动画可观察从自然语言问题、调用多个工具到列出候选地区的过程。原图为 GIF。",
+      "file": "4162fee2cf1cfa784b.gif"
+    }
+  ],
   "status": "archived",
   "chars": 7058
 }

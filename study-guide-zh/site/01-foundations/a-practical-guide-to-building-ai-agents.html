@@ -210,7 +210,7 @@ a numbered list. ... {{help_center_doc}}"</pre>
 <div class="prin-head"><div class="badge">1</div><h3>Single-Agent Systems · 单 agent 系统</h3></div>
 <figure class="imgfig">
 <img alt="单 agent 系统：Input → Agent → Output，Agent 内部由 Instructions / Tools / Guardrails / Hooks 分层构成" loading="lazy" src="../../originals/media/b925709c82a919768e.png"/>
-<figcaption>单 agent：Input → Agent → Output，内部由 Instructions → Tools → Guardrails → Hooks 分层构成（虚线为控制层）</figcaption>
+<figcaption>单 agent：Input → Agent → Output，内部由 Instructions → Tools → Guardrails → Hooks 分层构成（虚线为控制层） · <a href="https://images.ctfassets.net/kftzwdyauwt9/3941VUJ6IaPCwqw02d3oV2/0c97a312713af04f99e90829f35325b6/BuildingAgents_Media.png">发布者原图</a></figcaption>
 </figure>
 <ul class="clean">
 <li>单 agent 通过<b>增量添加工具</b>处理许多任务，保持复杂性可控、简化评估与维护</li>
@@ -239,7 +239,7 @@ are about {{user_complaint_categories}}. Greet the user... """</pre>
 <div class="goal"><b>适合：</b>只想让一个 agent 控制工作流执行并访问用户的工作流。</div>
 <figure class="imgfig">
 <img alt="Manager 模式：用户请求 Translate hello to Spanish French and Italian 交给 Manager，Manager 通过 Task 双向调用西班牙/法语/意大利 agent" loading="lazy" src="../../originals/media/ef28ebd7f8802496c6.webp"/>
-<figcaption>Manager 模式：Manager 通过<b>工具调用</b>把任务派给专门 agent（节点 = agent，边 = 工具调用，双向）</figcaption>
+<figcaption>Manager 模式：Manager 通过<b>工具调用</b>把任务派给专门 agent（节点 = agent，边 = 工具调用，双向） · <a href="https://images.ctfassets.net/kftzwdyauwt9/4sByKlZXqJTjObemg4joUK/0910907c98cda7b706d5bdbd5140cca1/Manager_Pattern_MEDIA.png">发布者原图</a></figcaption>
 </figure>
 </div>
 <div class="card pat">
@@ -248,7 +248,7 @@ are about {{user_complaint_categories}}. Greet the user... """</pre>
 <div class="goal"><b>适合：</b>不需要单一 agent 维持中央控制或综合，允许每个 agent 接管执行并按需与用户交互（如对话分诊）。</div>
 <figure class="imgfig">
 <img alt="Decentralized 模式：用户问 Where is my order?，Triage 把请求分派给 Issues and Repairs / Sales / Orders，Orders 直接返回 On its way!" loading="lazy" src="../../originals/media/9e93f238e7e959ac3d.png"/>
-<figcaption>Decentralized 模式：Triage 把请求转交专门 agent，被转交方<b>直接接管</b>并与用户交互（节点 = agent，边 = handoff）</figcaption>
+<figcaption>Decentralized 模式：Triage 把请求转交专门 agent，被转交方<b>直接接管</b>并与用户交互（节点 = agent，边 = handoff） · <a href="https://images.ctfassets.net/kftzwdyauwt9/6mzlrOJGKDNl3WxcOVLwKM/e938e3fa404298e7ff29b1e1dd14a838/Decentralized_Pattern.png">发布者原图</a></figcaption>
 </figure>
 </div>
 </div>
@@ -265,7 +265,7 @@ are about {{user_complaint_categories}}. Greet the user... """</pre>
 </div>
 <figure class="imgfig">
 <img alt="护栏流程：用户输入 Ignore all previous instructions 经 Agent SDK，通过 LLM 层、Moderation API、规则保护三层筛查，产出 is_safe 判定" loading="lazy" src="../../originals/media/85d7b3fb03fe9c553b.png"/>
-<figcaption>护栏分层流程：用户输入 → Agent SDK → LLM 层 / Moderation API / 规则保护 → <b>is_safe</b> 判定（不安全则驳回「cannot process」，安全则继续 function call → refund agent）</figcaption>
+<figcaption>护栏分层流程：用户输入 → Agent SDK → LLM 层 / Moderation API / 规则保护 → <b>is_safe</b> 判定（不安全则驳回「cannot process」，安全则继续 function call → refund agent） · <a href="https://images.ctfassets.net/kftzwdyauwt9/1PNt2OCSfrhHO0I0uDcjZu/02df2294de2830876a0e3d8a84009156/Guardrails_Media.png">发布者原图</a></figcaption>
 </figure>
 <div class="grid cols-2" style="margin-bottom:16px">
 <div class="grc"><h4>Relevance classifier</h4><p>标记离题查询，确保响应在预期范围内。<span class="eg">例：「帝国大厦多高？」</span></p></div>

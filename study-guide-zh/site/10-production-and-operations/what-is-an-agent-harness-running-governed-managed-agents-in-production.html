@@ -14,7 +14,7 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">生产落地、运营与成本</p><h1>从治理视角拆解 Managed Agent 的控制面</h1><p lang="en" class="original-title">What Is an Agent Harness? A Guide to Production AI Agents</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/what-is-an-agent-harness-running-governed-managed-agents-in-production/source.html" class="btn">阅读本地原文</a><a href="https://www.truefoundry.com/blog/agent-harness-managed-ai-agents">打开发布者原文</a><a href="../../originals/what-is-an-agent-harness-running-governed-managed-agents-in-production/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">用托管与自建责任划分框架、环境和 Harness</a></li><li><a href="#section-3">控制面视角强调治理和操作性</a></li><li><a href="#section-4">列出上线必须可证明的能力</a></li><li><a href="#section-5">从产品文章提取可迁移的判断</a></li><li><a href="#section-6">用一次测试操作识别框架、运行时与托管 Harness</a></li><li><a href="#section-7">原文图表</a></li><li><a href="#section-8">结论与取舍</a></li><li><a href="#section-9">动手练习</a></li><li><a href="#section-10">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>TrueFoundry 描述托管 Harness 围绕模型和运行时管理会话、工具、执行环境、权限、日志、成本与可扩展性。</p></div>
+<header class="hero"><p class="breadcrumb">生产落地、运营与成本</p><h1>从治理视角拆解 Managed Agent 的控制面</h1><p lang="en" class="original-title">What Is an Agent Harness? A Guide to Production AI Agents</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/what-is-an-agent-harness-running-governed-managed-agents-in-production/source.html" class="btn">阅读本地原文</a><a href="https://www.truefoundry.com/blog/agent-harness-managed-ai-agents">打开发布者原文</a><a href="../../originals/what-is-an-agent-harness-running-governed-managed-agents-in-production/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">用托管与自建责任划分框架、环境和 Harness</a></li><li><a href="#section-3">控制面视角强调治理和操作性</a></li><li><a href="#section-4">列出上线必须可证明的能力</a></li><li><a href="#section-5">从产品文章提取可迁移的判断</a></li><li><a href="#section-6">用一次测试操作识别框架、运行时与托管 Harness</a></li><li><a href="#section-7">跟踪一个需要人批准的工具调用</a></li><li><a href="#section-8">长任务中分别处理过多输入、过大结果和恢复</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>TrueFoundry 描述托管 Harness 围绕模型和运行时管理会话、工具、执行环境、权限、日志、成本与可扩展性。</p></div>
 <section class="section"><h2 id="section-2">用托管与自建责任划分框架、环境和 Harness</h2><p>TrueFoundry 介绍框架帮助开发，运行环境提供资源，Harness 组织模型、工具、会话、状态、约束和复测。托管方式可将部分能力交给服务，但身份、业务规则、验收与责任仍需项目明确定义。</p>
 </section>
 <section class="section"><h2 id="section-3">控制面视角强调治理和操作性</h2><p>受管运行要知道模型输入、工具执行对象与状态，进行费用、工具可见性、数据保留和组织权限控制。开启观测后可追踪故障路径。原文产品性能与服务评估条件绑定，适合检查对应控制点。</p>
@@ -26,13 +26,19 @@
 <section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-6">用一次测试操作识别框架、运行时与托管 Harness</h2><p>开发者用框架声明“修改文档后运行链接检查”。Harness 选择执行工具、装配上下文、检查权限和处理结果，运行时则提供真正启动检查命令的计算环境。命令结束后，宿主将结果写回工单，用户才能看见可验收的交付。</p>
 <p>托管平台可集中处理凭据、会话、策略、日志与费用。自建允许团队精细控制工作区和恢复策略，但也要承担身份轮换、资源回收和并发下的运维责任。给每项职责列出负责方、持久状态和出故障时可读的证据，再比较方案。</p>
 </section>
-<section><h2 id="section-7">原文图表</h2>
+<section class="section"><h2 id="section-7">跟踪一个需要人批准的工具调用</h2><p>文章用平台工程师 Sofia 接手三个团队的代理说明问题：如果各项目复制凭据、审批和日志实现，轮换凭据或调查一起操作就要挨个追。TrueFoundry 的方案让代理声明引用模型名，提供方凭据绑定在 AI Gateway；工具流量经 MCP Gateway，跨代理流量经 Agent Gateway，可复用过程放在版本化技能目录。</p>
+<p>对于需审查的工具，平台可在 MCP Gateway 集中标记。Harness 收到调用请求时暂停这次运行，等待获准的人决定，再继续或结束。复核一笔操作要把行动主体、申请时的参数、批准记录和目标工具返回关联起来。供应商文章说明的是其产品怎样分配这些责任，其他部署要按实际调用链定位。</p>
+</section>
+<section class="section"><h2 id="section-8">长任务中分别处理过多输入、过大结果和恢复</h2><p>在作者的划分里，网关侧的会话管理保存经过网关的交互状态；Harness 在代理循环内控制这次模型真正看到什么。子代理可独立处理一块任务，只带回成果；Code Mode 可以先算统计结果；超大的工具响应可放在外部按需取用；旧对话可以压缩。这四种手段分别减少任务干扰、无关明细、单次结果体积和累积历史。</p>
+<p>系统仍要知道一次运行在哪个阶段停住、工具有没有成功、还能否读回外置结果。否则压缩后的摘要再短，也无法区分需要补输入、重试工具还是等待批准。选托管方案时可用一次中断恢复演示逐一核实这些状态，而非仅查看模型请求耗时。</p>
+</section>
+<section><h2 id="section-9">原文图表</h2>
 <figure><img loading="lazy" src="../../originals/media/69b232370f8c27aaf4.webp" alt="托管 Harness 的运行职责"><figcaption><span>托管 Harness 的运行职责</span><a href="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6ae1c8ab08db83ccf33c992d_image2%20(52).webp">查看发布者原图</a></figcaption></figure>
 </section>
-<section class="section"><h2 id="section-8">结论与取舍</h2><p>文章用框架、运行环境与 Harness 的职责说明何时选择托管或自建。供应商平台示例有适用范围。</p></section>
-<section class="exercise"><h2 id="section-9">动手练习</h2><p>列出自己需要掌握的权限、数据保留和可观察性，确认候选控制面既可配置也可用真实测试核验。</p>
+<section class="section"><h2 id="section-10">结论与取舍</h2><p>文章用框架、运行环境与 Harness 的职责说明何时选择托管或自建。供应商平台示例有适用范围。</p></section>
+<section class="exercise"><h2 id="section-11">动手练习</h2><p>列出自己需要掌握的权限、数据保留和可观察性，确认候选控制面既可配置也可用真实测试核验。</p>
 </section>
-<section class="review"><h2 id="section-10">读后自测</h2><p>供应商网关延迟很低，能否说明整套编码代理具备同等响应时间？</p><details><summary>展开参考判断</summary><p>单次网关请求、模型推理、工具排队和沙箱启动是不同跨度。计量完整用户任务的首反馈、最终完成和长尾，同时区分冷启动与已预热运行。</p>
+<section class="review"><h2 id="section-12">读后自测</h2><p>供应商网关延迟很低，能否说明整套编码代理具备同等响应时间？</p><details><summary>展开参考判断</summary><p>单次网关请求、模型推理、工具排队和沙箱启动是不同跨度。计量完整用户任务的首反馈、最终完成和长尾，同时区分冷启动与已预热运行。</p>
 </details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 10 关 · 生产落地、运营与成本</a><a href="../10-production-and-operations/building-governed-agents-a-framework-for-cost-control-and-compliance.html">接着读 · 为每次模型、工具和代理调用落实企业治理 →</a><a href="../index.html#challenge-10">进入本关挑战 →</a></nav></article></div>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>

@@ -49,7 +49,7 @@
 <li>Each agent loads only its own tools. Context stays lean.</li>
 </ul>
 <p>It worked beautifully at small scale. Then we grew to 50+ sub-agents and it fell apart.</p>
-<span><img alt="" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NDgxMjAwLXV3bEE5ZQ?image-dimensions=808x540&amp;revision=42"/></span>
+<span><img alt="" loading="lazy" src="../media/afdbddecc12715d90b.png"/></span>
 <p>The results showed a bimodal distribution: when handoffs worked, everything worked; when they didn't, the agent got lost. We saw a clear cliff – problems requiring more than four handoffs almost always failed.</p>
 <p>The following patterns emerged:</p>
 <ol>
@@ -62,7 +62,7 @@
 <p><strong>Insight #3: Multi-agent systems are hard to scale - coordination is the real work.</strong></p>
 </blockquote>
 <p>The failures revealed a familiar pattern. With narrow tools, we'd constrained what the model could <em>do</em> – and paid in coverage gaps. With domain-scoped agents, we'd constrained what it could <em>explore</em> – and paid in coordination overhead. Same overcorrection, different layer.</p>
-<span><img alt="" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NDgxMjAwLUZqMjY4VQ?image-dimensions=911x386&amp;revision=42"/></span>
+<span><img alt="" loading="lazy" src="../media/d6fc283bd7c45dea64.png"/></span>
 <p>The fix was to collapse dozens of specialists into a small set of generalists. This was only possible because we already had generic tools. We also moved the domain knowledge from system prompts into files the agents could read on demand (later morphed to <a href="https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills">agent skills</a> capability inspired by Anthropic). </p>
 <p>Our system evolved: fewer agents, broader tools, and on-demand knowledge replaced brittle routing and rigid boundaries. Reliability improved as we stopped depending on the handoff roulette.</p>
 <blockquote>
@@ -87,7 +87,7 @@
 <li>Execute it. Return only the results and analysis of the results.</li>
 </ul>
 <p>Metrics analysis had been our biggest source of tool failures. After this change: zero failures. And because we weren’t paying the token tax anymore, we could extend time ranges by an order of magnitude.</p>
-<span><img alt="" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NDgxMjAwLUVkSVdybQ?image-dimensions=940x334&amp;revision=42"/></span>
+<span><img alt="" loading="lazy" src="../media/2656af0a4e282fc8ca.png"/></span>
 <blockquote>
 <p><strong>Insight #5: LLMs are orchestrators, not calculators.</strong><br/>Use them to decide <em>what</em> computation to run, then let actual code perform the computation.</p>
 </blockquote>
@@ -113,7 +113,7 @@
 </ul>
 <p>The model never sees the raw 200K tokens. It sees a reference to a session and a set of tools to interact with that session. We turned an unbounded context explosion into a bounded, interactive exploration. You have seen this with coding agents, and the idea was similar - could the model find its way through the large amount of data?</p>
 <p> </p>
-<span><img alt="" loading="lazy" src="https://techcommunity.microsoft.com/t5/s/gxcuf89792/images/bS00NDgxMjAwLTRsV3ZzTA?image-dimensions=999x245&amp;revision=42"/></span>
+<span><img alt="" loading="lazy" src="../media/5ac6421b9dfd3fdf5b.png"/></span>
 <p> </p>
 <blockquote>
 <p><strong>Insight #7: Treat large tool outputs as data sources, not context.</strong></p>

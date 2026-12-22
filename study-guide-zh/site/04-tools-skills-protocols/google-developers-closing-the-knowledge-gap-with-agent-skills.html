@@ -14,7 +14,7 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>用按需加载的技能更新工具知识</h1><p lang="en" class="original-title">Closing the knowledge gap with agent skills- Google Developers Blog</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/google-developers-closing-the-knowledge-gap-with-agent-skills/source.html" class="btn">阅读本地原文</a><a href="https://developers.googleblog.com/closing-the-knowledge-gap-with-agent-skills/">打开发布者原文</a><a href="../../originals/google-developers-closing-the-knowledge-gap-with-agent-skills/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">补齐模型训练后变化的 API 知识</a></li><li><a href="#section-3">技能效果与模型推理能力共同决定</a></li><li><a href="#section-4">用一次常变接口做回归</a></li><li><a href="#section-5">验证技能能否纠正过时的 SDK 用法</a></li><li><a href="#section-6">原文中的关键细节</a></li><li><a href="#section-7">原文图表</a></li><li><a href="#section-8">结论与取舍</a></li><li><a href="#section-9">动手练习</a></li><li><a href="#section-10">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Google 把最新 API 规则、常用样例和参考文档组织为 Gemini 开发技能，帮助编码代理补足训练知识截止时的空缺。</p></div>
+<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>用按需加载的技能更新工具知识</h1><p lang="en" class="original-title">Closing the knowledge gap with agent skills- Google Developers Blog</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/google-developers-closing-the-knowledge-gap-with-agent-skills/source.html" class="btn">阅读本地原文</a><a href="https://developers.googleblog.com/closing-the-knowledge-gap-with-agent-skills/">打开发布者原文</a><a href="../../originals/google-developers-closing-the-knowledge-gap-with-agent-skills/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">补齐模型训练后变化的 API 知识</a></li><li><a href="#section-3">技能效果与模型推理能力共同决定</a></li><li><a href="#section-4">用一次常变接口做回归</a></li><li><a href="#section-5">验证技能能否纠正过时的 SDK 用法</a></li><li><a href="#section-6">怎样检验技能能否补上训练之后的 SDK 变化</a></li><li><a href="#section-7">读懂低基线和 95% 的适用范围</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Google 把最新 API 规则、常用样例和参考文档组织为 Gemini 开发技能，帮助编码代理补足训练知识截止时的空缺。</p></div>
 <section class="section"><h2 id="section-2">补齐模型训练后变化的 API 知识</h2><p>Google 用 Gemini API 开发技能让代理根据任务按需读取最新示例和参考资料。技能告诉代理何时查官方文档、如何选择数据类型或接口而不仅是增加术语。入口可随服务版本升级，开发者可独立维护该知识包。</p>
 </section>
 <section class="section"><h2 id="section-3">技能效果与模型推理能力共同决定</h2><p>文章用 Skill tester 评估多种模型、知识域及技能启用时行为。技能提供新信息与步骤，基础模型仍需要择用、组合和调试。测试既包括对 API 知识的知晓，也含实际任务能否形成可运行结果。出现误触发时改善说明和用例。</p>
@@ -24,14 +24,20 @@
 <section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">验证技能能否纠正过时的 SDK 用法</h2><p>选一个训练语料里常见旧写法与当前写法不同的任务。在相同模型、工具权限和仓库版本下，一次仅提供问题，一次额外提供官方开发技能。检查生成代码能否用指定版本运行，再看代理是否真的读取了技能。</p>
 <p>技能提供最新规则和样例，模型还得判断哪条规则适用。把“没选中技能”“选中后误解接口”“代码实际不可运行”分开记录。这样能决定应该改技能描述、修范例，还是调整评估环境。</p>
 </section>
-<section><h2 id="section-6">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">技能测试装置</th><td>原文的测试器提供技能激活与文档读取能力，可以知道模型有没有真的读到新规则。只看最终答案很难解释为何更新失败。</td></tr><tr><th scope="row">知识时效</th><td>技能将新 SDK 的使用方法送进已训练模型的当前上下文。在文档与任务版本相符时有效；用户明确要求老接口的任务需要区分。</td></tr><tr><th scope="row">按类别释读</th><td>原文按任务类别和模型报告结果。SDK 用法子集约 95% 的通过率不代表任意模型、任意历史 SDK 或生产部署都能同样通过。</td></tr></tbody></table></div></section>
-<section><h2 id="section-7">原文图表</h2>
+<section class="section"><h2 id="section-6">怎样检验技能能否补上训练之后的 SDK 变化</h2><p>团队用 117 个提示，让模型用 Python 或 TypeScript 完成聊天、文档处理、流式输出等 Gemini SDK 任务，并比较直接提示与启用技能两组。启用组沿用 Gemini CLI 的系统说明，提供 activate_skill 和 fetch_url，让模型有机会先读技能、再从当前文档取用例。</p>
+<p>评估明确把使用旧 SDK 计为失败。这个规则使“语法通顺、示例能看懂”不够用，目标是照当前接口写代码。它也解释了为什么明确点名旧版本的题会很棘手：必须区分是否满足用户版本约束，以及评估究竟在计哪类能力。</p>
+</section>
+<section class="section"><h2 id="section-7">读懂低基线和 95% 的适用范围</h2><p>没有技能时，Gemini 3.0 Pro 和 Flash 在这组题上均从 6.8% 起步，3.1 Pro 为 28%。较新的 3 系列加入技能后提升明显，而 2.5 系列虽然也获益，幅度较小。相同的资料要经过识别技能、打开参考、选择接口和生成代码，模型运用资料的能力也参与了结果。</p>
+<p>对表现最好的 3.1 Pro 预览版，按类别分组后，SDK Usage 的通过率仍达 95%，失败包含模糊和指定旧模型的题。这是特定模型、任务集和判定规则下的分类指标。团队另指出技能更新仍依赖人工动作，文档变了之后，部署端要核实实际加载的技能版本。</p>
+</section>
+<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">技能测试装置</th><td>原文的测试器提供技能激活与文档读取能力，可以知道模型有没有真的读到新规则。只看最终答案很难解释为何更新失败。</td></tr><tr><th scope="row">知识时效</th><td>技能将新 SDK 的使用方法送进已训练模型的当前上下文。在文档与任务版本相符时有效；用户明确要求老接口的任务需要区分。</td></tr><tr><th scope="row">按类别释读</th><td>原文按任务类别和模型报告结果。SDK 用法子集约 95% 的通过率不代表任意模型、任意历史 SDK 或生产部署都能同样通过。</td></tr></tbody></table></div></section>
+<section><h2 id="section-9">原文图表</h2>
 <figure><img loading="lazy" src="../../originals/media/5a73d592f0ede4355c.png" alt="Gemini API 技能的模型评估"><figcaption><span>Gemini API 技能的模型评估</span><a href="https://storage.googleapis.com/gweb-developer-goog-blog-assets/images/Gemini_API_Skill_Benchmark_-_Model.original.png">查看发布者原图</a></figcaption></figure>
 </section>
-<section class="section"><h2 id="section-8">结论与取舍</h2><p>技能提示何时查权威文档，贯通开发、测试和诊断。它可以随 API 更新独立发布。</p></section>
-<section class="exercise"><h2 id="section-9">动手练习</h2><p>选一个经常变化的接口，给技能加入触发条件、参考入口和一条带预期结果的验证。</p>
+<section class="section"><h2 id="section-10">结论与取舍</h2><p>技能提示何时查权威文档，贯通开发、测试和诊断。它可以随 API 更新独立发布。</p></section>
+<section class="exercise"><h2 id="section-11">动手练习</h2><p>选一个经常变化的接口，给技能加入触发条件、参考入口和一条带预期结果的验证。</p>
 </section>
-<section class="review"><h2 id="section-10">读后自测</h2><p>给指令加上正确的 API 名称，是否就完成了技能评估？</p><details><summary>展开参考判断</summary><p>还要证明能在真实任务中正确发现、加载并应用，通过编译或执行得到符合需求的结果。</p>
+<section class="review"><h2 id="section-12">读后自测</h2><p>给指令加上正确的 API 名称，是否就完成了技能评估？</p><details><summary>展开参考判断</summary><p>还要证明能在真实任务中正确发现、加载并应用，通过编译或执行得到符合需求的结果。</p>
 </details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../04-tools-skills-protocols/dataverse-skills-your-coding-agent-now-speaks-dataverse.html">接着读 · 将 Dataverse 领域操作写成可复用技能 →</a><a href="../index.html#challenge-04">进入本关挑战 →</a></nav></article></div>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>

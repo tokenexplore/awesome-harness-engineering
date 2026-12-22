@@ -87,6 +87,13 @@ def note_page(slug, module, label, *, source_url, archive_url, source_title, fig
         key = media_key(image["src"])
         used.add(key)
         if key in pictures:
+            figure = image.find_parent("figure")
+            caption = figure.find("figcaption") if figure else None
+            if caption:
+                original = doc.new_tag("a", href=image["src"])
+                original.string = "发布者原图"
+                caption.append(" · ")
+                caption.append(original)
             image["src"] = "../../originals/media/" + pictures[key]
         elif image["src"].startswith("https://developers.openai.com/images/blog/long-horizon-"):
             # These original figures returned HTTP 403 on all three retrieval attempts.

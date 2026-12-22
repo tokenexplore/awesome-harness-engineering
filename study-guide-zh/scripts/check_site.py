@@ -1,0 +1,76 @@
+"""Check the offline learning path, archive links, and coverage of the repository."""
+from html.parser import HTMLParser
+import json
+from pathlib import Path
+import re
+from urllib.parse import unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / "site"
+
+
+class Page(HTMLParser):
+    def __init__(self, path):
+        super().__init__()
+        self.links = []
+        self.ids = set()
+        self.h1_count = 0
+        self.feed(path.read_text(encoding="utf-8"))
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if attrs.get("id"):
+            self.ids.add(attrs["id"])
+        if tag == "h1":
+            self.h1_count += 1
+        if tag in ("a", "link", "script", "img"):
+            url = attrs.get("href") or attrs.get("src")
+            if url:
+                self.links.append(url)
+
+
+def main():
+    pages = {path: Page(path) for path in ROOT.rglob("*.html")}
+    errors = []
+    for path, doc in pages.items():
+        for href in doc.links:
+            url = urlsplit(href)
+            if url.scheme or url.netloc:
+                continue
+            dest = (path.parent / unquote(url.path)).resolve() if url.path else path
+            if not dest.is_file():
+                errors.append(f"{path.relative_to(ROOT)} links to missing file {href}")
+            elif dest in pages and url.fragment and unquote(url.fragment) not in pages[dest].ids:
+                errors.append(f"{path.relative_to(ROOT)} links to missing anchor {href}")
+
+    resources = json.loads((ROOT / "scripts/editorial/resources.json").read_text())
+    readings = json.loads((SITE / "search-index.json").read_text())
+    readme = (ROOT.parent / "README.md").read_text()
+    resources_section = readme.split("## Foundations", 1)[1].split("## Contributing", 1)[0]
+    urls = set(re.findall(r"^- \[[^\n]+?\]\((https?://[^\s)]+)\)", resources_section, re.M))
+    primary = {row["url"] for row in resources if not row.get("parent")}
+    for url in sorted(primary ^ urls):
+        errors.append(f"Primary catalogue and README disagree on {url}")
+    for row in resources:
+        if row["state"] == "blocked" and len(row["access"]) != 3:
+            errors.append(f'Source {row["id"]} lacks three recorded attempts')
+        if row["state"] == "note":
+            doc = pages.get(ROOT / row["reading"])
+            if doc is None or row["url"] not in doc.links:
+                errors.append(f'Source {row["id"]} lacks a reading page with a publisher link')
+
+    for row in readings:
+        path = SITE / row["page"]
+        if path not in pages or pages[path].h1_count != 1:
+            errors.append(f'{row["page"]} lacks a reading page with a single title')
+        if "../" + row["page"] not in pages[path.parent / "index.html"].links:
+            errors.append(f'{row["page"]} absent from the module reading order')
+    if errors:
+        raise SystemExit("\n".join(errors))
+    print(f"{len(pages)} HTML pages, {len(readings)} readings, {len(primary)} primary resources, "
+          f"{len(resources)} source records. All checks passed.")
+
+
+if __name__ == "__main__":
+    main()

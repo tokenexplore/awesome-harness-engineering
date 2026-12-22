@@ -12,7 +12,33 @@
   "note": "01-foundations/what-is-an-ai-agent.md",
   "download": "download.html.gz",
   "variant": "正文视图",
-  "figures": [],
+  "figures": [
+    {
+      "url": "https://assets.ibm.com/is/image/ibm/ai-agents-image1?ts=1795464192518&dpr=off",
+      "alt": "简单反射代理。感知器读入环境，条件—动作规则根据当前观测直接选动作，执行器再影响环境。沿箭头走一圈即可读出最小的反馈循环。",
+      "file": "7b596fa0ed8f711086.png"
+    },
+    {
+      "url": "https://assets.ibm.com/is/image/ibm/ai-agents-image3?ts=1795464193810&dpr=off",
+      "alt": "目标导向代理。它先预测一个备选动作可能造成的状态，再用目标筛选动作。与只看当前观测的简单反射代理相比，图中多了内部状态、预测和目标。",
+      "file": "665f0e3eefdae32905.png"
+    },
+    {
+      "url": "https://assets.ibm.com/is/image/ibm/ai-agents-image4?ts=1795464194478&dpr=off",
+      "alt": "效用导向代理。当多个动作都能达到目标时，效用函数继续比较不同结果的好坏，例如路线同样可达，时间与耗油量却不同。",
+      "file": "03e925b947fb755baf.png"
+    },
+    {
+      "url": "https://assets.ibm.com/is/image/ibm/ai-agents-image5?ts=1795464195161&dpr=off",
+      "alt": "学习代理。评价组件按性能标准给出反馈，学习组件据此调整负责选择动作的执行部分；问题生成器引导探索，形成与环境交互之外的学习回路。",
+      "file": "b46567bf80092f9bc5.png"
+    },
+    {
+      "url": "https://assets.ibm.com/is/image/ibm/ai-agents-image2?ts=1795464193151&dpr=off",
+      "alt": "基于模型的反射代理。用内部状态记录“当前世界”并估计动作和环境会怎样改变它，然后再应用规则。这里的模型指环境模型，强调的是部分可观察条件下的状态更新。",
+      "file": "c30427924fc27314ea.png"
+    }
+  ],
   "status": "archived",
   "chars": 21313
 }
