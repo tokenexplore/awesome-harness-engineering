@@ -68,7 +68,8 @@ def picture_manifest():
     return index
 
 
-def note_page(slug, module, label, *, source_url, archive_url, figures, pictures, edition=None):
+def note_page(slug, module, label, *, source_url, archive_url, source_title, figures, pictures, trail,
+              download_url="", edition=None):
     doc = BeautifulSoup((NOTES / f"{slug}.html").read_text(), "html.parser")
     css = doc.new_tag("style")
     css.string = STYLE
@@ -110,8 +111,9 @@ def note_page(slug, module, label, *, source_url, archive_url, figures, pictures
         links += anchor("发布者原文", source_url)
     elif slug == "codex-app-server-local-notes-v0.178.0":
         links += anchor("本地实测原稿", "../../originals/codex-app-server-local-notes-v0.178.0/observation.html")
-    links += module_link + anchor("回到地图", back)
+    if download_url:
+        links += anchor("下载归档原件", download_url)
     scope = f"<p>{escape(edition)}</p>" if edition else ""
-    footer = f'<aside class="guide-sources" id="guide-source">{images}<h2>原文与学习索引</h2>{scope}<nav>{links}</nav></aside>'
+    footer = f'<aside class="guide-sources" id="guide-source">{images}<h2>原文与学习索引</h2><p>{escape(source_title)}</p>{scope}<nav>{links}</nav>{trail}</aside>'
     doc.body.append(BeautifulSoup(footer, "html.parser"))
     return str(doc)

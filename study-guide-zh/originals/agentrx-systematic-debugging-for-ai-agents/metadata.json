@@ -1,13 +1,13 @@
 {
   "id": "agentrx-systematic-debugging-for-ai-agents",
   "source_id": "483",
-  "title": "AgentRx: systematic debugging for AI agents",
+  "title": "Systematic debugging for AI agents: Introducing the AgentRx framework",
   "indexed_title": "AgentRx: Systematic Debugging for AI Agents",
   "source_url": "https://www.microsoft.com/en-us/research/blog/systematic-debugging-for-ai-agents-introducing-the-agentrx-framework/",
   "read_url": "https://www.microsoft.com/en-us/research/blog/systematic-debugging-for-ai-agents-introducing-the-agentrx-framework/",
   "module": "07-tracing-and-debugging",
   "archive_date": "2026-12-18",
-  "author": "alyssa",
+  "author": "Shraddha Barke、Arnav Goyal、Alind Khare、Chetan Bansal",
   "published": "2026-03-12",
   "note": "07-tracing-and-debugging/agentrx-systematic-debugging-for-ai-agents.md",
   "download": "download.html.gz",
@@ -15,8 +15,13 @@
   "figures": [
     {
       "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2026/03/agentrx.png",
-      "alt": "AgentRx 从失败轨迹定位关键步骤",
-      "file": null
+      "alt": "AgentRx 工作流：把工具契约和领域规则变成可执行约束，逐步核查失败轨迹，再依据违反记录判断关键步骤与根因。",
+      "file": "af842ab5438173f862.png"
+    },
+    {
+      "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2026/03/failure_timelines.png",
+      "alt": "不同任务中的失败分布：多代理轨迹里可能出现多次错误；诊断要区分首先改变结果的关键错误与随后的连锁失败。",
+      "file": "1bf424ee117fdc32c6.png"
     }
   ],
   "status": "archived",

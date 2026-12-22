@@ -946,7 +946,7 @@
   {
     "id": "agentrx-systematic-debugging-for-ai-agents",
     "title": "从长轨迹定位第一处关键错误",
-    "originalTitle": "AgentRx: systematic debugging for AI agents",
+    "originalTitle": "Systematic debugging for AI agents: Introducing the AgentRx framework",
     "module": "追踪、调试与故障归因",
     "page": "07-tracing-and-debugging/agentrx-systematic-debugging-for-ai-agents.html",
     "archive": "../originals/agentrx-systematic-debugging-for-ai-agents/source.html"
@@ -1404,7 +1404,7 @@
     "title": "ReAct 论文详读",
     "originalTitle": "ReAct 论文详读",
     "module": "认识 Agent 与 Harness",
-    "archive": "sources.html#source-117",
+    "archive": "../originals/references/01-foundations.html#source-117",
     "page": "01-foundations/react-synergizing-reasoning-acting.html"
   },
   {
@@ -1412,7 +1412,7 @@
     "title": "Life-Harness 项目详读",
     "originalTitle": "Life-Harness 项目详读",
     "module": "循环、停止条件与任务规划",
-    "archive": "sources.html#source-126",
+    "archive": "../originals/references/02-loop-and-planning.html#source-126",
     "page": "02-loop-and-planning/life-harness.html"
   },
   {

@@ -19,6 +19,9 @@ body:has(.quest-world) main { padding-top: clamp(22px, 4vw, 47px); }
   color: var(--map-ink); letter-spacing: -.025em;
 }
 .quest-world a, .quest-brief a { text-underline-offset: .25em; }
+.route-plan { margin: 22px 0; border-block: 1px solid #38514c; padding: 12px 0; }
+.route-plan summary, .toc-order summary { cursor: pointer; font-weight: 650; }
+.route-plan li, .toc-order li { margin-block: .45em; }
 .quest-heading { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 25px; }
 .quest-heading h1 { margin: 0 0 6px; font-size: clamp(33px, 5.2vw, 58px); }
 .quest-heading p { margin: 0; color: var(--map-muted); font-size: clamp(14px, 1.6vw, 18px); }

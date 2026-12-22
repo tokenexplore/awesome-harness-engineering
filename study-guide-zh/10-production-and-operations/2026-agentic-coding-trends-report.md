@@ -11,8 +11,8 @@
 
 ## 实践
 
-将预测拆成可观察指标，例如真实交付时长、人工验收投入和权限事件。图表和趋势矩阵按原 PDF 第 4、7、12 页查看。
+将预测拆成可观察指标，例如真实交付时长、人工验收投入和权限事件。选择 PDF 第 3、9、13 页中的一个数据点，写下分母、样本范围和可独立核验的指标。
 
 ## 原文图表
 
-[趋势与章节导览（原 PDF 第 4 页）](https://resources.anthropic.com/hubfs/2026%20Agentic%20Coding%20Trends%20Report.pdf?hsLang=en#page=4)
+[调研数据（原 PDF 第 3 页）](https://resources.anthropic.com/hubfs/2026%20Agentic%20Coding%20Trends%20Report.pdf?hsLang=en#page=3)

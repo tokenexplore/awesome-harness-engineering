@@ -33,7 +33,10 @@
 
   query.addEventListener("input", filter);
   for (const el of [module, kind, local]) el.addEventListener("change", filter);
-  const preset = new URLSearchParams(location.search).get("module");
-  if ([...module.options].some(option => option.value === preset)) module.value = preset;
+  const params = new URLSearchParams(location.search);
+  for (const [select, key] of [[module, "module"], [kind, "kind"]]) {
+    const value = params.get(key);
+    if ([...select.options].some(option => option.value === value)) select.value = value;
+  }
   filter();
 })();

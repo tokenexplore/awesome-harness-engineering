@@ -227,7 +227,13 @@
 <div class="quest-outcome" role="status" aria-live="polite"></div></form></section></div>
 <noscript><h2>学习关卡目录</h2><p>所有模块可直接阅读。启用 JavaScript 后可在地图上选择关卡、答题并记录进度。</p>
 <ol><li><a href="01-foundations/index.html">01 · 认识 Agent 与 Harness</a></li><li><a href="02-loop-and-planning/index.html">02 · 循环、停止条件与任务规划</a></li><li><a href="03-context-and-memory/index.html">03 · 上下文、压缩与持久记忆</a></li><li><a href="04-tools-skills-protocols/index.html">04 · 工具、Skills 与通信协议</a></li><li><a href="05-permissions-and-oversight/index.html">05 · 权限、隔离与人工审批</a></li><li><a href="06-verification-and-evals/index.html">06 · 验收、评估与回归</a></li><li><a href="07-tracing-and-debugging/index.html">07 · 追踪、调试与故障归因</a></li><li><a href="08-orchestration-and-recovery/index.html">08 · 编排、并行与耐久执行</a></li><li><a href="09-reference-implementations/index.html">09 · 动手搭建与对照实现</a></li><li><a href="10-production-and-operations/index.html">10 · 生产落地、运营与成本</a></li><li><a href="11-evolution-and-research/index.html">11 · 跟进研究与 Harness 演进</a></li></ol></noscript>
-</div><section class="search" aria-labelledby="search-title">
+</div><details class="route-plan"><summary>学习规划与 11 关总目录</summary><p>选择一个你熟悉的小型 Markdown 仓库，做一个会定位坏链并生成报告的 Agent。第一版可以是草图或脚本。随着学习深入，给同一个任务加入进度文件、工具契约、受控权限、可执行验收、追踪和恢复。这样每个组件解决的问题都能在同一任务上观察。</p>
+<ul>
+<li><strong>从零开始</strong>　按 01–06 学习，目标是交付一份有证据的坏链报告。</li>
+<li><strong>面向工程落地</strong>　在主线之上继续 07–10，完成一次故障定位、暂停恢复和发布演练。</li>
+<li><strong>追踪研究和新进展</strong>　完成 06 后可先读 11，再补 08 和 10。用论文摘要理解假设，用实现和运行记录验证能否迁移。</li>
+</ul>
+<ol><li><a href="01-foundations/index.html">认识 Agent 与 Harness</a> · 能指出哪一步必须用模型，哪一步可由程序可靠地执行。</li><li><a href="02-loop-and-planning/index.html">循环、停止条件与任务规划</a> · 新会话能用计划和进度判断已结束的步骤，报告包含可检查的证据。</li><li><a href="03-context-and-memory/index.html">上下文、压缩与持久记忆</a> · 压缩后仍保留关键约束，并能验证记忆是否过期。</li><li><a href="04-tools-skills-protocols/index.html">工具、Skills 与通信协议</a> · 模型能选对工具。调用者可区分业务发现与程序错误，并复现输出。</li><li><a href="05-permissions-and-oversight/index.html">权限、隔离与人工审批</a> · 越界读取或写入在执行层被阻止。待批、拒绝和成功均有证据。</li><li><a href="06-verification-and-evals/index.html">验收、评估与回归</a> · 评估能识别错误产物。分母包含超时，记录模型、工具、环境版本与重复运行表现。</li><li><a href="07-tracing-and-debugging/index.html">追踪、调试与故障归因</a> · 仅凭日志可以定位首次失败、实际副作用、停止原因与复跑参数。</li><li><a href="08-orchestration-and-recovery/index.html">编排、并行与耐久执行</a> · 并行产物可验收和合并。重复派发与进程重启均不会造成两次写入。</li><li><a href="09-reference-implementations/index.html">动手搭建与对照实现</a> · 能指到源码或文档中处理上下文、调用工具、记录反馈和退出的位置。</li><li><a href="10-production-and-operations/index.html">生产落地、运营与成本</a> · 可说明每次成功成本、维护人、故障恢复方式，以及出现质量或权限异常时何时暂停。</li><li><a href="11-evolution-and-research/index.html">跟进研究与 Harness 演进</a> · 能用结果解释质量、成本和副作用的变化，并写出回滚与继续验证条件。</li></ol></details><section class="search" aria-labelledby="search-title">
 <h2 id="search-title">搜索中文详读与原文</h2>
 <input id="library-query" type="search" aria-label="搜索关键词" placeholder="试试：上下文压缩、pass@k、worktree">
 <p id="library-result-count" role="status">可按中文内容、原文标题和归档正文搜索。论文与项目可查<a href="sources.html">完整来源目录</a>。</p>
@@ -235,7 +241,7 @@
 <ul>
 <li><strong>2022–2024 · 动作循环和工作流模式。</strong> ReAct 将推理、行动和观察交替起来。实践逐渐形成路由、并行、编排和评价器等可组合模式。<a href="01-foundations/react-synergizing-reasoning-acting.html">ReAct 摘要</a> · <a href="01-foundations/building-effective-agents.html">代理设计模式</a></li>
 <li><strong>2025 · 真实执行有了边界和连续性。</strong> 汇聚工具接入、按需上下文、沙箱和跨会话交接，长任务可被验证和恢复。<a href="03-context-and-memory/effective-context-engineering-for-ai-agents.html">上下文工程</a> · <a href="05-permissions-and-oversight/beyond-permission-prompts.html">沙箱与审批</a> · <a href="02-loop-and-planning/effective-harnesses-for-long-running-agents.html">长程交接</a></li>
-<li><strong>2026 上半年 · Harness 成为独立工程对象。</strong> 团队开始让仓库规则、工具、测试和反馈主动塑造代理行为，研究尝试给出系统定义与可度量层级。<a href="01-foundations/harness-engineering.html">OpenAI 工程案例</a> · <a href="01-foundations/harness-engineering-for-coding-agent-users.html">前馈与反馈</a> · <a href="https://arxiv.org/abs/2605.13357">运行时成熟度论文摘要</a></li>
+<li><strong>2026 上半年 · Harness 成为独立工程对象。</strong> 团队开始让仓库规则、工具、测试和反馈主动塑造代理行为，研究尝试给出系统定义与可度量层级。<a href="01-foundations/harness-engineering.html">OpenAI 工程案例</a> · <a href="01-foundations/harness-engineering-for-coding-agent-users.html">前馈与反馈</a> · <a href="sources.html#source-97">运行时成熟度论文摘要</a></li>
 <li><strong>2026 下半年 · 持续改进、可靠性和运营。</strong> 工作区、上下文保真、真实轨迹与可复现实验成为研究和规模化落地的一部分。<a href="03-context-and-memory/one-brain-many-agents.html">跨代理共享记忆</a> · <a href="10-production-and-operations/redesigning-source-control-at-anthropic.html">代理规模的版本控制</a> · <a href="06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.html">生产评估案例</a></li>
 </ul>
 <h2>从最近的材料继续读</h2>
@@ -249,19 +255,19 @@
 <tbody>
 <tr>
 <td>怎么保护压缩后的关键信息</td>
-<td><a href="https://arxiv.org/abs/2611.06876">SpecCompact 摘要</a> · <a href="03-context-and-memory/context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context.html">现场对照试验</a></td>
+<td><a href="sources.html#source-205">SpecCompact 摘要</a> · <a href="03-context-and-memory/context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context.html">现场对照试验</a></td>
 </tr>
 <tr>
 <td>如何知道一次任务是不是真的成功</td>
-<td><a href="06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.html">基准与评分失误</a> · <a href="https://arxiv.org/abs/2611.34875">编码代理过度修改研究摘要</a></td>
+<td><a href="06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.html">基准与评分失误</a> · <a href="sources.html#source-748">编码代理过度修改研究摘要</a></td>
 </tr>
 <tr>
 <td>怎样验证模型升级后原规则仍有价值</td>
-<td><a href="11-evolution-and-research/boris-cherny-building-claude-code-yc-startup-school-july-2026.html">Claude Code 访谈</a> · <a href="https://arxiv.org/abs/2611.06254">HarnessFlow 摘要</a></td>
+<td><a href="11-evolution-and-research/boris-cherny-building-claude-code-yc-startup-school-july-2026.html">Claude Code 访谈</a> · <a href="sources.html#source-579">HarnessFlow 摘要</a></td>
 </tr>
 <tr>
 <td>工具中断后怎么确认外部状态</td>
-<td><a href="https://arxiv.org/abs/2611.23353">工具动作的故障注入研究摘要</a> · <a href="08-orchestration-and-recovery/lightdag-lightagent.html">核验与可恢复发布</a></td>
+<td><a href="sources.html#source-228">工具动作的故障注入研究摘要</a> · <a href="08-orchestration-and-recovery/lightdag-lightagent.html">核验与可恢复发布</a></td>
 </tr>
 </tbody>
 </table></div>

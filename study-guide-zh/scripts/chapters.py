@@ -16,11 +16,8 @@ def local(path):
     return "../../" + path
 
 
-def catalogue(key, source, records):
+def catalogue(key, source, records, titles):
     groups = defaultdict(list)
-    local_titles = {}
-    for name, path in re.findall(r'\[([^\]]+)\]\(([^)]+\.md)\)', source):
-        local_titles[Path(path).stem] = name
     old_anchors = dict((name.strip(), anchor) for anchor, name in re.findall(
         r'<a id="([^"]+)"></a>\s*### (.+)', source))
     for row in records:
@@ -37,7 +34,7 @@ def catalogue(key, source, records):
         chunks.append(f'<section class="topic" id="{esc(fragments[name])}"><h3>{esc(name)}</h3><ul>')
         for row in groups[name]:
             dest = local(row["reading"]) if row.get("reading") else f'../sources.html#source-{row["id"]}'
-            title = local_titles.get(Path(row.get("reading") or "").stem, row["title"])
+            title = row["title"] if row["state"] == "alias" else titles.get(Path(row.get("reading") or "").stem, row["title"])
             kind = row["kind"] + (" · 三次未取得" if row["state"] == "blocked" else "")
             chunks.append(f'<li><div><span class="resource-kind">{esc(kind)}</span>'
                           f'<a href="{esc(dest)}">{esc(title)}</a></div><p>{esc(row["summary"])}</p>'
@@ -46,11 +43,13 @@ def catalogue(key, source, records):
     return "".join(chunks)
 
 
-def reading_order(location, source):
-    base = ROOT / location
-    paths = re.findall(r'^\d+\. \[([^\]]+)\]\(([^)]+\.md)\)', source, re.M)
-    return [(title, (base / path).resolve().relative_to(ROOT).with_suffix(".html").as_posix())
-            for title, path in paths]
+def reading_order(module, source, recommended, titles):
+    # Start with the guided exercise, then follow the editor's topic order.
+    # Titles also includes the local supplementary notes absent from the old index.
+    slugs = [slug for slug, _, _ in recommended]
+    slugs.extend(Path(path).stem for path in re.findall(r'\]\(([^():/]+\.md)\)', source))
+    slugs.extend(titles)
+    return [(titles[slug], f"{module}/{slug}.html") for slug in dict.fromkeys(slugs) if slug in titles]
 
 
 def trail(record, sequence, label):

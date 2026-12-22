@@ -135,7 +135,7 @@ def rewrite_links(content: str, from_note: Path, destination: Path, routes: dict
         disk = (from_note.parent / href.path).resolve()
         target = routes.get(disk, disk)
         if target.is_file() or disk in routes:
-            suffix = "#" + href.fragment if href.fragment else ""
+            suffix = ("?" + href.query if href.query else "") + ("#" + href.fragment if href.fragment else "")
             element["href"] = rel(target, destination) + suffix
     return str(doc)
 
@@ -175,7 +175,7 @@ def article_body(record: dict, destination: Path) -> str:
         parts.append("</section>")
     if record.get("report_page"):
         parts.append('<section><h2>原文图表</h2><p>'
-                     + link("打开本地 PDF 趋势导览", rel(ARCHIVES/record["id"]/"download.pdf",destination) + "#page=4")
+                     + link("打开本地 PDF 第 3 页 · 调研口径", rel(ARCHIVES/record["id"]/"download.pdf",destination) + "#page=3")
                      + "</p></section>")
     parts.append(f'<section class="section"><h2>结论与取舍</h2><p>{esc(findings)}</p></section>')
     parts.append(f'<section class="exercise"><h2>动手练习</h2>{markdown(record["exercise"])}</section>')
@@ -185,13 +185,14 @@ def article_body(record: dict, destination: Path) -> str:
     return "\n".join(parts)
 
 
-def make_article(record: dict, location: Path, archive: Path, module_title: str, pictures) -> tuple[str, dict]:
+def make_article(record: dict, location: Path, archive: Path, module_title: str, pictures, trail: str) -> tuple[str, dict]:
     title = record["zh_title"]
     source_title = record["indexed_title"] if record["title"] == "GitHub Learn" else record["title"]
     if record["id"] in NOTE_FILES:
         rendered = note_page(NOTE_FILES[record["id"]], record["module"], module_title,
                              source_url=record["source_url"], archive_url=rel(archive, location),
-                             figures=record["figures"], pictures=pictures, edition=record.get("edition_note"))
+                             source_title=source_title, download_url=rel(archive.parent / record["download"], location) if record.get("download") else "",
+                             figures=record["figures"], pictures=pictures, edition=record.get("edition_note"), trail=trail)
         search_text = BeautifulSoup(rendered, "html.parser").body.get_text(" ", strip=True)
     else:
         view, outline = toc(article_body(record, location), "本篇目录")
@@ -205,7 +206,7 @@ def make_article(record: dict, location: Path, archive: Path, module_title: str,
             body += f'<p class="status">本地阅读范围 · {esc(record["variant"])}</p>'
         if record.get("edition_note"):
             body += f'<p class="status">版本说明　{esc(record["edition_note"])}</p>'
-        body += f'<div class="reading-grid">{outline}<article class="prose">{view}</article></div>'
+        body += f'<div class="reading-grid">{outline}<article class="prose">{view}{trail}</article></div>'
         nav = (("本模块", "index.html"), ("速记卡片", "../../cards.html"))
         rendered = page(title, location, body, nav)
         search_text = text_of(view)
@@ -250,7 +251,15 @@ def main() -> None:
             raise ValueError(f"Missing article workbook: {name}")
     all_results = []
     archive_records = []
-    sequences = {m["key"]: chapters.reading_order(m["key"], (ROOT/m["key"]/"README.md").read_text()) for m in modules}
+    titles = {row["id"]: row["zh_title"] for row in dossiers.values()}
+    titles.update({slug: entry[1] for slug, entry in SUPPLEMENTS.items()})
+    sequences = {}
+    for module in modules:
+        key = module["key"]
+        slugs = [row["id"] for row in dossiers.values() if row["module"] == key]
+        slugs += [slug for slug, entry in SUPPLEMENTS.items() if entry[0] == key]
+        sequences[key] = chapters.reading_order(key, (ROOT/key/"README.md").read_text(), quest.QUESTS[key]["reads"],
+                                               {slug: titles[slug] for slug in slugs})
     for name, record in dossiers.items():
         original = ARCHIVES / name / "source.html"
         info = json.loads((original.parent/"metadata.json").read_text())
@@ -262,10 +271,8 @@ def main() -> None:
         if name in workbook:
             record.update(lesson=workbook[name], edited="2026-12-22", evidence=evidence.get(name, []),
                           close_reading=close_readings.get(name, []))
-        doc, item = make_article(record, target, original, label, pictures)
-        if name not in NOTE_FILES:
-            nav = chapters.trail(record, sequences[record["module"]], label)
-            doc = doc.replace("</article></div>", nav + "</article></div>")
+        nav = chapters.trail(record, sequences[record["module"]], label)
+        doc, item = make_article(record, target, original, label, pictures, nav)
         save(target, doc)
         all_results.append(item)
         archive_records.append({
@@ -281,14 +288,17 @@ def main() -> None:
 
     for slug, (key, title, publisher, source_id) in SUPPLEMENTS.items():
         location = SITE / key / f"{slug}.html"
-        archive_link = "../sources.html#source-" + source_id if source_id else ""
+        source = next((row for row in resources if str(row["id"]) == source_id), {})
+        archive_link = rel(ROOT/source["archive"], location) if source.get("archive") else ""
+        download_link = rel(ROOT/source["download"], location) if source.get("download") else ""
         module_title = next(m["title"] for m in modules if m["key"] == key)
         if not source_id:
             save(ARCHIVES / slug / "observation.html", (NOTES / f"{slug}.html").read_text())
+        nav = chapters.trail({"id": slug, "module": key}, sequences[key], module_title)
         doc = note_page(slug, key, module_title, source_url=publisher, archive_url=archive_link,
-                        figures=[], pictures=pictures)
+                        source_title=source.get("title", title), download_url=download_link, figures=[], pictures=pictures, trail=nav)
         save(location, doc)
-        archived = "../originals/" + slug + "/observation.html" if not source_id else "sources.html#source-" + source_id
+        archived = "../" + source["archive"] if source.get("archive") else "../originals/" + slug + "/observation.html"
         all_results.append(dict(id=slug, title=title, originalTitle=title, module=module_title,
                                 archive=archived, page=location.relative_to(SITE).as_posix(),
                                 text=BeautifulSoup(doc, "html.parser").body.get_text(" ", strip=True).lower()))
@@ -300,28 +310,31 @@ def main() -> None:
         extra = [(slug, entry) for slug, entry in SUPPLEMENTS.items() if entry[0] == key]
         body = hero(title, f"第 {number:02} 关", intro=module["objective"])
         body += quest.module_intro(module)
-        order = chapters.reading_order(key, raw)
-        body += '<details class="toc-order"><summary>本关完整精读顺序</summary><ol>' + "".join(
+        order = sequences[key]
+        body += f'<details class="toc-order"><summary>本关完整精读顺序 · {len(order)} 篇</summary><ol>' + "".join(
             f'<li>{link(name, "../"+path)}</li>' for name, path in order) + "</ol></details>"
         if extra:
             body += "<section><h2>配套详读</h2><ul>" + "".join(
                 f'<li>{link(entry[1], slug+".html")}</li>' for slug, entry in extra) + "</ul></section>"
-        body += chapters.catalogue(key, raw, resources)
+        body += chapters.catalogue(key, raw, resources, titles)
         nav = (("闯关地图", f"../index.html#level-{number:02}"),
                ("本关速记", "../../cards.html#"+key[3:]), ("来源目录", "../sources.html"))
         save(location, page(title, location, body, nav, extra_head=quest.head(prefix="../")))
     original_index = ROOT/"README.md"
+    start_index = original_index.read_text()
     body = quest.home(modules)
+    exercise = start_index.split("## 一条练习穿过整套路线", 1)[1].split("## 模块目录", 1)[0]
+    body += '<details class="route-plan"><summary>学习规划与 11 关总目录</summary>'
+    body += markdown(exercise)
+    body += '<ol>' + "".join(f'<li>{link(m["title"], m["key"]+"/index.html")} · {esc(m["check"])}</li>'
+                             for m in modules) + '</ol></details>'
     body += '''<section class="search" aria-labelledby="search-title">
 <h2 id="search-title">搜索中文详读与原文</h2>
 <input id="library-query" type="search" aria-label="搜索关键词" placeholder="试试：上下文压缩、pass@k、worktree">
 <p id="library-result-count" role="status">可按中文内容、原文标题和归档正文搜索。论文与项目可查<a href="sources.html">完整来源目录</a>。</p>
 <ul class="results" id="library-results"></ul></section>'''
-    start_index = original_index.read_text()
-    for start,stop in (("## 发展脉络","## 本仓库模板"),):
-        detail = start_index.split(start,1)[1].split(stop,1)[0]
-        detail = detail.replace("https://arxiv.org/abs/2210.03629", "site/01-foundations/react-synergizing-reasoning-acting.html")
-        body += '<article class="prose timeline">' + rewrite_links(markdown(start+detail), original_index, SITE/"index.html", routes) + "</article>"
+    timeline = "## 发展脉络" + start_index.split("## 发展脉络",1)[1].split("## 本仓库模板",1)[0]
+    body += '<article class="prose timeline">' + rewrite_links(markdown(timeline), original_index, SITE/"index.html", routes) + "</article>"
     assets = SITE/"index.html"
     save(assets, page("Harness Engineering 闯关地图", assets, body, (("搜索", "#search-title"),("速记卡片", "../cards.html"),("来源目录", "sources.html")), search=True, extra_head=quest.head()))
     save(SITE/"search-index.js", "window.harnessLibrary = " + json.dumps(all_results,ensure_ascii=False,separators=(",",":")) + ";\n")
