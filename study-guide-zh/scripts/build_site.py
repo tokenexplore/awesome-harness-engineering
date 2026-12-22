@@ -118,23 +118,25 @@ def rewrite_links(content: str, from_note: Path, destination: Path) -> str:
     return str(doc)
 
 
-def figure(details: dict, page_path: Path) -> str:
+def figure(details: dict, page_path: Path, archive: Path) -> str:
     src = details["url"]
     if details.get("file"):
         src = rel(ARCHIVES / "media" / details["file"], page_path)
     label = details["alt"]
-    return (f'<figure><img loading="lazy" src="{esc(src)}" alt="{esc(label)}">'
-            f'<figcaption><span>{esc(label)}</span>{link("查看发布者原图", details["url"])}</figcaption></figure>')
+    image = f'<img loading="lazy" src="{esc(src)}" alt="{esc(label)}">'
+    references = link("查看发布者原图", details["url"])
+    if "page" in details:
+        image = f'<a href="{esc(src)}">{image}</a>'
+        pdf_page = rel(archive / "download.pdf", page_path) + f'#page={details["page"]}'
+        references = link("阅读本地 PDF 原页", pdf_page) + link("发布者原页", details["url"])
+    return f'<figure>{image}<figcaption><span>{esc(label)}</span>{references}</figcaption></figure>'
 
 
 def note_block(block: dict, record: dict, destination: Path, chapter_title: str) -> str:
     kind = block["kind"]
     if kind == "figures":
-        html_figures = "".join(figure(item, destination) for item in record["figures"])
-        if record.get("report_page"):
-            pdf = rel(ARCHIVES / record["id"] / "download.pdf", destination)
-            html_figures += f'<p>{link("对照本地 PDF 第 3 页的调研口径", pdf + "#page=3")}</p>'
-        return html_figures
+        return "".join(figure(item, destination, ARCHIVES / record["id"]) for item in record["figures"]
+                       if "page" not in block or block["page"] == item.get("page"))
     if kind == "evidence":
         rows = "".join(f'<tr><th scope="row">{esc(term)}</th><td>{esc(detail)}</td></tr>'
                        for term, detail in block["rows"])

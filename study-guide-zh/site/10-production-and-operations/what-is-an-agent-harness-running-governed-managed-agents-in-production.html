@@ -21,6 +21,8 @@
 </div><figure><img loading="lazy" src="../../originals/media/69b232370f8c27aaf4.webp" alt="托管 Harness 的运行职责"><figcaption><span>托管 Harness 的运行职责</span><a href="https://cdn.prod.website-files.com/6295808d44499cde2ba36c71/6ae1c8ab08db83ccf33c992d_image2%20(52).webp">查看发布者原图</a></figcaption></figure></div></section>
 <section class="note-part" aria-labelledby="section-2"><h2 id="section-2"><span aria-hidden="true">02</span>受控环境怎样处理过长输入与过大工具输出</h2><div class="note-panel"><div class="passage"><h3>长任务中分别处理过多输入、过大结果和恢复</h3><p>在作者的划分里，网关侧的会话管理保存经过网关的交互状态；Harness 在代理循环内控制这次模型真正看到什么。子代理可独立处理一块任务，只带回成果；Code Mode 可以先算统计结果；超大的工具响应可放在外部按需取用；旧对话可以压缩。这四种手段分别减少任务干扰、无关明细、单次结果体积和累积历史。</p>
 <p>系统仍要知道一次运行在哪个阶段停住、工具有没有成功、还能否读回外置结果。否则压缩后的摘要再短，也无法区分需要补输入、重试工具还是等待批准。选托管方案时可用一次中断恢复演示逐一核实这些状态，而非仅查看模型请求耗时。</p>
+</div><div class="passage"><h3>一次长查询返回几千行时，harness 有哪些具体选择</h3><p>文章提到的上下文技术面向不同的压力。子代理适合让独立调查拥有自己的上下文，只交回必要结论；code mode 让程序在工作区内过滤、聚合多次工具结果；大返回值卸载把完整原始结果放在可回查的位置；压缩则把过去发生的事整理成较短的会话表示。如果查询返回了几千条记录，需要统计每个客户的总额，先在受控执行环境对完整结果作聚合，通常比让模型读取几千行、再凭自然语言记忆相加可靠。若最终答案要求逐行审计，还应保留完整结果的版本与出处。</p>
+<p>同一产品给出这些能力，不代表任意组合都适合业务。可以让审查者分别回答「哪条查询产生了结果」「汇总能否复算」「哪些细节在压缩后还能重新取回」「谁能查看完整数据」。从这些具体问题出发，可以决定沙箱保留期、结果存储权限和审计记录。文章来自托管产品厂商，关于集中的收益适合用跨团队的真实场景试验，不能从功能清单直接推导。</p>
 </div></div></section>
 <section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>自建和托管分别要承担哪些长期责任</h2><div class="note-panel"><div class="passage"><h3>列出上线必须可证明的能力</h3><p>明确哪些数据不能离开环境，什么工具必须人批，服务停止后如何恢复，审计能否关联真实身份。用同一真实验收任务对照自建和托管，验证规则涉及已授权访问和失败回退。</p>
 </div><div class="passage"><h3>从产品文章提取可迁移的判断</h3><p>文章用 TrueFoundry 的产品边界解释“托管”。其他平台对 framework、runtime、harness 命名可能不同。对照一次调用究竟在哪里做授权、在哪里执行、由谁保存审计，比比较术语更可靠。</p>

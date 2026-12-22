@@ -26,6 +26,8 @@
 </div></div></section>
 <section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>用只读任务建立第一条验证线</h2><div class="note-panel"><div class="passage"><h3>从只读任务逐步加能力</h3><p>先运行读取仓库说明并返回可核查证据的任务，再加入独立审批的写操作。保存失败和成功的 trace，测试继续会话与工作区切换。对齐包的当前文档、运行时依赖和许可证条件。</p>
 </div><div class="passage"><h3>从最小权限验证开始</h3><p>先采用单次只读任务，通过事件与文件引用确认可用性。引入写能力时再验允许、拒绝和进程重启，记录运行版本。SDK 与 CLI、产品界面的名字相近，但部署位置和责任各自不同。</p>
+</div><div class="passage"><h3>把项目配置和会话身份一并列入回归条件</h3><p>Agent SDK 把 Claude Code 的能力放入宿主进程，项目的 .claude/ 与用户目录下的配置可能影响加载的技能、命令与记忆。若同一个示例在开发机正常、换到服务账户却少了一项能力，不应先从模型质量猜起。可在干净账户的临时目录启动只读任务，与带项目配置的目录对照实际加载的工具、技能和权限，再将差别逐项归因。用于追踪一次任务的会话 ID 与认证业务用户的身份也需分别保存；前者不能代替后者授权数据访问。</p>
+<p>例如将本地测试扩成双用户服务，先分别打开两个工作区与会话，在甲的会话里指定文件名称，再要求乙概述自己正在处理的范围。乙的会话不应拿到甲的文件内容。最后测试批准被拒时工具没有运行、切回甲时又能继续其原问题。应用可以复用 SDK 的 sessions 和 hooks，但租户身份、工作目录选择、哪些材料进入界面，这些仍由应用维护。</p>
 </div></div></section>
 <section class="note-part" aria-labelledby="section-5"><h2 id="section-5"><span aria-hidden="true">05</span>给文档审阅系统嵌入 Claude Code 的执行循环</h2><div class="note-panel"><div class="passage"><p>应用生成只读工作目录，放入要审阅的文件，把问题、允许读取的范围和答复格式交给 SDK。SDK 启动底层 Claude Code 并收取执行事件。应用再把引用和建议关联到原文版本，提供给用户确认，交由另一条受控流程执行实际修改。</p>
 <p>官方总览把直接调模型、程序内使用 Agent SDK、托管 Managed Agents 放在同一张比较表。直接 API 允许应用自行编写工具循环；SDK 带来内置工具、权限、会话和 hooks；托管方案进一步接手运行环境。决定方式的起点是团队想自管哪些边界。</p>

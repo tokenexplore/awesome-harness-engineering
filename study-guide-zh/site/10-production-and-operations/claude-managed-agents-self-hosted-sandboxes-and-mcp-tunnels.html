@@ -23,6 +23,8 @@
 <p>分别在人为停掉 worker 和恢复 worker 的条件下发送任务，保留入队、认领、工具返回和文件出现的顺序。此测试能验证队列与沙箱归属，但不代表内网 MCP 已经可达，也不代表所有工具输出都只留在本机；后两项需要单独验收。</p>
 </div></div></section>
 <section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>工具输入、技能与本地文件各在哪里</h2><div class="note-panel"><div class="passage"><h3>工作项排队与本地数据边界</h3><p>自托管环境充当队列。创建指向该环境的会话后，worker 认领任务并下载技能和会话所用的记忆副本。代码、工作文件与网络出站在用户一侧执行，模型仍由 Anthropic 运行，工具入参和返回值仍流经托管服务。没有在线 worker 时，会话留在队列等待；要判断「还没开始」究竟是排队还是工具执行过慢，应分别记录认领时间和工具事件。</p>
+</div><div class="passage"><h3>整理一次工具调用的资料流向</h3><p>自托管改变的是实际代码、工具和网络出站的执行位置。会话创建后，worker 从为该环境配置的队列认领工作并取得本次会话所需的 skills 和 memory stores 副本；模型与托管编排仍在 Anthropic 一侧。哪怕本地工作目录从未对公网开放，只要某工具将文件内容作为结果返回，托管模型仍会得到这些结果。设计时可以逐项记录资源的原件在哪、执行时在哪产生副本、哪部分会随会话事件回传、任务结束后谁负责回收。</p>
+<p>原文把 SDK 或 CLI 所在的操作端、常驻 worker 主机和业务网络视作不同位置。创建会话与读取队列统计的 API key 留在操作端；worker 通过环境专用身份取工作；业务工具实际访问的账户还可能是第三种身份。一次最小部署验收可以先让 worker 对规定工作目录生成一个无敏感内容的文件，再读队列和事件确认生命周期，同时核对工作区中没有操作端凭据。能在主机上找到产物，证明的是本地执行成功，不能替代所有数据流与保留策略的核查。</p>
 </div></div></section>
 <section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>何时需要私有 MCP 隧道</h2><div class="note-panel"><div class="passage"><h3>自托管沙箱与 MCP tunnel 可以分别选</h3><p>沙箱回答「代码在哪里跑」，tunnel 回答「托管服务怎样访问内网 MCP 服务」。云端沙箱也能经隧道访问私有 MCP；自托管沙箱可以使用公开 MCP、隧道，或将内网功能封装为 worker 自己提供的工具。文档里的快速开始要求 worker 主机可出站 HTTPS，worker 使用归属环境的密钥领任务，创建会话和读队列统计的 API 凭据则放在操作端。设计部署图时应标明三件事：谁持身份、数据落在哪端、哪些结果会返回模型。</p>
 </div></div></section>

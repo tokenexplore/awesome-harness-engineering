@@ -24,6 +24,8 @@
 </div></div></section>
 <section class="note-part" aria-labelledby="section-3"><h2 id="section-3"><span aria-hidden="true">03</span>验证链路是否通畅，又由谁检查调用权限</h2><div class="note-panel"><div class="passage"><h3>把网络连通和工具许可分别验收</h3><p>隧道建立只是满足连通。确认谁可看见资源、工具使用哪个用户身份，以及请求如何脱敏与记录。先用只读测试工具验证拒绝与撤销，测试链接中断后的恢复，并保留真实通信范围。</p>
 </div><div class="passage"><h3>最小验证范围</h3><p>以有权读和无权读的两个合成文档验证：可连接、可发现所需工具、只返回授权范围、停用连接后无法继续取数。这样能看清是连接、产品配置还是源服务授权需要调整。</p>
+</div><div class="passage"><h3>画出网络箭头后，还要再画一条身份箭头</h3><p>这份文档的决策顺序很短。先判定服务器是否已有可以从公网访问的端点；有且符合组织要求时，根据入口选择 Messages API 的 MCP connector、Managed Agents 的 connector 或 claude.ai 的 custom connector。私有服务必须留在内网、不能给外部访问开入站路径时，再采用由内向外建立连接的 tunnel。若同一团队同时使用平台 API 和 Enterprise 应用，这两条产品入口仍分别申请和配置。</p>
+<p>可以用只读知识库做双人验收：甲拥有资料集 A 的权限，乙只能读 B。先检查两人都能连通服务，再让两人查询相同的受限标题。网络通只能确认路由存在，授权拒绝与命中应由应用及 MCP 服务日志证明。撤销甲的资料访问后再试，应看到权限立即按组织规则收紧，同时乙的正常查询不受影响。这里的身份测试是对文档边界的应用；公开页并未承诺选中隧道选项会自动同步所有内部数据权限。</p>
 </div></div></section>
 <section class="note-part" aria-labelledby="section-4"><h2 id="section-4"><span aria-hidden="true">04</span>给云端知识助手接一项私网检索</h2><div class="note-panel"><div class="passage"><p>内部知识库的 MCP 服务不能设置公开端点。MCP tunnel 从组织网络内发起连接，云端服务沿这条已建立的路径访问，经防火墙入站公开的需求随之减少。使用端仍需展示检索来源，并区分网络连通与能否读取某份文档。</p>
 <p>先确定使用入口是 Claude Platform 还是 Claude Enterprise。同一服务在两处使用需要分别按产品配置与授权。仅要访问一个私有 MCP 服务时，可让计算继续托管；需要将执行和文件也保留在本地时再评估自托管沙箱。</p>

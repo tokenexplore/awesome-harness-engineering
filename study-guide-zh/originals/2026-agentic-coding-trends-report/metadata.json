@@ -11,7 +11,20 @@
   "published": null,
   "download": "download.pdf",
   "variant": "PDF 全文",
-  "figures": [],
+  "figures": [
+    {
+      "file": "coding-trends-2026-development-cycle.png",
+      "alt": "PDF 第 5 页 · 开发流程前后对照。沿箭头可看到实现、测试到监控的反馈如何返回开发环节。",
+      "url": "https://resources.anthropic.com/hubfs/2026%20Agentic%20Coding%20Trends%20Report.pdf?hsLang=en#page=5",
+      "page": 5
+    },
+    {
+      "file": "coding-trends-2026-agent-teams.png",
+      "alt": "PDF 第 8 页 · 单代理顺序处理任务与多个专员并行工作。留意每个专员独立的上下文，以及最下方的结果汇总。",
+      "url": "https://resources.anthropic.com/hubfs/2026%20Agentic%20Coding%20Trends%20Report.pdf?hsLang=en#page=8",
+      "page": 8
+    }
+  ],
   "status": "archived",
   "chars": 23650,
   "reading": "site/10-production-and-operations/2026-agentic-coding-trends-report.html"
