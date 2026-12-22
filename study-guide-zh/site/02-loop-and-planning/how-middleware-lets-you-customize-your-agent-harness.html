@@ -1,40 +1,262 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>在循环中间件统一插入可复用行为 · Harness Engineering</title>
-  <link rel="stylesheet" href="../assets/library.css">
-  
-  <script defer src="../assets/navigation.js"></script>
-</head>
-<body>
-<header class="bar"><div class="shell">
-  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
-  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
-</div></header>
-<main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">循环、停止条件与任务规划</p><h1>在循环中间件统一插入可复用行为</h1><p lang="en" class="original-title">How Middleware Lets You Customize Your Agent Harness</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/how-middleware-lets-you-customize-your-agent-harness/source.html" class="btn">阅读本地原文</a><a href="https://blog.langchain.com/how-middleware-lets-you-customize-your-agent-harness/">打开发布者原文</a><a href="https://www.langchain.com/blog/how-middleware-lets-you-customize-your-agent-harness">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">把共同行为挂在固定事件面</a></li><li><a href="#section-3">组合顺序本身会改变结果</a></li><li><a href="#section-4">以测试验证新挂钩的边界</a></li><li><a href="#section-5">原文细读</a></li><li><a href="#section-6">是什么特工的牵引装置</a></li><li><a href="#section-7">为什么你想自定义你的经纪人 绑带</a></li><li><a href="#section-8">什么是特工中间软件？</a></li><li><a href="#section-9">中件的示例</a></li><li><a href="#section-10">为何我们打赌代理中间软件</a></li><li><a href="#section-11">原文图表</a></li><li><a href="#section-12">结论与取舍</a></li><li><a href="#section-13">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>中间件在代理循环已有的节点上处理任务状态、动态提示、工具包装和模型调用。组合行为可以复用，同时仍保留业务代码对工作流的控制。</p></div>
-<section class="section"><h2 id="section-2">把共同行为挂在固定事件面</h2><p>中间件接入代理调用模型、执行工具等生命周期节点。可在调用前整理环境或审批，在调用后添加日志或裁剪结果，也可以包装调用实现重试与别名适配。业务开发者保留任务控制，横跨任务的行为集中维护，减少每个项目重复接相同逻辑。</p>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>中间件如何让你定制自己的 Agent Harness · LangChain</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;--text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);--blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(27px,4.1vw,42px);font-weight:750;letter-spacing:-.02em;line-height:1.15;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.58em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  pre{background:#12151b;border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:10px 0;font-size:12.5px;line-height:1.55}
+  pre code{background:none;border:none;padding:0;color:#c9d1dc;display:block;white-space:pre}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  .tbl-scroll{overflow-x:auto}
+  .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#d7c1b0}
+  .taggood{color:var(--green);font-weight:700}
+  .tagwarn{color:var(--yellow);font-weight:700}
+  .tagbad{color:var(--red);font-weight:700}
+  .tagblue{color:var(--blue);font-weight:700}
+  .chip{display:inline-block;font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 7px;border-radius:999px;border:1px solid var(--border);background:#1b2029;color:#c9d1dc;margin:2px 3px 2px 0}
+  .chip.g{border-color:rgba(143,191,143,.45);color:var(--green)}
+  .imgfig{margin:14px 0;border:1px solid var(--border);border-radius:12px;background:#f4f5f7;padding:10px;text-align:center}
+  .imgfig img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:6px}
+  .imgfig figcaption{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+  .hook{display:flex;flex-direction:column;gap:6px}
+  .hook .hname{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--accent);font-weight:700}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+<style>
+.guide-rail,.guide-sources{max-width:1080px;margin:0 auto 26px;padding:12px 16px;background:#1a202a;
+border:1px solid #43505b;border-radius:10px;color:#dee8e4;font:14px/1.7 system-ui,sans-serif}
+.guide-rail,.guide-rail nav,.guide-sources nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.guide-rail{justify-content:space-between}.guide-rail a,.guide-sources a{color:#bfe8df;text-underline-offset:.22em}
+.guide-sources{margin-top:36px}.guide-sources h2{font-size:19px;margin:0 0 6px;color:#fff}
+.guide-sources p{margin:8px 0}.guide-rail :focus-visible,.guide-sources :focus-visible{outline:3px solid #f0c492}
+.guide-diagrams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.guide-diagrams figure{margin:0}.guide-diagrams img{display:block;max-width:100%;height:auto;background:white}
+.guide-diagrams figcaption{font-size:13px;margin-top:6px}
+@media(max-width:700px){body{padding:16px 12px 40px!important}.grid,.cols-2,.cols-3{grid-template-columns:minmax(0,1fr)!important}pre,.tbl-scroll{max-width:100%;overflow:auto}img{max-width:100%}}
+</style></head>
+<body><div class="guide-rail"><nav aria-label="学习导航"><a href="../index.html#level-02">← 闯关地图</a><a href="index.html">第 02 关 · 循环、停止条件与任务规划</a><a href="#guide-source">原文与归档 ↓</a></nav><span>关卡详读 · 编入 2026-12-22</span></div>
+<div class="wrap">
+<header>
+<div class="eyebrow">LangChain · Blog · Agent Architecture · Deep Agents</div>
+<h1>
+      中间件如何让你定制自己的 Agent Harness
+      <span class="en">How Middleware Lets You Customize Your Agent Harness</span>
+</h1>
+<div class="meta">
+<span>来源：<a href="https://www.langchain.com/blog/how-middleware-lets-you-customize-your-agent-harness" rel="noopener" target="_blank">langchain.com/blog/how-middleware-lets-you-customize-your-agent-harness</a></span>
+<span>作者：<b>Sydney Runkle</b></span>
+<span>发布：<b>2026-03-26</b></span>
+<span>阅读：<b>5 min</b></span>
+<span>整理日期：<b>2026-12-21</b></span>
+</div>
+</header>
+<div class="callout">
+<div class="qicon">❝</div>
+<p><b>Agent harness</b> 就是把 LLM 接到它的环境、数据、记忆与工具上、让它“能做事”的那套系统——核心极其简单：<b>LLM 在循环里调用工具</b>。<b>Agent Middleware</b> 让你在 LangChain / Deep Agents 的底座之上，<b>按用例定制它</b>。</p>
+</div>
+<!-- 01 -->
+<section>
+<div class="sec-head"><span class="sec-num">01</span><h2>什么是 agent harness</h2></div>
+<div class="card">
+<ul class="clean">
+<li>agent 是<b>围绕模型构建的系统</b>：模型需要被接到<b>环境、数据、记忆与工具</b>——agent harness 就是帮你做到这件事的系统</li>
+<li>每个 harness 的核心都一样且出奇简单：<b>一个 LLM，在循环里运行，调用工具</b>；简单，但这核心循环自有力量</li>
+<li>LangChain 的 <code>create_agent</code> 正是只含这个核心循环的抽象</li>
+</ul>
+<figure class="imgfig">
+<img alt="agent loop：LLM 在循环里调用工具" loading="lazy" src="../../originals/media/6a1da6de7ad05b53f2.png"/>
+<figcaption>核心 agent loop（原图来自 LangChain 原文）</figcaption>
+</figure>
+</div>
 </section>
-<section class="section"><h2 id="section-3">组合顺序本身会改变结果</h2><p>在权限动作之前或之后做重试、日志和数据裁剪，得到不同轨迹。如果先过滤结果，后续观测可能看不到审核所需信息。Deep Agents 将诸如任务清单、文件操作和子代理能力构造成中间件，项目可以按需求组合。组件要写清输入输出和状态 ownership。</p>
+<!-- 02 -->
+<section>
+<div class="sec-head"><span class="sec-num">02</span><h2>为什么要定制 harness <small>难在哪</small></h2></div>
+<div class="card">
+<ul class="clean">
+<li>不同用例有不同需求，可能需要<b>不同的 harness</b></li>
+<li><b>好改的部分</b>：指令、工具等——<code>create_agent</code> 直接收 system prompt 和 tools 就行</li>
+<li><b>更麻烦的部分</b>：想在模型执行<b>之前总是先跑某一步</b>？想<b>总是检查工具输出</b>里的某些东西？</li>
+<li>这些要<b>改 agent 的核心循环</b>，比较棘手；改对了，就能<b>既强大定制、又仍建立在核心 harness 之上</b></li>
+<li>答案：<b><code>AgentMiddleware</code></b></li>
+</ul>
+</div>
 </section>
-<section class="section"><h2 id="section-4">以测试验证新挂钩的边界</h2><p>从一条单轮工具调用开始，在调用前加入权限边界，在包装处加入有限重试，调用后记录状态。测试在拦截、失败与成功三种情况下哪个中间件运行、何时运行以及结果能否回给模型。用 trace 对比改动，也能识别叠加中间件后引入的延迟。</p>
+<!-- 03 -->
+<section>
+<div class="sec-head"><span class="sec-num">03</span><h2>什么是 agent middleware <small>每一步前后插自定义逻辑</small></h2></div>
+<div class="card" style="margin-bottom:16px">
+<p>这里的 “Middleware” 与其它软件工程语境里常说的 middleware 概念<b>不同</b>：它暴露一组<b>hooks</b>，让你在每一步<b>之前/之后</b>运行自定义逻辑，从而在循环的每个阶段施加控制：</p>
+<div class="tbl-scroll" style="margin-top:10px">
+<table>
+<thead><tr><th>Hook</th><th>何时触发</th><th>常见用途</th></tr></thead>
+<tbody>
+<tr><td class="hook"><span class="hname">before_agent</span></td><td>每次调用<b>一次</b></td><td>加载 memory、连接资源、校验初始输入</td></tr>
+<tr><td class="hook"><span class="hname">before_model</span></td><td>每次<b>模型调用前</b></td><td>裁剪历史、在送给 LLM 前拦截 PII</td></tr>
+<tr><td class="hook"><span class="hname">wrap_model_call</span></td><td><b>包裹</b>整个模型调用</td><td>缓存、重试、动态模型请求（如改可用工具）</td></tr>
+<tr><td class="hook"><span class="hname">wrap_tool_call</span></td><td>类似地<b>包裹</b>工具执行</td><td>注入上下文、拦截结果、把关哪些工具真正运行</td></tr>
+<tr><td class="hook"><span class="hname">after_model</span></td><td>模型响应后、<b>工具执行前</b></td><td>最自然的 <b>human-in-the-loop</b> 位置</td></tr>
+<tr><td class="hook"><span class="hname">after_agent</span></td><td>完成时<b>一次</b></td><td>保存结果、发通知、清理</td></tr>
+</tbody>
+</table>
+</div>
+<ul class="clean" style="margin-top:10px">
+<li><b>可组合（composable）</b>：可自由混搭</li>
+<li>LangChain <b>内置</b>一批预构建中间件覆盖最常见模式（summarization、retries、PII redaction 等）</li>
+<li>也可以<b>继承 <code>AgentMiddleware</code></b> 写自己的，处理任何业务专属需求</li>
+</ul>
+<figure class="imgfig">
+<img alt="middleware hooks 环绕 agent loop 各阶段" loading="lazy" src="../../originals/media/d71d1347ebaaad6668.png"/>
+<figcaption>Middleware hooks 插在循环各阶段（原图来自 LangChain 原文）</figcaption>
+</figure>
+</div>
 </section>
-<section class="evidence"><h2 id="section-5">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
-<section class="section"><h3 id="section-6">是什么特工的牵引装置</h3><p>一个代理是一个围绕一个模型构建的系统。这个模型需要连接到环境、数据、内存和工具。代理牵引器是帮助你做到这一点的系统。</p><p>每个特工的调制核心都是一样的，非常简单：一个LLM,在循环中运行，召唤工具。尽管如此简单，这个核心循环中有力量。</p><details class="quotation"><summary>核对原文 · What are agent harnesses</summary><blockquote lang="en"><p>An agent is a system built around a model. The model needs to be connected to an environment, data, memory, and tools. Agent harnesses are the system that helps you do that.</p><p>The core of every agent harness is the same, and remarkably simple: an LLM, running in a loop, calling tools. Simple as it is, there&#x27;s power in this core loop.</p></blockquote></details></section>
-<section class="section"><h3 id="section-7">为什么你想自定义你的经纪人 绑带</h3><p>代理工具的有些部分，如指令或工具，非常容易自定义。 在 LangChain 中创建_ agent 允许您在系统即时通过，例如工具。</p><p>其它部分更多涉及。 如果您想要在模型执行前总是运行某个步骤，怎么办？如果您总是想要检查工具输出某些东西？</p><details class="quotation"><summary>核对原文 · Why you would want to customize your agent harnesses</summary><blockquote lang="en"><p>Some parts of the an agent harness - like instructions or tools - are pretty easy to customize. create_agent in LangChain lets you pass in a system prompt and tools for example.</p><p>Other parts are more involved. What if you want always run a certain step before the model executes? What if you always want to check the tool output for certain things?</p></blockquote></details></section>
-<section class="section"><h3 id="section-8">什么是特工中间软件？</h3><p>“中间软件”是其他软件工程实践中经常使用的一般术语，但下面我们指的是一种不同的系统，我们称之为代理中间软件。</p><p>Middleware 暴露出一组钩子，让您在每一步前后运行自定义逻辑，这样您就可以控制在循环的每个阶段发生的事情：</p><details class="quotation"><summary>核对原文 · What is agent middleware?</summary><blockquote lang="en"><p>“Middleware” is a general term often used in other software engineering practices, but below we refer to a different system which we call agent middleware.</p><p>Middleware exposes a set of hooks that let you run custom logic before and after each step, so you can control what happens at every stage of the loop:</p></blockquote></details></section>
-<section class="section"><h3 id="section-9">中件的示例</h3><p>商业逻辑和合规。 有些东西不能在快速中生活，比如 PII 编辑和内容节制。 这些是决定性的政策，每次必须发射。 您无法启动 HIPAA 合规。</p><p>LangChain 建在 PIIMiddleware 的元件先于_model和后于_moder hooks。它有能力在模型输入、输出和工具输出上遮盖/重写/hash PII。它还可以为最关键的 PII 检测情况提出 PII 探测器。</p><details class="quotation"><summary>核对原文 · Examples of Middleware</summary><blockquote lang="en"><p>Business logic &amp; compliance. Some things can&#x27;t live in a prompt, like PII redaction and content moderation. These are deterministic policies that have to fire every time. You can&#x27;t prompt your way to HIPAA compliance.</p><p>LangChain’s builtin PIIMiddleware implements before_model and after_model hooks. It has the ability to mask/redact/hash PII on model inputs, outputs, and tool outputs. It can also raise a PIIDetectionError for the most critical PII detection situations.</p></blockquote></details></section>
-<section class="section"><h3 id="section-10">为何我们打赌代理中间软件</h3><p>模型的能力越来越强，这将会改变中件堆栈的部分。 深层代理公司今天所做的一些工作——总结、工具选择、输出修饰——最终将吸收到模型本身中。</p><p>但基本需求不会改变。 构建者总是需要定制的杠杆：确定性的政策执行、生产准备状态的护栏、针对具体用途的业务逻辑。这些都未进入模型。 Harness仍然在它所居住的地方，中间的软件仍然是最干净的曝光方式。</p><details class="quotation"><summary>核对原文 · Why we’re betting on agent middleware</summary><blockquote lang="en"><p>Models are getting more capable, and that will change parts of the middleware stack. Some of what Deep Agents does today — summarization, tool selection, output trimming — will eventually be absorbed into the model itself.</p><p>But the underlying need won&#x27;t change. Builders will always need levers for customization: deterministic policy enforcement, production readiness guardrails, use-case-specific business logic. None of that moves into the model. The harness is still where it lives, and middleware is still the cleanest way to expose it.</p></blockquote></details></section>
+<!-- 04 -->
+<section>
+<div class="sec-head"><span class="sec-num">04</span><h2>常见用例 <small>定制需求往往聚成几类主题</small></h2></div>
+<div class="grid cols-2">
+<div class="card">
+<h3><span class="dot"></span>业务逻辑与合规</h3>
+<ul class="clean">
+<li>有些东西<b>不能靠 prompt</b>：PII 脱敏、内容审核——必须是<b>每次确定执行的策略</b>（“你没法靠提示词实现 HIPAA 合规”）</li>
+<li>案例：<b><code>PIIMiddleware</code></b> 实现 <code>before_model</code> + <code>after_model</code>，可在<b>模型输入、输出、工具输出</b>上 mask / redact / hash PII；最关键场景可抛 <code>PIIDetectionError</code></li>
+</ul>
+</div>
+<div class="card">
+<h3><span class="dot"></span>动态 agent 控制</h3>
+<ul class="clean">
+<li>运行时可重塑 agent：按当前状态注入工具、任务中途切换模型、随上下文更新 system prompt</li>
+<li>案例：<b><code>LLMToolSelectorMiddleware</code></b> 在 <code>wrap_model_call</code> 里用一个<b>快模型</b>挑选与当前请求相关的工具并绑定到模型请求，减少无关工具造成的上下文膨胀</li>
+</ul>
+</div>
+<div class="card">
+<h3><span class="dot"></span>上下文管理</h3>
+<ul class="clean">
+<li>模型的上限取决于你摆在它面前的东西：接近 token 限制时要<b>摘要</b>，并<b>裁剪</b>嘈杂的工具输入/输出</li>
+<li>“上下文工程是运行时问题，不是一次性提示词问题”</li>
+<li>案例：<b><code>SummarizationMiddleware</code></b> 在 <code>before_model</code> 里，历史超过阈值就先摘要；其扩展用 <code>wrap_tool_call</code> 把冗长的工具 IO <b>外溢到文件系统</b></li>
+</ul>
+</div>
+<div class="card">
+<h3><span class="dot"></span>生产就绪</h3>
+<ul class="clean">
+<li>模型/工具<b>重试</b>、模型<b>兜底</b>、带中断的 <b>human-in-the-loop</b>——demo 不显眼，但生产 agent 必备</li>
+<li>案例：<b><code>ModelRetryMiddleware</code></b> 在 <code>wrap_model_call</code> 里用重试处理器包住模型调用，支持重试次数、backoff 因子、初始延迟（应对限流）</li>
+</ul>
+</div>
+<div class="card" style="grid-column:1/-1">
+<h3><span class="dot"></span>工具集（Toolsets）</h3>
+<ul class="clean">
+<li>在 agent 循环周围注入需要<b>自定义 setup / teardown</b> 的工具：连接外部工具服务器、初始化 shell、拉起沙箱</li>
+<li>案例：<b><code>ShellToolMiddleware</code></b> 用 <code>before_agent</code> + <code>after_agent</code> 在核心循环周围初始化与销毁 shell 资源，并把 shell 工具加进模型的工具列表</li>
+</ul>
+</div>
+</div>
 </section>
-<section><h2 id="section-11">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/d71d1347ebaaad6668.png" alt="中间件插入运行循环的方式"><figcaption><span>中间件插入运行循环的方式</span><a href="https://cdn.prod.website-files.com/65c81e88c254bb0f97633a71/69cb92b5ec0262e781f84946_middleware.png">查看发布者原图</a></figcaption></figure>
+<!-- 05 -->
+<section>
+<div class="sec-head"><span class="sec-num">05</span><h2>Deep Agents 案例 <small>整套 harness 建在中间件之上</small></h2></div>
+<div class="card">
+<ul class="clean">
+<li><b>Deep Agents</b> 是“batteries included”的 agent harness，<b>完全建立在 <code>create_agent</code> 之上</b>，上面叠了一套有主见的中间件栈</li>
+</ul>
+<div class="tbl-scroll" style="margin-top:10px">
+<table>
+<thead><tr><th>Middleware</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td class="k">FilesystemMiddleware</td><td>基于文件的上下文 on/offload 与长期记忆</td></tr>
+<tr><td class="k">SubagentMiddleware</td><td>带上下文隔离的子智能体</td></tr>
+<tr><td class="k">SummarizationMiddleware</td><td>长任务的上下文溢出管理</td></tr>
+<tr><td class="k">SkillsMiddleware</td><td>专用能力的渐进式披露</td></tr>
+<tr><td class="k">…and more</td><td>更多</td></tr>
+</tbody>
+</table>
+</div>
+<ul class="clean" style="margin-top:10px">
+<li>在这一切之上，你<b>还能再加更多 middleware</b> 定制你的用例</li>
+</ul>
+</div>
 </section>
-<section class="section"><h2 id="section-12">结论与取舍</h2><p>不同 Hook 适用于模型或工具调用前后，以及包裹调用本身。上下文裁剪、审批、重试和遥测适合从重复业务代码移到生命周期层。</p></section>
-<section class="exercise"><h2 id="section-13">动手练习</h2><p>给中间件定义执行顺序和可变更的字段。用一个小场景检查当策略、遥测和异常处理同时生效的结果。</p>
-</section></article></div>
-</main>
-<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
-</body>
+<!-- 06 -->
+<section>
+<div class="sec-head"><span class="sec-num">06</span><h2>为什么押注中间件 <small>模型的进步不改这个需求</small></h2></div>
+<div class="card">
+<ul class="clean">
+<li>模型越来越强，会改变中间件栈的部分职能——Deep Agents 今天做的摘要、工具选择、输出裁剪，<b>最终可能被模型本身吸收</b></li>
+<li>但底层需求不变：构建者<b>永远需要定制杠杆</b>——确定性策略执行、生产就绪的护栏、用例专属业务逻辑</li>
+<li><span class="tagwarn">这些都不会搬进模型</span>：harness 仍是它们所在之处，中间件仍是最干净的暴露方式</li>
+<li>自 LangChain v1 发布以来已验证：中间件让不同团队各管各的关注点，<b>把业务逻辑与核心 agent 代码解耦</b>，并容易在组织内复用</li>
+<li>“把 Deep Agents 完全建在它之上，让我们确信这是对的抽象”</li>
+</ul>
+<div class="quote">Deterministic policy enforcement、production readiness guardrails、use-case-specific business logic —— 这些都不是模型的领地，而是 harness 的。</div>
+</div>
+</section>
+<!-- 07 -->
+<section>
+<div class="sec-head"><span class="sec-num">07</span><h2>从这里开始 <small>按你的需要选入口</small></h2></div>
+<div class="grid cols-3">
+<div class="card"><h3><span class="dot"></span>最简基础</h3><p>在 <code>create_agent</code> 里试用 middleware。</p></div>
+<div class="card"><h3><span class="dot"></span>更稳的 harness</h3><p>在 <code>create_deep_agent</code> 里用 middleware。</p></div>
+<div class="card"><h3><span class="dot"></span>贡献自己的</h3><p>按 middleware 集成指南贡献你自己的 middleware。</p></div>
+</div>
+</section>
+<!-- 术语 -->
+<section>
+<div class="sec-head"><span class="sec-num">08</span><h2>术语速查</h2></div>
+<div class="grid cols-2">
+<div class="card"><h3><span class="dot"></span>Agent harness</h3><p>把模型接到环境/数据/记忆/工具的系统；核心是 LLM 在循环里调用工具。</p></div>
+<div class="card"><h3><span class="dot"></span>AgentMiddleware</h3><p>暴露一组 step 前后 hooks 的可组合定制单元；可继承自写，也有内置实现。</p></div>
+<div class="card"><h3><span class="dot"></span>wrap_model_call / wrap_tool_call</h3><p>端到端包裹模型调用/工具执行的 hook：缓存、重试、动态工具绑定、结果拦截都在这里。</p></div>
+<div class="card"><h3><span class="dot"></span>before_model / after_model</h3><p>模型调用前/响应后（工具执行前）；PII 过滤、摘要、human-in-the-loop 的落点。</p></div>
+<div class="card"><h3><span class="dot"></span>before_agent / after_agent</h3><p>每次调用首尾各一次；资源初始化/清理、加载记忆、保存结果、通知。</p></div>
+<div class="card"><h3><span class="dot"></span>Deep Agents</h3><p>完全基于 <code>create_agent</code> 的完整 harness，内含 filesystem / subagent / summarization / skills 等中间件。</p></div>
+</div>
+</section>
+<footer>
+<span>核心内容提炼自 LangChain 原文「How Middleware Lets You Customize Your Agent Harness」· 图片来自原文 CDN · 仅供内部学习参考</span>
+<span>整理日期：2026-12-21</span>
+</footer>
+</div>
+<aside class="guide-sources" id="guide-source"><h2>原文与学习索引</h2><nav><a href="../../originals/how-middleware-lets-you-customize-your-agent-harness/source.html">本地原文与下载记录</a><a href="https://blog.langchain.com/how-middleware-lets-you-customize-your-agent-harness/">发布者原文</a><a href="index.html">第 02 关 · 循环、停止条件与任务规划</a><a href="../index.html#level-02">回到地图</a></nav></aside></body>
 </html>

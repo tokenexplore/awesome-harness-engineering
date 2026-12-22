@@ -1,42 +1,281 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>把 Copilot 的产品行为作为可持续评估的编辑面 · Harness Engineering</title>
-  <link rel="stylesheet" href="../assets/library.css">
-  
-  <script defer src="../assets/navigation.js"></script>
-</head>
-<body>
-<header class="bar"><div class="shell">
-  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
-  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
-</div></header>
-<main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">循环、停止条件与任务规划</p><h1>把 Copilot 的产品行为作为可持续评估的编辑面</h1><p lang="en" class="original-title">The Coding Harness Behind GitHub Copilot in VS Code</p><dl class="meta"><div><dt>发布</dt><dd>2026-10-28</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/the-coding-harness-behind-github-copilot-in-vs-code/source.html" class="btn">阅读本地原文</a><a href="https://code.visualstudio.com/blogs/2026/05/15/agent-harnesses-github-copilot-vscode">打开发布者原文</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">VS Code 如何把模型能力变成产品体验</a></li><li><a href="#section-3">基准为何属于运行时改动的一部分</a></li><li><a href="#section-4">用一个 IDE 场景重做对照</a></li><li><a href="#section-5">原文细读</a></li><li><a href="#section-6">密码带是什么？</a></li><li><a href="#section-7">代理循环</a></li><li><a href="#section-8">绳子就是产品</a></li><li><a href="#section-9">评估保持诚实</a></li><li><a href="#section-10">建筑VSC-Bench</a></li><li><a href="#section-11">我们如何在他们合并前 改变基准代理</a></li><li><a href="#section-12">模型是引擎，绳子是汽车。</a></li><li><a href="#section-13">原文图表</a></li><li><a href="#section-14">结论与取舍</a></li><li><a href="#section-15">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>VS Code 将上下文、工具、权限和 UI 反馈放在编辑器运行时，模型生成的动作由实际环境执行。循环设计足以改变相同模型的体验。</p></div>
-<section class="section"><h2 id="section-2">VS Code 如何把模型能力变成产品体验</h2><p>编码代理每轮选工具，编辑器运行时协调工作区信息、搜索、编辑、终端与用户消息。会话结果需要与 UI 状态和实际文件变更对应。不同工具表面、上下文投放与默认权限，即使在同一模型下也会改变完成率、延迟和可控性。</p>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>VS Code 里 GitHub Copilot 背后的编码 Harness · The Coding Harness Behind GitHub Copilot in VS Code</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;--text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);--blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(27px,4.1vw,42px);font-weight:750;letter-spacing:-.02em;line-height:1.15;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.58em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  ol.steps{list-style:none;counter-reset:st;font-size:14.5px;color:#cfd4dd}
+  ol.steps li{position:relative;padding-left:34px;margin:10px 0;counter-increment:st}
+  ol.steps li::before{content:counter(st);position:absolute;left:0;top:.1em;width:22px;height:22px;border-radius:7px;background:var(--accent-soft);border:1px solid rgba(217,119,87,.4);color:var(--accent);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  pre{background:#12151b;border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:10px 0;font-size:12.5px;line-height:1.55}
+  pre code{background:none;border:none;padding:0;color:#c9d1dc;display:block;white-space:pre}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  .tbl-scroll{overflow-x:auto}
+  .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#d7c1b0}
+  .taggood{color:var(--green);font-weight:700}
+  .tagwarn{color:var(--yellow);font-weight:700}
+  .tagbad{color:var(--red);font-weight:700}
+  .tagblue{color:var(--blue);font-weight:700}
+  .chip{display:inline-block;font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 7px;border-radius:999px;border:1px solid var(--border);background:#1b2029;color:#c9d1dc;margin:2px 3px 2px 0}
+  .imgfig{margin:14px 0;border:1px solid var(--border);border-radius:12px;background:#f4f5f7;padding:10px;text-align:center}
+  .imgfig img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:6px}
+  .imgfig figcaption{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+<style>
+.guide-rail,.guide-sources{max-width:1080px;margin:0 auto 26px;padding:12px 16px;background:#1a202a;
+border:1px solid #43505b;border-radius:10px;color:#dee8e4;font:14px/1.7 system-ui,sans-serif}
+.guide-rail,.guide-rail nav,.guide-sources nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.guide-rail{justify-content:space-between}.guide-rail a,.guide-sources a{color:#bfe8df;text-underline-offset:.22em}
+.guide-sources{margin-top:36px}.guide-sources h2{font-size:19px;margin:0 0 6px;color:#fff}
+.guide-sources p{margin:8px 0}.guide-rail :focus-visible,.guide-sources :focus-visible{outline:3px solid #f0c492}
+.guide-diagrams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.guide-diagrams figure{margin:0}.guide-diagrams img{display:block;max-width:100%;height:auto;background:white}
+.guide-diagrams figcaption{font-size:13px;margin-top:6px}
+@media(max-width:700px){body{padding:16px 12px 40px!important}.grid,.cols-2,.cols-3{grid-template-columns:minmax(0,1fr)!important}pre,.tbl-scroll{max-width:100%;overflow:auto}img{max-width:100%}}
+</style></head>
+<body><div class="guide-rail"><nav aria-label="学习导航"><a href="../index.html#level-02">← 闯关地图</a><a href="index.html">第 02 关 · 循环、停止条件与任务规划</a><a href="#guide-source">原文与归档 ↓</a></nav><span>关卡详读 · 编入 2026-12-22</span></div>
+<div class="wrap">
+<header>
+<div class="eyebrow">VS Code Blog · Agents · GitHub Copilot · Models</div>
+<h1>
+      VS Code 里 GitHub Copilot 背后的编码 Harness
+      <span class="en">The Coding Harness Behind GitHub Copilot in VS Code</span>
+</h1>
+<div class="meta">
+<span>来源：<a href="https://code.visualstudio.com/blogs/2026/05/15/agent-harnesses-github-copilot-vscode" rel="noopener" target="_blank">code.visualstudio.com/blogs/2026/05/15/agent-harnesses-github-copilot-vscode</a></span>
+<span>作者：<b>Julia Kasper、Megan Rogge、Aaron Munger</b></span>
+<span>发布：<b>2026-05-15</b></span>
+<span>阅读：<b>12 min</b></span>
+<span>整理日期：<b>2026-12-21</b></span>
+</div>
+</header>
+<div class="callout">
+<div class="qicon">❝</div>
+<p>每次新模型发布，「哪个模型最聪明」的争论都会重燃。但对 VS Code 这样的产品，<b>模型只是体验的一部分</b>——开发者真正打交道的是<b>编码 harness</b>：组装上下文、暴露工具、跑 agent loop、解读工具调用，并把模型的文本变成编辑器里真正有用的动作。</p>
+</div>
+<!-- 01 -->
+<section>
+<div class="sec-head"><span class="sec-num">01</span><h2>什么是 coding harness <small>模型只会产文本，harness 是桥</small></h2></div>
+<div class="card">
+<ul class="clean">
+<li>语言模型<b>不会自己</b>改文件、执行命令、跑测试——它只能<b>产文本</b></li>
+<li>coding harness 是<b>代码编辑器 ↔ 语言模型之间的桥</b>：把文本变成动作，再把结果喂回去让模型决定下一步</li>
+</ul>
+<figure class="imgfig">
+<img alt="An agent is a model plus a harness" loading="lazy" src="../../originals/media/e92677954bccd6a6a2.webp"/>
+<figcaption>agent = 模型 + harness（agent loop、tools、context management、system prompt）——原图来自 VS Code 原文</figcaption>
+</figure>
+<div class="tbl-scroll">
+<table>
+<thead><tr><th>职责</th><th>做什么</th><th>例子 / 要点</th></tr></thead>
+<tbody>
+<tr>
+<td><b>① 上下文组装</b><br/><span style="color:var(--muted);font-size:12px">Context assembly</span></td>
+<td>请求到模型前先<b>构建 prompt</b>：system message（行为指令）、用户 query、workspace 结构（语言/框架/已开编辑器）、过往轮次历史、工具结果、自定义指令、早先会话的记忆</td>
+<td><b>harness 决定模型能看到什么</b>，这些决定直接影响质量</td>
+</tr>
+<tr>
+<td><b>② 工具暴露</b><br/><span style="color:var(--muted);font-size:12px">Tool exposure</span></td>
+<td>声明模型<b>可调用</b>的工具：读文件 <code>read_file</code>、改代码 <code>replace_string_in_file</code> / <code>apply_patch</code>、跑终端 <code>run_in_terminal</code>、搜索 <code>semantic_search</code> 等</td>
+<td>每个工具带 JSON schema 与描述；工具集<b>可逐请求变化</b>：有模型专属、需用户确认、可 UI 开关；MCP server 和扩展能添新工具进入同一循环；自定义 agent（<code>.agent.md</code>）可限定子集</td>
+</tr>
+<tr>
+<td><b>③ 工具执行</b><br/><span style="color:var(--muted);font-size:12px">Tool execution</span></td>
+<td>模型用 JSON 请求工具（如 <code>{"name":"run_in_terminal","arguments":{"command":"npm test"}}</code>），harness 校验参数、执行、处理错误、格式化结果，并在下一轮喂回</td>
+<td>要改文件 → harness 写 diff；要跑 shell → harness 起进程、抓输出、转述</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:10px;font-size:13.5px;color:var(--muted)">编排这些任务、决定何时继续/停止、让对话在多轮中保持连贯的逻辑，就是 <b>agent loop</b>。</p>
+</div>
 </section>
-<section class="section"><h2 id="section-3">基准为何属于运行时改动的一部分</h2><p>团队建立带真实仓库任务的 VSC-Bench，比较多种模型与 Harness 配置。评估管道收集运行、证据和成本，合并前检查是否有回归。仅看最后输出或一项统计难以解释数字变化，跨配置需固定任务、环境、模型与成功判据。</p>
+<!-- 02 -->
+<section>
+<div class="sec-head"><span class="sec-num">02</span><h2>Agent loop <small>think → act → observe → think again</small></h2></div>
+<div class="card">
+<ul class="clean">
+<li>核心是<b>工具调用循环</b>：「想 → 做 → 观察 → 再想」：每轮构建 prompt（system 指令 + 上下文 + 历史 + 至今所有工具结果）→ 发给模型 → 检查响应</li>
+<li>响应里有<b>工具调用</b> → 执行、捕获结果、回到循环；<b>没有</b>工具调用 → 循环可结束，助手文本即最终响应</li>
+</ul>
+<figure class="imgfig">
+<img alt="Simplified VS Code agent loop" loading="lazy" src="../../originals/media/bfc7e0d773ca7b2d0e.webp"/>
+<figcaption>VS Code agent loop 简化图：发消息 → 构建 prompt → 调模型 → 执行工具 → 记录结果 → 检查 loop 控制 → 继续或收尾（原图来自 VS Code 原文）</figcaption>
+</figure>
+<div class="tbl-scroll">
+<table>
+<thead><tr><th>概念</th><th>定义</th></tr></thead>
+<tbody>
+<tr><td><b>turn</b></td><td>用户可见的对话回合：你发一条消息，agent 最终给回应；期间可能做多个 <b>rounds</b></td></tr>
+<tr><td><b>round</b></td><td>过一遍循环：构建 prompt → 调模型 → 收文本/工具调用 → 执行工具 → 记结果 → 决定继续</td></tr>
+<tr><td><b>run</b></td><td>所有 rounds 的完整执行过程</td></tr>
+</tbody>
+</table>
+</div>
+<ul class="clean" style="margin-top:10px">
+<li><b>循环控制</b>：有工具调用次数上限、round 之间检查取消、运行<b>stop hooks</b>（可检查 agent 状态，允许收尾或推它继续）</li>
+<li><b>每轮重建 prompt</b>：模型总能看到 workspace 最新状态（三轮前改的文件，当前 prompt 会反映）</li>
+<li><b>会话摘要</b>：累积历史过大时，把早先 rounds 压成摘要，避免撞上下文上限</li>
+</ul>
+<p style="margin-top:10px;font-size:13px;color:var(--muted)">可自行查看：VS Code 源码 · Chat 里的 <b>Tools UI</b>（看某请求可用哪些工具）· <b>Chat Debug View</b>（看 prompt、工具调用与结果）</p>
+</div>
 </section>
-<section class="section"><h2 id="section-4">用一个 IDE 场景重做对照</h2><p>选修一处诊断失败的任务，两组只改编辑工具组织或上下文投放方式。记录代理看到的错误、是否运行检查、用了哪些工具以及最终改动。加入短任务和长任务，避免为典型例子优化而伤害常见行为。每轮结果应能定位到运行时版本与模型设置。</p>
+<!-- 03 -->
+<section>
+<div class="sec-head"><span class="sec-num">03</span><h2>Harness 就是产品 <small>新模型要「装进」已有 harness</small></h2></div>
+<div class="card">
+<ul class="clean">
+<li>新模型发布时要<b>适配进已有 harness</b>：system prompt、工具定义、循环逻辑、上下文组装都是数月真实使用打磨出来的</li>
+<li>模型会更擅长「填空」，但 <b>harness 决定了「空」是什么</b></li>
+<li>GitHub Copilot 在 VS Code 支持<b>多模型 provider</b> 生态：可切换模型、auto-selection、自带 key、通过扩展装额外 provider → VS Code 面对的是<b>广泛且持续演化</b>的生态，而非单一稳定 API</li>
+<li>目标是：换模型/试新 provider 时，核心体验不变（chat、sessions、tools、terminal output、debugging、source control）</li>
+</ul>
+<div class="quote">整合新模型很少只是「在模型选择器里加一项」：provider 在工具调用、结构化输出、reasoning 控制、prompt 缓存、上下文限制、错误行为上各不相同。</div>
+<div class="tbl-scroll" style="margin-top:10px">
+<table>
+<thead><tr><th>差异举例</th><th>harness 的应对</th></tr></thead>
+<tbody>
+<tr><td><b>Claude</b> 用 <code>replace_string_in_file</code> 改代码；<b>GPT</b> 用 <code>apply_patch</code></td><td>按模型选择工具定义</td></tr>
+<tr><td><b>Gemini</b> 需要被提醒用工具调用（而不是叙述它）；遇到历史里孤立的 tool call 会出错</td><td>专门的对话管理 / 提示</td></tr>
+<tr><td>部分模型支持 extended thinking，需要 <b>reasoning-effort 控制</b></td><td>per-model 控制面</td></tr>
+<tr><td>有的喜欢<b>简洁</b> system prompt；有的需要<b>冗长结构化</b>指令才不跑偏</td><td><b>每模型独立 system prompt</b>（Sonnet 4、Claude 4.5、Opus 各不相同）</td></tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:10px;font-size:13.5px;color:#cfd4dd">结果：<b>per-model system prompts、per-model tool sets、per-model conversation management</b>。新模型上线不是「翻个开关」，要验证工具 schema、重调默认值、重跑完整 agent 会话。provider 常给早期访问（pre-release checkpoints），让他们在 GA 前先调 harness。</p>
+<figure class="imgfig">
+<img alt="Model provider iteration flow" loading="lazy" src="../../originals/media/0a4ef0911236dde2d0.webp"/>
+<figcaption>VS Code ↔ 模型 provider 的迭代环：即将发布的模型 → Copilot API onboarding → harness 适配/优化 → 评估 → provider 反馈 → 上线（原图来自 VS Code 原文）</figcaption>
+</figure>
+</div>
 </section>
-<section class="evidence"><h2 id="section-5">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
-<section class="section"><h3 id="section-6">密码带是什么？</h3><p>语言模型不编辑文件，执行命令，或自行进行测试。编码工具是充当代码编辑器与语言模型之间桥梁的系统。它将文本变成行动，并将结果反馈给模型，以便模型可以决定下一步要做什么。</p><p>背景集合：在任何请求到达模型前，控制器会构建一个快捷。 快捷键包括包含行为指令的系统消息、 用户的查询、 工作空间结构( 语言、 框架、 开放编辑器)、 前轮的对话历史、 工具结果、 自定义指令以及前期会话的内存。 控制器决定模型所看到的，这些决定会直接影响质量。</p><details class="quotation"><summary>核对原文 · What is the coding harness?</summary><blockquote lang="en"><p>Language models do not edit files, execute commands, or run tests by themselves. The coding harness is the system that acts as a bridge between the code editor and the language model. It turns that text into action and feeds the results back so the model can decide what to do next.</p><p>Context assembly: Before any request reaches the model, the harness builds a prompt. That prompt includes a system message with behavioral instructions, the user&#x27;s query, workspace structure (languages, frameworks, open editors), conversation history from prior turns, tool results, custom instructions, and memory from earlier sessions. The harness decides what the model sees, and those decisions directly affect quality.</p></blockquote></details></section>
-<section class="section"><h3 id="section-7">代理循环</h3><p>其核心是，当您使用 VS 代码中的代理时，一个工具调用循环会发生：“ 思考 —— 行为 —— 观察 —— 重新思考” 循环。 在每次迭代上，代理调用符会构建即时( 系统指令 + 上下文 + 历史 + 到目前为止的所有工具结果) , 发送到模型中，并检查响应。 如果响应包含工具调用，则该调用符执行这些工具，捕捉其结果，并循环回旋。 如果没有工具调，循环就可以完成，助手的文本成为最后的响应。</p><details class="quotation"><summary>核对原文 · The agent loop</summary><blockquote lang="en"><p>At its core, when you use an agent in VS Code, a tool-calling loop happens: a &quot;think → act → observe → think again&quot; cycle. On each iteration, the agent harness builds the prompt (system instructions + context + history + all tool results so far), sends it to the model, and checks the response. If the response includes tool calls, the harness executes those tools, captures their results, and loops back. If there are no tool calls, the loop can finish and the assistant’s text becomes the final response.</p></blockquote></details></section>
-<section class="section"><h3 id="section-8">绳子就是产品</h3><p>当一个新的模型船时，它需要适应一个已有的Harness。系统提示、工具定义、环路逻辑、上下文组装，都是在实际世界使用的几个月里建造和调制的。这个模型更能填入空白，但Harness决定了空白是什么。</p><p>这更为重要，因为GitHub Copilot允许您使用来自多个模型提供者的模型。 VS 代码中的GitHob Copiro支持一个不断发展的模型生态系统。开发者可以在模型之间切换，使用自动选择，带回自己的钥匙，或者通过扩展安装额外的提供者。这意味着VS代码必须处理一个广泛且不断发展的生态系统，而不是一个稳定的API。</p><details class="quotation"><summary>核对原文 · The harness is the product</summary><blockquote lang="en"><p>When a new model ships, it needs to fit into an existing harness. The system prompt, the tool definitions, the loop logic, the context assembly, all of it was built and tuned over many months of real-world use. The model gets better at filling in the blanks, but the harness defines what the blanks are.</p><p>This matters even more because GitHub Copilot lets you use models from multiple model providers. And GitHub Copilot in VS Code supports a growing model ecosystem. Developers can switch between models, use auto-selection, bring their own keys, or install extra providers via extensions. This means that VS Code has to deal with a broad and continuously evolving ecosystem, not a single stable API.</p></blockquote></details></section>
-<section class="section"><h3 id="section-9">评估保持诚实</h3><p>正如您在发货前需要测试一个新的特性一样，模型也需要测试。这就是模型评估的出现之处。在VS代码中的模型飞船之前，我们从多个角度来评估它。我们运行离线基准，内部测试，并与产品中已有的模型进行比较。在模型被激活后，我们继续测量：A/B测试，总体使用信号，每周报告帮助我们了解模型在真正的开发者工作流中的表现。</p><p>有许多公共模型基准，它们作为一个共同的参考点是有用的。 我们使用这些基准来与更广泛的模型生态系统进行比较并捕捉明显的回归。 但在前沿层面，它们不再足以作为质量指标。 OpenAI在发现前沿模型有时可以复制记忆中的金块后，停止了报告SWE-bench验证结果，这使得污染更难被忽略。</p><details class="quotation"><summary>核对原文 · Evaluation keeps the harness honest</summary><blockquote lang="en"><p>Just like you need to test a new feature before you ship it, models also need to be tested. That&#x27;s where model evaluation comes in. Before a model ships in VS Code, we evaluate it from multiple angles. We run offline benchmarks, test it internally, and compare it against the models already available in the product. After the model is live, we keep measuring: A/B tests, aggregate usage signals, and weekly reporting help us understand how the model behaves in real developer workflows.</p><p>There are multiple public model benchmarks, which are useful as a shared reference point. We use these benchmarks to compare against the broader model ecosystem and to catch obvious regressions. But at frontier levels, they are no longer sufficient as a quality indicator. OpenAI stopped reporting SWE-bench Verified results after finding that frontier models could sometimes reproduce gold patches from memory, making contamination harder to ignore.</p></blockquote></details></section>
-<section class="section"><h3 id="section-10">建筑VSC-Bench</h3><p>这就是为什么我们建造了VSC-Bench,我们的VS代码代理行为的离线评估套件。 VSC-Benth专注于VS代码特定开发者的任务，公共基准并不很好地涵盖这些任务：自定义代理模式，扩展工作流，MCP和工具使用，终端和浏览器交互，多回合对话，以及跨TypeScript,Python,C++等多种语言的编码任务。</p><p>我们用 VSC- Bench 测量模型行为跨越解决方案正确性、代理努力、符号效率、和延迟。下图侧重于分辨率率和符号使用，但在一个模型成为VS代码体验的一部分之前，我们评估了完整的维度。在模型或推理设定成为编辑器默认值之前，权衡问题就已经存在。</p><details class="quotation"><summary>核对原文 · Building VSC-Bench</summary><blockquote lang="en"><p>That&#x27;s why we built VSC-Bench, our offline evaluation suite for VS Code agent behavior. VSC-Bench focuses on VS Code-specific developer tasks that public benchmarks do not cover well: custom agent modes, extension workflows, MCP and tool use, terminal and browser interaction, multi-turn conversations, and multi-language coding tasks across TypeScript, Python, C++, and others.</p><p>We use VSC-Bench to measure model behavior across solution correctness, agent effort, token efficiency, and latency. The chart below focuses on resolution rate and token usage, but before a model becomes part of the VS Code experience, we evaluate the full set of dimensions. That trade-off matters before a model or reasoning setting becomes a default in the editor.</p></blockquote></details></section>
-<section class="section"><h3 id="section-11">我们如何在他们合并前 改变基准代理</h3><p>基准不仅仅是运输模型。它们也是我们在着陆前如何审查驾驭变化。如果一个公关触及到核心工具，系统提示，或者其他任何可以移动代理行为的东西，我们需要基准数，然后才能合并。</p><p>对于这些PR,VS代码团队使用自动的eval评估流程。 将 ~requires-eval assessment 标签添加到 PR 踢出进程：PR 构建，作为 eval 代理，设定基准，结果发布在 PR 上：</p><details class="quotation"><summary>核对原文 · How we benchmark agent changes before they merge</summary><blockquote lang="en"><p>Benchmarks aren&#x27;t just for shipping models. They&#x27;re also how we vet harness changes before they land. If a PR touches a core tool, a system prompt, or anything else that could move agent behavior, we want benchmark numbers before it merges.</p><p>For those PRs, the VS Code team uses an automated eval assessment flow. Adding the ~requires-eval-assessment label to a PR kicks off the process: the PR is built, shipped as an eval agent, benchmarked, and the results are posted back on the PR:</p></blockquote></details></section>
-<section class="section"><h3 id="section-12">模型是引擎，绳子是汽车。</h3><p>我们开始每几个月问一个问题：哪个型号是最好的？但是对于一个编码代理来说，这个问题有点像问：哪个发动机是最好的？发动机很重要，但单靠它是不够的。模型看到的是背景，可以达到的工具，保持它的循环，以及确保它全部起作用的评估。这就是我们大部分的工程时间都花在了上面。</p><p>随着模型获得新的能力，比如更长的背景、更好的规划以及本土工具的使用，这些工具将逐渐得到利用。 当开发人员将代理模式推向新的工作流时，我们把学到的东西反馈到循环、工具和评估中。每个VS代码都会释放船舶在模型更新的同时利用改进。</p><details class="quotation"><summary>核对原文 · The model is the engine. The harness is the car.</summary><blockquote lang="en"><p>We started with a question developers ask every few months: which model is best? But for a coding agent, that question is a little like asking: which engine is best? The engine matters, but it&#x27;s not enough on its own. It&#x27;s the context the model sees, the tools it can reach, the loop that keeps it going, and the evaluation that makes sure it all works. That&#x27;s the harness, and it&#x27;s what we spend most of our engineering time on.</p><p>As models gain new capabilities like longer context, better planning, and native tool use, the harness evolves to take advantage of them. And as developers push agent mode into new workflows, we feed what we learn back into the loop, the tools, and the evaluations. Every VS Code release ships harness improvements alongside model updates.</p></blockquote></details></section>
+<!-- 04 -->
+<section>
+<div class="sec-head"><span class="sec-num">04</span><h2>评估让 harness 保持诚实 <small>模型也要被测</small></h2></div>
+<div class="card">
+<ul class="clean">
+<li><b>上线前</b>：跑离线 benchmark、内部测试、与已有模型对比</li>
+<li><b>上线后</b>：继续测量——A/B 测试、聚合使用信号、周报，看模型在真实开发流程中的表现</li>
+</ul>
+<figure class="imgfig">
+<img alt="VS Code evaluation pipeline overview" loading="lazy" src="../../originals/media/b949384d7416d9b27e.webp"/>
+<figcaption>VS Code 评估流水线总览（原图来自 VS Code 原文）</figcaption>
+</figure>
+<ul class="clean">
+<li><b>公共 benchmark 的局限</b>：可作共同参照、抓明显回退，但到前沿水平就<b>不再足以</b>代表质量</li>
+<li>污染问题：OpenAI 在发现前沿模型可能从记忆里复现金标准补丁后，<b>停止报告 SWE-bench Verified</b></li>
+<li><b>覆盖度问题</b>：SWE-bench 聚焦公开修 bug；Terminal-Bench 擅长命令行能力，但很多任务更像孤立终端谜题，而非开发者在编辑器里带来的工作</li>
+<li>真实编码 agent 还要<b>搭项目、迁移代码库、跨文件重构、遵循指令、处理终端与浏览器</b></li>
+<li>结论：这些 benchmark 仍跑，但只是<b>起点</b>——要决定哪些模型能上线，需要更贴近<b>实际产品</b>的评测</li>
+</ul>
+</div>
 </section>
-<section><h2 id="section-13">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/b949384d7416d9b27e.webp" alt="VS Code 的评估管道"><figcaption><span>VS Code 的评估管道</span><a href="https://code.visualstudio.com/assets/blogs/2026/05/15/evaluations.webp">查看发布者原图</a></figcaption></figure>
+<!-- 05 -->
+<section>
+<div class="sec-head"><span class="sec-num">05</span><h2>VSC-Bench <small>VS Code 专属的离线 agent 评测套件</small></h2></div>
+<div class="card">
+<ul class="clean">
+<li><b>覆盖 VS Code 特有任务</b>（公共 benchmark 没覆盖好的）：自定义 agent 模式、扩展工作流、MCP 与工具使用、终端与浏览器交互、多轮对话、多语言编码（TypeScript、Python、C++ 等）</li>
+<li><b>四个维度</b>：solution correctness（解法是否正确）、agent effort（投入）、token efficiency（token 效率）、latency（延迟）</li>
+<li><b>每个任务</b>在可复现的容器化 workspace 跑：启动 VS Code → 打开 workspace → 发一条或多条 prompt → agent 用文本与工具调用回应 → 评估发生了什么</li>
+<li>看的是<b>完整 agent loop</b>：不只最终代码对不对，还看 agent 是否以符合 VS Code 体验的方式用了编辑器、终端、语言服务、浏览器与工具</li>
+</ul>
+<figure class="imgfig">
+<img alt="VSC-Bench scatter chart: resolution rate vs median total tokens" loading="lazy" src="../../originals/media/ec5d4e7a063e0735a7.webp"/>
+<figcaption>VSC-Bench：40 次运行、8 个 model-effort 配置；纵轴 resolution rate、横轴 median total tokens。把 effort 拉到 xhigh 比 high 用更多 token 但解决略少——可能已过了「有用 effort 的甜点」。（原图来自 VS Code 原文）</figcaption>
+</figure>
+<p style="font-size:13.5px;color:#cfd4dd">公共 evals 告诉你<b>模型在同类里怎样</b>；产品专属 evals 告诉你<b>它是否准备好提供 VS Code 里开发者期待的体验</b>。</p>
+</div>
 </section>
-<section class="section"><h2 id="section-14">结论与取舍</h2><p>团队用 VSC-Bench 等本地及大规模任务比较 Harness 修改，并在合并前检查输出质量及成本。测试记录可归因到完整的模型与运行时组合。</p></section>
-<section class="exercise"><h2 id="section-15">动手练习</h2><p>为工具与上下文改动选真实编辑器任务，固定模型对比行为证据。让版本更新后的结果可以追溯到配置。</p>
-</section></article></div>
-</main>
-<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
-</body>
+<!-- 06 -->
+<section>
+<div class="sec-head"><span class="sec-num">06</span><h2>合并前先跑 benchmark <small>PR 的 automated eval assessment</small></h2></div>
+<div class="card">
+<p>如果 PR 碰了核心工具、system prompt 或任何可能影响 agent 行为的东西，就想在合并前拿到 benchmark 数字。给 PR 打上 <code>~requires-eval-assessment</code> 标签即触发：</p>
+<ol class="steps">
+<li><b>构建 PR</b>：webhook 把标签事件送进 <code>vscode-engineering</code> 的工作流，对 PR 的 merge ref 发起 Azure DevOps 构建（失败自动重试一次）；PR 上出现 "queued 1 of 2" 评论</li>
+<li><b>发布 eval agent</b>：构建成功 → 发布管线把版本化 agent（<code>0.0.0-dev.&lt;sha&gt;</code>）发到 <code>vscode-evals</code> npm feed 的 <code>dev</code> 标签；PR 评论变 "queued 2 of 2"</li>
+<li><b>建 evald issue</b>：发布管线对 <code>vscode-engineering</code> 发 <code>repository_dispatch</code>，在 <code>github/evald</code> 建一个钉住该 agent 的 model-evaluation issue</li>
+<li><b>回收报告</b>：evald 跑 benchmark、监控并生成分析评论；Azure Logic App 只把<b>评论 URL</b>（不是分析正文，正文留在 evald 私有）通过另一次 <code>repository_dispatch</code> 送回，在原 VS Code PR 上帖链接</li>
+</ol>
+<figure class="imgfig">
+<img alt="Eval assessment report screenshot" loading="lazy" src="../../originals/media/d33f8c04075d32c3e1.webp"/>
+<figcaption>eval assessment 报告：eval 证据（终端日志、任务对比表、建议修复）（原图来自 VS Code 原文）</figcaption>
+</figure>
+</div>
+</section>
+<!-- 07 -->
+<section>
+<div class="sec-head"><span class="sec-num">07</span><h2>结论：模型是发动机，harness 是车</h2></div>
+<div class="card">
+<div class="quote">问「哪个模型最好」，对一个编码 agent 来说有点像问「哪个发动机最好」——发动机重要，但不够。</div>
+<ul class="clean">
+<li>需要的是：模型看到的上下文、能触达的工具、让它持续的循环、以及确保一切奏效的评估——<b>这就是 harness</b>，团队大部分工程时间花在这上面</li>
+<li>模型长出更长上下文、更好规划、原生工具调用 → harness 随之演化去利用</li>
+<li>开发者把 agent 模式推入新工作流 → 学到的东西回灌到循环、工具与评估中</li>
+<li><b>每个 VS Code 版本都会在模型更新之外附带 harness 改进</b></li>
+</ul>
+<p style="margin-top:10px;font-size:13.5px;color:var(--muted)">动手试：看 VS Code 源码 · Chat 的 Tools UI 看某请求可用工具 · Chat Debug View 看 prompt/工具调用/结果 · 切换模型、加自己的工具、反馈。</p>
+</div>
+</section>
+<!-- 术语 -->
+<section>
+<div class="sec-head"><span class="sec-num">08</span><h2>术语速查</h2></div>
+<div class="grid cols-2">
+<div class="card"><h3><span class="dot"></span>Coding harness</h3><p>编辑器 ↔ 模型之间的桥：组装上下文、暴露工具、执行工具、跑循环。</p></div>
+<div class="card"><h3><span class="dot"></span>Agent loop</h3><p>think → act → observe → think again；有工具调用就继续，没有则收尾。</p></div>
+<div class="card"><h3><span class="dot"></span>turn / round / run</h3><p>turn=用户可见回合；round=过一遍循环；run=所有 rounds 的完整执行。</p></div>
+<div class="card"><h3><span class="dot"></span>Stop hooks</h3><p>扩展点：检查 agent 状态，允许结束或推它继续。</p></div>
+<div class="card"><h3><span class="dot"></span>VSC-Bench</h3><p>VS Code 专属离线评测：agent 模式/扩展/MCP/终端浏览器/多轮/多语言；四个维度含 token 与延迟。</p></div>
+<div class="card"><h3><span class="dot"></span>evald</h3><p>GitHub 上的 evald 项目：接收钉住 agent 版本的评估 issue 并产出分析评论。</p></div>
+</div>
+</section>
+<footer>
+<span>核心内容提炼自 VS Code 博客「The Coding Harness Behind GitHub Copilot in VS Code」· 图片来自原文 code.visualstudio.com CDN · 仅供内部学习参考</span>
+<span>整理日期：2026-12-21</span>
+</footer>
+</div>
+<aside class="guide-sources" id="guide-source"><h2>原文与学习索引</h2><nav><a href="../../originals/the-coding-harness-behind-github-copilot-in-vs-code/source.html">本地原文与下载记录</a><a href="https://code.visualstudio.com/blogs/2026/05/15/agent-harnesses-github-copilot-vscode">发布者原文</a><a href="index.html">第 02 关 · 循环、停止条件与任务规划</a><a href="../index.html#level-02">回到地图</a></nav></aside></body>
 </html>

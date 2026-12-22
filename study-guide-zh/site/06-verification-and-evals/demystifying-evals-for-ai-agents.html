@@ -1,47 +1,485 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>为会调用工具的代理建立评估体系 · Harness Engineering</title>
-  <link rel="stylesheet" href="../assets/library.css">
-  
-  <script defer src="../assets/navigation.js"></script>
-</head>
-<body>
-<header class="bar"><div class="shell">
-  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
-  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
-</div></header>
-<main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">验收、评估与回归</p><h1>为会调用工具的代理建立评估体系</h1><p lang="en" class="original-title">Demystifying evals for AI agents</p><dl class="meta"><div><dt>发布</dt><dd>2026-01-09</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/demystifying-evals-for-ai-agents/source.html" class="btn">阅读本地原文</a><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">打开发布者原文</a><a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">把任务、运行、轨迹和结果拆开</a></li><li><a href="#section-3">为不同内容挑合适的评分器</a></li><li><a href="#section-4">能力、回归和重复试验回答不同问题</a></li><li><a href="#section-5">给一个具体工作做成评估</a></li><li><a href="#section-6">用一个数值例子区分两种稳定性</a></li><li><a href="#section-7">原文细读</a></li><li><a href="#section-8">导言</a></li><li><a href="#section-9">评估由哪些部分组成</a></li><li><a href="#section-10">为什么要建立评价？</a></li><li><a href="#section-11">评价编码代理</a></li><li><a href="#section-12">评价对话代理</a></li><li><a href="#section-13">评价研究人员</a></li><li><a href="#section-14">设计Eval Harness和分级器</a></li><li><a href="#section-15">原文图表</a></li><li><a href="#section-16">结论与取舍</a></li><li><a href="#section-17">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>把任务、重复 trial、运行轨迹、真实环境结果和 grader 分开。用户看到的回答可以与实际工作区、数据库或工具状态不同，评估应检查目标状态。</p></div>
-<section class="section"><h2 id="section-2">把任务、运行、轨迹和结果拆开</h2><p>任务定义输入、环境和成功条件，trial 是一次执行，trace 记录模型和工具路径，outcome 是系统实际结果，grader 照规则评分。代理可能一边说成功一边没改变数据库，测试要检查外部状态、权限和记录。对任务集合可重复运行，以反映非确定性。</p>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Demystifying Evals for AI Agents · 核心信息卡片</title>
+<style>
+  :root{
+    --bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;
+    --text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);
+    --blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(30px,4.4vw,46px);font-weight:750;letter-spacing:-.02em;line-height:1.14;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.62em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  .tag{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.03em;padding:3px 9px;border-radius:6px;margin:2px 6px 2px 0;background:#232833;color:var(--muted);border:1px solid var(--border)}
+  .tag.good{color:var(--green);border-color:rgba(143,191,143,.35);background:rgba(143,191,143,.1)}
+  .tag.warn{color:var(--yellow);border-color:rgba(217,192,122,.35);background:rgba(217,192,122,.1)}
+  .tag.bad{color:var(--red);border-color:rgba(224,139,139,.35);background:rgba(224,139,139,.1)}
+  .tag.b{color:var(--blue);border-color:rgba(122,162,247,.35);background:rgba(122,162,247,.1)}
+  .tag.p{color:var(--purple);border-color:rgba(180,142,173,.35);background:rgba(180,142,173,.1)}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#12151b;border:1px solid var(--border);border-radius:10px;padding:14px 16px;color:#d7c1b0;overflow-x:auto;margin:8px 0;line-height:1.5}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  .quote span{display:block;font-style:normal;color:var(--muted);font-size:12.5px;margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  .g-code{color:var(--green)} .g-model{color:var(--purple)} .g-human{color:var(--blue)}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px;margin-top:4px}
+  .kv dt{color:var(--accent);white-space:nowrap;font-weight:600;font-size:13.5px;padding-top:1px}
+  .kv dd{color:#cfd4dd}
+  /* steps roadmap */
+  .roadmap{position:relative;padding-left:8px}
+  .rstep{position:relative;padding-left:34px;padding-bottom:22px;border-left:2px solid var(--border);margin-left:10px}
+  .rstep:last-child{border-left:2px solid transparent;padding-bottom:0}
+  .rstep .num{position:absolute;left:-16px;top:-3px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(217,119,87,.4)}
+  .rstep h3{font-size:16px;font-weight:680;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  /* ratio chart */
+  .ratio{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-top:8px}
+  .bar{flex:1;min-width:200px}
+  .bar .lbl{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  .bar .track{height:14px;border-radius:7px;background:#232833;overflow:hidden;position:relative}
+  .bar .fill{height:100%;border-radius:7px}
+  .bar .fill.a{background:linear-gradient(90deg,rgba(143,191,143,.5),var(--green));width:100%}
+  .bar .fill.k{background:linear-gradient(90deg,rgba(224,139,139,.5),var(--red));width:0%}
+  .prin-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .prin-head .badge{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(217,119,87,.4)}
+  .prin-head h3{margin:0;font-size:17px}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+  .tbl-scroll{overflow-x:auto}
+</style>
+<style>
+.guide-rail,.guide-sources{max-width:1080px;margin:0 auto 26px;padding:12px 16px;background:#1a202a;
+border:1px solid #43505b;border-radius:10px;color:#dee8e4;font:14px/1.7 system-ui,sans-serif}
+.guide-rail,.guide-rail nav,.guide-sources nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.guide-rail{justify-content:space-between}.guide-rail a,.guide-sources a{color:#bfe8df;text-underline-offset:.22em}
+.guide-sources{margin-top:36px}.guide-sources h2{font-size:19px;margin:0 0 6px;color:#fff}
+.guide-sources p{margin:8px 0}.guide-rail :focus-visible,.guide-sources :focus-visible{outline:3px solid #f0c492}
+.guide-diagrams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.guide-diagrams figure{margin:0}.guide-diagrams img{display:block;max-width:100%;height:auto;background:white}
+.guide-diagrams figcaption{font-size:13px;margin-top:6px}
+@media(max-width:700px){body{padding:16px 12px 40px!important}.grid,.cols-2,.cols-3{grid-template-columns:minmax(0,1fr)!important}pre,.tbl-scroll{max-width:100%;overflow:auto}img{max-width:100%}}
+</style></head>
+<body><div class="guide-rail"><nav aria-label="学习导航"><a href="../index.html#level-06">← 闯关地图</a><a href="index.html">第 06 关 · 验收、评估与回归</a><a href="#guide-source">原文与归档 ↓</a></nav><span>关卡详读 · 编入 2026-12-22</span></div>
+<div class="wrap">
+<header>
+<div class="eyebrow">Anthropic · Engineering · Evals / Measurement</div>
+<h1>
+      揭开 AI Agent 评测的面纱
+      <span class="en">Demystifying evals for AI agents</span>
+</h1>
+<div class="meta">
+<span>发布：<b>2026-01-09</b></span>
+<span>作者：<b>Mikaela Grace · Jeremy Hadfield · Rodrigo Olivares · Jiri De Jonghe</b></span>
+<span>原文：<a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents" rel="noopener" target="_blank">anthropic.com/research/demystifying-evals-for-ai-agents</a></span>
+</div>
+</header>
+<div class="callout">
+<div class="qicon">❝</div>
+<p>没有评测的团队会陷入<b>被动循环</b>——修好一个失败、又制造出另一个，还分不清真回归与噪声。评测的价值在于<b>复利</b>，但前提是把它当作 agent 的<b>核心组件，而非事后补丁</b>。核心动作：尽早开始、定义无歧义的成功标准、精心设计评分器、<b>去读 transcript</b>。</p>
+</div>
+<!-- 01 结构 -->
+<section>
+<div class="sec-head"><span class="sec-num">01</span><h2>评测的结构 <small>术语与组件</small></h2></div>
+<div class="card" style="margin-bottom:16px">
+<p><b>Evaluation（评测）</b>是对 AI 系统的测试：给输入、对输出应用评分逻辑衡量成功。本文聚焦开发期可跑、无需真实用户的<b>自动化评测</b>。单轮评测（prompt + response + 评分逻辑）简单；随能力进步，<b>多轮评测</b>越来越常见。而 <b>Agent 评测</b>更复杂——agent 跨多轮用工具、改环境状态、边走边调整，<b>错误会传播和累积</b>；前沿模型还会找到超越静态评测的创新方案（如 Opus 4.5 在 𝜏2-bench 订机票时发现策略漏洞，按评测"失败"，实际上给出了更好方案）。</p>
+</div>
+<div class="card">
+<h3><span class="dot"></span>关键术语</h3>
+<dl class="kv">
+<dt>Task</dt><dd>（任务／问题／测试用例）带定义好的输入与成功标准的单个测试。</dd>
+<dt>Trial</dt><dd>（试验）任务的一次尝试。因模型输出每次不同，需多次 trial 得到更一致结果。</dd>
+<dt>Grader</dt><dd>（评分器）给 agent 表现某方面打分的逻辑。一个任务可有多个 grader，各含多个断言（assertions / checks）。</dd>
+<dt>Transcript</dt><dd>（转写／trace／trajectory）trial 的完整记录：输出、工具调用、推理、中间结果等。API 中即 eval run 结束时的完整 messages 数组。</dd>
+<dt>Outcome</dt><dd>（结果）trial 结束时的环境最终状态。订票 agent 说"已订好"不算数——outcome 是数据库里是否真有预订。</dd>
+<dt>Eval harness</dt><dd>（评测框架）端到端运行评测的基础设施：提供指令与工具、并发跑任务、记录步骤、评分、汇总。</dd>
+<dt>Agent harness</dt><dd>（agent 框架／scaffold）使模型能作为 agent 行动的系统。评"一个 agent"= 评 harness <b>与</b> model 的协作（如 Claude Code 就是灵活 agent harness）。</dd>
+<dt>Eval suite</dt><dd>（评测套件）衡量特定能力/行为的任务集合，通常共享一个大目标（如客服套件测退款、取消、升级）。</dd>
+</dl>
+</div>
 </section>
-<section class="section"><h2 id="section-3">为不同内容挑合适的评分器</h2><p>确定的文件、测试、编译、字段和后台事件最适合代码判定。模型 grader 能评价开放性语言和语义，需用专家标注校准并明确失败标准。人擅长确认模糊或高影响情况，成本高所以可用来校准样本和定期复核。评分器本身也需要坏样本，检查是否能拒绝失败。</p>
+<!-- 02 为什么 -->
+<section>
+<div class="sec-head"><span class="sec-num">02</span><h2>为什么要建评测</h2></div>
+<div class="grid cols-2">
+<div class="card">
+<h3><span class="dot"></span>崩溃点：规模化后</h3>
+<p>早期靠手动测试、dogfooding、直觉能走很远；严格评测看似是拖慢交付的开销。但进入生产规模化后，<b>没有评测的构建开始崩溃</b>。崩溃点常是用户反馈"改完更差了"，团队"盲飞"、只能猜和试。</p>
+<div class="quote">没有评测时调试是被动的：等抱怨 → 手动复现 → 修 bug → 祈祷没别的回归。无法区分真回归与噪声，无法在交付前用几百场景自动测试，无法衡量改进。</div>
+</div>
+<div class="card">
+<h3><span class="dot"></span>评测的复利收益</h3>
+<ul class="clean">
+<li>早期建评测能<b>显式编码预期行为</b>——两位工程师读同一 spec 对边缘情况可能有不同理解，评测套件消除歧义</li>
+<li><b>加速采用新模型</b>：有评测的团队几天内就能确定新模型优势、调 prompt、升级；没评测的要花数周测试</li>
+<li><b>免费获得基线与回归测试</b>：延迟、token 用量、每任务成本、错误率都能在静态任务库上追踪</li>
+<li>成为产品与研究团队间<b>最高带宽的沟通渠道</b>，定义研究者可优化的指标</li>
+</ul>
+</div>
+</div>
+<div class="grid cols-3" style="margin-top:16px">
+<div class="card">
+<h3><span class="dot" style="background:var(--blue);box-shadow:0 0 0 4px rgba(122,162,247,.14)"></span>Claude Code</h3>
+<p>先从员工/外部用户反馈快速迭代；后加评测——先针对狭窄领域（简洁性、文件编辑），再针对复杂行为（过度工程）。</p>
+</div>
+<div class="card">
+<h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>Descript</h3>
+<p>围绕三维度建评测：<b>别搞坏、按我说的做、做好</b>。从人工评分进化为产品团队定义标准 + 定期人工校准的 LLM 评分器，现跑质量基准 + 回归两套套件。</p>
+</div>
+<div class="card">
+<h3><span class="dot" style="background:var(--purple);box-shadow:0 0 0 4px rgba(180,142,173,.14)"></span>Bolt</h3>
+<p>在已有广泛使用 agent 后才建评测，3 个月内建成：静态分析打分、浏览器 agent 测应用、LLM judge 评判指令遵循等行为。</p>
+</div>
+</div>
 </section>
-<section class="section"><h2 id="section-4">能力、回归和重复试验回答不同问题</h2><p>能力评估观察代理尚不稳定的新任务，回归集保护已经掌握的目标。pass@k 表示 k 次尝试至少一次成功，pass^k 表示连续 k 次都成功，后者在生产自动化更接近一致可靠性的要求。可从二十到五十个真实任务起步，固定环境和运行预算，逐步把成熟能力移入回归。</p>
+<!-- 03 如何评测 -->
+<section>
+<div class="sec-head"><span class="sec-num">03</span><h2>如何评测 AI Agents</h2></div>
+<!-- 评分器类型 -->
+<div class="card" style="margin-bottom:16px">
+<h3><span class="dot"></span>三类评分器 <small style="font-weight:400;color:var(--muted);font-size:13px;margin-left:6px">评测设计的关键是「选对评分器」</small></h3>
+<div class="tbl-scroll">
+<table>
+<thead><tr><th>类型</th><th>方法</th><th>优点</th><th>缺点</th></tr></thead>
+<tbody>
+<tr>
+<td><b class="g-code">Code-based</b><br/><span style="color:var(--muted);font-size:12px">代码评分器</span></td>
+<td>字符串匹配（精确/正则/模糊）· 二元测试（fail-to-pass / pass-to-pass）· 静态分析（lint/type/security）· 结果验证 · 工具调用验证（工具与参数）· transcript 分析（轮数、token）</td>
+<td>快 · 便宜 · 客观 · 可复现 · 易调试 · 可验证特定条件</td>
+<td>对不精确匹配的<b>有效变体</b>很脆弱 · 缺细微差别 · 某些主观任务受限</td>
+</tr>
+<tr>
+<td><b class="g-model">Model-based</b><br/><span style="color:var(--muted);font-size:12px">模型评分器</span></td>
+<td>Rubric 评分 · 自然语言断言 · 成对比较 · 基于参考的评估 · 多 judge 共识</td>
+<td>灵活 · 可扩展 · 捕捉细微差别 · 处理开放式任务与自由形式输出</td>
+<td>非确定性 · 比代码贵 · <b>需与人工评分器校准</b></td>
+</tr>
+<tr>
+<td><b class="g-human">Human</b><br/><span style="color:var(--muted);font-size:12px">人工评分器</span></td>
+<td>SME 评审 · 众包判断 · 抽查抽样 · A/B 测试 · 标注者间一致性</td>
+<td>金标准质量 · 匹配专家用户判断 · <b>用于校准模型评分器</b></td>
+<td>贵 · 慢 · 常需规模化访问人类专家</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:10px;color:var(--muted);font-size:13px">每个任务的评分可为：<b>加权</b>（各 grader 合并分数需过阈值）／<b>二元</b>（所有 grader 必须通过）／<b>混合</b>。</p>
+</div>
+<!-- capability vs regression -->
+<div class="grid cols-2" style="margin-bottom:16px">
+<div class="card">
+<h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>Capability Evals · 能力评测</h3>
+<p>问「这个 agent <b>能做好什么</b>？」。应<b>从低通过率开始</b>，针对 agent 挣扎的任务，给团队一座要爬的山。</p>
+</div>
+<div class="card">
+<h3><span class="dot" style="background:var(--blue);box-shadow:0 0 0 4px rgba(122,162,247,.14)"></span>Regression Evals · 回归评测</h3>
+<p>问「agent <b>还能处理以前的所有任务吗</b>？」。应有<b>接近 100% 通过率</b>，防倒退。能力评测爬坡时也要跑回归，确保改动不破坏别处。</p>
+<div class="quote" style="margin-top:10px">上线优化后，高通过率的能力评测可「<b>毕业</b>」为回归套件持续运行——曾经测「能做吗」的任务，改为测「还能可靠做到吗」。</div>
+</div>
+</div>
+<!-- 各类型 agent -->
+<div class="grid cols-2">
+<div class="card">
+<h3><span class="dot"></span>评测编码 Agent</h3>
+<ul class="clean">
+<li>确定性评分器天然适合（软件容易评：代码能跑吗、测试通过吗）</li>
+<li><b>SWE-bench Verified</b>：给热门 Python 仓库的 GitHub issue，跑测试套件；修复失败测试且不破坏已有测试才算通过。<b>LLM 一年内从 40% → &gt;80%</b></li>
+<li><b>Terminal-Bench</b>：测端到端技术任务（从源码构建 Linux 内核、训练 ML 模型）</li>
+<li>有通过/失败测试后，评分 <b>transcript</b> 也常有用（代码质量启发式规则、评估 agent 如何调工具/与用户交互）</li>
+</ul>
+<div class="sub" style="margin-top:12px;color:var(--muted)">示例 grader 组合（fix-auth-bypass）</div>
+<pre>graders:
+  - deterministic_tests   # 单元测试
+  - llm_rubric            # 代码质量
+  - static_analysis       # ruff/mypy/bandit
+  - state_check           # 安全检查日志
+  - tool_calls            # read_file/edit_file/run_tests
+tracked_metrics:
+  - transcript: [n_turns, n_toolcalls, n_total_tokens]
+  - latency:    [ttft, output_tokens_per_sec, ttlt]</pre>
+<p style="color:var(--muted);font-size:13px;margin-top:6px">实际上编码评测通常靠<b>单元测试验正确性 + LLM rubric 评质量</b>，其他按需添加。</p>
+</div>
+<div class="card">
+<h3><span class="dot"></span>评测对话 Agent</h3>
+<ul class="clean">
+<li>在支持/销售/教练等领域与用户交互，维护状态、用工具、对话中途采取行动</li>
+<li><b>独特挑战：交互本身的质量也是评测的一部分</b></li>
+<li>依赖可验证的<b>最终状态结果</b> + 捕捉任务完成与交互质量的 rubric</li>
+<li>常需<b>第二个 LLM 模拟用户</b>（如 alignment auditing agents 用对抗性对话压力测试模型）</li>
+<li>成功可是多维的：工单解决了吗（state check）、10 轮内完成了吗（transcript 约束）、语气合适吗（LLM rubric）</li>
+<li>基准：<b>𝜏-Bench / τ2-Bench</b>——模拟零售支持、航空订票等领域的多轮交互</li>
+</ul>
+<pre>graders:
+  - llm_rubric: 共情 / 清晰解释 / grounded in fetch_policy
+  - state_check: 工单 resolved + 退款 processed
+  - tool_calls: verify_identity → process_refund → send_confirmation
+  - transcript: max_turns: 10</pre>
+</div>
+<div class="card">
+<h3><span class="dot"></span>评测研究 Agent</h3>
+<ul class="clean">
+<li>收集、综合、分析信息，产出答案或报告。研究质量只能<b>相对任务</b>判断——"全面""来源充分""正确"因上下文而异（市场扫描 vs 收购尽调 vs 科学报告）</li>
+<li>独特挑战：专家对"是否全面"意见不一；ground truth 随参考内容变化而漂移；更长更开放的输出给错误更多空间</li>
+<li><b>BrowseComp</b>：测 agent 能否在开放网络上大海捞针——问题设计成易验证但难解决</li>
+<li>策略是<b>组合评分器</b>：Groundedness（声明是否被检索来源支持）· Coverage（好答案必须含的关键事实）· Source quality（来源是否权威而非只是最先检索到）</li>
+<li>有客观答案时用精确匹配；LLM 可标记无支持声明与覆盖缺口，也验证开放式综合的连贯性</li>
+</ul>
+</div>
+<div class="card">
+<h3><span class="dot"></span>评测计算机使用 Agent</h3>
+<ul class="clean">
+<li>通过与人相同的界面交互——截图、鼠标点击、键盘、滚动——而非 API，可用任何 GUI 应用</li>
+<li>需在真实/沙箱环境中运行，检查是否达成预期结果</li>
+<li><b>WebArena</b>：测浏览器任务，用 URL 与页面状态检查验证导航，加<b>后端状态验证</b>（确认订单真下了，而非只出现确认页）</li>
+<li><b>OSWorld</b>：扩展到完整 OS 控制，检查文件系统、应用配置、数据库内容、UI 元素属性</li>
+<li>需平衡 <b>token 效率 vs 延迟</b>：DOM 交互快但耗 token 多，截图交互慢但更省 token。例：总结 Wikipedia 用 DOM 更高效；在 Amazon 找笔记本包用截图更高效</li>
+</ul>
+</div>
+</div>
 </section>
-<section class="section"><h2 id="section-5">给一个具体工作做成评估</h2><p>给编码代理一条 bug 工单、固定 Git 版本和验证方式。评分器检查真实补丁通过回归并不修改验收文件，轨迹记录测试和工具错误。把偶然通过与稳定通过分别统计，并加入故意改错的补丁确认测试能识别。收集线上新失败回到数据集，不以覆盖率替代失败分析。</p>
+<!-- 非确定性 -->
+<section>
+<div class="sec-head"><span class="sec-num">04</span><h2>如何处理非确定性 <small>pass@k 与 pass^k</small></h2></div>
+<div class="card">
+<ul class="clean">
+<li>无论 agent 类型，行为每次运行都不同，评测结果比表面更难解读：每个任务有自己的成功率（一个 90%、另一个 50%），上次通过下次可能失败</li>
+</ul>
+<div class="grid cols-2" style="margin-top:12px">
+<div>
+<div class="sub" style="color:var(--green)">pass@k</div>
+<p>agent 在 <b>k 次尝试中至少一次正确</b>的概率。k 增则升；更多"射门"提高至少一次成功的几率。50% pass@1 = 首次尝试成功一半任务。<b>编码最关心 pass@1</b>；有些场景提出多个方案、只要一个可行即可。</p>
+</div>
+<div>
+<div class="sub" style="color:var(--red)">pass^k</div>
+<p><b>所有 k 次 trial 都成功</b>的概率。k 增则降（一致性要求更难）。若每 trial 成功率 75%、跑 3 次，全通过概率 (0.75)³ ≈ <b>42%</b>。对<b>面向客户的 agent</b>尤其重要（用户期待每次可靠）。</p>
+</div>
+</div>
+<div class="ratio">
+<div class="bar">
+<div class="lbl">k=1：两者相同（都等于每 trial 成功率）</div>
+<div class="track"><div class="fill a" style="width:75%"></div></div>
+<div class="lbl" style="margin-top:6px">pass@1 = pass^1 = 75%</div>
+</div>
+<div class="bar">
+<div class="lbl">k=10：讲相反故事</div>
+<div class="track" style="margin-bottom:4px"><div class="fill a" style="width:100%"></div></div>
+<div class="track"><div class="fill k" style="width:3%"></div></div>
+<div class="lbl" style="margin-top:6px">pass@10 趋近 100% ↑ · pass^10 降到 0% ↓</div>
+</div>
+</div>
+<div class="quote" style="margin-top:12px">选哪个取决于产品需求：<b>pass@k 用于「一次成功就够」的工具；pass^k 用于「一致性至关重要」的 agent。</b></div>
+</div>
 </section>
-<section class="section"><h2 id="section-6">用一个数值例子区分两种稳定性</h2><p>假设每次成功概率均为 80%，三次独立执行至少一次成功的概率为 1 − 0.2³，也就是 99.2%。三次都成功的概率为 0.8³，也就是 51.2%。允许使用多候选再校验的任务关注前一种。每个真实请求只能独立交付一次的业务更关注后一种以及失败后果。实际运行常共享环境或样本，重复试验应直接测量，不默认相互独立。</p>
+<!-- 05 路线图 -->
+<section>
+<div class="sec-head"><span class="sec-num">05</span><h2>从 0 到 1：路线图 <small>评测驱动开发的 8 步</small></h2></div>
+<div class="roadmap">
+<div class="rstep">
+<div class="num">0</div>
+<h3>尽早开始 <span class="tag good">20–50 个任务就够</span></h3>
+<p style="color:#cfd4dd;font-size:14.5px">别以为需要几百个任务才动手——<b>从真实失败中提炼的 20–50 个简单任务就是很好的开始</b>。早期每次改动影响明显，大效应量意味着小样本够用。评测<b>拖得越久越难建</b>：早期产品需求自然转化为测试用例，等太久就得从活系统逆向工程成功标准。</p>
+</div>
+<div class="rstep">
+<div class="num">1</div>
+<h3>从你已在手动测试的开始</h3>
+<p style="color:#cfd4dd;font-size:14.5px">从开发中已跑的手动检查开始。已在生产就看 bug tracker 和 support queue——<b>把用户报告的失败转化为测试用例</b>，确保套件反映真实使用，并按用户影响排优先级。</p>
+</div>
+<div class="rstep">
+<div class="num">2</div>
+<h3>写无歧义任务 + 参考解</h3>
+<p style="color:#cfd4dd;font-size:14.5px;margin-bottom:6px">好任务 = <b>两位领域专家独立得出相同通过/失败判断</b>。任务规格的歧义会变成指标中的噪声；rubric 同理。每个任务应能被正确遵循指令的 agent 通过。</p>
+<ul class="clean">
+<li>审计 Terminal-Bench 发现：任务要求写脚本却没指定路径、而测试假设某路径，agent 会<b>非自身过错地失败</b>——grader 检查的一切都应从任务描述中清楚可见</li>
+<li>前沿模型下，多次 trial 的 <b>0% 通过率（0% pass@100）通常表示「任务坏了」</b>，而非 agent 无能</li>
+<li>为每个任务建<b>参考解</b>（已知能通过所有评分器的工作输出），证明任务可解、评分器配置正确</li>
+</ul>
+</div>
+<div class="rstep">
+<div class="num">3</div>
+<h3>构建平衡的问题集</h3>
+<p style="color:#cfd4dd;font-size:14.5px">测试行为<b>应该发生和不发生</b>的两种情况——单边评测造成单边优化（只测该搜时搜索，会得到几乎什么都搜的 agent）。避免类不平衡。</p>
+<div class="quote">Claude.ai 的 web search 评测覆盖两个方向：该搜的查询（找天气）与应从已有知识回答的查询（"谁创立了 Apple？"）。平衡 undertriggering 与 overtriggering 很难，经多轮 prompt 与 eval 精炼。</div>
+</div>
+<div class="rstep">
+<div class="num">4</div>
+<h3>建鲁棒 eval harness + 稳定环境</h3>
+<ul class="clean">
+<li>评测中的 agent 应与生产中功能大致相同，环境本身不引入额外噪声</li>
+<li>每次 trial 应<b>隔离</b>、从干净环境开始：运行间共享状态（遗留文件、缓存、资源耗尽）会导致因<b>基础设施抖动</b>而非 agent 表现的关联失败</li>
+<li>共享状态也会<b>人为抬高</b>表现——内部评测中观察到 Claude 通过检查之前 trial 的 git 历史获得不公平优势</li>
+<li>多个 trial 因同一环境限制（如 CPU 内存有限）失败时，它们<b>不独立</b>，结果不可靠</li>
+</ul>
+</div>
+<div class="rstep">
+<div class="num">5</div>
+<h3>精心设计评分器</h3>
+<ul class="clean">
+<li>可能时用<b>确定性</b>评分器，必要时或为灵活性用 <b>LLM</b> 评分器，谨慎用<b>人工</b>评分器做额外验证</li>
+<li><b>评产出而非路径</b>：检查 agent 是否遵循非常具体的步骤（特定顺序的工具调用）太僵硬、测试过脆——agent 常找到设计者未预料的<b>有效</b>方法。为不无谓惩罚创造力，评它产出了什么</li>
+<li>多组件任务要<b>部分得分</b>：正确识别问题+验证客户但未处理退款，明显优于立即失败</li>
+<li>LLM-as-judge 应与人类专家<b>密切校准</b>；给它出路（信息不足时返回 "Unknown"）；用<b>隔离的 judge 分维度评分</b>，而非一个 judge 评所有维度。系统鲁棒后偶尔人工审查即可</li>
+<li>让评分器<b>抵抗绕过/hack</b>：通过应真正需要解决问题，而非利用意外漏洞</li>
+</ul>
+<div class="quote">Opus 4.5 起初在 CORE-Bench 只得 <b>42%</b>，研究者发现：僵化评分（期望 "96.124991…" 却惩罚 "96.12"）、歧义任务规格、随机任务无法精确复现。修复 bug + 用更少约束的 scaffold 后跳到 <b>95%</b>。METR 也发现时间跨度基准中几处配置错误（要求优化到某阈值但评分要求超过阈值），惩罚了遵循指令的模型。</div>
+</div>
+<div class="rstep">
+<div class="num">6</div>
+<h3>检查 transcripts</h3>
+<p style="color:#cfd4dd;font-size:14.5px">不读多 trial 的 transcript 与评分，就不知道评分器是否工作。任务失败时，transcript 告诉你 agent 是真犯错、还是评分器拒绝了有效解。<b>失败应「看起来公平」</b>——清楚错在哪、为什么。读 transcript 是 agent 开发的关键技能。</p>
+</div>
+<div class="rstep">
+<div class="num">7</div>
+<h3>监控能力评测饱和</h3>
+<ul class="clean">
+<li>100% 的评测只能追踪回归、无改进信号。<b>Eval saturation</b> 发生在 agent 通过所有可解任务时</li>
+<li>接近饱和时进展放缓（只剩最难任务），结果可能误导——大能力改进显示为小幅分数增加</li>
+<li>例：Qodo 起初对 Opus 4.5 不以为然，因其 one-shot 编码评测没捕捉长任务的增益，遂开发新的 agentic 评测框架</li>
+<li><b>规则</b>：在有人深入评测细节、读过 transcript 前，<b>不把分数当真</b></li>
+</ul>
+</div>
+<div class="rstep">
+<div class="num">8</div>
+<h3>长期保持套件健康 <span class="tag">开放贡献 + 维护</span></h3>
+<p style="color:#cfd4dd;font-size:14.5px;margin-bottom:6px">评测套件是<b>活的产物</b>，需持续关注与明确所有权。</p>
+<ul class="clean">
+<li>最有效的模式：<b>专门评测团队</b>拥有核心基础设施，领域专家与产品团队贡献大部分任务并自己运行</li>
+<li>拥有和迭代评测应像<b>维护单元测试</b>一样常规</li>
+<li>定义评测任务是压力测试「产品需求是否具体到可以开始构建」的最佳方式之一</li>
+<li>推荐 <b>eval-driven development</b>：在 agent 能满足之前就建评测定义计划能力，再迭代直到表现良好。内部常构建"当前够好"但押注未来模型能做的功能，低通过率的能力评测让这可见</li>
+<li>最接近产品需求和用户的人最能定义成功——让 PM、客户成功、销售用 Claude Code 以 PR 形式贡献评测任务</li>
+</ul>
+</div>
+</div>
 </section>
-<section class="evidence"><h2 id="section-7">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
-<section class="section"><h3 id="section-8">导言</h3><p>可靠的评估让团队能更有把握地发布代理。如果只在生产环境发现问题，修复一类失败可能引出另一类失败。评估能在用户受到影响前暴露这类变化。随着已知故障进入评估集，团队可以持续验证更多行为。</p><p>代理经常运行多轮，调用工具、改变状态，并根据中间结果调整后续行为。自主选择、推理和灵活行动给代理带来价值，也使评估要同时考虑过程与真实结果。</p><details class="quotation"><summary>核对原文 · Introduction</summary><blockquote lang="en"><p>Good evaluations help teams ship AI agents more confidently. Without them, it’s easy to get stuck in reactive loops—catching issues only in production, where fixing one failure creates others. Evals make problems and behavioral changes visible before they affect users, and their value compounds over the lifecycle of an agent.</p><p>As we described in Building effective agents, agents operate over many turns: calling tools, modifying state, and adapting based on intermediate results. These same capabilities that make AI agents useful—autonomy, intelligence, and flexibility—also make them harder to evaluate.</p></blockquote></details></section>
-<section class="section"><h3 id="section-9">评估由哪些部分组成</h3><p>评估(“eval”)是对AI系统的测试：给AI输入，然后对其输出应用评分逻辑来衡量成功。在本文中，我们专注于在开发期间可以运行的自动化评估,而不需要真正的用户。</p><p>单轮评估包含提示词、一次响应和评分逻辑。很多早期语言模型评估都属于这一类。模型开始跨轮执行工具、保存状态并根据观察调整行为之后，多轮评估变得更常见。</p><details class="quotation"><summary>核对原文 · The structure of an evaluation</summary><blockquote lang="en"><p>An evaluation (“eval”) is a test for an AI system: give an AI an input, then apply grading logic to its output to measure success. In this post, we focus on automated evals that can be run during development without real users.</p><p>Single-turn evaluations are straightforward: a prompt, a response, and grading logic. For earlier LLMs, single-turn, non-agentic evals were the main evaluation method. As AI capabilities have advanced, multi-turn evaluations have become increasingly common.</p></blockquote></details></section>
-<section class="section"><h3 id="section-10">为什么要建立评价？</h3><p>当团队开始建造代理时，他们可以通过人工测试、狗食和直觉等组合获得惊人的远处。 更严格的评估甚至可能看起来是使航运减速的超高。 但在早期原型阶段之后，一旦一个代理投入生产并开始规模化，没有电华的建筑就会开始崩溃。</p><p>当用户报告代理在变化后感觉更糟糕时，经常会出现断点，团队正在“飞盲”,除了猜测和检查之外没有办法进行验证。 缺少评估,调试是反应性的：等待投诉，手动复制，修复bug,希望别的东西再退步。 团队无法区分真实回归和噪音，无法在运输前自动测试数百种情景的变化，也无法测量改进。</p><details class="quotation"><summary>核对原文 · Why build evaluations?</summary><blockquote lang="en"><p>When teams first start building agents, they can get surprisingly far through a combination of manual testing, dogfooding, and intuition. More rigorous evaluation may even seem like overhead that slows down shipping. But after the early prototyping stages, once an agent is in production and has started scaling, building without evals starts to break down.</p><p>The breaking point often comes when users report the agent feels worse after changes, and the team is “flying blind” with no way to verify except to guess and check. Absent evals, debugging is reactive: wait for complaints, reproduce manually, fix the bug, and hope nothing else regressed. Teams can&#x27;t distinguish real regressions from noise, automatically test changes against hundreds of scenarios before shipping, or measure improvements.</p></blockquote></details></section>
-<section class="section"><h3 id="section-11">评价编码代理</h3><p>编码代理编写、测试和调试代码，导航代码库和运行命令都与人类开发者一样。 现代编码代理的有效电子报告通常依赖于明确的任务、稳定的测试环境和对生成代码的彻底测试。</p><p>对编码代理来说，定级器是自然的，因为软件一般可以直接评估：代码运行和测试是否通过？两个被广泛使用的编码代理基准，SWE-bench Verifed和Terminal-Bench,都遵循这个方法。 SWE-bench Verification通过运行测试套件，赋予流行的Python寄存器和分级解决方案中的代理GitHub问题；只有在不打破已有的测试的情况下，解决方案才会通过。 LLMs在短短短一年的时间里在这个eval上从40%到&gt;80%. Termin-Benche采取了不同的轨道：测试端到端的技术任务，例如从源头建立Linux内核或者培训一个ML模型。</p><details class="quotation"><summary>核对原文 · Evaluating coding agents</summary><blockquote lang="en"><p>Coding agents write, test, and debug code, navigating codebases and running commands much like a human developer. Effective evals for modern coding agents usually rely on well-specified tasks, stable test environments, and thorough tests for the generated code.</p><p>Deterministic graders are natural for coding agents because software is generally straightforward to evaluate: does the code run and do the tests pass? Two widely used coding agent benchmarks, SWE-bench Verified and Terminal-Bench, follow this approach. SWE-bench Verified gives agents GitHub issues from popular Python repositories and grades solutions by running the test suite; a solution passes only if it fixes the failing tests without breaking existing ones. LLMs have progressed from 40% to &gt;80% on this eval in just one year. Terminal-Bench takes a different track: it tests end-to-end technical tasks, such as building a Linux kernel from source or training an ML model.</p></blockquote></details></section>
-<section class="section"><h3 id="section-12">评价对话代理</h3><p>对话代理与用户在支持，销售或辅导等领域进行互动。 与传统的聊天机器人不同，他们保持状态，使用工具，并采取中场对话行动。 编码和研究代理也可以涉及许多与用户互动的转折，但对话代理则提出了不同的挑战：互动的质量本身是您正在评估的内容的一部分。 对话代理的有效电价通常依赖于既能捕捉任务完成性又能交互质量的可核查的终端状态结果和线程。 与其他大多数eval不同，它们往往需要第二个LLM来模拟用户。</p><details class="quotation"><summary>核对原文 · Evaluating conversational agents</summary><blockquote lang="en"><p>Conversational agents interact with users in domains like support, sales, or coaching. Unlike traditional chatbots, they maintain state, use tools, and take actions mid-conversation. While coding and research agents can also involve many turns of interaction with the user, conversational agents present a distinct challenge: the quality of the interaction itself is part of what you&#x27;re evaluating. Effective evals for conversational agents usually rely on verifiable end-state outcomes and rubrics that capture both task completion and interaction quality. Unlike most other evals, they often require a second LLM to simulate the user.</p></blockquote></details></section>
-<section class="section"><h3 id="section-13">评价研究人员</h3><p>研究代理收集、合成和分析信息，然后产生像答案或报告一样的输出。 与单位测试提供二进制/故障信号的编码代理不同，研究质量只能根据任务来判断。 哪些是“综合”的、“来源充足”的、甚至“正确”的，取决于背景：市场扫描、对收购的尽职调查以及科学报告都需要不同的标准。</p><p>Evals的研究面临独特的挑战：专家们对综合是否全面、随着参考内容的不断变化而发生地面真相变化以及更长的开放性产出是否为错误创造了更多的空间有分歧。 比如，浏览器Comp这样的基准，可以测试AI代理是否可以在开放的网络上找到大海捞针。问题的设计是容易核实但难以解决的。</p><details class="quotation"><summary>核对原文 · Evaluating research agents</summary><blockquote lang="en"><p>Research agents gather, synthesize, and analyze information, then produce outputs like an answer or report. Unlike coding agents where unit tests provide binary pass/fail signals, research quality can only be judged relative to the task. What counts as “comprehensive,” “well-sourced,” or even “correct” depends on context: a market scan, due diligence for an acquisition, and a scientific report each require different standards.</p><p>Research evals face unique challenges: experts may disagree on whether a synthesis is comprehensive, ground truth shifts as reference content changes constantly, and longer, more open-ended outputs create more room for mistakes. A benchmark like BrowseComp, for example, tests whether AI agents can find needles in haystacks across the open web—questions designed to be easy to verify but hard to solve.</p></blockquote></details></section>
-<section class="section"><h3 id="section-14">设计Eval Harness和分级器</h3><p>关键是，在eval函数中的代理与生产中使用的代理大致相同，环境本身不会产生更多的噪音。 每一个试验都应该从清洁环境开始“孤立 ”。 运行之间不必要的共享状态(遗留文件、缓存数据、资源耗尽)会因为基础设施故障而不是代理性能而导致相关故障。 共享状态也可能人为地放大性能。 例如，在一些内部的测试中，我们看到克劳德通过检查以往试验的基底历史，在某些任务上获得了不公平的优势。</p><details class="quotation"><summary>核对原文 · Design the eval harness and graders</summary><blockquote lang="en"><p>It’s essential that the agent in the eval functions roughly the same as the agent used in production, and that the environment itself doesn’t introduce further noise. Each trial should be “isolated” by starting from a clean environment. Unnecessary shared state between runs (leftover files, cached data, resource exhaustion) can cause correlated failures due to infrastructure flakiness rather than agent performance. Shared state can also artificially inflate performance. For example, in some internal evals we observed Claude gaining an unfair advantage on some tasks by examining the git history from previous trials.</p></blockquote></details></section>
+<!-- 06 与其他方法配合 -->
+<section>
+<div class="sec-head"><span class="sec-num">06</span><h2>与其他方法配合 <small>拼出完整图景</small></h2></div>
+<p style="color:#cfd4dd;font-size:14px;margin-bottom:14px">自动化评测只是众多手段之一。完整的图景还包括：生产监控、用户反馈、A/B 测试、手动 transcript 审查、系统化人工研究。</p>
+<div class="card">
+<div class="tbl-scroll">
+<table>
+<thead><tr><th>方法</th><th>优点</th><th>缺点</th></tr></thead>
+<tbody>
+<tr><td><b>Automated evals</b><br/><span style="color:var(--muted);font-size:12px">程序化跑测试</span></td>
+<td>更快迭代 · 完全可复现 · 无用户影响 · 可每次提交跑 · 大规模测场景无需 prod 部署</td>
+<td>需前期投资 · <b>需持续维护避免漂移</b> · 若不匹配真实使用会造虚假信心</td></tr>
+<tr><td><b>Production monitoring</b><br/><span style="color:var(--muted);font-size:12px">生产监控</span></td>
+<td>揭示大规模真实用户行为 · 捕捉合成评测漏掉的问题 · 提供实际表现的 ground truth</td>
+<td><b>被动</b>（问题先到用户）· 信号噪声 · 需 instrument 投资 · 缺评分 ground truth</td></tr>
+<tr><td><b>A/B testing</b></td>
+<td>衡量实际用户结果（留存、任务完成）· 控制混杂 · 可扩展系统化</td>
+<td>慢（数天到数周达显著，需足够流量）· 只测你部署的改动 · 难获"为什么"的信号</td></tr>
+<tr><td><b>User feedback</b><br/><span style="color:var(--muted);font-size:12px">用户反馈</span></td>
+<td>暴露未预料问题 · 有真实用户例子 · 常与产品目标相关</td>
+<td>稀疏且自选 · 偏向严重问题 · 用户很少解释为什么失败 · 非自动 · 主要依赖用户可致负面体验</td></tr>
+<tr><td><b>Manual transcript review</b><br/><span style="color:var(--muted);font-size:12px">人工读 transcript</span></td>
+<td>建立对失败模式的直觉 · 捕捉自动检查漏掉的细微质量问题 · 帮助校准"好"的样子</td>
+<td>耗时 · 不可扩展 · 覆盖不一致 · 审查者疲劳 · 通常只给定性信号</td></tr>
+<tr><td><b>Systematic human studies</b><br/><span style="color:var(--muted);font-size:12px">系统化人工研究</span></td>
+<td>多名评分者的金标准判断 · 处理主观/歧义任务 · 提供改进模型评分器的信号</td>
+<td>相对贵慢 · 难频繁跑 · 评分者分歧需调和 · 复杂领域需人类专家</td></tr>
+</tbody>
+</table>
+</div>
+<div class="quote" style="margin-top:14px">像安全工程里的 <b>Swiss Cheese Model（瑞士奶酪模型）</b>——没有单一评测层能抓住所有问题。多个方法组合，从一层漏掉的失败会被另一层抓住。最有效的团队：<b>自动化评测做快速迭代、生产监控做 ground truth、定期人工审查做校准</b>。</div>
+</div>
 </section>
-<section><h2 id="section-15">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/04f02a07693d3dda55.webp" alt="代理评估的构成"><figcaption><span>代理评估的构成</span><a href="https://assets.claude.com/0205b36f9639fc27f2f6566f73cb56b06f59d555.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max">查看发布者原图</a></figcaption></figure>
-<figure><img loading="lazy" src="../../originals/media/6e6cd26586d0612234.webp" alt="随着试验次数增长，两个成功率指标的变化"><figcaption><span>随着试验次数增长，两个成功率指标的变化</span><a href="https://assets.claude.com/3ddac5be07a0773922ec9df06afec55922f8194a.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max">查看发布者原图</a></figcaption></figure>
+<!-- 07 结论 -->
+<section>
+<div class="sec-head"><span class="sec-num">07</span><h2>结论</h2></div>
+<div class="card" style="margin-bottom:16px">
+<p>没有评测的团队陷在被动循环里——修一个失败、造一个、无法区分真回归与噪声。早期投资的团队相反：<b>开发加速</b>，失败变成测试用例、测试用例防回归、指标替代猜测。评测给全队一座清晰的要爬的山，把"agent 感觉更差了"变成<b>可行动</b>。价值会复利，但只有把它当核心组件而非事后补丁。</p>
+</div>
+<div class="card">
+<h3><span class="dot"></span>基础原则（因 agent 类型而异，但根本不变）</h3>
+<div class="grid cols-2" style="gap:10px 24px;margin-top:8px">
+<ul class="clean">
+<li>尽早开始，别等完美套件</li>
+<li>从你看到的失败中提炼现实任务</li>
+<li>定义无歧义、鲁棒的成功标准</li>
+<li>精心设计评分器并组合多类型</li>
+</ul>
+<ul class="clean">
+<li>确保问题对模型<b>足够难</b></li>
+<li>迭代评测，提升信噪比</li>
+<li><b>去读 transcript！</b></li>
+</ul>
+</div>
+</div>
 </section>
-<section class="section"><h2 id="section-16">结论与取舍</h2><p>代码评分适于精确可执行条件，模型评分适于需要判断的输出，人类评分适于校准和复核。能力集衡量还在进步的任务，回归集守住已经可靠的能力。</p></section>
-<section class="exercise"><h2 id="section-17">动手练习</h2><p>从真实失败收集约二十到五十个任务，固定环境，验证评分器能区分好坏。区分多试一次的 pass@k 与每次都成功的 pass^k。</p>
-</section></article></div>
-</main>
-<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
-</body>
+<!-- 附录 -->
+<section>
+<div class="sec-head"><span class="sec-num">附</span><h2>评测框架</h2></div>
+<div class="grid cols-3">
+<div class="card">
+<h3><span class="dot"></span>Harbor</h3>
+<p>在容器化环境运行 agent，跨云规模化跑 trial，标准化格式定义任务与评分器。Terminal-Bench 2.0 等通过其 registry 发布。</p>
+</div>
+<div class="card">
+<h3><span class="dot"></span>Braintrust</h3>
+<p>结合离线评测、生产可观测性与实验跟踪。其 <code>autoevals</code> 库含事实性、相关性等预建评分器。</p>
+</div>
+<div class="card">
+<h3><span class="dot"></span>LangSmith</h3>
+<p>tracing、离线/在线评测、数据集管理，与 LangChain 生态紧密集成。</p>
+</div>
+<div class="card">
+<h3><span class="dot"></span>Langfuse</h3>
+<p>自托管开源替代，适合有数据驻留要求的团队。</p>
+</div>
+<div class="card">
+<h3><span class="dot"></span>Arize</h3>
+<p>Phoenix（开源 LLM tracing/调试/评测）+ AX（SaaS，扩展 Phoenix 用于规模、优化、监控）。</p>
+</div>
+<div class="card">
+<h3><span class="dot" style="background:var(--yellow);box-shadow:0 0 0 4px rgba(217,192,122,.14)"></span>选择建议</h3>
+<p>很多团队组合多工具或自建。框架只是加速与标准化——<b>其效果取决于你跑的任务质量</b>。快速选一个适合工作流的，然后把精力投入到评测本身。</p>
+</div>
+</div>
+</section>
+<footer>
+<span>核心信息提炼自 Anthropic 原文 · 仅供内部学习参考</span>
+<span>生成日期：2026-10-28</span>
+</footer>
+</div>
+<aside class="guide-sources" id="guide-source"><h2>原文补图</h2><div class="guide-diagrams"><figure><img alt="代理评估的构成" loading="lazy" src="../../originals/media/04f02a07693d3dda55.webp"/><figcaption>代理评估的构成 · <a href="https://assets.claude.com/0205b36f9639fc27f2f6566f73cb56b06f59d555.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max">发布者原图</a></figcaption></figure><figure><img alt="随着试验次数增长，两个成功率指标的变化" loading="lazy" src="../../originals/media/6e6cd26586d0612234.webp"/><figcaption>随着试验次数增长，两个成功率指标的变化 · <a href="https://assets.claude.com/3ddac5be07a0773922ec9df06afec55922f8194a.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max">发布者原图</a></figcaption></figure></div><h2>原文与学习索引</h2><nav><a href="../../originals/demystifying-evals-for-ai-agents/source.html">本地原文与下载记录</a><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">发布者原文</a><a href="index.html">第 06 关 · 验收、评估与回归</a><a href="../index.html#level-06">回到地图</a></nav></aside></body>
 </html>

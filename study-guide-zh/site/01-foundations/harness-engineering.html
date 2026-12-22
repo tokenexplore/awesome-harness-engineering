@@ -1,104 +1,391 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>把仓库建成 Codex 能理解并验证的工作环境 · Harness Engineering</title>
-  <link rel="stylesheet" href="../assets/library.css">
-  
-  <script defer src="../assets/navigation.js"></script>
-</head>
-<body>
-<header class="bar"><div class="shell">
-  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
-  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
-</div></header>
-<main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">认识 Agent 与 Harness</p><h1>把仓库建成 Codex 能理解并验证的工作环境</h1><p lang="en" class="original-title">Harness engineering: leveraging Codex in an agent-first world</p><dl class="meta"><div><dt>作者</dt><dd>Ryan Lopopolo</dd></div><div><dt>发布</dt><dd>2026-02-11</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/harness-engineering/source.html" class="btn">阅读本地原文</a><a href="https://openai.com/index/harness-engineering/">打开发布者原文</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#experiment">实验是怎么做的</a></li><li><a href="#mechanisms">核心内容</a></li><li><a href="#missing-capabilities">1. 从失败找出环境缺失的能力</a></li><li><a href="#repository-knowledge">2. 把 AGENTS.md 写成入口，把决策放到可维护的位置</a></li><li><a href="#runtime-evidence">3. 让代理在当前改动上重现问题，并取得运行证据</a></li><li><a href="#architecture">4. 把架构规则写成会失败的检查</a></li><li><a href="#pull-requests">5. 把 PR 视作验证和反馈流程的一部分</a></li><li><a href="#maintenance">6. 持续清掉会被下一轮复制的坏模式</a></li><li><a href="#practice">实践</a></li><li><a href="#scope">案例的适用范围</a></li></ul></nav></details><article class="prose">
-<h2 id="experiment">实验是怎么做的</h2>
-<p>OpenAI 的一个团队从空 Git 仓库出发，用 Codex 开发面向真实用户的内部测试产品。从应用代码到测试、CI、发布工具、文档和监控配置，仓库中的内容都由 Codex 生成。工程师决定做什么、把用户反馈转成验收条件，并判断结果是否值得交付。团队给自己设定这项实验约束，是为了暴露代理想独立推进时，环境还缺哪些能力。</p>
-<p>初始仓库由 Codex CLI 根据少量现有模板搭好。五个月后，仓库约有一百万行，涵盖应用、基础设施、文档和内部工具。作者报告，早期由三名工程师驱动 Codex，期间约有 1,500 个 PR 被创建并合并，产品有数百名内部用户。作者估算开发耗时约为手写代码的十分之一。这个时间比例是团队估算，文章未发表同一产品的人工开发对照实验。</p>
-<h2 id="mechanisms">核心内容</h2>
-<h3 id="missing-capabilities">1. 从失败找出环境缺失的能力</h3>
-<p>项目初期的进度低于团队预期。一个宽泛的目标交给 Codex 后，它可能缺少领域知识、操作工具，或者缺少能证明结果正确的检查。团队于是沿着具体目标先补一条完整路径，把设计、实现、验证和审阅拆成可执行的部分，让新增能力继续服务后续任务。</p>
-<p>比如，遇到「代理提交了修复，却拿不出界面恢复正常的证据」，可以先看代理能不能启动当前分支的应用。如果启动没问题，再看它能否走到目标页面、重现旧行为、观察改动后的结果。这些能力一旦可以通过脚本或技能重复调用，下一次同类需求就有了现成的验证路径。这是本文案例最值得迁移的工作方法。每次返工都追问代理缺了什么证据、入口或约束，再修复对应的位置。</p>
-<h3 id="repository-knowledge">2. 把 AGENTS.md 写成入口，把决策放到可维护的位置</h3>
-<p>团队试过把大量要求写在一个 <code>AGENTS.md</code> 里。长文件占用每次任务的上下文，真正关键的规则容易淹没在其他要求中。规则变更后，维护者也难以核对某段说明的来源、状态及关联的文件。</p>
-<p>后来，团队把 <code>AGENTS.md</code> 缩成约一百行的仓库地图。这个行数只是案例规模。代理接到任务时先根据地图判断该查哪份资料，再按需加载相关内容。这就是文章所说的<strong>渐进披露</strong>。</p>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>文件或目录</th>
-<th>代理从这里找什么</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>AGENTS.md</code></td>
-<td>仓库如何导航。哪些规范、维护流程和验证入口与当前任务有关。</td>
-</tr>
-<tr>
-<td><code>ARCHITECTURE.md</code></td>
-<td>业务域、包的分层，以及代码应该改在哪一层。</td>
-</tr>
-<tr>
-<td><code>docs/design-docs/</code> 与 <code>docs/product-specs/</code></td>
-<td>已记录的设计决策、产品预期和规格。设计资料带索引与核验状态。</td>
-</tr>
-<tr>
-<td><code>docs/exec-plans/</code></td>
-<td>正在进行和已完成的执行计划、进度、决定及技术债。复杂任务可从计划恢复。</td>
-</tr>
-<tr>
-<td><code>docs/generated/</code> 与 <code>docs/QUALITY_SCORE.md</code></td>
-<td>生成的数据库 schema，以及持续跟踪的领域和架构质量缺口。</td>
-</tr>
-</tbody>
-</table></div>
-<p>这套结构还改变了团队处理日常讨论的方式。若 Slack 里形成了会影响后续任务的架构决定，就把决定和适用范围写回能从仓库定位的资料里。团队再用 lint 和 CI 检查结构、交叉引用与资料状态，并安排后台代理提出过期文档的修订 PR。人和代理由此可以在同一次代码审阅中讨论行为变化和相应文档。 <a href="https://openai.com/index/harness-engineering/">原文</a></p>
-<figure>
-<img alt="原文图示，仓库中的可见资料决定代理能在哪些事实上作判断" decoding="async" loading="lazy" src="../../originals/media/5a37b3c4fa3f97eaa6.webp"/>
-<figcaption><span>仓库中的可见资料决定代理能在哪些事实上作判断</span><a href="https://images.ctfassets.net/kftzwdyauwt9/7uWHsJIC6o3uQPsnQ2Avz9/8be3e321892054bd215afb2b250a176a/OAI_Harness_engineering_The_limits_of_agent_knowledge_desktop-light.png?w=3840&amp;q=90&amp;fm=webp">查看原图 <span aria-hidden="true">↗</span></a></figcaption>
-</figure>
-<h3 id="runtime-evidence">3. 让代理在当前改动上重现问题，并取得运行证据</h3>
-<p>代码产出增加后，人来逐个启动应用做 QA 成了瓶颈。团队把应用改成可按 Git worktree 启动。Git worktree 让同一个仓库有多个工作目录，每个改动可以从自己的目录启动应用、操作页面并观察运行结果。任务结束后，与它配套的临时观测环境也会清理。</p>
-<p>代理的验证分两层。<strong>界面层</strong>通过 Chrome DevTools 控制浏览器，加载页面、操作控件、查看 DOM 快照和截图。<strong>运行层</strong>通过本地观测栈查看日志、指标和追踪，关联一次页面操作对应的应用行为。例如，作者用「服务启动小于 800 毫秒」说明这种环境能接受具体的性能验收条件。阈值是文章举的例子，实际任务需要自己定义测量方式和通过标准。</p>
-<p>由此得到的证据可以成对比较。先运行旧代码留下失败的快照或录屏，修复后在同一条用户路径上重新运行，再对照画面或遥测结果。当代理同时能观察用户界面与运行过程时，它也有机会发现「页面恢复了但请求仍报错」这一类只查一个信号容易漏掉的问题。 <a href="https://openai.com/index/harness-engineering/">原文</a></p>
-<figure>
-<img alt="原文图示，Codex 操作浏览器并在修改后复测" decoding="async" loading="lazy" src="../../originals/media/31776c556af10ad032.webp"/>
-<figcaption><span>Codex 操作浏览器并在修改后复测</span><a href="https://images.ctfassets.net/kftzwdyauwt9/1Gu58eNlqDEuITmbqJDmq9/1e2e62f7e15fb16d2da0da5407240564/fig_1__codex_drives_the_app_.png?w=3840&amp;q=90&amp;fm=webp">查看原图 <span aria-hidden="true">↗</span></a></figcaption>
-</figure>
-<figure>
-<img alt="原文图示，应用的日志、指标和追踪为 Codex 提供诊断信号" decoding="async" loading="lazy" src="../../originals/media/b6436ca430895c7d68.svg"/>
-<figcaption><span>应用的日志、指标和追踪为 Codex 提供诊断信号</span><a href="https://images.ctfassets.net/kftzwdyauwt9/4Xr18TZ5G4Bh8zIgsTFIVK/f7ae689ddd8c31664e39d809b0973425/OAI_Harness_engineering_Giving_Codex_a_full_observability_stack_desktop-light__1_.svg?w=3840&amp;q=90">查看原图 <span aria-hidden="true">↗</span></a></figcaption>
-</figure>
-<h3 id="architecture">4. 把架构规则写成会失败的检查</h3>
-<p>文章把需要长期守住的规则称为<strong>不变量</strong>。例如，外部数据进入应用时必须校验数据形状，实现可以自己选择解析库。约束限定系统边界，代理仍有空间选实现。团队对跨层依赖也采用同样的办法。</p>
-<p>案例里的业务域按 <code>Types → Config → Repo → Service → Runtime → UI</code> 分层，允许的依赖由仓库明确定义。认证、连接器、遥测和功能开关经由 <code>Providers</code> 进入业务域。自定义 lint 和结构测试可以在 PR 中发现越界依赖。类似的检查还用来落实结构化日志、命名、文件大小限制和平台可靠性规则。</p>
-<p>这类机器检查的价值也取决于报错质量。显示具体违规位置、触发了哪条规则，并给出可查的修复入口，代理在本轮就能尝试修正。对新仓库，把一个已经反复出现的架构错误写成能失败的检查，往往是启动这套机制最直观的例子。 <a href="https://openai.com/index/harness-engineering/">原文</a></p>
-<figure>
-<img alt="原文图示，业务域内部允许的分层依赖及横切能力入口" decoding="async" loading="lazy" src="../../originals/media/35d75516dd8bd339d3.webp"/>
-<figcaption><span>业务域内部允许的分层依赖及横切能力入口</span><a href="https://images.ctfassets.net/kftzwdyauwt9/4Rlip1H3T9apPlSmWs7Wr8/7708c176bfbe11951e06ad8e2b83bf01/OAI_Harness_engineering_Layered_domain_architecture_with_explicit_cross-cutting_boundries_desktop-light.png?w=3840&amp;q=90&amp;fm=webp">查看原图 <span aria-hidden="true">↗</span></a></figcaption>
-</figure>
-<h3 id="pull-requests">5. 把 PR 视作验证和反馈流程的一部分</h3>
-<p>工程师描述任务后，Codex 可以直接使用 <code>gh</code>、本地脚本和仓库里的技能。典型流程从检查当前代码状态开始，随后复现问题、记录证据、实施修复、再次验证，再打开 PR。本地自审和其他代理的审阅能产生下一轮反馈，Codex 根据反馈改动，再重新运行检查。需要产品判断时，工程师仍负责取舍。</p>
-<p>团队报告，当测试、审阅、反馈处理和失败恢复都进入运行流程后，一条任务指令就能驱动该仓库中的某些改动走完交付。作者同时解释了合并策略的取舍。该团队代理产出快、修正成本较低，因此采用较少的阻塞性合并门禁，偶发的测试不稳定可先通过补跑处理。学习时可把这种安排放回它的成本和交付条件中理解。<strong>让代理自主推进到 PR</strong>与<strong>赋予它合并权限</strong>是两个独立的设计决定。</p>
-<h3 id="maintenance">6. 持续清掉会被下一轮复制的坏模式</h3>
-<p>代理会从仓库现有实现里找例子。如果三个地方都在各自实现一套近似功能，下一次运行就可能把这种重复当成项目惯例。初期团队每周五集中清理，占了约五分之一的工作周。后来，它把一部分重复审阅意见写成长期规则，再定期由后台任务扫描偏离、更新质量记录，并提出范围小、容易核对的重构 PR。</p>
-<p>文章提到两个具体例子。一是把共享行为集中到公共工具包，避免多个副本各自演变。二是对外部数据按边界校验或使用有类型的 SDK，避免未来实现建立在猜出来的字段上。日常清理与 CI 的作用互补。CI 处理当前提交可检测的错误，周期任务处理累积的重复和漂移。人工审阅里反复出现的反馈，可以从文档逐步转成代码检查。</p>
-<h2 id="practice">实践</h2>
-<p>下面用「修复设置页保存后一直显示加载中」演练文章的方法。这是根据案例设计的练习。</p>
-<ol>
-<li><strong>准备入口。</strong> 在 <code>AGENTS.md</code> 中链接设置页的产品规格、应用启动命令和相关测试入口。让规格说明保存成功与失败时，页面分别应呈现什么状态。</li>
-<li><strong>留下修复前的证据。</strong> 在独立工作目录启动应用，触发保存操作，记录操作前后的页面状态和对应请求。明确复现条件，例如「接口返回成功后，保存按钮仍停在加载态」。</li>
-<li><strong>写出可以失败的验收。</strong> 先在当前实现上跑一次回归测试，确认它能捕获问题。修复后走同一条路径，检查保存成功时按钮退出加载态、状态已更新。失败路径也要能退出加载态，并提供可见反馈。</li>
-<li><strong>把证据带入 PR。</strong> 记录复现步骤、涉及的改动、跑过的检查和一个前后对比。如果证据表明同类问题来自多个页面各自管理请求结束状态，另外评估是否将公共行为提升成共享实现或检查。</li>
-</ol>
-<p>练习的验收对象是另一个人或代理能否仅凭仓库资料与 PR 证据复跑。同一环境中，原实现应复现问题，修复后同样的检查应通过。</p>
-<h2 id="scope">案例的适用范围</h2>
-<p>这是一个从空仓库建立起来的内部产品，仓库结构、运行工具和反馈流程从第一天就按代理使用方式设计。文章报告了初期交付与实际采用，作者仍在观察全代理生成的代码库能否多年维持架构一致，以及模型变化后哪些脚手架还值得维护。在已有项目里，比较可迁移的是逐步增加<strong>查找资料、重现问题、验证结果、持续修正</strong>的能力。团队可以用一次真实返工来检验这四项中最薄弱的一项。</p>
-</article></div>
-</main>
-<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
-</body>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>在智能体优先的世界中利用 Codex · 核心信息卡片</title>
+<style>
+  :root{
+    --bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;
+    --text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);
+    --blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(30px,4.4vw,46px);font-weight:750;letter-spacing:-.02em;line-height:1.14;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.62em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  .tag{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.03em;padding:3px 9px;border-radius:6px;margin:2px 6px 2px 0;background:#232833;color:var(--muted);border:1px solid var(--border)}
+  .tag.good{color:var(--green);border-color:rgba(143,191,143,.35);background:rgba(143,191,143,.1)}
+  .tag.warn{color:var(--yellow);border-color:rgba(217,192,122,.35);background:rgba(217,192,122,.1)}
+  .tag.bad{color:var(--red);border-color:rgba(224,139,139,.35);background:rgba(224,139,139,.1)}
+  .tag.b{color:var(--blue);border-color:rgba(122,162,247,.35);background:rgba(122,162,247,.1)}
+  .tag.p{color:var(--purple);border-color:rgba(180,142,173,.35);background:rgba(180,142,173,.1)}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#12151b;border:1px solid var(--border);border-radius:10px;padding:14px 16px;color:#d7c1b0;overflow-x:auto;margin:8px 0;line-height:1.5}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  .quote span{display:block;font-style:normal;color:var(--muted);font-size:12.5px;margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  /* stat */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .stat{text-align:center;padding:16px 10px;border:1px solid var(--border);border-radius:14px;background:#1b2029}
+  .stat .big{font-size:28px;font-weight:800;color:var(--accent);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .stat .lbl{font-size:12.5px;color:var(--muted);margin-top:4px}
+  /* arch layers */
+  .layers{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:center;margin:10px 0}
+  .layer{padding:8px 12px;border-radius:9px;font-size:12.5px;font-weight:600;border:1px solid rgba(122,162,247,.4);background:rgba(122,162,247,.08);color:var(--blue)}
+  .layer.prov{border-color:rgba(180,142,173,.5);background:rgba(180,142,173,.1);color:var(--purple)}
+  .arrow{color:var(--muted);font-size:14px}
+  .chain-note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:6px}
+  /* flow */
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:7px;justify-content:center;margin:6px 0}
+  .node{min-width:92px;text-align:center;padding:9px 11px;border-radius:10px;background:#1b2029;border:1px solid var(--border)}
+  .node .t{font-weight:700;font-size:12px}
+  .node.aut{border-color:rgba(143,191,143,.45);background:rgba(143,191,143,.06)}
+  .node.hum{border-color:rgba(217,192,122,.45);background:rgba(217,192,122,.06)}
+  .prin-head{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+  .prin-head .badge{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(217,119,87,.4)}
+  .prin-head h3{margin:0;font-size:16.5px}
+  .failbox{border-color:rgba(224,139,139,.35);background:linear-gradient(180deg,rgba(224,139,139,.06),transparent)}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+  .tbl-scroll{overflow-x:auto}
+</style>
+<style>
+.guide-rail,.guide-sources{max-width:1080px;margin:0 auto 26px;padding:12px 16px;background:#1a202a;
+border:1px solid #43505b;border-radius:10px;color:#dee8e4;font:14px/1.7 system-ui,sans-serif}
+.guide-rail,.guide-rail nav,.guide-sources nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.guide-rail{justify-content:space-between}.guide-rail a,.guide-sources a{color:#bfe8df;text-underline-offset:.22em}
+.guide-sources{margin-top:36px}.guide-sources h2{font-size:19px;margin:0 0 6px;color:#fff}
+.guide-sources p{margin:8px 0}.guide-rail :focus-visible,.guide-sources :focus-visible{outline:3px solid #f0c492}
+.guide-diagrams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.guide-diagrams figure{margin:0}.guide-diagrams img{display:block;max-width:100%;height:auto;background:white}
+.guide-diagrams figcaption{font-size:13px;margin-top:6px}
+@media(max-width:700px){body{padding:16px 12px 40px!important}.grid,.cols-2,.cols-3{grid-template-columns:minmax(0,1fr)!important}pre,.tbl-scroll{max-width:100%;overflow:auto}img{max-width:100%}}
+</style></head>
+<body><div class="guide-rail"><nav aria-label="学习导航"><a href="../index.html#level-01">← 闯关地图</a><a href="index.html">第 01 关 · 认识 Agent 与 Harness</a><a href="#guide-source">原文与归档 ↓</a></nav><span>关卡详读 · 编入 2026-12-22</span></div>
+<div class="wrap">
+<header>
+<div class="eyebrow">OpenAI · 工程 · 智能体优先</div>
+<h1>
+      在智能体优先的世界中利用 Codex
+      <span class="en">Harness engineering: leveraging Codex in an agent-first world</span>
+</h1>
+<div class="meta">
+<span>作者：<b>Ryan Lopopolo</b>（技术人员）</span>
+<span>发布：<b>2026-02-11</b></span>
+<span>原文：<a href="https://openai.com/zh-Hans-CN/index/harness-engineering/" rel="noopener" target="_blank">openai.com/index/harness-engineering</a></span>
+</div>
+</header>
+<div class="callout">
+<div class="qicon">❝</div>
+<p><b>人类掌舵。智能体执行。</b>五个月的实验：交付一款内部 beta 产品，<b>没有一行代码是人工编写的</b>。当团队的主要工作不再是写代码，而是<b>设计环境、明确意图、构建反馈回路</b>时，到底会发生什么。</p>
+</div>
+<!-- 01 成果 -->
+<section>
+<div class="sec-head"><span class="sec-num">01</span><h2>实验与成果 <small>从一个空的 Git 仓库开始</small></h2></div>
+<div class="card" style="margin-bottom:16px">
+<p>首次提交：<b>2025 年 8 月下旬</b>。初始架构（仓库结构、CI 配置、格式化规则、包管理器、应用框架）由 Codex CLI 用 GPT-5 在现有模板指导下生成——<b>连最初的 AGENTS.md 本身也是 Codex 写的</b>。从一开始，仓库就由智能体塑造。核心理念：<b>不手动编写代码</b>。</p>
+</div>
+<div class="card">
+<div class="stats">
+<div class="stat"><div class="big">~100万</div><div class="lbl">行代码（5 个月）</div></div>
+<div class="stat"><div class="big">~1500</div><div class="lbl">个 PR 打开并合并</div></div>
+<div class="stat"><div class="big">1/10</div><div class="lbl">约为手写所需时间</div></div>
+<div class="stat"><div class="big">3 → 7</div><div class="lbl">工程师（吞吐量还上升）</div></div>
+<div class="stat"><div class="big">3.5</div><div class="lbl">PR / 人 / 天</div></div>
+</div>
+<p style="margin-top:14px;color:var(--muted);font-size:13.5px">产品已在数百名内测用户投入使用（含每天使用的高级用户）。<b>人类从未直接贡献任何代码。</b></p>
+</div>
+</section>
+<!-- 02 角色 -->
+<section>
+<div class="sec-head"><span class="sec-num">02</span><h2>重新定义工程师的角色 <small>重点转向系统、架构与杠杆</small></h2></div>
+<div class="grid cols-2">
+<div class="card">
+<h3><span class="dot"></span>深度优先 + 提示驱动</h3>
+<ul class="clean">
+<li>早期慢，不是 Codex 缺能力，而是<b>环境规范不够明确</b>——智能体缺工具、抽象层和内部结构</li>
+<li>采用<b>深度优先</b>：把大目标拆成更小的构建模块（设计/代码/评审/测试），让智能体逐一构建，再用它们解锁更复杂任务</li>
+<li>出问题时，方案"再也不会是『再努力一点』"，而是追问：<b>还需要什么能力？如何让它对智能体既清晰可读又可强制执行？</b></li>
+<li>人类几乎完全通过<b>提示</b>交互：描述任务 → 运行智能体 → 允许开 PR</li>
+</ul>
+</div>
+<div class="card">
+<h3><span class="dot"></span>PR 靠「智能体循环」推进</h3>
+<p>指示 Codex 在本地自审变更 → 本地/云端请求额外的特定智能体审查 → 响应任何人工或智能体反馈 → <b>循环直到所有智能体审查者满意</b>（一个 Ralph Wiggum 循环）。</p>
+<p style="margin-top:8px">Codex 直接用标准开发工具（<code>gh</code>、本地脚本、嵌入仓库的技能）收集情境，无需人工复制粘贴。</p>
+<div class="quote">人类<b>可以</b>审 PR，但并非必须——随时间推移，几乎把所有审核调整为<b>智能体对智能体</b>。</div>
+</div>
+</div>
+</section>
+<!-- 03 应用可读性 -->
+<section>
+<div class="sec-head"><span class="sec-num">03</span><h2>提高应用程序的可读性 <small>让 UI / 日志 / 指标对 Codex 直接可读</small></h2></div>
+<p style="color:var(--muted);font-size:14px;margin-bottom:14px">吞吐量上去后，瓶颈变成<b>人工 QA 能力</b>（人类时间与注意力是固定限制），于是给智能体增加更多「可读」能力。</p>
+<div class="grid cols-2">
+<div class="card">
+<h3><span class="dot" style="background:var(--blue);box-shadow:0 0 0 4px rgba(122,162,247,.14)"></span>UI：Chrome DevTools 协议</h3>
+<ul class="clean">
+<li>应用可按 <b>git worktree</b> 启动，Codex 可为每次更改启动并驱动一个实例</li>
+<li>接入 <b>Chrome DevTools 协议</b>到智能体运行时，并创建处理 DOM 快照、截图、导航的技能</li>
+<li>Codex 因此能<b>复现错误、验证修复、直接推理 UI 行为</b></li>
+</ul>
+</div>
+<div class="card">
+<h3><span class="dot" style="background:var(--purple);box-shadow:0 0 0 4px rgba(180,142,173,.14)"></span>可观测性：本地堆栈</h3>
+<ul class="clean">
+<li>日志/指标/追踪通过<b>本地可观测性堆栈</b>展示；对每个 worktree 是临时的</li>
+<li>Codex 在应用的<b>完全独立版本</b>上运行，任务完成即删除一切（含日志指标）</li>
+<li>智能体用 <b>LogQL</b> 查日志、<b>PromQL</b> 查指标</li>
+<li>于是"<b>确保服务启动在 800ms 内完成</b>"、"<b>四个关键旅程任何跨度不超两秒</b>"这类提示变得可行</li>
+</ul>
+</div>
+</div>
+<div class="callout" style="margin-top:16px">
+<div class="qicon">⏱</div>
+<p>常见<b>单次 Codex 运行在单任务持续 6 小时以上</b>（通常是在人类睡眠时间）。</p>
+</div>
+</section>
+<!-- 04 记录系统 -->
+<section>
+<div class="sec-head"><span class="sec-num">04</span><h2>代码仓库即记录系统 <small>给一张地图，而不是 1000 页说明书</small></h2></div>
+<div class="card" style="margin-bottom:16px">
+<h3><span class="dot" style="background:var(--red);box-shadow:0 0 0 4px rgba(224,139,139,.14)"></span>失败的尝试：一个巨大的 AGENTS.md</h3>
+<div class="grid cols-3" style="margin-top:8px">
+<div><div class="sub" style="color:var(--red)">情境是稀缺资源</div><p style="font-size:13.5px">巨大的指令文件挤掉任务、代码和文档 → 智能体错过关键约束，或针对错误约束优化。</p></div>
+<div><div class="sub" style="color:var(--red)">过多指导反而无效</div><p style="font-size:13.5px">一切都"重要"时一切都不重要；智能体本地模式匹配，而非有意识导航。</p></div>
+<div><div class="sub" style="color:var(--red)">立即腐烂 / 难以核实</div><p style="font-size:13.5px">庞杂手册变成陈旧规则坟场；单个 blob 不适合机械检查，漂移不可避免。</p></div>
+</div>
+</div>
+<div class="grid cols-2">
+<div class="card">
+<h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>把 AGENTS.md 当作「内容目录」</h3>
+<ul class="clean">
+<li>知识库放进结构化 <code>docs/</code> 目录，当作<b>记录系统</b></li>
+<li>一份约 <b>100 行</b>的简短 <code>AGENTS.md</code> 注入情境，主要作为<b>地图</b>，指向更深层信息</li>
+<li>实现<b>渐进式披露</b>：从小而稳定的切入点开始，被指引下一步去哪看</li>
+<li>严格执行：专职 linter 和 CI 作业验证更新状况、交叉链接、结构；定期跑 <b>doc-gardening</b> 智能体扫过时文档并发修复 PR</li>
+</ul>
+</div>
+<div class="card">
+<h3><span class="dot"></span>仓库内知识布局</h3>
+<pre>AGENTS.md            ← 地图（~100 行）
+ARCHITECTURE.md       ← 域与包分层顶层地图
+docs/
+├── design-docs/      (index.md, core-beliefs.md …)
+├── exec-plans/       (active/, completed/, tech-debt-tracker.md)
+├── generated/        (db-schema.md)
+├── product-specs/    (index.md …)
+└── references/       (…-llms.txt)
+DESIGN.md  FRONTEND.md  PLANS.md
+PRODUCT_SENSE.md  QUALITY_SCORE.md
+RELIABILITY.md  SECURITY.md</pre>
+<p style="color:var(--muted);font-size:13px">计划是<b>一流工件</b>：小改用轻量计划，复杂工作记录在执行计划（带进度与决策日志）。质量评分文档对每个领域/架构层打分并追踪差距。</p>
+</div>
+</div>
+</section>
+<!-- 05 智能体可读性 -->
+<section>
+<div class="sec-head"><span class="sec-num">05</span><h2>目标是智能体的可读性 <small>看不见 = 不存在</small></h2></div>
+<div class="grid cols-2">
+<div class="card">
+<h3><span class="dot"></span>为 Codex 的可读性优化</h3>
+<ul class="clean">
+<li>首要目标：让智能体能<b>直接从代码仓库</b>推理出完整业务领域</li>
+<li>对智能体来说，<b>运行时无法在情境中访问的任何内容都不存在</b>——Google Docs、聊天记录、人脑里的知识都不可见</li>
+<li>仓库本地的、已版本化的工件（代码、Markdown、模式、可执行计划）就是它能看到的一切</li>
+<li>那次让团队达成架构一致的 Slack 讨论？若智能体发现不了，它就像<b>迟三个月入职的新员工</b></li>
+</ul>
+</div>
+<div class="card">
+<h3><span class="dot"></span>由此得出的取舍</h3>
+<ul class="clean">
+<li>倾向选择<b>可完全内化于仓库推理</b>的依赖与抽象</li>
+<li>被称为"<b>枯燥</b>"的技术，因可组合性、API 稳定性、训练集表现，往往<b>更容易建模</b></li>
+<li>有时让智能体<b>重新实现功能子集</b>比绕过不透明的上游库行为更便宜——例：不用 <code>p-limit</code> 风格包，自己写带并发的 map 辅助函数，与 OTel 集成、100% 测试覆盖、行为完全符合运行时预期</li>
+<li>把系统更多部分变成智能体可检查、验证、直接修改的形式，直接提高杠杆</li>
+</ul>
+</div>
+</div>
+</section>
+<!-- 06 架构与品味 -->
+<section>
+<div class="sec-head"><span class="sec-num">06</span><h2>规范架构与品味 <small>强制不变量，而非微观管理</small></h2></div>
+<div class="card" style="margin-bottom:16px">
+<p><b>通过强制执行不变量，而非对实施过程微观管理</b>，让智能体快速交付又不削弱基础。例：要求 Codex <b>在边界处解析数据形状</b>（parse, don't validate），但不规定具体实现（模型偏好 Zod，但没指定库）。</p>
+<div class="sub" style="margin-top:14px;color:var(--muted)">每个业务域内固定分层，依赖只能「向前」</div>
+<div class="layers">
+<span class="layer">Types</span><span class="arrow">→</span>
+<span class="layer">Config</span><span class="arrow">→</span>
+<span class="layer">Repo</span><span class="arrow">→</span>
+<span class="layer">Service</span><span class="arrow">→</span>
+<span class="layer">Runtime</span><span class="arrow">→</span>
+<span class="layer">UI</span>
+</div>
+<div class="layers">
+<span class="layer prov">Providers（认证/连接器/遥测/功能标志）</span>
+</div>
+<div class="chain-note">横切关注点只通过单一显式接口 Providers 进入；其他一律不允许，由自动化强制执行</div>
+<p style="margin-top:14px;color:var(--muted);font-size:13.5px">这种架构通常等团队有数百名工程师才推迟；对编码智能体却是<b>早期先决条件</b>——有了约束，速度才不下降、架构才不漂移。</p>
+</div>
+<div class="grid cols-2">
+<div class="card">
+<h3><span class="dot"></span>「品味不变式」与自定义 lint</h3>
+<ul class="clean">
+<li>通过自定义 lint 静态强制：结构化日志、命名约定、文件大小限制、平台可靠性要求</li>
+<li>自定义 lint 的<b>错误信息在智能体情境中注入修复指令</b></li>
+<li>在以人为本的工作流里这些规则可能迂腐；有了智能体，它们成了<b>倍增器</b>——一旦编码就立即适用于所有地方</li>
+</ul>
+</div>
+<div class="card">
+<h3><span class="dot"></span>中央边界 + 本地自主权</h3>
+<ul class="clean">
+<li>像领导大型工程平台组织：<b>中央层强制边界，本地层允许自主权</b></li>
+<li>非常在乎界限、正确性和可重复性；边界内允许解决方案表达上很大自由</li>
+<li>生成的代码不总符合人类风格偏好没关系——只要<b>正确、可维护、对未来智能体运行清晰可读</b></li>
+<li>人类品味持续反馈：审查评论、重构 PR、面向用户 Bug → 记录为文档更新或直接编码进工具；<b>文档不够完善时，把规则转化为代码</b></li>
+</ul>
+</div>
+</div>
+</section>
+<!-- 07 合并理念 -->
+<section>
+<div class="sec-head"><span class="sec-num">07</span><h2>吞吐量改变了合并的理念</h2></div>
+<div class="card">
+<ul class="clean">
+<li>仓库运行中尽量减少<b>阻塞合并门</b>，PR 生命周期很短</li>
+<li>测试偶发失败通常通过<b>后续重跑</b>解决，而非无限期阻碍进展</li>
+</ul>
+<div class="quote">在智能体吞吐量远超人类注意力的系统中，<b>纠错成本低，而等待成本高</b>。低吞吐量环境里这样做不负责任；这里通常是正确选择。</div>
+</div>
+</section>
+<!-- 08 智能体生成 + 自主水平 -->
+<section>
+<div class="sec-head"><span class="sec-num">08</span><h2>「智能体生成」意味着什么 + 自主水平</h2></div>
+<div class="grid cols-2">
+<div class="card">
+<h3><span class="dot"></span>整个代码库都由智能体生成</h3>
+<div class="grid cols-2" style="gap:6px 16px;margin-top:6px">
+<ul class="clean">
+<li>产品代码与测试</li>
+<li>CI 配置和发布工具</li>
+<li>内部开发者工具</li>
+<li>文档和设计历史</li>
+</ul>
+<ul class="clean">
+<li>评估框架</li>
+<li>审阅评论和回复</li>
+<li>管理仓库本身的脚本</li>
+<li>生产仪表板定义文件</li>
+</ul>
+</div>
+<p style="margin-top:8px;color:var(--muted);font-size:13.5px">人类优先处理工作、把反馈转为验收标准、验证结果；智能体遇困→视为信号，识别缺失内容并反馈到仓库，<b>始终由 Codex 自己写修复</b>。</p>
+</div>
+<div class="card">
+<h3><span class="dot" style="background:var(--green);box-shadow:0 0 0 4px rgba(143,191,143,.14)"></span>端到端驱动一个新功能</h3>
+<p style="margin-bottom:8px;color:var(--muted);font-size:13.5px">随开发环节（测试、验证、审查、反馈处理、恢复）被编码进系统，最近跨过门槛：</p>
+<div class="flow">
+<div class="node aut"><div class="t">验证现状</div></div>
+<div class="node aut"><div class="t">重现漏洞</div></div>
+<div class="node aut"><div class="t">录故障视频</div></div>
+<div class="node aut"><div class="t">实施修复</div></div>
+<div class="node aut"><div class="t">跑应用验证</div></div>
+<div class="node aut"><div class="t">录解决视频</div></div>
+<div class="node aut"><div class="t">开 PR</div></div>
+<div class="node aut"><div class="t">回应反馈</div></div>
+<div class="node aut"><div class="t">修构建故障</div></div>
+<div class="node hum"><div class="t">仅需判断时转人工</div></div>
+<div class="node aut"><div class="t">合并</div></div>
+</div>
+<div class="chain-note">⚠ 此行为很大程度取决于该仓库的具体结构和工具，<b>不应假定可泛化</b>（至少目前不行）</div>
+</div>
+</div>
+</section>
+<!-- 09 熵 -->
+<section>
+<div class="sec-head"><span class="sec-num">09</span><h2>熵与垃圾收集 <small>黄金原则 + 循环清理</small></h2></div>
+<div class="card" style="margin-bottom:16px">
+<h3><span class="dot" style="background:var(--red);box-shadow:0 0 0 4px rgba(224,139,139,.14)"></span>问题：漂移</h3>
+<p>完全自主的智能体引入新问题——Codex 会<b>复现代码仓库中已存在的模式</b>（包括不均衡/不理想的），随时间不可避免地导致<b>漂移</b>。初期团队每周五花 <b>20%</b> 时间手动清理"AI 残渣"，不可扩展。</p>
+</div>
+<div class="grid cols-2">
+<div class="card">
+<h3><span class="dot"></span>「黄金原则」编码进仓库</h3>
+<p style="margin-bottom:8px">带有主观意见的<b>机械规则</b>，保持代码可读性和一致性：</p>
+<ul class="clean">
+<li>倾向使用<b>共享实用程序包</b>而非手写辅助工具，集中管理不变式</li>
+<li>不用「YOLO 式」探测数据——<b>验证边界或依赖类型化 SDK</b>，避免智能体基于猜测的结构构建</li>
+</ul>
+</div>
+<div class="card">
+<h3><span class="dot"></span>循环清理 ≈ 垃圾回收</h3>
+<ul class="clean">
+<li>定期运行后台 Codex 任务扫描偏差、更新质量等级、发起针对性重构 PR</li>
+<li>大多可在<b>一分钟内审查并自动合并</b></li>
+<li>技术债像<b>高息贷款</b>：不断小额偿还，胜过累积后痛苦一次性解决</li>
+<li>人类品味一旦被捕捉，就持续应用于每一行代码——能每天发现解决不良模式，而非让它们传播数天数周</li>
+</ul>
+</div>
+</div>
+</section>
+<!-- 10 仍在学习 -->
+<section>
+<div class="sec-head"><span class="sec-num">10</span><h2>我们仍在学习的内容</h2></div>
+<div class="card">
+<ul class="clean">
+<li>尚不清楚：<b>完全由智能体生成的系统中，架构连贯性如何随时间演变</b></li>
+<li>仍在学习：人类判断力在哪些方面发挥最大作用，以及如何编码这种判断力</li>
+<li>也不知道模型功能增强后这套系统如何演变</li>
+</ul>
+<div class="quote">显而易见：构建软件仍然需要纪律，但纪律更多地体现在<b>支撑结构</b>上，而不是代码上。保持代码库一致性的工具、抽象和反馈回路变得越发重要。</div>
+</div>
+<div class="callout" style="margin-top:16px">
+<div class="qicon">◈</div>
+<p>「我们当前<b>最棘手的挑战集中在设计环境、反馈回路和控制系统</b>方面，帮助智能体实现我们的目标：大规模构建和维护复杂、可靠的软件。」<br/>
+<span style="font-size:14px;font-weight:400;color:var(--muted)">—— 这句正是 LangChain《Anatomy of an Agent Harness》引用的原文结论</span></p>
+</div>
+</section>
+<footer>
+<span>核心信息提炼自 OpenAI 原文 · 仅供内部学习参考</span>
+<span>生成日期：2026-11-02</span>
+</footer>
+</div>
+<aside class="guide-sources" id="guide-source"><h2>原文补图</h2><div class="guide-diagrams"><figure><img alt="仓库中的可见资料决定代理能在哪些事实上作判断" loading="lazy" src="../../originals/media/5a37b3c4fa3f97eaa6.webp"/><figcaption>仓库中的可见资料决定代理能在哪些事实上作判断 · <a href="https://images.ctfassets.net/kftzwdyauwt9/7uWHsJIC6o3uQPsnQ2Avz9/8be3e321892054bd215afb2b250a176a/OAI_Harness_engineering_The_limits_of_agent_knowledge_desktop-light.png?w=3840&amp;q=90&amp;fm=webp">发布者原图</a></figcaption></figure><figure><img alt="Codex 操作浏览器并在修改后复测" loading="lazy" src="../../originals/media/31776c556af10ad032.webp"/><figcaption>Codex 操作浏览器并在修改后复测 · <a href="https://images.ctfassets.net/kftzwdyauwt9/1Gu58eNlqDEuITmbqJDmq9/1e2e62f7e15fb16d2da0da5407240564/fig_1__codex_drives_the_app_.png?w=3840&amp;q=90&amp;fm=webp">发布者原图</a></figcaption></figure><figure><img alt="应用的日志、指标和追踪为 Codex 提供诊断信号" loading="lazy" src="../../originals/media/b6436ca430895c7d68.svg"/><figcaption>应用的日志、指标和追踪为 Codex 提供诊断信号 · <a href="https://images.ctfassets.net/kftzwdyauwt9/4Xr18TZ5G4Bh8zIgsTFIVK/f7ae689ddd8c31664e39d809b0973425/OAI_Harness_engineering_Giving_Codex_a_full_observability_stack_desktop-light__1_.svg?w=3840&amp;q=90">发布者原图</a></figcaption></figure><figure><img alt="业务域内部允许的分层依赖及横切能力入口" loading="lazy" src="../../originals/media/35d75516dd8bd339d3.webp"/><figcaption>业务域内部允许的分层依赖及横切能力入口 · <a href="https://images.ctfassets.net/kftzwdyauwt9/4Rlip1H3T9apPlSmWs7Wr8/7708c176bfbe11951e06ad8e2b83bf01/OAI_Harness_engineering_Layered_domain_architecture_with_explicit_cross-cutting_boundries_desktop-light.png?w=3840&amp;q=90&amp;fm=webp">发布者原图</a></figcaption></figure></div><h2>原文与学习索引</h2><nav><a href="../../originals/harness-engineering/source.html">本地原文与下载记录</a><a href="https://openai.com/index/harness-engineering/">发布者原文</a><a href="index.html">第 01 关 · 认识 Agent 与 Harness</a><a href="../index.html#level-01">回到地图</a></nav></aside></body>
 </html>

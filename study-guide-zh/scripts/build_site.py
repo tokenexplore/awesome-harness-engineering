@@ -15,6 +15,8 @@ from urllib.parse import urlsplit
 from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
+from reading_notes import NOTE_FILES, SUPPLEMENTS, NOTES, note_page, picture_manifest
+
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 ARCHIVES = ROOT / "originals"
@@ -46,7 +48,7 @@ def text_of(content: str) -> str:
     return BeautifulSoup(content, "html.parser").get_text(" ", strip=True)
 
 
-def page(title: str, location: Path, body: str, links=(), search=False) -> str:
+def page(title: str, location: Path, body: str, links=(), search=False, extra_head="") -> str:
     nav = "".join(link(name, url) for name, url in links)
     css = rel(SITE / "assets/library.css", location)
     script = rel(SITE / "assets/navigation.js", location)
@@ -59,7 +61,7 @@ def page(title: str, location: Path, body: str, links=(), search=False) -> str:
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>{esc(title)} · Harness Engineering</title>
   <link rel="stylesheet" href="{esc(css)}">
-  {local_index}
+  {local_index}{extra_head}
   <script defer src="{esc(script)}"></script>
 </head>
 <body>
@@ -161,17 +163,18 @@ def article_body(record: dict, destination: Path) -> str:
     assert record["sections"], record["id"]
     for section in record["sections"]:
         parts.append(f'<section class="section"><h2>{esc(section["title"])}</h2>{markdown(section["body"])}</section>')
-    if record.get("examples"):
-        parts.append('<section class="evidence"><h2>原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>')
-        for passage in record["examples"]:
-            translated = "".join(f'<p>{esc(pair["zh"])}</p>' for pair in passage["paragraphs"])
-            original = "".join(f'<p>{esc(pair["en"])}</p>' for pair in passage["paragraphs"])
-            parts.append(
-                f'<section class="section"><h3>{esc(passage["title"])}</h3>{translated}'
-                f'<details class="quotation"><summary>核对原文 · {esc(passage["section"])}</summary>'
-                f'<blockquote lang="en">{original}</blockquote></details></section>'
-            )
-        parts.append("</section>")
+    lesson = record.get("lesson")
+    if lesson:
+        for sec in lesson.get("sections", []):
+            parts.append(f'<section class="section"><h2>{esc(sec["title"])}</h2>{markdown(sec["body"])}</section>')
+        parts.append(f'<section class="case-study"><p class="kind">案例推演与应用</p>'
+                     f'<h2>{esc(lesson["title"])}</h2>{markdown(lesson["case"])}{markdown(lesson["tech"])}</section>')
+    if record.get("evidence"):
+        entries = "".join(f'<tr><th scope="row">{esc(term)}</th><td>{esc(description)}</td></tr>'
+                          for term, description in record["evidence"])
+        parts.append('<section><h2>原文中的关键细节</h2><div class="table-wrap"><table>'
+                     '<thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead>'
+                     f'<tbody>{entries}</tbody></table></div></section>')
     if record["figures"]:
         parts.append('<section><h2>原文图表</h2>')
         parts.extend(figure(value, destination) for value in record["figures"])
@@ -182,10 +185,13 @@ def article_body(record: dict, destination: Path) -> str:
                      + "</p></section>")
     parts.append(f'<section class="section"><h2>结论与取舍</h2><p>{esc(findings)}</p></section>')
     parts.append(f'<section class="exercise"><h2>动手练习</h2>{markdown(record["exercise"])}</section>')
+    if lesson:
+        parts.append(f'<section class="review"><h2>读后自测</h2><p>{esc(lesson["question"])}</p>'
+                     f'<details><summary>展开参考判断</summary>{markdown(lesson["answer"])}</details></section>')
     return "\n".join(parts)
 
 
-def make_article(record: dict, location: Path, archive: Path, module_title: str) -> tuple[str, dict]:
+def make_article(record: dict, location: Path, archive: Path, module_title: str, pictures) -> tuple[str, dict]:
     title = record["zh_title"]
     view, outline = toc(article_body(record, location), "本篇目录")
     original = link("阅读本地原文", rel(archive, location), "btn") + link("打开发布者原文", record["source_url"])
@@ -197,13 +203,20 @@ def make_article(record: dict, location: Path, archive: Path, module_title: str)
         body += f'<p class="status">版本说明　{esc(record["edition_note"])}</p>'
     body += f'<div class="reading-grid">{outline}<article class="prose">{view}</article></div>'
     nav = (("本模块", "index.html"), ("速记卡片", "../../cards.html"))
+    if record["id"] in NOTE_FILES:
+        rendered = note_page(NOTE_FILES[record["id"]], record["module"], module_title,
+                             source_url=record["source_url"], archive_url=rel(archive, location),
+                             figures=record["figures"], pictures=pictures, edition=record.get("edition_note"))
+        view = BeautifulSoup(rendered, "html.parser").body.get_text(" ", strip=True)
+    else:
+        rendered = page(title, location, body, nav)
     source_view = archive.read_text(encoding="utf-8")
     archive_soup = BeautifulSoup(source_view, "html.parser")
     source_body = archive_soup.select_one(".source-body")
     searchable = " ".join((title, source_title, module_title, text_of(view), source_body.get_text(" ", strip=True))).lower()
     item = dict(id=record["id"], title=title, originalTitle=source_title, module=module_title,
                 page=location.relative_to(SITE).as_posix(), archive="../"+archive.relative_to(ROOT).as_posix(), text=searchable)
-    return page(title, location, body, nav), item
+    return rendered, item
 
 
 def main() -> None:
@@ -222,6 +235,12 @@ def main() -> None:
     for name,record in dossiers.items():
         routes[(ROOT/record["note"]).resolve()] = SITE/record["module"]/(name+".html")
 
+    pictures = picture_manifest()
+    workbook = {}
+    for path in sorted(EDITORIAL.glob("workbook*.json")):
+        workbook.update(json.loads(path.read_text()))
+    evidence_file = EDITORIAL / "evidence.json"
+    evidence = json.loads(evidence_file.read_text()) if evidence_file.is_file() else {}
     all_results = []
     archive_records = []
     for name, record in dossiers.items():
@@ -232,7 +251,9 @@ def main() -> None:
         read_note = ROOT / record["note"]
         target = routes[read_note.resolve()]
         label = next(m["title"] for m in modules if m["key"] == record["module"])
-        doc, item = make_article(record, target, original, label)
+        if name in workbook:
+            record.update(lesson=workbook[name], edited="2026-12-22", evidence=evidence.get(name, []))
+        doc, item = make_article(record, target, original, label, pictures)
         save(target, doc)
         all_results.append(item)
         archive_records.append({
@@ -246,6 +267,20 @@ def main() -> None:
             "archive": item["archive"],
         })
 
+    for slug, (key, title, publisher, source_id) in SUPPLEMENTS.items():
+        location = SITE / key / f"{slug}.html"
+        archive_link = "../sources.html#source-" + source_id if source_id else ""
+        module_title = next(m["title"] for m in modules if m["key"] == key)
+        if not source_id:
+            save(ARCHIVES / slug / "observation.html", (NOTES / f"{slug}.html").read_text())
+        doc = note_page(slug, key, module_title, source_url=publisher, archive_url=archive_link,
+                        figures=[], pictures=pictures)
+        save(location, doc)
+        archived = "../originals/" + slug + "/observation.html" if not source_id else "sources.html#source-" + source_id
+        all_results.append(dict(id=slug, title=title, originalTitle=title, module=module_title,
+                                archive=archived, page=location.relative_to(SITE).as_posix(),
+                                text=BeautifulSoup(doc, "html.parser").body.get_text(" ", strip=True).lower()))
+
     lesson_cards = []
     for number, module in enumerate(modules, 1):
         key, title = module["key"], module["title"]
@@ -253,6 +288,10 @@ def main() -> None:
         text = source.read_text().split("\n", 1)[1]
         target = SITE/key/"index.html"
         view = rewrite_links(markdown(text), source, target, routes)
+        extra = [(slug, entry) for slug, entry in SUPPLEMENTS.items() if entry[0] == key]
+        if extra:
+            view += "<h2>配套详读</h2><ul>" + "".join(
+                f'<li>{link(entry[1],slug+".html")}</li>' for slug, entry in extra) + "</ul>"
         toc_view, menu = toc(view, "模块目录")
         body = hero(title, f"模块 {number:02}", intro=module["objective"])
         body += f'<div class="reading-grid">{menu}<article class="prose catalog">{toc_view}</article></div>'

@@ -1,40 +1,234 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>用文件与网络隔离减少重复审批 · Harness Engineering</title>
-  <link rel="stylesheet" href="../assets/library.css">
-  
-  <script defer src="../assets/navigation.js"></script>
-</head>
-<body>
-<header class="bar"><div class="shell">
-  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
-  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
-</div></header>
-<main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>用文件与网络隔离减少重复审批</h1><p lang="en" class="original-title">Making Claude Code safer with sandboxing</p><dl class="meta"><div><dt>发布</dt><dd>2025-10-20</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/beyond-permission-prompts/source.html" class="btn">阅读本地原文</a><a href="https://www.anthropic.com/engineering/claude-code-sandboxing">打开发布者原文</a><a href="https://www.anthropic.com/research/claude-code-sandboxing">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">审批疲劳来自把每条动作都交给人</a></li><li><a href="#section-3">文件和网络要一起控制</a></li><li><a href="#section-4">验收时先用允许和拒绝两组</a></li><li><a href="#section-5">原文细读</a></li><li><a href="#section-6">超越许可提示：使 Claude 代码更加安全和自主</a></li><li><a href="#section-7">沙箱：更安全、更自主的办法</a></li><li><a href="#section-8">沙盒式的bash工具：无权限的安全bash执行提示</a></li><li><a href="#section-9">网络上的克劳德代码：在云中安全运行克劳德代码</a></li><li><a href="#section-10">开始</a></li><li><a href="#section-11">原文图表</a></li><li><a href="#section-12">结论与取舍</a></li><li><a href="#section-13">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>文章从频繁的命令审批出发，展示如何用操作系统边界限制 Bash 子进程可以读写的路径和可访问的网络。云端执行另有隔离工作环境和凭据边界。</p></div>
-<section class="section"><h2 id="section-2">审批疲劳来自把每条动作都交给人</h2><p>Claude Code 初版在工具执行前要求批准许多命令。审阅者连续收到形式相似的提示，难以及时识别异常。文件和网络使用操作系统强制隔离后，日常操作在预先批准的工作范围内完成，越界信号集中到确实需要判断的位置。</p>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Beyond Permission Prompts · 核心信息卡片</title>
+<style>
+  :root{
+    --bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;
+    --text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);
+    --blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(30px,4.4vw,46px);font-weight:750;letter-spacing:-.02em;line-height:1.14;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.62em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  .tag{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.03em;padding:3px 9px;border-radius:6px;margin:2px 6px 2px 0;background:#232833;color:var(--muted);border:1px solid var(--border)}
+  .tag.good{color:var(--green);border-color:rgba(143,191,143,.35);background:rgba(143,191,143,.1)}
+  .tag.warn{color:var(--yellow);border-color:rgba(217,192,122,.35);background:rgba(217,192,122,.1)}
+  .tag.bad{color:var(--red);border-color:rgba(224,139,139,.35);background:rgba(224,139,139,.1)}
+  .tag.b{color:var(--blue);border-color:rgba(122,162,247,.35);background:rgba(122,162,247,.1)}
+  .tag.p{color:var(--purple);border-color:rgba(180,142,173,.35);background:rgba(180,142,173,.1)}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  .quote span{display:block;font-style:normal;color:var(--muted);font-size:12.5px;margin-top:4px}
+  /* boundary pair */
+  .bounds{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .bound{position:relative;overflow:hidden}
+  .bound .ico{font-size:22px;margin-bottom:6px}
+  .bound.fs{border-color:rgba(122,162,247,.4)}
+  .bound.net{border-color:rgba(180,142,173,.4)}
+  /* flow */
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin:6px 0}
+  .node{min-width:110px;text-align:center;padding:11px 14px;border-radius:12px;background:#1b2029;border:1px solid var(--border)}
+  .node .t{font-weight:700;font-size:13.5px}
+  .node .d{font-size:11px;color:var(--muted);margin-top:2px}
+  .node.box{border-color:rgba(217,119,87,.5);background:rgba(217,119,87,.06)}
+  .node.gw{border-color:rgba(122,162,247,.45)}
+  .node.net{border-color:rgba(180,142,173,.45)}
+  .arrow{color:var(--muted);font-size:15px}
+  .chain-note{font-size:12.5px;color:var(--muted);text-align:center;margin-top:8px}
+  /* feature */
+  .feat{position:relative;overflow:hidden}
+  .feat::after{content:attr(data-idx);position:absolute;right:14px;top:6px;font-size:52px;font-weight:800;color:rgba(255,255,255,.04);letter-spacing:-.04em}
+  .feat .lead{font-size:15px;color:#dfe3e9;font-weight:600;margin-bottom:10px}
+  .prin-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .prin-head .badge{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(217,119,87,.4)}
+  .prin-head h3{margin:0;font-size:17px}
+  .step-cmd{background:#12151b;border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;color:#d7c1b0;margin:8px 0}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+  .steps{counter-reset:s}
+  .stepline{display:flex;gap:14px;align-items:flex-start;margin:14px 0}
+  .stepline .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(217,119,87,.4)}
+  .stepline .txt{flex:1;font-size:14.5px;color:#cfd4dd;padding-top:3px}
+</style>
+<style>
+.guide-rail,.guide-sources{max-width:1080px;margin:0 auto 26px;padding:12px 16px;background:#1a202a;
+border:1px solid #43505b;border-radius:10px;color:#dee8e4;font:14px/1.7 system-ui,sans-serif}
+.guide-rail,.guide-rail nav,.guide-sources nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.guide-rail{justify-content:space-between}.guide-rail a,.guide-sources a{color:#bfe8df;text-underline-offset:.22em}
+.guide-sources{margin-top:36px}.guide-sources h2{font-size:19px;margin:0 0 6px;color:#fff}
+.guide-sources p{margin:8px 0}.guide-rail :focus-visible,.guide-sources :focus-visible{outline:3px solid #f0c492}
+.guide-diagrams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.guide-diagrams figure{margin:0}.guide-diagrams img{display:block;max-width:100%;height:auto;background:white}
+.guide-diagrams figcaption{font-size:13px;margin-top:6px}
+@media(max-width:700px){body{padding:16px 12px 40px!important}.grid,.cols-2,.cols-3{grid-template-columns:minmax(0,1fr)!important}pre,.tbl-scroll{max-width:100%;overflow:auto}img{max-width:100%}}
+</style></head>
+<body><div class="guide-rail"><nav aria-label="学习导航"><a href="../index.html#level-05">← 闯关地图</a><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="#guide-source">原文与归档 ↓</a></nav><span>关卡详读 · 编入 2026-12-22</span></div>
+<div class="wrap">
+<header>
+<div class="eyebrow">Claude Code · Announcements</div>
+<h1>
+      超越权限提示：让 Claude Code 更安全、更自主
+      <span class="en">Beyond permission prompts: making Claude Code more secure and autonomous</span>
+</h1>
+<div class="meta">
+<span>发布：<b>2025-10-08</b></span>
+<span>类别：<b>产品公告</b></span>
+<span>阅读：<b>约 7 分钟</b></span>
+<span>原文：<a href="https://claude.com/resources/articles/beyond-permission-prompts-making-claude-code-more-secure-and-autonomous" rel="noopener" target="_blank">claude.com/resources/articles/…</a></span>
+</div>
+</header>
+<div class="callout">
+<div class="qicon">❝</div>
+<p>核心思路是 <b>native sandboxing（原生沙箱）</b>：不再「每个动作都请求许可」，而是<b>预先定义好 Claude 可自由工作的边界</b>——既提升安全性，又反而让 Claude 更自主、更少权限提示。</p>
+</div>
+<!-- 背景问题 -->
+<section>
+<div class="sec-head"><span class="sec-num">01</span><h2>现有安全方式的问题 <small>权限模型 → 审批疲劳</small></h2></div>
+<div class="grid cols-2">
+<div class="card">
+<h3><span class="dot"></span>当前的权限模型</h3>
+<ul class="clean">
+<li>Claude Code 默认<b>只读</b>：修改文件或运行任何命令前都先请求许可</li>
+<li>少数例外：用<b>静态分析</b>自动放行安全命令（如 <code>echo</code>、<code>cat</code>），但多数操作仍需显式批准</li>
+<li>风险场景：Claude 能导航代码库、编辑多文件、运行命令——一旦遭遇 <b>prompt injection</b>，可能删除你并不想删的文件</li>
+</ul>
+</div>
+<div class="card">
+<h3><span class="dot" style="background:var(--red);box-shadow:0 0 0 4px rgba(224,139,139,.14)"></span>问题：审批疲劳</h3>
+<div class="quote">不断点「approve」拖慢开发，并导致 <b>approval fatigue（审批疲劳）</b>——用户可能并不留意自己究竟批准了什么。</div>
+<p>要让 Claude Code 既<b>更安全</b>又<b>更有效</b>，需要一种更好的方法。</p>
+</div>
+</div>
 </section>
-<section class="section"><h2 id="section-3">文件和网络要一起控制</h2><p>终端命令可能启动子进程、读写共享文件或访问外部端点。文件沙箱限制工作区以外的读写，网络限制出站，云端任务另外隔离对应的执行环境。检查边界需看工具真实效果，不只看模型提示。代理在受控范围可读代码、运行构建和测试，并将结果回给用户。</p>
+<!-- 沙箱方法 -->
+<section>
+<div class="sec-head"><span class="sec-num">02</span><h2>沙箱：更安全也更自主的做法 <small>两组边界，必须成对</small></h2></div>
+<p style="color:var(--muted);font-size:14px;margin-bottom:16px">Sandboxing 创建<b>预定义边界</b>，让 Claude 在边界内自由工作，而不是每个动作都请求权限。方案基于<b>操作系统级特性</b>，建立在两组边界之上。</p>
+<div class="bounds">
+<div class="card bound fs">
+<div class="ico">📁</div>
+<h3><span class="dot" style="background:var(--blue);box-shadow:0 0 0 4px rgba(122,162,247,.14)"></span>Filesystem Isolation</h3>
+<p><b>文件系统隔离</b>：确保 Claude 只能访问或修改指定目录。尤其用于防止被注入的 Claude 篡改敏感系统文件。</p>
+</div>
+<div class="card bound net">
+<div class="ico">🌐</div>
+<h3><span class="dot" style="background:var(--purple);box-shadow:0 0 0 4px rgba(180,142,173,.14)"></span>Network Isolation</h3>
+<p><b>网络隔离</b>：确保 Claude 只能连接已批准的服务器。防止被注入的 Claude 外泄敏感信息或下载恶意软件。</p>
+</div>
+</div>
+<div class="callout" style="margin-top:16px">
+<div class="qicon">⚑</div>
+<p>有效的沙箱<b>必须同时具备两者</b>：<br/>
+<span style="font-size:15px;font-weight:400">没有网络隔离，被攻陷的 agent 可窃取 <b>SSH 密钥</b>等敏感文件；没有文件系统隔离，被攻陷的 agent 可轻易逃出沙箱、取得网络访问。<b>只有两者结合</b>，才能为 Claude Code 用户提供更安全的 agentic 体验。</span></p>
+</div>
 </section>
-<section class="section"><h2 id="section-4">验收时先用允许和拒绝两组</h2><p>同一角色运行正常的工作区检查，然后尝试访问未授权测试目录及测试目的地。确认子进程继承同等限制，测试写结果以及报错可被追踪。对需超范围的情况设计显示操作和目标的审批，证明通过只是扩大这一项必要能力。</p>
+<!-- 两个新功能 -->
+<section>
+<div class="sec-head"><span class="sec-num">03</span><h2>两个新的沙箱功能</h2></div>
+<div class="grid" style="gap:16px">
+<!-- 功能1 -->
+<div class="card feat" data-idx="1">
+<div class="lead">① Sandboxed Bash Tool — 无需权限提示的安全 bash 执行</div>
+<ul class="clean">
+<li>新的 <b>sandbox runtime</b>（research preview）：可精确指定 agent 能访问哪些目录与网络主机，<b>无需启动和管理容器的开销</b></li>
+<li>可用于沙箱任意进程、agent 与 <b>MCP server</b>；已作为<b>开源 research preview</b> 发布</li>
+<li>Claude Code 用它沙箱 <b>bash tool</b>：命令默认更安全、权限提示更少，Claude 可更自主运行</li>
+<li>若 Claude 试图访问沙箱<b>之外</b>的东西，会<b>立即通知你</b>，由你决定是否放行</li>
+<li>基于 OS 级原语：<b>Linux bubblewrap</b> 与 <b>macOS seatbelt</b>，在操作系统层面强制限制</li>
+<li>覆盖范围不止 Claude Code 的直接交互，还包括命令产生的<b>任何脚本、程序或子进程</b></li>
+</ul>
+<div class="grid cols-2" style="margin-top:14px;gap:12px">
+<div>
+<div class="sub" style="color:var(--blue)">文件系统隔离</div>
+<p style="font-size:14px">允许读写<b>当前工作目录</b>，阻止修改其外的任何文件。</p>
+</div>
+<div>
+<div class="sub" style="color:var(--purple)">网络隔离</div>
+<p style="font-size:14px">仅通过连接沙箱外<b>代理服务器</b>的 unix domain socket 访问互联网；代理限制可连接的域名、处理新域名的用户确认。可自定义代理以强制任意出站规则。</p>
+</div>
+</div>
+<div class="flow" style="margin-top:14px">
+<div class="node box"><div class="t">沙箱内进程</div><div class="d">Claude / 子进程</div></div>
+<span class="arrow">→</span>
+<div class="node gw"><div class="t">unix domain socket</div><div class="d">唯一出口</div></div>
+<span class="arrow">→</span>
+<div class="node net"><div class="t">代理服务器</div><div class="d">沙箱外 · 域名白名单</div></div>
+<span class="arrow">→</span>
+<div class="node"><div class="t">互联网</div><div class="d">仅批准的服务器</div></div>
+</div>
+<div class="chain-note">两个组件均可配置：可轻松允许或禁止特定文件路径或域名。</div>
+<div class="quote" style="margin-top:14px">即便 prompt injection 成功也被<b>完全隔离</b>，不影响整体用户安全——被攻陷的 Claude Code 无法窃取 SSH 密钥，也无法向攻击者服务器回连。</div>
+</div>
+<!-- 功能2 -->
+<div class="card feat" data-idx="2">
+<div class="lead">② Claude Code on the Web — 在云端安全运行 Claude Code</div>
+<ul class="clean">
+<li>让用户在<b>云端隔离沙箱</b>中运行 Claude Code；每次会话在隔离沙箱中执行，可安全地完全访问其服务器</li>
+<li>沙箱设计确保 <b>敏感凭证（git 凭证、签名密钥等）永不进入沙箱环境</b>——即使沙箱内代码被攻陷，用户也免受进一步伤害</li>
+<li>使用<b>自定义代理服务</b>透明处理所有 git 交互</li>
+</ul>
+<div class="sub" style="margin-top:14px;color:var(--muted)">git 交互的安全链路</div>
+<div class="flow">
+<div class="node box"><div class="t">沙箱内 git 客户端</div><div class="d">用 scoped credential</div></div>
+<span class="arrow">→</span>
+<div class="node net"><div class="t">代理服务</div><div class="d">验证凭证 + 交互内容</div></div>
+<span class="arrow">→</span>
+<div class="node gw"><div class="t">附加正确 token</div><div class="d">再发往 GitHub</div></div>
+</div>
+<div class="chain-note">代理会校验凭证与交互内容（例如确保只推送到<b>配置的分支</b>），然后才附加正确的认证 token。</div>
+</div>
+</div>
 </section>
-<section class="evidence"><h2 id="section-5">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
-<section class="section"><h3 id="section-6">超越许可提示：使 Claude 代码更加安全和自主</h3><p>Claude Code 中，Claude 与您一起写作、测试和调试代码，导航您的代码库，编辑多个文件，运行命令来验证它的工作。给予Clauda这么多访问您的代码库和文件的机会可以带来风险，特别是在快速注射的情况下。</p><p>为了帮助解决这个问题，我们在Claude Code中引入了两个建立在沙箱之上的新功能，这两个功能都旨在为开发者提供更安全的工作空间，同时也允许Clauda在更自主和更少许可提示的情况下运行。 在我们的内部使用中，我们发现沙箱安全地将许可提示减少84%。 通过定义克劳德可以自由工作的设定界限，它们会增加安全和代理。</p><details class="quotation"><summary>核对原文 · Beyond permission prompts: making Claude Code more secure and autonomous</summary><blockquote lang="en"><p>In Claude Code, Claude writes, tests, and debugs code alongside you, navigating your codebase, editing multiple files, and running commands to verify its work. Giving Claude this much access to your codebase and files can introduce risks, especially in the case of prompt injection.</p><p>To help address this, we’ve introduced two new features in Claude Code built on top of sandboxing, both of which are designed to provide a more secure place for developers to work, while also allowing Claude to run more autonomously and with fewer permission prompts. In our internal usage, we&#x27;ve found that sandboxing safely reduces permission prompts by 84%. By defining set boundaries within which Claude can work freely, they increase security and agency.</p></blockquote></details></section>
-<section class="section"><h3 id="section-7">沙箱：更安全、更自主的办法</h3><p>沙箱可以创建预先定义的边界，克劳德可以在其中更自由地工作，而不是为每个动作请求许可。在沙箱启用后，你得到的许可提示和增加的安全性会大大降低。</p><p>文件系统隔离，它确保克劳德只能访问或修改特定的目录，这对于防止被迅速注入的克劳德修改敏感系统文件尤为重要。</p><details class="quotation"><summary>核对原文 · Sandboxing: a safer and more autonomous approach</summary><blockquote lang="en"><p>Sandboxing creates pre-defined boundaries within which Claude can work more freely, instead of asking for permission for each action. With sandboxing enabled, you get drastically fewer permission prompts and increased safety.</p><p>Filesystem isolation, which ensures that Claude can only access or modify specific directories. This is particularly important in preventing a prompt-injected Claude from modifying sensitive system files.</p></blockquote></details></section>
-<section class="section"><h3 id="section-8">沙盒式的bash工具：无权限的安全bash执行提示</h3><p>我们正在引入一个新的沙盒运行时间，以β为研究预览，它可以让你定义您代理服务器可以访问的目录和网络主机，而无需旋转和管理一个容器。 这可用于沙盒任意处理、代理和MCP服务器。 它也可以作为开源研究预览。</p><p>在 Claude Code 中，我们使用这个运行时间来创建沙盒，这样可以让 Claudy 在您设定的限定范围内运行命令。 在安全沙盒中，Claudie 可以不经许可的提示而自主和安全地运行命令。 如果 Clauda 试图访问沙盒外的东西，你将立即得到通知，并且可以选择是否允许它。</p><details class="quotation"><summary>核对原文 · Sandboxed bash tool: safe bash execution without permission prompts</summary><blockquote lang="en"><p>We&#x27;re introducing a new sandbox runtime, available in beta as a research preview, that lets you define exactly which directories and network hosts your agent can access, without the overhead of spinning up and managing a container. This can be used to sandbox arbitrary processes, agents and MCP servers. It is also available as an open source research preview.</p><p>In Claude Code, we use this runtime to sandbox the bash tool, which allows Claude to run commands within the defined limits you set. Inside the safe sandbox, Claude can run more autonomously and safely execute commands without permission prompts. If Claude tries to access something outside of the sandbox, you&#x27;ll be notified immediately, and can choose whether or not to allow it.</p></blockquote></details></section>
-<section class="section"><h3 id="section-9">网络上的克劳德代码：在云中安全运行克劳德代码</h3><p>今天，我们还在网络上发布Claude Code,让用户在云中一个孤立的沙盒中运行Clauda Code. Claudecode在网络上执行每个孤立的沙箱中执行Claudia Code的会话，它可以安全可靠地完全进入它的服务器。 我们设计了这个沙箱，以确保敏感的证书(如Git credition或签名密钥)永远不能与Claudad Code一起在沙箱内运行。 这样，即使沙箱中运行的代码被泄露，用户也能够避免进一步伤害。</p><p>网络上的克劳德代码使用一个可透明处理所有 git 交互的自定义代理服务。 沙盒内部，git 客户端通过自定义构建的扩展证书认证到此服务。 代理验证此证书和 git 交互式的内容( 例如，确保它只是向配置的分支推), 然后在向 GitHub 发送请求之前附加正确的认证符。</p><details class="quotation"><summary>核对原文 · Claude Code on the web: running Claude Code securely in the cloud</summary><blockquote lang="en"><p>Today, we&#x27;re also releasing Claude Code on the web enabling users to run Claude Code in an isolated sandbox in the cloud. Claude Code on the web executes each Claude Code session in an isolated sandbox where it has full access to its server in a safe and secure way. We&#x27;ve designed this sandbox to ensure that sensitive credentials (such as git credentials or signing keys) are never inside the sandbox with Claude Code. This way, even if the code running in the sandbox is compromised, the user is kept safe from further harm.</p><p>Claude Code on the web uses a custom proxy service that transparently handles all git interactions. Inside the sandbox, the git client authenticates to this service with a custom-built scoped credential. The proxy verifies this credential and the contents of the git interaction (e.g. ensuring it is only pushing to the configured branch), then attaches the right authentication token before sending the request to GitHub.</p></blockquote></details></section>
-<section class="section"><h3 id="section-10">开始</h3><p>我们的新沙盒式的击打工具和网上的Claude Code,为使用Clauda的开发者在工程工作中的安全性和生产力提供了实质性的改善。</p><p>或者，如果你正在建造自己的代理，检查一下我们的开源的沙箱密码，考虑把它融入你的工作。我们期待看到你们所建造的东西。</p><details class="quotation"><summary>核对原文 · Getting started</summary><blockquote lang="en"><p>Our new sandboxed bash tool and Claude Code on the web offer substantial improvements in both security and productivity for developers using Claude for their engineering work.</p><p>Or, if you&#x27;re building your own agents, check out our open-sourced sandboxing code, and consider integrating it into your work. We look forward to seeing what you build.</p></blockquote></details></section>
+<!-- 开始使用 -->
+<section>
+<div class="sec-head"><span class="sec-num">04</span><h2>如何开始使用</h2></div>
+<div class="card">
+<div class="stepline"><div class="n">1</div><div class="txt">运行下方命令，并查阅文档了解如何配置该沙箱：<div class="step-cmd">claude --sandbox</div></div></div>
+<div class="stepline"><div class="n">2</div><div class="txt">访问 <a href="http://claude.com/code" style="color:var(--blue);text-decoration:none">claude.com/code</a> 试用 <b>Claude Code on the web</b>。</div></div>
+<div class="stepline"><div class="n">3</div><div class="txt">若你在构建自己的 agent，可查看<b>开源的沙箱代码</b>，考虑集成到你的工作中。</div></div>
+<div class="quote" style="margin-top:10px">Anthropic 亦公开呼吁：其他 AI 公司应考虑采用该技术，以增强各自 agent 的安全态势。</div>
+</div>
 </section>
-<section><h2 id="section-11">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/0b8799b66b8b8e4ecf.webp" alt="文件和网络隔离架构"><figcaption><span>文件和网络隔离架构</span><a href="https://assets.claude.com/0d1c612947c798aef48e6ab4beb7e8544da9d41a.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-12">结论与取舍</h2><p>文件访问和网络访问同时影响风险。把允许的工作范围交给运行时执行，越界请求再交由审批处理。</p></section>
-<section class="exercise"><h2 id="section-13">动手练习</h2><p>给一次正常任务和一次越界任务分别测试隔离效果。重点检查子进程以及凭据和网络是否继承了过宽能力。</p>
-</section></article></div>
-</main>
-<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
-</body>
+<footer>
+<span>核心信息提炼自 Claude/Anthropic 原文 · 仅供内部学习参考</span>
+<span>生成日期：2026-10-28</span>
+</footer>
+</div>
+<aside class="guide-sources" id="guide-source"><h2>原文补图</h2><div class="guide-diagrams"><figure><img alt="文件和网络隔离架构" loading="lazy" src="../../originals/media/0b8799b66b8b8e4ecf.webp"/><figcaption>文件和网络隔离架构 · <a href="https://assets.claude.com/0d1c612947c798aef48e6ab4beb7e8544da9d41a.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max">发布者原图</a></figcaption></figure></div><h2>原文与学习索引</h2><nav><a href="../../originals/beyond-permission-prompts/source.html">本地原文与下载记录</a><a href="https://www.anthropic.com/engineering/claude-code-sandboxing">发布者原文</a><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../index.html#level-05">回到地图</a></nav></aside></body>
 </html>

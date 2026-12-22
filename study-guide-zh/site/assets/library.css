@@ -96,3 +96,9 @@ figcaption { background:var(--panel); color:var(--sub); padding:10px 13px; font-
 footer { padding:18px 0 30px; border-top:1px solid var(--line); color:var(--dim); font-size:14px; }
 @media (max-width:720px) { .shell { width:calc(100% - 26px); } .reading-grid { display:block; } .toc { position:static; max-height:none; margin-bottom:16px; padding:9px; border:1px solid var(--line); border-radius:8px; } .bar .shell { justify-content:start; } }
 @media print { :root { color-scheme:light; --text:#111; --sub:#222; --ink:#111; --line:#ccc; --panel:#fff; --panel2:#eee; --link:#124d7a; } body { background:white; } .bar,.toc,.site-foot { display:none; } .hero,.lead { background:white; } .reading-grid { display:block; } figure,tr { break-inside:avoid; } }
+
+.case-study, .review { margin-block:28px; padding:clamp(18px,3vw,32px); border:1px solid #406158; border-radius:12px; background:#192b29; }
+.case-study .kind { font-size:13px; color:#a3d4b8; font-weight:700; margin:0 0 8px; }
+.case-study h2,.review h2 { margin-top:0; }
+.review { background:#242634; border-color:#51536b; }
+.review summary { cursor:pointer; color:#e3d5fa; }

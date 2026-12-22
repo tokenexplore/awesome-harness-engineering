@@ -1,42 +1,322 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>通过里程碑文件支撑长任务 · Harness Engineering</title>
-  <link rel="stylesheet" href="../assets/library.css">
-  
-  <script defer src="../assets/navigation.js"></script>
-</head>
-<body>
-<header class="bar"><div class="shell">
-  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
-  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
-</div></header>
-<main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">循环、停止条件与任务规划</p><h1>通过里程碑文件支撑长任务</h1><p lang="en" class="original-title">Run long horizon tasks with Codex | OpenAI Developers</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/run-long-horizon-tasks-with-codex/source.html" class="btn">阅读本地原文</a><a href="https://developers.openai.com/blog/run-long-horizon-tasks-with-codex/">打开发布者原文</a><a href="https://developers.openai.com/blog/run-long-horizon-tasks-with-codex">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">用四份产物建立跨阶段连续性</a></li><li><a href="#section-3">案例怎样利用里程碑而非活动时长</a></li><li><a href="#section-4">练习失败与重新接手</a></li><li><a href="#section-5">一份可以拿来试的里程碑记录</a></li><li><a href="#section-6">原文细读</a></li><li><a href="#section-7">用 Codex 运行长视野任务</a></li><li><a href="#section-8">真正的转变是时间范围</a></li><li><a href="#section-9">测试的布局</a></li><li><a href="#section-10">关键想法：持久的项目内存</a></li><li><a href="#section-11">在您自己长期运行的任务中尝试代码</a></li><li><a href="#section-12">原文图表</a></li><li><a href="#section-13">结论与取舍</a></li><li><a href="#section-14">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>作者用空仓库和设计工具规格做长时间运行实验，将期望产品、实施步骤、执行约定和项目日志外置为 Prompt.md、Plan.md、Implement.md、Documentation.md。</p></div>
-<section class="section"><h2 id="section-2">用四份产物建立跨阶段连续性</h2><p>Prompt.md 表达目标、约束和应交付的产品。Plan.md 把目标拆成里程碑与验收命令。Implement.md 规定代理如何按计划执行、检查和处理失败。Documentation.md 保存实际状态、决定和剩余问题。将任务意图、未来安排和已经发生的工作分开，压缩或换会话以后可以交叉确认，而不是凭摘要推断进度。</p>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>用 Codex 执行长时间跨度任务 · Run long-horizon tasks with Codex</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;--text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);--blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(28px,4.2vw,44px);font-weight:750;letter-spacing:-.02em;line-height:1.15;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.58em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  ol.steps{list-style:none;counter-reset:st;font-size:14.5px;color:#cfd4dd}
+  ol.steps li{position:relative;padding-left:34px;margin:8px 0;counter-increment:st}
+  ol.steps li::before{content:counter(st);position:absolute;left:0;top:.05em;width:22px;height:22px;border-radius:7px;background:var(--accent-soft);border:1px solid rgba(217,119,87,.4);color:var(--accent);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  ol.plain{counter-reset:st;font-size:14.5px;color:#cfd4dd;padding-left:22px}
+  ol.plain li{margin:5px 0}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  .stat{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+  .stat .s{flex:1 1 160px;background:#12151b;border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+  .stat .s .n{font-size:22px;font-weight:750;color:var(--accent);font-variant-numeric:tabular-nums}
+  .stat .s .l{font-size:12.5px;color:var(--muted)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  pre{background:#12151b;border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:10px 0;font-size:12.5px;line-height:1.55}
+  pre code{background:none;border:none;padding:0;color:#c9d1dc;display:block;white-space:pre}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  .tbl-scroll{overflow-x:auto}
+  .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#d7c1b0}
+  .taggood{color:var(--green);font-weight:700}
+  .tagwarn{color:var(--yellow);font-weight:700}
+  .tagbad{color:var(--red);font-weight:700}
+  .imgfig{margin:14px 0;border:1px solid var(--border);border-radius:12px;background:#f4f5f7;padding:10px;text-align:center}
+  .imgfig img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:6px}
+  .imgfig figcaption{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+  .imggrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+  .imggrid .imgfig{margin:0;height:fit-content}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+<style>
+.guide-rail,.guide-sources{max-width:1080px;margin:0 auto 26px;padding:12px 16px;background:#1a202a;
+border:1px solid #43505b;border-radius:10px;color:#dee8e4;font:14px/1.7 system-ui,sans-serif}
+.guide-rail,.guide-rail nav,.guide-sources nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.guide-rail{justify-content:space-between}.guide-rail a,.guide-sources a{color:#bfe8df;text-underline-offset:.22em}
+.guide-sources{margin-top:36px}.guide-sources h2{font-size:19px;margin:0 0 6px;color:#fff}
+.guide-sources p{margin:8px 0}.guide-rail :focus-visible,.guide-sources :focus-visible{outline:3px solid #f0c492}
+.guide-diagrams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.guide-diagrams figure{margin:0}.guide-diagrams img{display:block;max-width:100%;height:auto;background:white}
+.guide-diagrams figcaption{font-size:13px;margin-top:6px}
+@media(max-width:700px){body{padding:16px 12px 40px!important}.grid,.cols-2,.cols-3{grid-template-columns:minmax(0,1fr)!important}pre,.tbl-scroll{max-width:100%;overflow:auto}img{max-width:100%}}
+</style></head>
+<body><div class="guide-rail"><nav aria-label="学习导航"><a href="../index.html#level-02">← 闯关地图</a><a href="index.html">第 02 关 · 循环、停止条件与任务规划</a><a href="#guide-source">原文与归档 ↓</a></nav><span>关卡详读 · 编入 2026-12-22</span></div>
+<div class="wrap">
+<header>
+<div class="eyebrow">OpenAI Developers Blog · Codex · Long-horizon tasks</div>
+<h1>
+      用 Codex 执行长时间跨度任务
+      <span class="en">Run long-horizon tasks with Codex</span>
+</h1>
+<div class="meta">
+<span>来源：<a href="https://developers.openai.com/zh-Hans/blog/run-long-horizon-tasks-with-codex" rel="noopener" target="_blank">developers.openai.com/zh-Hans/blog/run-long-horizon-tasks-with-codex</a></span>
+<span>发布：<b>原文正文未标注日期</b>（涉及 GPT-5.3-Codex）</span>
+<span>作者：<b>原文未标注</b></span>
+<span>整理日期：<b>2026-12-21</b></span>
+</div>
+</header>
+<div class="callout">
+<div class="qicon">❝</div>
+<p>作者给 Codex 一个<b>空仓库 + 完全访问权限</b>和一个任务：<b>从零构建一款设计工具</b>。用 <b>GPT-5.3-Codex</b>、推理强度设为“<b>极高</b>”——它<b>连续跑了约 25 小时</b>，消耗 <b>约 1300 万 Token</b>，产出 <b>约 3 万行代码</b>。让它成为可能的不是某个巧妙提示词，而是<b>规格 / 计划 / 执行手册 / 进度文档</b>配合<b>逐里程碑验证</b>。</p>
+</div>
+<!-- 01 -->
+<section>
+<div class="sec-head"><span class="sec-num">01</span><h2>这次运行 <small>25 小时 · 1300 万 token · 3 万行</small></h2></div>
+<div class="card">
+<div class="stat">
+<div class="s"><div class="n">~25h</div><div class="l">连续运行时长</div></div>
+<div class="s"><div class="n">~13M</div><div class="l">Token 消耗</div></div>
+<div class="s"><div class="n">~30k</div><div class="l">生成代码行数</div></div>
+<div class="s"><div class="n">GPT-5.3-Codex</div><div class="l">推理强度：极高</div></div>
+</div>
+<ul class="clean" style="margin-top:12px">
+<li>背景：2025 年 9 月推出 <b>GPT-5-Codex</b>，12 月发布 <b>5.2</b>；此后人们开始相信可以把编程交给自主智能体</li>
+<li>作者想测“它究竟能坚持多久”，于是给了<b>空仓库</b>与<b>完全访问权限</b>，只丢一个任务</li>
+<li>这次运行仅用于实验，但在<b>遵循规格、围绕任务推进、运行验证、遇到问题及时修复</b>几方面表现很好</li>
+</ul>
+</div>
+<div class="imggrid">
+<figure class="imgfig">
+<img alt="Codex Design Desk 用户界面" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-16.jpeg"/>
+<figcaption>Codex 构建的 Design Desk 界面（原图来自 OpenAI 原文）</figcaption>
+</figure>
+<figure class="imgfig">
+<img alt="Codex 会话数据汇总面板" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-1.jpeg"/>
+<figcaption>Codex 根据会话数据生成的汇总页面（原图）</figcaption>
+</figure>
+<figure class="imgfig">
+<img alt="Codex CLI 会话统计数据和 Token 用量" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-2.jpeg"/>
+<figcaption>CLI 会话统计与 token 用量（原图）</figcaption>
+</figure>
+</div>
 </section>
-<section class="section"><h2 id="section-3">案例怎样利用里程碑而非活动时长</h2><p>作者让 Codex 在空仓库里建一个设计工具，并在较长运行中持续验证。完成每阶段后看 lint、类型、测试、构建等结果。检查失败就回到相应代码，不把已尝试当成完成。特定模型、推理配置和允许执行范围属于测试条件，持续时间说明它能推进多阶段工作，无法单独证明输出质量。</p>
+<!-- 02 -->
+<section>
+<div class="sec-head"><span class="sec-num">02</span><h2>真正的变化：时间跨度 <small>不止是“模型变聪明了”</small></h2></div>
+<div class="card">
+<ul class="clean">
+<li>实际的进步是：智能体能<b>在更长时间内保持思路连贯</b>，从头到尾完成更大规模的工作，<b>出错也能恢复并沿原思路继续</b></li>
+<li><b>METR 时间跨度基准</b>：无论以约 <b>50%</b> 还是 <b>80%</b> 成功率衡量，前沿智能体能完成的软件任务的时间跨度都在快速增长，<b>大约每 7 个月翻一番</b></li>
+<li><b>GPT-5.3-Codex</b> 的两项实际改进：
+          <ul class="clean">
+<li>更擅长<b>分步执行</b>（规划 → 实现 → 验证 → 修复）</li>
+<li>任务执行中<b>更容易纠偏</b>，无需从头再来（纠正方向时<b>保留已有进展</b>）</li>
+</ul>
+</li>
+<li>引用 Cursor 的《如何构建网页浏览器（扩展智能体规模）》：OpenAI 模型“在长时间自主工作方面明显更出色：能遵循指令、保持专注、不偏离目标，还能准确、完整地实现各项要求”</li>
+</ul>
+<figure class="imgfig">
+<img alt="METR 衡量 AI 完成长时间任务能力的图表" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-3.jpeg"/>
+<figcaption>METR 时间跨度基准图表（原图来自 OpenAI 原文）</figcaption>
+</figure>
+</div>
 </section>
-<section class="section"><h2 id="section-4">练习失败与重新接手</h2><p>为第一里程碑写可运行的验证命令和生成物位置，人工打断一次。下一会话先读规范、计划和日志，确认最新可观察状态，再选下一步。如果日志说完成但验证失败，应保留失败输出并纠正时间线。用这次接手检验规格和执行记录是否真能承接长任务。</p>
+<!-- 03 -->
+<section>
+<div class="sec-head"><span class="sec-num">03</span><h2>为什么能保持思路连贯 <small>靠的是 agent loop 与执行框架</small></h2></div>
+<div class="card">
+<p>要让智能体长时间工作，比起写一个很长的提示词，更重要的是<b>模型如何通过智能体循环执行任务</b>：</p>
+<ol class="steps">
+<li>制订计划</li>
+<li>编辑代码</li>
+<li>运行工具（测试、构建、代码静态检查）</li>
+<li>查看结果</li>
+<li>修复发现的问题</li>
+<li>更新文档和任务状态</li>
+<li>重复上述步骤</li>
+</ol>
+<p style="margin-top:10px">循环提供三样东西：</p>
+<ul class="clean">
+<li><b>来自实际执行的反馈</b>（错误、代码差异、日志）</li>
+<li><b>保存在模型之外的任务状态</b>（仓库、文件、文档、工作树、输出）</li>
+<li><b>执行过程中持续接受引导的机会</b>（可据结果纠正方向）</li>
+</ul>
+<p style="margin-top:8px;font-size:13.5px;color:var(--muted)">也正因如此，Codex 模型在 Codex 各界面里比在通用聊天窗口中更好用：<b>执行框架提供结构化上下文</b>（仓库元数据、文件树、代码差异、命令输出），并<b>要求按明确流程检查是否满足完成条件</b>。详见 OpenAI 的《深入解析 Codex 智能体循环》。</p>
+<div class="tbl-scroll" style="margin-top:12px">
+<table>
+<thead><tr><th>Codex App 能力</th><th>作用</th></tr></thead>
+<tbody>
+<tr><td><b>跨项目并行多个线程</b></td><td>长任务不耽误日常工作</td></tr>
+<tr><td><b>技能（Skills）</b></td><td>规范规划、实现、测试、报告流程</td></tr>
+<tr><td><b>自动化（Automations）</b></td><td>在后台处理例行工作</td></tr>
+<tr><td><b>Git 工作树（worktrees）</b></td><td>隔离各次运行，让 diff 便于审查、减少来回调整</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="imgfig">
+<img alt="显示项目线程的 Codex App 工作空间" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-4.jpeg"/>
+<figcaption>Codex App 里的项目线程（原图来自 OpenAI 原文）</figcaption>
+</figure>
+</div>
 </section>
-<section class="section"><h2 id="section-5">一份可以拿来试的里程碑记录</h2><p>把示例需求换成「设计稿导出为可复用文件」。规格文件先固定输入、输出和不包含的功能。计划文件提出第一阶段能从页面生成文件、第二阶段重新打开并核对结构。执行说明要求每阶段运行对应的验证，项目日志记录真实输出路径、日期、已知缺陷和下一次切入点。若第二阶段未通过，应保留能导出这一独立成果并说明卡在哪个输入。</p>
+<!-- 04 -->
+<section>
+<div class="sec-head"><span class="sec-num">04</span><h2>关键做法：持久保存项目记忆 <small>四份 Markdown 各司其职</small></h2></div>
+<div class="card">
+<p>为什么选“设计工具”：容不得敷衍——要 UI、数据模型、编辑操作、大量边界情况；架构一旦有问题，工具很快就出故障。作者给了<b>详细的项目规格</b>，并把<b>规格、计划、约束、进展</b>都写进 Markdown 供 Codex 随时回看：</p>
+<div class="tbl-scroll">
+<table>
+<thead><tr><th>文件（示例仓库 docs/）</th><th>用途</th><th>主要内容</th></tr></thead>
+<tbody>
+<tr>
+<td class="k">prompt.md</td>
+<td><b>规格与交付成果</b>：明确并固定项目目标，避免“做出的东西让人眼前一亮，却不符合需求”</td>
+<td>项目目标与<b>不在目标之内</b>的内容；硬性约束（性能、确定性、UX、平台）；交付成果；<b>完成条件</b>（检查项与演示流程）</td>
+</tr>
+<tr>
+<td class="k">plans.md</td>
+<td><b>里程碑与验证步骤</b>：把开放式任务拆成一系列检查点</td>
+<td>每个里程碑小到能在一轮循环内完成；<b>验收标准与验证命令</b>；<b>遇错即修</b>（验证失败先修复再继续）；记录已做决策避免来回摇摆；预期架构</td>
+</tr>
+<tr>
+<td class="k">implement.md</td>
+<td><b>以计划为依据的执行指令</b>：操作手册告诉 Codex 怎么做</td>
+<td>逐个推进里程碑（以计划文件为准）；每完成一个就跑验证、发现问题立即修复；<b>改动控制在既定范围</b>（不扩大任务）；持续更新进展文档</td>
+</tr>
+<tr>
+<td class="k">documentation.md</td>
+<td><b>进展与决策记录</b>：既是共享记忆，也是审计日志——离开几小时回来也能了解发生了什么</td>
+<td>当前里程碑状态（已完成 / 接下来）；已做决策<b>及原因</b>；如何运行与演示（命令、快速冒烟测试）；已知问题与待跟进</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p style="margin-top:10px;font-size:13.5px;color:#cfd4dd">最初的提示词要求 Codex 把 prompt 文件视为<b>完整项目规格</b>，并按里程碑制订计划。另：Codex App / CLI / IDE 扩展已加入<b>原生计划模式</b>（<code>/plan</code>）——改动前先把大任务拆成清晰可审查的步骤；需要澄清时 Codex 会主动提问。</p>
+<div class="imggrid">
+<figure class="imgfig">
+<img alt="用于启动本次 Codex 任务的提示词" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-5.jpeg"/>
+<figcaption>启动任务的初始提示词（原图）</figcaption>
+</figure>
+<figure class="imgfig">
+<img alt="Codex 执行任务时查阅计划文件" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-6.jpeg"/>
+<figcaption>Codex 查阅记录计划的 Markdown（原图）</figcaption>
+</figure>
+<figure class="imgfig">
+<img alt="要求 Codex 读取 implement.md 的提示词" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-7.jpeg"/>
+<figcaption>要求 Codex 读 implement.md 并执行的提示词（原图）</figcaption>
+</figure>
+<figure class="imgfig">
+<img alt="各里程碑进展更新文档" loading="lazy" src="../../originals/media/f13a4ef746081b4de6.jpg"/>
+<figcaption>documentation.md 中的进展更新（原图）</figcaption>
+</figure>
+</div>
+</div>
 </section>
-<section class="evidence"><h2 id="section-6">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
-<section class="section"><h3 id="section-7">用 Codex 运行长视野任务</h3><p>2025年9月，OpenAI引入了GPT-5-Codex作为GPT-5)的首个优化版，用于代理编码。 2025 年 12 月，我们推出了5.2,这时人们开始相信使用自主编码代理可以可靠，特别是我们看到模型在可可靠地遵循指令的时间上发生了巨大的跳跃。</p><p>我想测试这个阈值。所以我给了Codex一个空白的回波，全程访问，还有一项工作：从零开始构建一个设计工具。然后我让它和GPT-5.3-Codex在“Extra High”推理中运行。 Codex运行了大约25个小时，不间断地运行了大约13M个符号，并产生了大约30k行的代码。</p><details class="quotation"><summary>核对原文 · Run long horizon tasks with Codex</summary><blockquote lang="en"><p>In September 2025, OpenAI introduced GPT-5-Codex as the first version of GPT-5 optimized for agentic coding. In December 2025, we launched 5.2 which was the moment that people began to believe that using autonomous coding agents could be reliable. In particular, we saw a huge jump in how long the model could reliably follow instructions.</p><p>I wanted to stress-test that threshold. So I gave Codex a blank repo, full access, and one job: build a design tool from scratch. Then I let it run with GPT-5.3-Codex at “Extra High” reasoning. Codex ran for about 25 hours uninterrupted, used about 13M tokens, and generated about 30k lines of code.</p></blockquote></details></section>
-<section class="section"><h3 id="section-8">真正的转变是时间范围</h3><p>这不仅仅是“模型变得更加聪明 ”。 实际变化是，代理可以保持更长时间的一致性，完成更大的工作端对端，从错误中恢复，而不失去线程。</p><p>METR关于时间范围基准的工作是这一趋势的一个有益框架：软件任务前沿代理的长度可以~50%完成，80%的可靠性正在快速攀升，粗糙~7个月翻倍的时间。 参见“衡量AI完成长期任务的能力 ” ( METR)。</p><details class="quotation"><summary>核对原文 · The real shift is time horizon</summary><blockquote lang="en"><p>This is not only “models got smarter.” The practical change is that agents can stay coherent for longer, complete larger chunks of work end-to-end, and recover from errors without losing the thread.</p><p>METR’s work on time-horizon benchmarks is a helpful framing for this trend: the length of software tasks frontier agents can complete with ~50% and 80% reliability has been climbing fast, with a rough ~7 month doubling time. Refer to Measuring AI Ability to Complete Long Tasks (METR).</p></blockquote></details></section>
-<section class="section"><h3 id="section-9">测试的布局</h3><p>我为这个“实验”选择了一个设计工具，因为它是一个不可原谅的测试：UI+数据模型+编辑操作+大量的边缘案例。 如果架构错误，它会很快破裂。</p><p>我给了GPT-5.3-Codex一个肉质的光谱，在“Extra High ” 的推理中运行了它，最终连续运行了~25小时，并且能够保持一致性和船舶质量代码。 该模型还对其完成的每一个里程碑都进行了核查步骤(测试、林特、类型检查 )。</p><details class="quotation"><summary>核对原文 · My setup for the test</summary><blockquote lang="en"><p>I picked a design tool for this “experiment” because it’s an unforgiving test: UI + data model + editing operations + lots of edge cases. If the architecture is wrong, it breaks quickly.</p><p>I gave GPT-5.3-Codex a meaty spec, ran it at “Extra High” reasoning, and it ended up running uninterrupted for ~25 hours and was able to stay coherent and ship quality code. The model also ran verification steps (tests, lint, typecheck) for every milestone it completed.</p></blockquote></details></section>
-<section class="section"><h3 id="section-10">关键想法：持久的项目内存</h3><p>最重要的技术是持久的工程记忆。 我在马克斯文件上写了代码解码器可以反复重温的规格、计划、约束和状态。 这防止了漂移，并保持了“done”的稳定定义。</p><details class="quotation"><summary>核对原文 · The key idea: durable project memory</summary><blockquote lang="en"><p>The most important technique was durable project memory. I wrote the spec, plan, constraints, and status in markdown files that Codex could revisit repeatedly. That prevented drift and kept a stable definition of “done.”</p></blockquote></details></section>
-<section class="section"><h3 id="section-11">在您自己长期运行的任务中尝试代码</h3><p>这一25小时的Codex运行预览了有代码的建筑正在往何处发展。 我们正超越单镜头提示和紧凑的对线程序循环，转向长期运行的队友，他们需要真正的一线工作结束，而你则在里程碑上进行引导，而不是微观管理每条线。</p><p>我们与Codex的关系很简单：团队行为更强，与你真实背景的结合更紧密，以及能保证工作可靠、可审查、易于交付的护栏。 我们已经看到当代理机吸收常规执行和核查时，开发商动作更快，让人类腾出时间去寻找最重要的部分：设计、架构、产品决策以及没有模板的新问题。</p><details class="quotation"><summary>核对原文 · Try Codex on your own long-running task</summary><blockquote lang="en"><p>This 25-hour Codex run is a preview of where building with code is going. We’re moving beyond single-shot prompts and tight pair-programming loops toward long-running teammates that can take a real slice of work end to end, with you steering at milestones instead of micromanaging every line.</p><p>Our direction with Codex is simple: stronger teammate behavior, tighter integration with your real context, and guardrails that keep work reliable, reviewable, and easy to ship. We’re already seeing developers move faster when the agent absorbs routine implementation and verification, freeing humans up for the parts that matter most: design, architecture, product decisions, and the novel problems that don’t have a template.</p></blockquote></details></section>
+<!-- 05 -->
+<section>
+<div class="sec-head"><span class="sec-num">05</span><h2>每个里程碑都要验证 <small>写完不等于能用</small></h2></div>
+<div class="card">
+<ul class="clean">
+<li>Codex 写完代码<b>没有想当然认为能用</b>：每完成一个里程碑，就运行验证命令 → 修复发现的问题 → 再继续</li>
+<li>质量检查命令：代码静态检查（lint）、类型检查、测试、构建、导出</li>
+<li>示例：lint 失败 → 定位并修复 → 重跑</li>
+</ul>
+<div class="imggrid">
+<figure class="imgfig">
+<img alt="Codex 在各里程碑中用于验证代码质量的命令" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-9.jpeg"/>
+<figcaption>各里程碑中的验证过程（原图）</figcaption>
+</figure>
+<figure class="imgfig">
+<img alt="lint、类型检查、测试、构建和导出的命令" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-10.jpeg"/>
+<figcaption>质量检查命令（原图）</figcaption>
+</figure>
+<figure class="imgfig">
+<img alt="Codex 修复 npm run lint 发现的问题" loading="lazy" src="https://developers.openai.com/images/blog/long-horizon-11.jpeg"/>
+<figcaption>修复 <code>npm run lint</code> 发现的问题（原图）</figcaption>
+</figure>
+</div>
+</div>
 </section>
-<section><h2 id="section-12">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/f13a4ef746081b4de6.jpg" alt="记录里程碑状态的项目文档"><figcaption><span>记录里程碑状态的项目文档</span><a href="https://developers.openai.com/images/blog/long-horizon-8.jpeg">查看发布者原图</a></figcaption></figure>
+<!-- 06 -->
+<section>
+<div class="sec-head"><span class="sec-num">06</span><h2>最终构建了什么 <small>Design Desk</small></h2></div>
+<div class="card">
+<p>结果“还不完美、未达生产可用，但<b>已经可以实际操作和测试</b>”。验收标准不止“能编译”，还要看<b>是否遵循指令、是否真的能用</b>。已实现的功能：</p>
+<ol class="plain" style="margin-top:8px">
+<li><b>画布编辑</b>：画框、编组、形状、文本、图像与图标、按钮、图表</li>
+<li><b>实时协作</b>：跨标签页同步在线状态、光标位置、选中与编辑操作</li>
+<li><b>属性检查器控件</b>：几何属性、样式、文本</li>
+<li><b>图层管理</b>：搜索、重命名、锁定/隐藏、调整顺序</li>
+<li><b>参考线、对齐和吸附</b></li>
+<li><b>保存与恢复历史快照</b></li>
+<li><b>回放时间线</b>，可从先前时间点创建分支</li>
+<li><b>原型模式</b>：交互热区与流程导航</li>
+<li><b>评论</b>：固定讨论线程，可标记为已解决或重新打开</li>
+<li><b>导出</b>：保存/导入/导出；可通过 CLI 导出为 JSON 或 React + Tailwind 代码</li>
+</ol>
+</div>
 </section>
-<section class="section"><h2 id="section-13">结论与取舍</h2><p>验证嵌在每个里程碑，代理完成一个阶段就运行检查并记录决策。这样即使发生压缩或换会话，后续工作也能从可见进展恢复。</p></section>
-<section class="exercise"><h2 id="section-14">动手练习</h2><p>为第一个里程碑写结果、可执行验收和失败时的下一步。文章的长时间案例用了完整权限，组织可按任务风险限定可写范围。</p>
-</section></article></div>
-</main>
-<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
-</body>
+<!-- 07 -->
+<section>
+<div class="sec-head"><span class="sec-num">07</span><h2>经验与展望 <small>如何把长任务托付给 Codex</small></h2></div>
+<div class="card">
+<ul class="clean">
+<li>完成靠的不是某个巧妙提示词，而是五种做法的配合：<b>明确目标与约束（规格文件）</b> · <b>为里程碑设检查点与验收标准（plans.md）</b> · <b>用操作手册说明如何执行（implement.md）</b> · <b>持续验证</b> · <b>持续更新任务状态与审计日志（documentation.md）</b></li>
+<li>发展方向：开发者设定明确约束后，把更多工作委托给智能体，减少全程盯管的时间；可在<b>各个里程碑调整方向</b>，不必逐行盯代码</li>
+<li>期望：让 Codex 更像<b>能协作的队友</b>——结合真实工作上下文，以明确约束和检查机制让成果可靠、便于审查与交付</li>
+<li>受益的不只是开发者：随着 Codex 更准确理解意图，并以计划、验证、预览、回滚支撑安全操作，<b>没有开发背景的人也能构建产品</b></li>
+</ul>
+<div class="quote">这次 25 小时的运行，让我们提前看到软件开发可能走向何处：除了「一句提示词一次完成」或「结对频繁互动」，还可以<b>和智能体长期协作，把一项实际工作从头到尾交给它负责</b>。</div>
+<p style="margin-top:8px;font-size:13.5px;color:var(--muted)">延伸资源：Codex 概览 / 快速入门 / Codex 模型 / Codex 功能（learn.chatgpt.com）。</p>
+</div>
+</section>
+<!-- 术语 -->
+<section>
+<div class="sec-head"><span class="sec-num">08</span><h2>术语速查</h2></div>
+<div class="grid cols-2">
+<div class="card"><h3><span class="dot"></span>Long-horizon task</h3><p>长时运行、跨多轮循环与多个里程碑的自主任务；本文示例跑了约 25 小时。</p></div>
+<div class="card"><h3><span class="dot"></span>时间跨度（time horizon）</h3><p>METR 的度量：智能体可完成软件任务的时间长度；约每 7 个月翻倍。</p></div>
+<div class="card"><h3><span class="dot"></span>Agent loop</h3><p>计划 → 改代码 → 跑工具 → 看结果 → 修复 → 更新文档 → 重复。</p></div>
+<div class="card"><h3><span class="dot"></span>持久项目记忆</h3><p>把规格/计划/执行手册/进展决策写入 Markdown，供 Codex 反复回看。</p></div>
+<div class="card"><h3><span class="dot"></span>里程碑验证</h3><p>每完成一个里程碑就跑 lint/类型/测试/构建，遇错先修再继续。</p></div>
+<div class="card"><h3><span class="dot"></span>计划模式 /plan</h3><p>Codex App/CLI/IDE 原生能力：改动前把大任务拆成可审查步骤。</p></div>
+</div>
+</section>
+<footer>
+<span>核心内容提炼自 OpenAI 原文「用 Codex 执行长时间跨度任务」· 图片来自原文 developers.openai.com CDN · 仅供内部学习参考</span>
+<span>整理日期：2026-12-21</span>
+</footer>
+</div>
+<aside class="guide-sources" id="guide-source"><h2>原文与学习索引</h2><nav><a href="../../originals/run-long-horizon-tasks-with-codex/source.html">本地原文与下载记录</a><a href="https://developers.openai.com/blog/run-long-horizon-tasks-with-codex/">发布者原文</a><a href="index.html">第 02 关 · 循环、停止条件与任务规划</a><a href="../index.html#level-02">回到地图</a></nav></aside></body>
 </html>

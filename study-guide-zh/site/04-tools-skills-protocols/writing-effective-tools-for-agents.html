@@ -1,44 +1,342 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>把工具当作面向代理的交互接口 · Harness Engineering</title>
-  <link rel="stylesheet" href="../assets/library.css">
-  
-  <script defer src="../assets/navigation.js"></script>
-</head>
-<body>
-<header class="bar"><div class="shell">
-  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
-  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
-</div></header>
-<main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">工具、Skills 与通信协议</p><h1>把工具当作面向代理的交互接口</h1><p lang="en" class="original-title">Writing effective tools for AI agents</p><dl class="meta"><div><dt>发布</dt><dd>2025-09-11</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/writing-effective-tools-for-agents/source.html" class="btn">阅读本地原文</a><a href="https://www.anthropic.com/engineering/writing-tools-for-agents">打开发布者原文</a><a href="https://www.anthropic.com/research/writing-tools-for-agents">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">先选代理真正需要解决的任务</a></li><li><a href="#section-3">接口名称、参数与结果一起决定可用性</a></li><li><a href="#section-4">从轨迹复测每一次设计调整</a></li><li><a href="#section-5">接口从读者的目标出发</a></li><li><a href="#section-6">原文细读</a></li><li><a href="#section-7">产生评价任务</a></li><li><a href="#section-8">运行评价</a></li><li><a href="#section-9">分析结果</a></li><li><a href="#section-10">与代理合作</a></li><li><a href="#section-11">为代理选择合适的工具</a></li><li><a href="#section-12">优化工具响应以达到象征性效率</a></li><li><a href="#section-13">快速设计您的工具描述</a></li><li><a href="#section-14">原文图表</a></li><li><a href="#section-15">结论与取舍</a></li><li><a href="#section-16">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>文章以原型、真实任务评估和轨迹分析迭代工具。工具应直接解决一个目标，名称、参数和例子帮助模型在可选工具之间决策。</p></div>
-<section class="section"><h2 id="section-2">先选代理真正需要解决的任务</h2><p>工具设计从真实工作样例开始。让代理调用已有系统的几个原型，给定目标、起始数据、已知正确状态和可核对的工具结果。观察同一个接口在哪些用例被误用，真正问题可能是把多步任务拆得过碎、名称相近、或返回一堆难辨认 ID。制作评估样例时应要求达到业务结果，保留复杂但常见的多步情况。</p>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Writing Effective Tools for Agents · 核心信息卡片</title>
+<style>
+  :root{
+    --bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;
+    --text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);
+    --blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(30px,4.4vw,46px);font-weight:750;letter-spacing:-.02em;line-height:1.14;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.62em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  .tag{display:inline-block;font-size:11.5px;font-weight:600;letter-spacing:.03em;padding:3px 9px;border-radius:6px;margin:2px 6px 2px 0;background:#232833;color:var(--muted);border:1px solid var(--border)}
+  .tag.good{color:var(--green);border-color:rgba(143,191,143,.35);background:rgba(143,191,143,.1)}
+  .tag.warn{color:var(--yellow);border-color:rgba(217,192,122,.35);background:rgba(217,192,122,.1)}
+  .tag.bad{color:var(--red);border-color:rgba(224,139,139,.35);background:rgba(224,139,139,.1)}
+  .tag.b{color:var(--blue);border-color:rgba(122,162,247,.35);background:rgba(122,162,247,.1)}
+  .tag.p{color:var(--purple);border-color:rgba(180,142,173,.35);background:rgba(180,142,173,.1)}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;background:#12151b;border:1px solid var(--border);border-radius:10px;padding:14px 16px;color:#d7c1b0;overflow-x:auto;margin:8px 0}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  .quote span{display:block;font-style:normal;color:var(--muted);font-size:12.5px;margin-top:4px}
+  /* steps */
+  .steps{position:relative;padding-left:8px}
+  .step{position:relative;padding-left:34px;padding-bottom:22px;border-left:2px solid var(--border);margin-left:10px}
+  .step:last-child{border-left:2px solid transparent;padding-bottom:0}
+  .step .num{position:absolute;left:-15px;top:-2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(217,119,87,.4)}
+  .step h3{font-size:16px;font-weight:680;margin-bottom:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  /* principle */
+  .pr{position:relative}
+  .pr .pnum{position:absolute;right:16px;top:12px;font-size:38px;font-weight:800;color:rgba(255,255,255,.05);letter-spacing:-.04em}
+  /* good/bad lists */
+  .gblist{list-style:none;font-size:14px}
+  .gblist li{position:relative;padding-left:24px;margin:8px 0;color:#cfd4dd}
+  .gblist li.ok::before{content:"✓";position:absolute;left:0;top:0;color:var(--green);font-weight:700}
+  .gblist li.no::before{content:"✕";position:absolute;left:0;top:0;color:var(--red);font-weight:700}
+  .maplist{list-style:none;font-size:14px;color:#cfd4dd}
+  .maplist li{margin:7px 0}
+  .maplist .arrow{color:var(--green);font-weight:700;margin:0 6px}
+  .maplist .x{color:var(--red);font-weight:700;margin:0 6px}
+  .prin-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+  .prin-head .badge{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(217,119,87,.4)}
+  .prin-head h3{margin:0;font-size:17px}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+<style>
+.guide-rail,.guide-sources{max-width:1080px;margin:0 auto 26px;padding:12px 16px;background:#1a202a;
+border:1px solid #43505b;border-radius:10px;color:#dee8e4;font:14px/1.7 system-ui,sans-serif}
+.guide-rail,.guide-rail nav,.guide-sources nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.guide-rail{justify-content:space-between}.guide-rail a,.guide-sources a{color:#bfe8df;text-underline-offset:.22em}
+.guide-sources{margin-top:36px}.guide-sources h2{font-size:19px;margin:0 0 6px;color:#fff}
+.guide-sources p{margin:8px 0}.guide-rail :focus-visible,.guide-sources :focus-visible{outline:3px solid #f0c492}
+.guide-diagrams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.guide-diagrams figure{margin:0}.guide-diagrams img{display:block;max-width:100%;height:auto;background:white}
+.guide-diagrams figcaption{font-size:13px;margin-top:6px}
+@media(max-width:700px){body{padding:16px 12px 40px!important}.grid,.cols-2,.cols-3{grid-template-columns:minmax(0,1fr)!important}pre,.tbl-scroll{max-width:100%;overflow:auto}img{max-width:100%}}
+</style></head>
+<body><div class="guide-rail"><nav aria-label="学习导航"><a href="../index.html#level-04">← 闯关地图</a><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="#guide-source">原文与归档 ↓</a></nav><span>关卡详读 · 编入 2026-12-22</span></div>
+<div class="wrap">
+<header>
+<div class="eyebrow">Anthropic · Engineering · Tool Use / MCP</div>
+<h1>
+      为 Agent 编写有效的工具
+      <span class="en">Writing effective tools for agents — with agents</span>
+</h1>
+<div class="meta">
+<span>发布：<b>2025-09-11</b></span>
+<span>作者：<b>Ken Aizawa</b>（含 Research / MCP 等多团队贡献）</span>
+<span>原文：<a href="https://www.anthropic.com/research/writing-tools-for-agents" rel="noopener" target="_blank">anthropic.com/research/writing-tools-for-agents</a></span>
+</div>
+</header>
+<div class="callout">
+<div class="qicon">❝</div>
+<p>工具是一种<b>新型软件</b>——它是「确定性系统」与「非确定性 agent」之间的契约。不能像给开发者写函数/API 那样写工具与 MCP server，而要<b>为 agent 设计</b>。方法：用「原型 → 评测 → 与 agent 协作优化」的<b>迭代、评测驱动</b>流程持续打磨。</p>
+</div>
+<!-- 01 什么是工具 -->
+<section>
+<div class="sec-head"><span class="sec-num">01</span><h2>什么是工具 <small>确定性 vs 非确定性</small></h2></div>
+<div class="grid cols-2">
+<div class="card">
+<h3><span class="dot"></span>契约的本质变了</h3>
+<ul class="clean">
+<li><b>确定性系统</b>：相同输入总产生相同输出。传统软件是「确定性系统之间的契约」——<code>getWeather("NYC")</code> 每次都同样地取纽约天气。</li>
+<li><b>工具</b>：是「确定性系统与非确定性 agent 之间的契约」。同一个问题，agent 可能调工具、凭常识回答、或先问澄清问题；偶尔还会幻觉、或没搞懂怎么用工具。</li>
+</ul>
+</div>
+<div class="card">
+<h3><span class="dot"></span>因此要「为 agent 设计」</h3>
+<p>目标是扩大 agent 能有效解决各种任务、采取多样策略的<b>表面积</b>。好消息：对 agent 最「ergonomic（符合人体工学）」的工具，对人类也<b>出奇地直观</b>。</p>
+<div class="quote" style="margin-top:12px">不要按给开发者/系统写函数和 API 的方式来写工具与 MCP server，要为 agent 设计它们。</div>
+</div>
+</div>
 </section>
-<section class="section"><h2 id="section-3">接口名称、参数与结果一起决定可用性</h2><p>用名称空间隔开领域，例如按排程、文档与项目组织。描述说清使用时机、字段含义及常见组合。结果保留模型能使用的重点，如人能辨别的名称与状态。应用可支持按范围筛选、分页和详细级别。出错时说明缺少参数、权限不足或已找到多个候选，并提示下一步。</p>
+<!-- 02 如何写工具 -->
+<section>
+<div class="sec-head"><span class="sec-num">02</span><h2>如何写工具 <small>与 agent 协作的三步迭代</small></h2></div>
+<div class="steps">
+<!-- Step 1 -->
+<div class="step">
+<div class="num">1</div>
+<h3>建原型 <span class="tag">Building a prototype</span></h3>
+<div class="card">
+<ul class="clean">
+<li>不亲自动手，很难预判哪些工具 agent 觉得好用——先快速搭原型、本地测试</li>
+<li>若用 Claude Code 写工具（可 one-shot），先给它依赖的库/API/SDK 文档（含 MCP SDK）；<b>LLM 友好文档常见于官网的 <code>llms.txt</code></b></li>
+<li>包成本地 <b>MCP server</b> 或 Desktop extension（DXT），即可在 Claude Code / Claude Desktop 连接测试：
+              <pre>claude mcp add &lt;name&gt; &lt;command&gt; [args...]</pre>
+<span style="font-size:13px;color:var(--muted)">Claude Desktop：Settings &gt; Developer（MCP）/ Settings &gt; Extensions（DXT）</span>
+</li>
+<li>也可直接传入 Anthropic API 做程序化测试</li>
+<li>亲自测试找粗糙边缘；收集用户反馈，建立对「预期用例与 prompt」的直觉</li>
+</ul>
+</div>
+</div>
+<!-- Step 2 -->
+<div class="step">
+<div class="num">2</div>
+<h3>跑评测 <span class="tag">Running an evaluation</span></h3>
+<div class="grid" style="gap:14px">
+<div class="card">
+<div class="prin-head" style="margin-bottom:8px"><div class="badge" style="width:30px;height:30px;font-size:13px">a</div><h3>生成评测任务</h3></div>
+<ul class="clean">
+<li>Claude Code 可快速探索工具、生成几十个 prompt-response 对</li>
+<li>prompt 应受<b>真实使用</b>启发，基于真实数据源与服务（内部知识库、微服务）</li>
+<li>避免过于简单/表面的 <b>sandbox</b>；强任务常需<b>多次（可能几十次）工具调用</b></li>
+<li>每个 prompt 配<b>可验证</b>的结果：可简单到精确字符串比较，也可用 Claude 评判。<b>避免过严的 verifier</b>（因格式、标点、有效替代表达而误杀正确响应）</li>
+<li>可选指定期望调用的工具，但因存在多条有效路径，<b>避免过度指定/过拟合</b></li>
+</ul>
+<div class="grid cols-2" style="margin-top:12px;gap:12px">
+<div>
+<div class="sub" style="color:var(--green)">强任务示例</div>
+<ul class="gblist">
+<li class="ok">下周与 Jane 开会讨论 Acme 项目，附上次会议笔记并预订会议室</li>
+<li class="ok">客户 9182 一次购买被扣三次款：找全部相关日志，判断是否波及他人</li>
+<li class="ok">客户 Sarah Chen 提交取消：准备挽留 offer，确定离开原因、最有吸引力的 offer、做 offer 前的风险</li>
+</ul>
+</div>
+<div>
+<div class="sub" style="color:var(--red)">弱任务示例</div>
+<ul class="gblist">
+<li class="no">下周与 jane@acme.corp 开会</li>
+<li class="no">搜索 <code>purchase_complete</code> 与 <code>customer_id=9182</code> 日志</li>
+<li class="no">按 Customer ID 45892 找取消请求</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="card">
+<div class="prin-head" style="margin-bottom:8px"><div class="badge" style="width:30px;height:30px;font-size:13px">b</div><h3>运行评测</h3></div>
+<ul class="clean">
+<li>建议用<b>直接 LLM API 调用</b>程序化运行；用简单 agentic 循环（<code>while</code> 包裹交替的 LLM 调用与工具调用），每个任务一个循环</li>
+<li>每个评测 agent 给单个任务 prompt 和你的工具</li>
+<li>系统提示中要求 agent 除结构化响应块外，还输出<b>推理与反馈块</b>；让这些在 tool call / response 块<b>之前</b>输出，可触发 CoT 而提升有效智能</li>
+<li>用 Claude 跑评测可直接开启 <b>interleaved thinking（交错思考）</b>获得类似能力</li>
+<li>除顶层准确率，还收集：单次调用与任务总耗时、工具调用总数、总 token 消耗、工具错误。<b>追踪调用可揭示常见工作流，发现工具整合机会</b></li>
+</ul>
+</div>
+<div class="card">
+<div class="prin-head" style="margin-bottom:8px"><div class="badge" style="width:30px;height:30px;font-size:13px">c</div><h3>分析结果</h3></div>
+<ul class="clean">
+<li>agent 能帮你发现问题（矛盾描述、低效实现、混乱 schema）</li>
+<li><b>关键：agent 反馈中「省略的」往往比「包含的」更重要</b>——LLM 不总「说到做到」</li>
+<li>观察 agent 卡壳/困惑处；读它的推理与反馈找粗糙边缘；审阅<b>原始 transcript</b> 捕捉 CoT 未显式描述的行为；读弦外之音</li>
+<li>切记：评测 agent <b>并不一定知道正确答案和策略</b></li>
+<li>看指标：大量冗余调用 → 分页/token 上限需右调；大量无效参数错误 → 需更清晰描述或更好示例</li>
+</ul>
+<div class="quote">发布 web search 工具时，发现 Claude 无谓地在 <code>query</code> 参数后追加 <code>2025</code>，偏置搜索结果、降低性能——通过改进工具描述纠正。</div>
+</div>
+<div class="card">
+<div class="prin-head" style="margin-bottom:8px"><div class="badge" style="width:30px;height:30px;font-size:13px">d</div><h3>与 agent 协作优化</h3></div>
+<ul class="clean">
+<li>把评测 agent 的 transcript 拼接后<b>粘贴进 Claude Code</b>，让它分析并改进工具</li>
+<li>Claude 擅长分析 transcript、<b>一次重构大量工具</b>（如保证新变更后实现与描述仍自洽）</li>
+<li>本文多数建议正来自反复用 Claude Code 优化内部工具实现</li>
+<li>用 <b>held-out 测试集</b>防止对「训练」评测过拟合；测试集显示：即便已超越「专家手写」实现，仍能进一步提升</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
 </section>
-<section class="section"><h2 id="section-4">从轨迹复测每一次设计调整</h2><p>记录工具选择、参数、重试、结果规模和任务完成。某些难题是工具覆盖不足，也可能是正确工具从一开始就没选上。对一个常见查询尝试不同描述与返回字段，固定任务和模型比较，核对是否一个改动同时改善 token 与成功率。有代表性的信息比让代理吞入完整后端响应更好用。</p>
+<!-- 03 五条原则 -->
+<section>
+<div class="sec-head"><span class="sec-num">03</span><h2>写高效工具的五条原则</h2></div>
+<div class="grid" style="gap:16px">
+<!-- 原则1 -->
+<div class="card pr">
+<div class="pnum">01</div>
+<div class="prin-head">
+<div class="badge">1</div>
+<h3>选择正确的工具 <small style="font-weight:400;color:var(--muted);font-size:13px;margin-left:6px">Choosing the right tools</small></h3>
+</div>
+<ul class="clean">
+<li><b>更多工具 ≠ 更好</b>。常见错误：只把现有功能/API 端点包一层，不管是否适合 agent</li>
+<li>因为 agent 的「<b>affordances</b>」不同于传统软件——感知可用动作的方式不同</li>
+<li><b>核心矛盾</b>：LLM agent 的 context 有限，而计算机内存廉价充裕。地址簿例子：agent 用「返回全部联系人」的工具再逐 token 读，是浪费 context（等于从头到尾逐页翻地址簿 = 暴力搜索）；更自然的是<b>先跳到相关页</b></li>
+<li>建议：<b>针对少量高价值工作流建少数深思熟虑的工具</b>，匹配评测任务，再逐步扩展</li>
+<li>工具可<b>整合功能</b>，底层处理多个离散操作/API 调用，减少中间输出对 context 的消耗</li>
+</ul>
+<div class="sub" style="margin-top:12px;color:var(--muted)">整合示例（<span style="color:var(--red)">反例</span> → <span style="color:var(--green)">正解</span>）</div>
+<ul class="maplist">
+<li><code>list_users</code> + <code>list_events</code> + <code>create_event</code> <span class="arrow">→</span> <code>schedule_event</code>（找空闲 + 排日程）</li>
+<li><code>read_logs</code> <span class="arrow">→</span> <code>search_logs</code>（只返回相关行 + 上下文）</li>
+<li><code>get_customer_by_id</code> + <code>list_transactions</code> + <code>list_notes</code> <span class="arrow">→</span> <code>get_customer_context</code>（一次编译客户近期相关信息）</li>
+</ul>
+<p style="margin-top:10px;color:var(--muted);font-size:13.5px">每个工具要有清晰、独特的用途；让 agent 像人类一样细分解决任务。<b style="color:var(--text)">太多或重叠的工具会分散 agent、阻碍高效策略。</b></p>
+</div>
+<!-- 原则2 -->
+<div class="card pr">
+<div class="pnum">02</div>
+<div class="prin-head">
+<div class="badge">2</div>
+<h3>为工具划分命名空间 <small style="font-weight:400;color:var(--muted);font-size:13px;margin-left:6px">Namespacing</small></h3>
+</div>
+<ul class="clean">
+<li>agent 可能接触几十个 MCP server、几百个工具（含他人开发的）。功能重叠或用途模糊时会困惑该用哪个</li>
+<li>用共同前缀分组相关工具，帮助划定边界（MCP client 有时默认这么做）</li>
+<li>可按<b>服务</b>命名：<code>asana_search</code>、<code>jira_search</code>；也可按<b>资源</b>命名：<code>asana_projects_search</code>、<code>asana_users_search</code></li>
+<li><b>前缀 vs 后缀命名对工具使用评测有非平凡影响</b>，效果因 LLM 而异——建议按自己的评测选命名方案</li>
+</ul>
+<div class="quote" style="margin-top:10px">选择性实现「名称反映任务自然细分」的工具，可<b>同时</b>减少载入 context 的工具数与描述，并把 agentic 计算从 context 卸载回工具调用本身，从整体上降低 agent 犯错风险。</div>
+</div>
+<!-- 原则3 -->
+<div class="card pr">
+<div class="pnum">03</div>
+<div class="prin-head">
+<div class="badge">3</div>
+<h3>返回有意义的上下文 <small style="font-weight:400;color:var(--muted);font-size:13px;margin-left:6px">Returning meaningful context</small></h3>
+</div>
+<ul class="clean">
+<li>只返回<b>高信号</b>信息；<b>优先上下文相关性而非灵活性</b></li>
+<li>避免低级技术标识符（<code>uuid</code>、<code>256px_image_url</code>、<code>mime_type</code>）；<code>name</code>、<code>image_url</code>、<code>file_type</code> 更可能直接指导下游动作</li>
+<li>agent 处理<b>自然语言</b>名称/术语远胜隐晦标识符——仅把任意 UUID 解析为语义化语言（甚至 0-indexed ID），就能显著提升检索精度、减少幻觉</li>
+<li>有时需同时支持自然语言与技术标识符（仅为触发下游调用，如 <code>search_user(name='jane')</code> → <code>send_message(id=12345)</code>）</li>
+<li>解法：暴露 <code>response_format</code> enum，让 agent 选 <code>concise</code> 或 <code>detailed</code>（类似 GraphQL 选字段）</li>
+</ul>
+<pre>enum ResponseFormat {
+   DETAILED = "detailed",
+   CONCISE = "concise"
+}</pre>
+<div style="font-size:13.5px;color:var(--muted)">例：detailed 206 tokens / concise 72 tokens（约 <b style="color:var(--text)">1/3</b>）。Slack 线程靠 <code>thread_ts</code> 取回复——detailed 返回 ID 以支持后续调用，concise 只返回线程内容不含 ID。</div>
+<div class="quote" style="margin-top:10px">响应结构（XML / JSON / Markdown）也影响评测表现，<b>没有万能方案</b>：LLM 以 next-token prediction 训练，更擅长匹配训练数据的格式——最优结构因任务与 agent 而异。</div>
+</div>
+<!-- 原则4 -->
+<div class="card pr">
+<div class="pnum">04</div>
+<div class="prin-head">
+<div class="badge">4</div>
+<h3>为 token 效率优化响应 <small style="font-weight:400;color:var(--muted);font-size:13px;margin-left:6px">Optimizing for token efficiency</small></h3>
+</div>
+<ul class="clean">
+<li>优化 context 的<b>质量</b>重要，<b>数量</b>同样重要</li>
+<li>对可能大量消耗 context 的响应，实现<b>分页 / 范围选择 / 过滤 / 截断</b>的组合，配合理默认值</li>
+<li><b>Claude Code 默认限制工具响应为 25,000 tokens</b>；预期 agent 有效 context 会增长，但 context 高效工具的需求将长期存在</li>
+<li>若截断，用<b>有用指令引导</b> agent 采取更 token 高效的策略（如做许多小的定向搜索，而非一次大范围搜索）</li>
+<li>工具报错时（如输入校验），<b>prompt-engineer 错误响应</b>传达具体、可行动的改进，而非不透明错误码或 traceback</li>
+</ul>
+<div class="quote" style="margin-top:10px">截断与错误响应可引导 agent 走向更 token 高效的工具使用（用过滤/分页），或给出正确格式的输入示例。</div>
+</div>
+<!-- 原则5 -->
+<div class="card pr">
+<div class="pnum">05</div>
+<div class="prin-head">
+<div class="badge">5</div>
+<h3>Prompt-engineer 你的工具描述 <small style="font-weight:400;color:var(--muted);font-size:13px;margin-left:6px">Tool descriptions &amp; specs</small></h3>
+</div>
+<ul class="clean">
+<li><b>最有效的改进方法之一</b>：这些描述载入 agent context，能共同引导有效的工具调用行为</li>
+<li>像向<b>团队新员工</b>描述工具那样写描述与 spec：把你隐式带入的上下文（特殊查询格式、小众术语、底层资源关系）<b>显式化</b></li>
+<li>用清楚描述 + <b>严格数据模型</b>强制预期输入输出，避免歧义；参数无歧义命名：用 <code>user_id</code> 而非 <code>user</code></li>
+<li>有评测即可更有信心地衡量改进效果；<b>工具描述的微小改进可带来巨大提升</b></li>
+</ul>
+<div class="quote">Claude Sonnet 3.5 在精确改进工具描述后，于 <b>SWE-bench Verified</b> 达到 SOTA，大幅降低错误率、提升任务完成率。</div>
+</div>
+</div>
 </section>
-<section class="section"><h2 id="section-5">接口从读者的目标出发</h2><p>例如代理要结束一次排班冲突调查，若几个工具只提供不带人名的内部 ID、重复日历记录和全量参与者，就容易选错对象。设计可以先支持用姓名或时间段筛选，再返回可辨识的对象、时区、状态和下一步需要的唯一 ID。错误区分「多个记录」「权限不允许」「这个时段无数据」。随后检查实际完成率，而不是只数减少了多少字段。</p>
+<!-- 04 展望 -->
+<section>
+<div class="sec-head"><span class="sec-num">04</span><h2>展望 <small>Looking ahead</small></h2></div>
+<div class="card" style="margin-bottom:16px">
+<p>为 agent 构建有效工具，要把软件开发实践从<b>可预测、确定性</b>的模式，重新定向到<b>非确定性</b>的模式。</p>
+</div>
+<div class="card">
+<h3><span class="dot"></span>有效工具的一致特征</h3>
+<div class="grid cols-2" style="margin-top:8px;gap:12px">
+<ul class="gblist">
+<li class="ok">刻意且清晰地定义</li>
+<li class="ok">审慎地使用 agent 的 context</li>
+</ul>
+<ul class="gblist">
+<li class="ok">能在多样工作流中相互组合</li>
+<li class="ok">让 agent 直观地解决真实世界任务</li>
+</ul>
+</div>
+<div class="quote" style="margin-top:14px">未来 agent 与世界交互的具体机制会演变（MCP 协议更新、底层 LLM 升级）。用<b>系统化、评测驱动</b>的方法改进工具，就能确保：随着 agent 变得更强，它所用的工具也与之同步演进。</div>
+</div>
 </section>
-<section class="evidence"><h2 id="section-6">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
-<section class="section"><h3 id="section-7">产生评价任务</h3><p>使用您的早期原型，Claude Code 可以快速探索您的工具，并创建数十个提示与响应对。 即时反应应该受到现实世界的运用的启发，并且基于现实的数据源和服务(例如内部知识库和微服务 )。 我们建议您避免过于简单或肤浅的“沙箱”环境，这些环境不会用足够复杂的方式来测试您的工具。 强大的评估任务可能需要多个工具调用。潜在数十个。</p><p>下周安排和Jane会面 讨论我们最新的Acme公司项目 附上我们上次项目规划会议的说明 并保留一个会议室。</p><details class="quotation"><summary>核对原文 · Generating evaluation tasks</summary><blockquote lang="en"><p>With your early prototype, Claude Code can quickly explore your tools and create dozens of prompt and response pairs. Prompts should be inspired by real-world uses and be based on realistic data sources and services (for example, internal knowledge bases and microservices). We recommend you avoid overly simplistic or superficial “sandbox” environments that don’t stress-test your tools with sufficient complexity. Strong evaluation tasks might require multiple tool calls—potentially dozens.</p><p>Schedule a meeting with Jane next week to discuss our latest Acme Corp project. Attach the notes from our last project planning meeting and reserve a conference room.</p></blockquote></details></section>
-<section class="section"><h3 id="section-8">运行评价</h3><p>我们建议用 LLM API 直接调用程序运行您的评估。 使用简单的代理循环( 同时- loops 包换 LLM API 和工具调用): 每个评估任务都有一个循环。 每个评估代理应该被赋予一个单一的任务即时和工具。</p><p>在您的评估代理系统中，我们建议指示代理不仅输出结构化响应块(用于核查),而且还输出推理和反馈块。 指示代理在工具调用和响应块之前输出这些内容可能会通过触发思维链(CoT)行为而增加LLMs的有效智能。</p><details class="quotation"><summary>核对原文 · Running the evaluation</summary><blockquote lang="en"><p>We recommend running your evaluation programmatically with direct LLM API calls. Use simple agentic loops (while-loops wrapping alternating LLM API and tool calls): one loop for each evaluation task. Each evaluation agent should be given a single task prompt and your tools.</p><p>In your evaluation agents’ system prompts, we recommend instructing agents to output not just structured response blocks (for verification), but also reasoning and feedback blocks. Instructing agents to output these before tool call and response blocks may increase LLMs’ effective intelligence by triggering chain-of-thought (CoT) behaviors.</p></blockquote></details></section>
-<section class="section"><h3 id="section-9">分析结果</h3><p>代理是你们在发现问题和提供从自相矛盾的工具描述到效率低下的工具执行和混乱的工具计划等所有反馈方面的有益伙伴。 但是，记住那些代理在反馈和反应中遗漏的往往比它们包括的更重要。 LLMM并不总是说出它们的意思。</p><p>观察您的代理在哪些地方被砍断或迷惑。通过您的评估代理的推理和反馈(或 CoT)来识别粗糙的边缘。审查原始记录(包括工具调用和工具响应),以抓住代理代码中未明确描述的任何行为。请在行间阅读；请记住您评估代理不一定知道正确的答案和战略。</p><details class="quotation"><summary>核对原文 · Analyzing results</summary><blockquote lang="en"><p>Agents are your helpful partners in spotting issues and providing feedback on everything from contradictory tool descriptions to inefficient tool implementations and confusing tool schemas. However, keep in mind that what agents omit in their feedback and responses can often be more important than what they include. LLMs don’t always say what they mean.</p><p>Observe where your agents get stumped or confused. Read through your evaluation agents’ reasoning and feedback (or CoT) to identify rough edges. Review the raw transcripts (including tool calls and tool responses) to catch any behavior not explicitly described in the agent’s CoT. Read between the lines; remember that your evaluation agents don’t necessarily know the correct answers and strategies.</p></blockquote></details></section>
-<section class="section"><h3 id="section-10">与代理合作</h3><p>您甚至可以让代理分析您的结果，并改进您的工具。 只需将您评估代理的笔录整理成 Claude Code 并粘贴到其中。 克劳德是一位专家，负责分析笔录并同时重构大量工具。例如，在进行新的修改时确保工具执行和描述保持自我一致。</p><p>事实上，这篇文章中的大部分建议来自我们反复优化使用Claude Code的内部工具实施。 我们的评估是在我们内部工作空间之上创建的，反映了我们内部工作流的复杂性，包括真正的项目、文件和讯息。</p><details class="quotation"><summary>核对原文 · Collaborating with agents</summary><blockquote lang="en"><p>You can even let agents analyze your results and improve your tools for you. Simply concatenate the transcripts from your evaluation agents and paste them into Claude Code. Claude is an expert at analyzing transcripts and refactoring lots of tools all at once—for example, to ensure tool implementations and descriptions remain self-consistent when new changes are made.</p><p>In fact, most of the advice in this post came from repeatedly optimizing our internal tool implementations with Claude Code. Our evaluations were created on top of our internal workspace, mirroring the complexity of our internal workflows, including real projects, documents, and messages.</p></blockquote></details></section>
-<section class="section"><h3 id="section-11">为代理选择合适的工具</h3><p>更多的工具并不总是能带来更好的结果。 我们观察到的一个常见错误是，仅仅包装现有软件功能或API端点的工具，不管这些工具是否适合代理。 这是因为代理对传统软件有不同的“承受能力 ” , 也就是说，他们有不同的方式来了解他们用这些工具可以采取的行动。</p><p>LLM 代理的“ 文本” 有限( 也就是说，他们可以同时处理多少信息是有限度的) , 而计算机内存是便宜和丰富的。 请考虑在地址簿中搜索联系人的任务。 传统的软件程序可以高效地存储和处理一个联系人列表，在继续前检查每个联系人。</p><details class="quotation"><summary>核对原文 · Choosing the right tools for agents</summary><blockquote lang="en"><p>More tools don’t always lead to better outcomes. A common error we’ve observed is tools that merely wrap existing software functionality or API endpoints—whether or not the tools are appropriate for agents. This is because agents have distinct “affordances” to traditional software—that is, they have different ways of perceiving the potential actions they can take with those tools</p><p>LLM agents have limited &quot;context&quot; (that is, there are limits to how much information they can process at once), whereas computer memory is cheap and abundant. Consider the task of searching for a contact in an address book. Traditional software programs can efficiently store and process a list of contacts one at a time, checking each one before moving on.</p></blockquote></details></section>
-<section class="section"><h3 id="section-12">优化工具响应以达到象征性效率</h3><p>优化背景质量很重要，但是在工具反应中优化回归代理的背景数量也很重要。</p><p>我们建议对所有工具响应实施一些组合，包括标注、范围选择、过滤和/或短路，并带有合理的默认参数值。对于Claude Code,我们默认将工具响应限制在25,000个令牌。我们期望代理的有效上下文长度会随着时间推移而增加，但需要保留高上下文效率的工具。</p><details class="quotation"><summary>核对原文 · Optimizing tool responses for token efficiency</summary><blockquote lang="en"><p>Optimizing the quality of context is important. But so is optimizing the quantity of context returned back to agents in tool responses.</p><p>We suggest implementing some combination of pagination, range selection, filtering, and/or truncation with sensible default parameter values for any tool responses that could use up lots of context. For Claude Code, we restrict tool responses to 25,000 tokens by default. We expect the effective context length of agents to grow over time, but the need for context-efficient tools to remain.</p></blockquote></details></section>
-<section class="section"><h3 id="section-13">快速设计您的工具描述</h3><p>我们现在想出了改进工具的最有效方法之一：即即时设计您的工具描述和规格。 由于这些被装入了你的特工的背景，他们可以集体引导特工们采取有效的工具召唤行为。</p><p>在撰写工具描述和规格时，考虑您如何描述您的工具给团队的新聘任。 请考虑您可能隐含的设置背景，特殊查询格式、 特殊术语定义、 基本资源之间的关系。 避免模糊性，清晰描述( 并严格使用数据模型执行) 预期输入和输出。 特别是，输入参数应当明确命名：而不是一个名为用户的参数，请尝试一个名为用户_ id 的参数。</p><details class="quotation"><summary>核对原文 · Prompt-engineering your tool descriptions</summary><blockquote lang="en"><p>We now come to one of the most effective methods for improving tools: prompt-engineering your tool descriptions and specs. Because these are loaded into your agents’ context, they can collectively steer agents toward effective tool-calling behaviors.</p><p>When writing tool descriptions and specs, think of how you would describe your tool to a new hire on your team. Consider the context that you might implicitly bring—specialized query formats, definitions of niche terminology, relationships between underlying resources—and make it explicit. Avoid ambiguity by clearly describing (and enforcing with strict data models) expected inputs and outputs. In particular, input parameters should be unambiguously named: instead of a parameter named user, try a parameter named user_id.</p></blockquote></details></section>
-</section>
-<section><h2 id="section-14">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/2319174aafd9b1dd11.webp" alt="用真实任务评估工具"><figcaption><span>用真实任务评估工具</span><a href="https://assets.claude.com/50174ea4fc501866625b411b73d490f84059560c.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max">查看发布者原图</a></figcaption></figure>
-</section>
-<section class="section"><h2 id="section-15">结论与取舍</h2><p>优先返回可辨识、可检索的字段及有意义的错误。支持过滤、分页和不同详细程度，避免让成页的内部 ID 和低价值元数据占据上下文。</p></section>
-<section class="exercise"><h2 id="section-16">动手练习</h2><p>为一个常用工具建一组真实任务。观察错调用、重试、token 和完成率，再决定合并接口、改描述还是改响应。</p>
-</section></article></div>
-</main>
-<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
-</body>
+<footer>
+<span>核心信息提炼自 Anthropic 原文 · 仅供内部学习参考</span>
+<span>生成日期：2026-10-27</span>
+</footer>
+</div>
+<aside class="guide-sources" id="guide-source"><h2>原文补图</h2><div class="guide-diagrams"><figure><img alt="用真实任务评估工具" loading="lazy" src="../../originals/media/2319174aafd9b1dd11.webp"/><figcaption>用真实任务评估工具 · <a href="https://assets.claude.com/50174ea4fc501866625b411b73d490f84059560c.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max">发布者原图</a></figcaption></figure></div><h2>原文与学习索引</h2><nav><a href="../../originals/writing-effective-tools-for-agents/source.html">本地原文与下载记录</a><a href="https://www.anthropic.com/engineering/writing-tools-for-agents">发布者原文</a><a href="index.html">第 04 关 · 工具、Skills 与通信协议</a><a href="../index.html#level-04">回到地图</a></nav></aside></body>
 </html>

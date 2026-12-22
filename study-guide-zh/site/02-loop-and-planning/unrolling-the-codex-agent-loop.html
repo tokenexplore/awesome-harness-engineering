@@ -1,42 +1,255 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>用 Codex 看清一次 Agent 循环 · Harness Engineering</title>
-  <link rel="stylesheet" href="../assets/library.css">
-  
-  <script defer src="../assets/navigation.js"></script>
-</head>
-<body>
-<header class="bar"><div class="shell">
-  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
-  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
-</div></header>
-<main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">循环、停止条件与任务规划</p><h1>用 Codex 看清一次 Agent 循环</h1><p lang="en" class="original-title">Unrolling the Codex agent loop</p><dl class="meta"><div><dt>作者</dt><dd>Michael Bolin</dd></div><div><dt>发布</dt><dd>2026-01-23</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/unrolling-the-codex-agent-loop/source.html" class="btn">阅读本地原文</a><a href="https://openai.com/index/unrolling-the-codex-agent-loop/">打开发布者原文</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">从用户消息到一次推理请求</a></li><li><a href="#section-3">工具调用及回填如何延长会话</a></li><li><a href="#section-4">缓存前缀和压缩的工程差异</a></li><li><a href="#section-5">原文细读</a></li><li><a href="#section-6">解开代码代理循环</a></li><li><a href="#section-7">代理循环</a></li><li><a href="#section-8">模型推论</a></li><li><a href="#section-9">构建初始提示</a></li><li><a href="#section-10">纯文本</a></li><li><a href="#section-11">第一次转弯</a></li><li><a href="#section-12">业绩考量</a></li><li><a href="#section-13">原文图表</a></li><li><a href="#section-14">结论与取舍</a></li><li><a href="#section-15">动手练习</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>运行时把系统和开发者指令、消息及工具定义组织成模型输入。模型产出工具调用后，由客户端执行，再将工具结果回填，直到模型给出终止输出。</p></div>
-<section class="section"><h2 id="section-2">从用户消息到一次推理请求</h2><p>Codex CLI 收到用户请求以后，构造 Responses API 请求，其中包含系统和开发者要求、消息、工具 schema 以及当前模型配置。工具定义要让模型知道能请求什么参数，客户端负责把这些请求落实到真实环境。原文逐项展示 JSON 以及首轮输入由哪些部分组成，这对排查规则优先级和实际投放内容尤其有用。</p>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="基于 OpenAI 工程文章《深入解析 Codex 智能体循环》的结构化中文学习笔记。" name="description"/>
+<title>深入解析 Codex 智能体循环｜LLM 学习笔记</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--card2:#1d2129;--border:#2a2f3a;--text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accentSoft:rgba(217,119,87,.14);--blue:#8aa9f5;--green:#8fc49d;--yellow:#dfc77d;--purple:#c0a0e2;--red:#e08b8b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:radial-gradient(1000px 500px at 15% -10%,#1c222c 0%,var(--bg) 62%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.72;padding:42px 22px 80px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1040px;margin:0 auto}
+  header{margin-bottom:28px}
+  .eyebrow{display:inline-flex;font-size:12px;letter-spacing:.12em;color:var(--accent);background:var(--accentSoft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:16px}
+  h1{font-size:clamp(30px,5vw,48px);font-weight:760;line-height:1.18;letter-spacing:-.035em;margin-bottom:14px}
+  h1 .en{display:block;color:var(--muted);font-size:.48em;font-weight:500;letter-spacing:0;margin-top:9px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:13px}
+  a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(138,169,245,.42)}
+  a:hover{color:#c4d3ff}
+  .callout{display:flex;gap:15px;align-items:flex-start;padding:21px 23px;margin:28px 0 22px;border:1px solid rgba(217,119,87,.34);border-radius:16px;background:linear-gradient(130deg,rgba(217,119,87,.15),rgba(217,119,87,.035))}
+  .callout .icon{color:var(--accent);font-size:23px;line-height:1.2}
+  .callout p{font-size:16px;color:#eef0f3}
+  .callout b{color:#f1aa8f}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 36px}
+  .toc a{font-size:12px;color:#c8cdd6;background:#171b22;border:1px solid var(--border);border-radius:999px;padding:6px 11px}
+  section{margin-top:42px;scroll-margin-top:20px}
+  .sec-head{display:flex;gap:12px;align-items:baseline;margin-bottom:16px}
+  .num{flex:none;color:var(--accent);font-size:12px;font-weight:750;border:1px solid rgba(217,119,87,.35);padding:2px 9px;border-radius:8px}
+  h2{font-size:22px;line-height:1.35;letter-spacing:-.015em}
+  h2 small{color:var(--muted);font-size:13px;font-weight:450;margin-left:7px}
+  h3{font-size:15px;margin-bottom:9px}
+  p{color:#cfd4dd;font-size:14px}
+  p+p{margin-top:9px}
+  .grid{display:grid;gap:14px}
+  .two{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .three{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--border);border-radius:15px;padding:19px 21px}
+  .card h3{display:flex;align-items:center;gap:9px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accentSoft);flex:none}
+  ul{list-style:none;color:#cfd4dd;font-size:14px}
+  li{position:relative;padding-left:17px;margin:6px 0}
+  li:before{content:"";position:absolute;left:2px;top:.72em;width:5px;height:5px;border-radius:2px;background:var(--accent);opacity:.85}
+  b{color:#f0f1f3;font-weight:650}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em;color:#e1c0ac;background:#252a34;border:1px solid #343a47;border-radius:5px;padding:1px 5px}
+  .flow{display:flex;align-items:stretch;gap:8px;overflow-x:auto;padding:5px 1px 10px}
+  .step{min-width:132px;flex:1;text-align:center;background:#191d25;border:1px solid var(--border);border-radius:12px;padding:13px 10px}
+  .step strong{display:block;color:#f0f1f3;font-size:13px;margin-bottom:3px}
+  .step span{display:block;color:var(--muted);font-size:11px;line-height:1.5}
+  .arrow{align-self:center;color:var(--accent);font-size:18px;flex:none}
+  .loop-note{font-size:12px;color:var(--muted);text-align:center;margin-top:3px}
+  .label{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.03em;border-radius:999px;padding:3px 8px;margin-bottom:8px}
+  .label.blue{color:var(--blue);background:rgba(138,169,245,.1)}.label.green{color:var(--green);background:rgba(143,196,157,.1)}.label.yellow{color:var(--yellow);background:rgba(223,199,125,.1)}.label.purple{color:var(--purple);background:rgba(192,160,226,.1)}
+  .sequence{counter-reset:seq}
+  .sequence li{counter-increment:seq;padding-left:34px;margin:9px 0}
+  .sequence li:before{content:counter(seq);left:0;top:.1em;width:23px;height:23px;display:grid;place-items:center;border-radius:7px;background:var(--accentSoft);border:1px solid rgba(217,119,87,.26);color:#f0aa8d;font-size:11px;font-weight:700}
+  .equation{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:7px 0 14px}
+  .eqbox{min-width:135px;text-align:center;padding:12px 14px;background:#1a1e26;border:1px solid var(--border);border-radius:11px}
+  .eqbox strong{display:block;font-size:14px}.eqbox span{font-size:11px;color:var(--muted)}
+  .eqsign{font-size:18px;color:var(--accent)}
+  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+  table{border-collapse:collapse;width:100%;min-width:560px;font-size:13px}
+  th,td{text-align:left;vertical-align:top;padding:11px 13px;border-bottom:1px solid var(--border)}
+  th{background:#1d2129;color:var(--muted);font-size:11px;letter-spacing:.04em}
+  tr:last-child td{border-bottom:0}td{color:#cfd4dd}
+  .takeaway{border-left:3px solid var(--accent);padding:3px 0 3px 13px;color:#d7dbe2;font-size:13px;margin-top:12px}
+  .questions details{background:#191d25;border:1px solid var(--border);border-radius:11px;padding:12px 15px;margin:8px 0}
+  .questions summary{cursor:pointer;color:#e4e6ea;font-size:13px;font-weight:600}
+  .questions details p{font-size:13px;margin-top:8px}
+  footer{margin-top:48px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);font-size:12px}
+  @media(max-width:600px){body{padding:27px 14px 55px}.callout{padding:17px}.flow{gap:6px}.step{min-width:116px}.arrow{font-size:14px}h2{font-size:19px}h2 small{display:block;margin:3px 0 0}}
+  @media print{body{background:#fff;color:#151515;padding:18px}.card,.step,.toc a{background:#fff;color:#151515;break-inside:avoid}p,li,td,.callout p{color:#333}a{color:#234b9b}section{margin-top:24px}.toc{display:none}}
+</style>
+<style>
+.guide-rail,.guide-sources{max-width:1080px;margin:0 auto 26px;padding:12px 16px;background:#1a202a;
+border:1px solid #43505b;border-radius:10px;color:#dee8e4;font:14px/1.7 system-ui,sans-serif}
+.guide-rail,.guide-rail nav,.guide-sources nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.guide-rail{justify-content:space-between}.guide-rail a,.guide-sources a{color:#bfe8df;text-underline-offset:.22em}
+.guide-sources{margin-top:36px}.guide-sources h2{font-size:19px;margin:0 0 6px;color:#fff}
+.guide-sources p{margin:8px 0}.guide-rail :focus-visible,.guide-sources :focus-visible{outline:3px solid #f0c492}
+.guide-diagrams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.guide-diagrams figure{margin:0}.guide-diagrams img{display:block;max-width:100%;height:auto;background:white}
+.guide-diagrams figcaption{font-size:13px;margin-top:6px}
+@media(max-width:700px){body{padding:16px 12px 40px!important}.grid,.cols-2,.cols-3{grid-template-columns:minmax(0,1fr)!important}pre,.tbl-scroll{max-width:100%;overflow:auto}img{max-width:100%}}
+</style></head>
+<body><div class="guide-rail"><nav aria-label="学习导航"><a href="../index.html#level-02">← 闯关地图</a><a href="index.html">第 02 关 · 循环、停止条件与任务规划</a><a href="#guide-source">原文与归档 ↓</a></nav><span>关卡详读 · 编入 2026-12-22</span></div>
+<main class="wrap">
+<header>
+<div class="eyebrow">LLM 学习笔记 · Agent Runtime</div>
+<h1>深入解析 Codex 智能体循环<span class="en">Unrolling the Codex agent loop</span></h1>
+<div class="meta">
+<span>来源：OpenAI 工程文章</span>
+<span>作者：Michael Bolin</span>
+<span>原文发布日期：2026-01-23</span>
+<span>整理：核心概念与工程启示</span>
+</div>
+</header>
+<div class="callout">
+<div class="icon">✳</div>
+<p><b>一句话：</b>Agent 不只是模型的一次回答，而是一个运行时循环：把指令和上下文交给模型，解析模型输出，执行工具并把结果放回上下文，直到模型给出面向用户的最终回复。运行时还要管理提示缓存和上下文窗口。</p>
+</div>
+<nav aria-label="目录" class="toc">
+<a href="#model">核心心智模型</a><a href="#loop">Agent Loop</a><a href="#prompt">初始提示</a><a href="#turn">一轮推理</a><a href="#performance">性能与上下文</a><a href="#principles">工程启示</a><a href="#glossary">术语与复习</a>
+</nav>
+<section id="model">
+<div class="sec-head"><span class="num">01</span><h2>核心心智模型 <small>模型负责生成，运行时负责闭环</small></h2></div>
+<div class="card">
+<div class="equation">
+<div class="eqbox"><strong>模型推理</strong><span>根据上下文生成输出</span></div><div class="eqsign">+</div>
+<div class="eqbox"><strong>Agent 运行时</strong><span>管理状态、工具和循环</span></div><div class="eqsign">=</div>
+<div class="eqbox"><strong>可执行任务的 Agent</strong><span>能观察、行动并继续</span></div>
+</div>
+<p>本文聚焦 Codex CLI 的运行框架。模型可能直接返回用户可见的答复，也可能提出工具调用。真正的工作成果还可能是工具对本地环境的修改，例如新增或编辑代码；最终助手消息则表示这轮控制权交还给用户。</p>
+</div>
 </section>
-<section class="section"><h2 id="section-3">工具调用及回填如何延长会话</h2><p>一次推理可能产生工具请求，运行时记录调用 ID、解析输入并执行，再将对应的输出加入后续请求。最终文本、工具结果和模型中间项目属于不同类型。失败也应以结构化结果进入下一轮，模型看到证据后才能换路线。工具执行与模型请求各有超时和重试，外部写操作需要有自己的幂等或核验。</p>
+<section id="loop">
+<div class="sec-head"><span class="num">02</span><h2>Agent Loop <small>推理与工具执行反复交替</small></h2></div>
+<div class="card">
+<div aria-label="Agent 循环流程" class="flow">
+<div class="step"><strong>接收任务</strong><span>用户输入与当前状态</span></div><div class="arrow">→</div>
+<div class="step"><strong>构建提示</strong><span>指令、工具、历史上下文</span></div><div class="arrow">→</div>
+<div class="step"><strong>模型推理</strong><span>产出答复或工具请求</span></div><div class="arrow">→</div>
+<div class="step"><strong>执行工具</strong><span>运行命令、读写文件等</span></div><div class="arrow">→</div>
+<div class="step"><strong>追加结果</strong><span>把调用和观察写回上下文</span></div><div class="arrow">↺</div>
+<div class="step"><strong>结束本轮</strong><span>助手给出最终消息</span></div>
+</div>
+<div class="loop-note">有工具请求时回到模型继续推理；没有工具请求、而是面向用户的助手消息时，本轮结束。</div>
+<div class="grid two" style="margin-top:17px">
+<div><span class="label blue">区分两个层级</span><p><b>推理迭代：</b>模型调用、工具执行、结果回传组成的小循环。一轮用户交互里可以发生很多次。</p></div>
+<div><span class="label green">对话轮次</span><p><b>一次用户请求到最终助手回复：</b>包含这轮内所有推理与工具迭代。用户下一次发言时，历史会进入新请求上下文。</p></div>
+</div>
+<div class="takeaway">对软件 Agent 来说，助手文本只是结果的一部分；文件修改、命令执行等环境变化也是 Agent 输出。</div>
+</div>
 </section>
-<section class="section"><h2 id="section-4">缓存前缀和压缩的工程差异</h2><p>长会话重复发送日益累积的项目，会增加请求量。稳定前缀可被缓存，之前的推理或工具顺序改变则影响复用。压缩改变后续可见的历史，用更短表示接续任务。记录发送 token、缓存读数和摘要后的证据，才能区分成本下降与质量偏移。内容由运行时构造，调试时应查看真实请求而不是单看聊天窗口。</p>
+<section id="prompt">
+<div class="sec-head"><span class="num">03</span><h2>初始提示如何构建 <small>API 输入不等于模型看到的完整提示</small></h2></div>
+<div class="grid two">
+<div class="card">
+<h3><span class="dot"></span>Responses API 请求的关键部分</h3>
+<ul>
+<li><code>instructions</code>：系统或开发者指令，例如模型行为约束。</li>
+<li><code>tools</code>：模型可调用的工具定义与参数 schema。</li>
+<li><code>input</code>：消息及多模态内容组成的项目列表。</li>
+</ul>
+<p style="margin-top:10px">服务端会把这些请求字段组织成模型实际使用的提示。消息角色表达指令层级；原文给出的顺序是 <code>system → developer → user → assistant</code>。</p>
+</div>
+<div class="card">
+<h3><span class="dot"></span>Codex 会补充运行环境上下文</h3>
+<ul>
+<li>模型专属或用户配置的基础指令。</li>
+<li>沙盒权限、审批方式等安全边界说明。</li>
+<li>用户配置的开发者指令、项目指令文件和当前工作目录等环境信息。</li>
+<li>最后加入本次用户请求，形成第一轮输入。</li>
+</ul>
+<p style="margin-top:10px">工具清单可由 Codex 内置能力、Responses API 工具和用户配置的 MCP 工具构成。工具的可用性与安全策略属于运行时设计的一部分。</p>
+</div>
+</div>
 </section>
-<section class="evidence"><h2 id="section-5">原文细读</h2><p>以下节选配有辅助中文译读。展开可对照原文段落。</p>
-<section class="section"><h3 id="section-6">解开代码代理循环</h3><p>Codex CLI 是我们跨平台的本地软件代理，设计的目的是在您机器上安全高效地运行的同时产生高质量、可靠的软件变化。 我们从4月份我们首次推出CLI以来，已经学到了如何建立一个世界级软件代理的大量知识。 为了解开这些见解，我们将在一系列中探讨Codex工作的各个方面，以及难得的教训。 (对于Codex C LI 是如何构建的，请查看我们的开放源代码库https://github.com/openai/codex。</p><p>为了启动，我们将关注代理循环，这是Codex CLI中的核心逻辑，负责协调用户、模型和模型引用的工具之间的交互关系，以进行有意义的软件工作。 我们希望这篇文章能让大家很好地了解我们的代理(或“糟糕 ” ) 在使用LLM时扮演的角色。</p><details class="quotation"><summary>核对原文 · Unrolling the Codex agent loop</summary><blockquote lang="en"><p>Codex CLI is our cross-platform local software agent, designed to produce high-quality, reliable software changes while operating safely and efficiently on your machine. We’ve learned a tremendous amount about how to build a world-class software agent since we first launched the CLI in April. To unpack those insights, this is the first post in an ongoing series where we’ll explore various aspects of how Codex works, as well as hard-earned lessons. (For an even more granular view on how the Codex CLI is built, check out our open source repository at https://github.com/openai/codex.</p><p>To kick off, we’ll focus on the agent loop, which is the core logic in Codex CLI that is responsible for orchestrating the interaction between the user, the model, and the tools the model invokes to perform meaningful software work. We hope this post gives you a good view into the role our agent (or “harness”) plays in making use of an LLM.</p></blockquote></details></section>
-<section class="section"><h3 id="section-7">代理循环</h3><p>首先，代理从用户处获取输入，将它准备的一套文本指令包含在它为被称为&quot;提示&quot;的模型准备的一组文本指令中。</p><p>下一步是通过发送我们的指示来查询模型，并请求它生成一个称为推论的响应过程。在推论期间，文字提示首先被翻译成一系列输入符号——索引为模型词汇的输入符号。这些符号随后被用来对模型进行抽样，产生一个新的输出符号序列。</p><details class="quotation"><summary>核对原文 · The agent loop</summary><blockquote lang="en"><p>To start, the agent takes input from the user to include in the set of textual instructions it prepares for the model known as a prompt.</p><p>The next step is to query the model by sending it our instructions and asking it to generate a response, a process known as inference. During inference, the textual prompt is first translated into a sequence of input tokens—integers that index into the model’s vocabulary. These tokens are then used to sample the model, producing a new sequence of output tokens.</p></blockquote></details></section>
-<section class="section"><h3 id="section-8">模型推论</h3><p>Codex CLI 将 HTTP 请求发送给 Response API 来运行模型推论。 我们将检查信息如何通过 Codex 来流动，它使用 Responsence API来驱动代理环路。</p><p>Presensive API的终点是 Codex CLI 使用的可配置，因此可以使用执行 API 的任意终点：</p><details class="quotation"><summary>核对原文 · Model inference</summary><blockquote lang="en"><p>The Codex CLI sends HTTP requests to the Responses API to run model inference. We’ll examine how information flows through Codex, which uses the Responses API to drive the agent loop.</p><p>The Responses API endpoint that the Codex CLI uses is configurable, so it can be used with any endpoint that implements the Responses API:</p></blockquote></details></section>
-<section class="section"><h3 id="section-9">构建初始提示</h3><p>作为终端用户，您不指定用于在查询响应 API 时对模型进行逐字抽样的提示。 相反，您指定了各种输入类型作为您查询的一部分，而响应 AP I 服务器决定如何将这些信息构建为该模型设计要消耗的提示。 您可以将提示视为“ 项列表 ” ; 本节将解释您的询问是如何转换成该列表的。</p><p>在初始提示中，列表中的每个项目都与一个角色相关。 角色表示关联内容应有多少份量，并且是以下的值之一(按照优先级的递减顺序):系统，开发者，用户，助手。</p><details class="quotation"><summary>核对原文 · Building the initial prompt</summary><blockquote lang="en"><p>As an end user, you don’t specify the prompt used to sample the model verbatim when you query the Responses API. Instead, you specify various input types as part of your query, and the Responses API server decides how to structure this information into a prompt that the model is designed to consume. You can think of the prompt as a “list of items”; this section will explain how your query gets transformed into that list.</p><p>In the initial prompt, every item in the list is associated with a role. The role indicates how much weight the associated content should have and is one of the following values (in decreasing order of priority): system, developer, user, assistant.</p></blockquote></details></section>
-<section class="section"><h3 id="section-10">纯文本</h3><p>1&lt;许可指令&gt;2 - 沙盒解释文件权限和网络访问权限的说明3 - 何时向用户请求权限以运行 shell 命令的指示4 - 可被 Codex 写入文件夹列表，如果有5&lt;/许可指令&gt;</p><p>2. (可选) 带有角色的訊息=开发者，其内容为开发者_指令值从用户的config.toml文件中读取。</p><details class="quotation"><summary>核对原文 · Plain text</summary><blockquote lang="en"><p>1&lt;permissions instructions&gt;2 - description of the sandbox explaining file permissions and network access3 - instructions for when to ask the user for permissions to run a shell command4 - list of folders writable by Codex, if any5&lt;/permissions instructions&gt;</p><p>2. (Optional) A message with role=developer whose contents are the developer_instructions value read from the user’s config.toml file.</p></blockquote></details></section>
-<section class="section"><h3 id="section-11">第一次转弯</h3><p>HTTP 向响应 API 请求启动 Codex 中的第一个对话“ 回合 ”。 服务器用服务器- 恒定事件( SSE) 流响应。 每个事件的数据都是 JSON 的有效载荷，它以“ 响应” 开头，这可能是类似的东西( 可以在我们的 API 文件中找到完整的事件列表 ):</p><p>Codex 消耗事件流并将其重写为可以被客户端使用的内部事件对象。 exput_text.delta等事件用于支持UI中的流流，而其他事件如resput_ item. excution则被转换为对象，附加在之后的响应API调用输入中。</p><details class="quotation"><summary>核对原文 · The first turn</summary><blockquote lang="en"><p>This HTTP request to the Responses API initiates the first “turn” of a conversation in Codex. The server replies with a Server-Sent Events (SSE) stream. The data of each event is a JSON payload with a &quot;type&quot; that starts with &quot;response&quot;, which could be something like this (a full list of events can be found in our API docs):</p><p>Codex consumes the stream of events and republishes them as internal event objects that can be used by a client. Events like response.output_text.delta are used to support streaming in the UI, whereas other events like response.output_item.added are transformed into objects that are appended to the input for subsequent Responses API calls.</p></blockquote></details></section>
-<section class="section"><h3 id="section-12">业绩考量</h3><p>你可能问自己，“等等，从JSON在谈话过程中发送到反应API的数量来看，代理循环不是四进制吗？”你是对的。 虽然答复API确实支持一个可选的先前的_Resign_id参数来缓解这个问题，但Codex今天并没有使用它，主要是将请求完全保留在无国籍状态，并支持零数据保留(ZDR)配置。</p><details class="quotation"><summary>核对原文 · Performance considerations</summary><blockquote lang="en"><p>You might be asking yourself, “Wait, isn’t the agent loop quadratic in terms of the amount of JSON sent to the Responses API over the course of the conversation?” And you would be right. While the Responses API does support an optional previous_response_id parameter to mitigate this issue, Codex does not use it today, primarily to keep requests fully stateless and to support Zero Data Retention (ZDR) configurations.</p></blockquote></details></section>
+<section id="turn">
+<div class="sec-head"><span class="num">04</span><h2>一次工具调用如何往返 <small>流式事件 → 执行 → 继续推理</small></h2></div>
+<div class="card">
+<ol class="sequence">
+<li>Codex 向配置好的 Responses API 端点发送 HTTP 请求；响应以 <b>SSE 事件流</b>返回。</li>
+<li>运行时解析事件。文本增量可以即时显示；完成的输出项目会转成结构化对象。</li>
+<li>若模型输出 <code>function_call</code>，运行时执行对应工具，并生成匹配的 <code>function_call_output</code>。</li>
+<li>将工具调用、工具结果及必要的推理项目追加到 <code>input</code>，再次请求模型。</li>
+<li>循环继续，直到收到助手最终消息。下一轮用户交互会在既有对话项目后追加新的用户消息。</li>
+</ol>
+<p class="takeaway">工具调用不是模型直接执行副作用：模型提出结构化请求，Agent 运行时负责校验、执行、收集结果，再决定如何继续。</p>
+</div>
 </section>
-<section><h2 id="section-13">原文图表</h2>
-<figure><img loading="lazy" src="../../originals/media/11a16dc0e08d30d7ad.svg" alt="模型、工具与反馈的基本循环"><figcaption><span>模型、工具与反馈的基本循环</span><a href="https://images.ctfassets.net/kftzwdyauwt9/6eFpyKRVVEF6nNnKv7Tp1o/557f226a1f0e9c704af62a5c842a3037/oai_Unrolling_the_Codex_agent_loop_Agent_loop_desktop-light.svg?w=3840&amp;q=90">查看发布者原图</a></figcaption></figure>
+<section id="performance">
+<div class="sec-head"><span class="num">05</span><h2>性能与上下文管理 <small>提示会增长，运行时要控制成本和容量</small></h2></div>
+<div class="grid two">
+<div class="card">
+<span class="label yellow">提示缓存：保持精确前缀</span>
+<p>由于每次请求通常带上之前的对话项目，累计传输的历史内容会随交互增长。模型计算成本通常比网络流量更值得优化，因此 Codex 尽量让后续提示保留前缀，以复用此前计算。</p>
+<ul style="margin-top:8px">
+<li>把稳定的指令和示例放在提示前部，把变化内容放在后部。</li>
+<li>工具定义、模型、沙盒/审批配置及工作目录等变化都可能破坏缓存前缀。</li>
+<li>工具应以稳定顺序枚举；MCP 工具列表动态变化也可能造成缓存未命中。</li>
+<li>如果配置变化，尽量追加新的上下文消息，而不是改写已有历史。</li>
+</ul>
+</div>
+<div class="card">
+<span class="label purple">请求无状态：隐私与实现取舍</span>
+<p>原文说明，Codex CLI 当时选择在每次请求中携带对话历史，不使用 <code>previous_response_id</code>。这样提供方可以把每个请求作为独立请求处理，也有利于支持零数据保留（ZDR）配置。</p>
+<p>代价是请求负载会变长，所以需要缓存与上下文压缩来控制推理成本和窗口占用。这是特定系统的工程取舍，不代表所有 Agent 都必须采用同一会话状态方案。</p>
+</div>
+<div class="card">
+<span class="label blue">上下文压缩：保留可继续工作的状态</span>
+<p>上下文接近上限时，运行时可把完整历史替换为更短的表示，让 Agent 继续执行。早期方案通过普通请求生成摘要；后续 Responses API 提供专门的压缩端点。</p>
+<ul style="margin-top:8px">
+<li>压缩目标是减少 token 占用，同时保留后续工作所需的信息。</li>
+<li>原文描述 Codex 超过配置阈值后会自动触发压缩。</li>
+<li>专用压缩结果可含不透明的压缩项目，供后续推理承接模型对历史的理解。</li>
+</ul>
+</div>
+<div class="card">
+<span class="label green">设计权衡</span>
+<div class="table-wrap">
+<table>
+<thead><tr><th>目标</th><th>做法</th><th>代价或约束</th></tr></thead>
+<tbody>
+<tr><td>请求无状态、支持 ZDR</td><td>每次携带上下文，不依赖服务端会话 ID</td><td>请求历史会累积变长</td></tr>
+<tr><td>降低重复推理成本</td><td>保持提示的稳定精确前缀</td><td>工具与配置变更需谨慎</td></tr>
+<tr><td>避免超出上下文窗口</td><td>阈值触发压缩，替换为精简上下文</td><td>必须保留足够任务状态</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
 </section>
-<section class="section"><h2 id="section-14">结论与取舍</h2><p>文章追踪 Responses API 的消息项目、会话前缀复用和压缩。稳定前缀有利于缓存，过长历史则需要运行时提供更短的后续上下文。</p></section>
-<section class="exercise"><h2 id="section-15">动手练习</h2><p>画出一轮工具调用的请求、执行、结果和下一次推理。给调用和结果匹配 ID，明确重试由哪一层负责。</p>
-</section></article></div>
+<section id="principles">
+<div class="sec-head"><span class="num">06</span><h2>从文章提炼的工程启示</h2></div>
+<div class="grid three">
+<div class="card"><h3><span class="dot"></span>把模型放进闭环</h3><p>Agent 的能力来自模型与运行时协作。工具执行、状态维护和结束条件都需要在模型之外实现。</p></div>
+<div class="card"><h3><span class="dot"></span>把交互保留为结构化数据</h3><p>区分消息、推理项目、工具调用和工具结果，便于续跑、呈现事件流与重建上下文。</p></div>
+<div class="card"><h3><span class="dot"></span>将静态内容前置</h3><p>稳定指令与工具定义优先保持不变，让变化内容追加在后面，提升提示前缀复用机会。</p></div>
+<div class="card"><h3><span class="dot"></span>让状态策略匹配产品要求</h3><p>是否使用服务端会话状态，需要同时考虑请求成本、无状态服务、数据保留策略和部署复杂度。</p></div>
+<div class="card"><h3><span class="dot"></span>上下文窗口需要主动管理</h3><p>上下文会增长，也可能影响成本与可用容量；压缩应是 Agent 运行时的一等能力。</p></div>
+<div class="card"><h3><span class="dot"></span>明确运行时的责任边界</h3><p>模型负责选择下一步；运行时负责权限范围内的执行、结果回传以及循环何时结束。</p></div>
+</div>
+</section>
+<section id="glossary">
+<div class="sec-head"><span class="num">07</span><h2>术语速查与复习</h2></div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>术语</th><th>含义</th><th>在本文中的作用</th></tr></thead>
+<tbody>
+<tr><td>Agent loop</td><td>模型推理与工具执行之间的循环</td><td>协调用户、模型、工具三方</td></tr>
+<tr><td>提示 / Prompt</td><td>模型一次推理时接收的结构化上下文</td><td>由指令、工具定义和输入等组成</td></tr>
+<tr><td>Responses API</td><td>用于提交模型输入并获取响应的 API</td><td>Codex CLI 发起推理请求的接口</td></tr>
+<tr><td>SSE</td><td>Server-Sent Events，服务器发送事件流</td><td>流式传输推理过程中的响应事件</td></tr>
+<tr><td>提示缓存</td><td>复用重复提示前缀的计算</td><td>依赖请求间精确的前缀匹配</td></tr>
+<tr><td>上下文窗口</td><td>单次推理可处理的输入与输出 token 容量</td><td>驱动上下文增长控制与压缩</td></tr>
+<tr><td>ZDR</td><td>Zero Data Retention，零数据保留配置</td><td>影响服务端状态与请求设计取舍</td></tr>
+</tbody>
+</table>
+</div>
+<div class="card questions" style="margin-top:14px">
+<h3><span class="dot"></span>自测问题</h3>
+<details><summary>一次用户请求为什么可能包含多次模型调用？</summary><p>模型可以请求运行工具；运行时执行工具并把结果追加到上下文后，还要让模型根据观察继续推理。</p></details>
+<details><summary>工具调用为什么需要作为结构化项目回传？</summary><p>这样下一次推理能够同时看到模型发出的调用、调用标识和对应结果，并把它们纳入连续对话上下文。</p></details>
+<details><summary>为什么提示前缀变化会影响性能？</summary><p>提示缓存要求请求之间存在精确前缀匹配；前部内容发生变化会减少可复用的计算。</p></details>
+<details><summary>Codex 为什么还需要上下文压缩？</summary><p>对话历史随着工具迭代和新消息不断增长，而模型单次推理有上下文窗口上限。</p></details>
+</div>
+</section>
+<footer>
+<p>来源：<a href="https://openai.com/zh-Hans-CN/index/unrolling-the-codex-agent-loop/" rel="noopener" target="_blank">OpenAI《深入解析 Codex 智能体循环》</a>。本文为学习摘要与结构化转述；文中关于 Codex 的具体实现以原文发布时的描述为准。</p>
+</footer>
 </main>
-<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
-</body>
+<aside class="guide-sources" id="guide-source"><h2>原文补图</h2><div class="guide-diagrams"><figure><img alt="模型、工具与反馈的基本循环" loading="lazy" src="../../originals/media/11a16dc0e08d30d7ad.svg"/><figcaption>模型、工具与反馈的基本循环 · <a href="https://images.ctfassets.net/kftzwdyauwt9/6eFpyKRVVEF6nNnKv7Tp1o/557f226a1f0e9c704af62a5c842a3037/oai_Unrolling_the_Codex_agent_loop_Agent_loop_desktop-light.svg?w=3840&amp;q=90">发布者原图</a></figcaption></figure></div><h2>原文与学习索引</h2><nav><a href="../../originals/unrolling-the-codex-agent-loop/source.html">本地原文与下载记录</a><a href="https://openai.com/index/unrolling-the-codex-agent-loop/">发布者原文</a><a href="index.html">第 02 关 · 循环、停止条件与任务规划</a><a href="../index.html#level-02">回到地图</a></nav></aside></body>
 </html>

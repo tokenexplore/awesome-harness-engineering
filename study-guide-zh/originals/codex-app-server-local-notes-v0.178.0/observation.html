@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>本机 Codex 运行架构实测笔记 · app-server 化（codex-cli 0.178.0）</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;--text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);--blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(26px,4vw,40px);font-weight:750;letter-spacing:-.02em;line-height:1.16;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.58em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta code{font-size:12px}
+  .verline{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .pill{font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#d7c1b0;background:#232833;border:1px solid var(--border);border-radius:999px;padding:4px 11px}
+  .pill.hot{color:var(--accent);border-color:rgba(217,119,87,.45);background:var(--accent-soft)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  pre{background:#12151b;border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:10px 0;font-size:12.5px;line-height:1.55}
+  pre code{background:none;border:none;padding:0;color:#c9d1dc;display:block;white-space:pre}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  .tbl-scroll{overflow-x:auto}
+  .taggood{color:var(--green);font-weight:700}
+  .tagwarn{color:var(--yellow);font-weight:700}
+  .tagbad{color:var(--red);font-weight:700}
+  .ok{color:var(--green);font-weight:700}
+  .no{color:var(--red);font-weight:700}
+  /* topology diagram */
+  .topo{background:#12151b;border:1px solid var(--border);border-radius:16px;padding:22px;margin-top:6px}
+  .topo-row{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;justify-content:center}
+  .node{flex:1 1 180px;min-width:170px;background:linear-gradient(180deg,#1d2129,#171a21);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+  .node .nt{font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:4px}
+  .node .nd{font-size:12px;color:var(--muted)}
+  .node.daemon{border-color:rgba(217,119,87,.5);box-shadow:0 0 0 1px rgba(217,119,87,.18) inset}
+  .node.client{border-color:rgba(122,162,247,.45)}
+  .node .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#d7c1b0}
+  .flow{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:12.5px;margin:12px 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .flow .ln{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent)}
+  .legend{color:var(--muted);font-size:12px;text-align:center;margin-top:12px}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Local Recon · Codex runtime · app-server</div>
+    <h1>
+      本机 Codex 运行架构实测笔记：app-server 化现状
+      <span class="en">Local Codex runtime recon — the TUI now talks to a managed App Server daemon</span>
+    </h1>
+    <div class="meta">
+      <span>基线版本：<b>codex-cli 0.178.0</b></span>
+      <span>探测时间：<b>2026-12-16</b></span>
+      <span>平台：<b>macOS 26.2 (25C56) · arm64</b></span>
+      <span>探测方式：本机 CLI 子命令 · 进程表 · lsof · feature flags</span>
+    </div>
+    <div class="verline">
+      <span class="pill hot">codex-cli 0.178.0</span>
+      <span class="pill hot">app-server 0.178.0</span>
+      <span class="pill">managedCodexVersion 0.178.0</span>
+      <span class="pill">daemon status: running</span>
+      <span class="pill">transport: unix://</span>
+    </div>
+  </header>
+
+  <div class="callout">
+    <div class="qicon">❝</div>
+    <p>在 <b>0.178.0</b> 上，Codex 不再是「CLI 单进程里跑 agent loop」。本机常驻一个<b>托管的本地 app-server 守护进程</b>（<code>codex app-server --listen unix://</code>），<b>TUI/CLI 作为客户端连它</b>——正是官方那篇文章里说「计划改造 TUI 走 App Server」的落地结果。</p>
+  </div>
+
+  <!-- 01 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>结论速览 <small>谁在起 server、走什么通道</small></h2></div>
+    <div class="card">
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>客户端</th><th>是否启动 / 连接 app-server</th><th>通信通道</th></tr></thead>
+        <tbody>
+          <tr><td><b>Codex TUI / CLI</b></td><td><span class="ok">连接本地托管 daemon</span>（不再同进程直连 Rust core）</td><td>unix socket（<code>app-server-control.sock</code>）</td></tr>
+          <tr><td><b>本地托管 daemon</b></td><td><b>常驻</b>，自动启停 + 自动更新，被 CLI 托管</td><td><code>--listen unix://</code></td></tr>
+          <tr><td><b>VS Code 扩展</b></td><td><span class="ok">自起 app-server 子进程</span>（扩展自带二进制）</td><td>JSON-RPC over stdio</td></tr>
+          <tr><td><b>远程 / 多设备</b></td><td>TUI 用 <code>--remote</code> 连远端 app-server</td><td><code>ws://</code> / <code>wss://</code> / <code>unix://</code></td></tr>
+          <tr><td><b>仅 stdio 的旧客户端</b></td><td>经 <code>codex app-server proxy</code> 接到运行中的 daemon</td><td>stdio → unix socket 转发</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>证据链 <small>本机实测（0.178.0）</small></h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>① 有长驻 app-server 守护进程</h3>
+        <p class="sub">进程表实测（PID 48857，当日 08:51 启动）</p>
+        <pre><code>~/.codex/packages/app-server-daemon/releases/0.178.0-arm64/bin/codex \
+  app-server --listen unix:// --analytics-default-enabled --managed-daemon</code></pre>
+        <p>另有 <code>app-server daemon pid-update-loop</code> 与 updater 进程，说明它是<b>被托管、可自动更新</b>的常驻服务。</p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>② daemon 状态与版本</h3>
+        <p class="sub"><code>codex app-server daemon version</code></p>
+        <pre><code>{"status":"running","backend":"pid",
+ "managedCodexVersion":"0.178.0",
+ "cliVersion":"0.178.0",
+ "appServerVersion":"0.178.0",
+ "socketPath":"~/.codex/app-server-control/app-server-control.sock"}</code></pre>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>③ TUI 确实连在 daemon 上</h3>
+        <p class="sub">lsof 实测：fd 对得上</p>
+        <ul class="clean">
+          <li>TUI 进程持有的 unix 连接 <code>fd 18 → 0x1cf3bffbb0591202</code></li>
+          <li>daemon 进程（48857）的 <code>fd 49</code> 正是<b>同一个 socket 的已接受连接</b> <code>0x1cf3bffbb0591202</code></li>
+          <li>→ 两端对接，TUI 是 app-server 的客户端</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>④ feature flag 佐证</h3>
+        <p class="sub"><code>codex features list</code>（节选）</p>
+        <div class="tbl-scroll">
+        <table>
+          <thead><tr><th>feature</th><th>stage</th><th>state</th></tr></thead>
+          <tbody>
+            <tr><td><code>tui_app_server</code></td><td><span class="taggood">removed</span></td><td><b>true</b></td></tr>
+            <tr><td><code>daemon_auto_start</code></td><td><span class="taggood">stable</span></td><td><b>true</b></td></tr>
+            <tr><td><code>daemon_updates</code></td><td><span class="taggood">stable</span></td><td><b>true</b></td></tr>
+            <tr><td><code>tui_multi_backend</code></td><td><span class="taggood">stable</span></td><td><b>true</b></td></tr>
+            <tr><td><code>tui_workspace</code></td><td><span class="taggood">stable</span></td><td><b>true</b></td></tr>
+          </tbody>
+        </table>
+        </div>
+        <p style="margin-top:8px">stage=<b>removed</b> 且 state=true = 该开关已「毕业移除」，即 <b>TUI 走 app-server 已成为默认常开行为</b>。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>运行时拓扑 <small>0.178.0 本机实测</small></h2></div>
+    <div class="topo">
+      <div class="topo-row">
+        <div class="node client"><div class="nt">Codex TUI / CLI</div><div class="nd">交互客户端<br>另监听本地回环端口作控制/IPC</div></div>
+        <div class="node client"><div class="nt">VS Code 扩展</div><div class="nd">自起 app-server 子进程</div></div>
+        <div class="node client"><div class="nt">远端 / 多设备</div><div class="nd"><code>--remote</code> · 配对</div></div>
+      </div>
+      <div class="flow"><span class="ln"></span>unix socket ／ stdio ／ ws<span class="ln"></span></div>
+      <div class="topo-row">
+        <div class="node daemon"><div class="nt">app-server daemon（常驻托管）</div><div class="nd">Codex 消息处理器 · 线程管理器 · core threads<br><span class="mono">--listen unix:// · --managed-daemon</span></div></div>
+      </div>
+      <div class="flow"><span class="ln"></span>协议：JSON-RPC（JSONL）<span class="ln"></span></div>
+      <div class="topo-row">
+        <div class="node"><div class="nt">Codex harness / core</div><div class="nd">agent loop · 工具执行 · 沙箱 · MCP / skills</div></div>
+      </div>
+      <div class="legend">虚线仅示意分层：daemon 对客户端暴露稳定的、UI-ready 的事件流；core 承载实际的 agent 运行</div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>版本基线快照 <small>便于日后比对</small></h2></div>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3><span class="dot"></span>版本与平台</h3>
+        <ul class="clean">
+          <li><code>codex --version</code> → <b>codex-cli 0.178.0</b></li>
+          <li>managed daemon / app-server 均为 <b>0.178.0</b></li>
+          <li>macOS <b>26.2 (25C56)</b>，<b>arm64</b></li>
+          <li>安装：npm 全局包 <code>@openai/codex</code>（bin 转发到平台二进制）</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>关键路径</h3>
+        <ul class="clean">
+          <li>daemon 发布物：<code>~/.codex/packages/app-server-daemon/</code></li>
+          <li>控制 socket：<code>~/.codex/app-server-control/app-server-control.sock</code></li>
+          <li>daemon 记录：<code>~/.codex/app-server-daemon/</code>（pid / 日志 / updater）</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>app-server 子命令</h3>
+        <p><code>daemon</code> · <code>proxy</code> · <code>generate-ts</code> · <code>generate-json-schema</code></p>
+        <p class="sub" style="margin-top:8px"><code>--listen</code> 取值：<code>stdio://</code>（默认）· <code>unix://</code> · <code>unix://PATH</code> · <code>ws://IP:PORT</code> · <code>off</code></p>
+      </div>
+      <div class="card">
+        <h3><span class="dot"></span>daemon 子命令</h3>
+        <p><code>bootstrap</code> · <code>start</code> · <code>restart</code> · <code>update</code> · <code>stop</code> · <code>version</code> · <code>enable-remote-control</code> · <code>disable-remote-control</code></p>
+        <p class="sub" style="margin-top:8px"><code>bootstrap</code> = 为 SSH 驱动场景安装持久化的本地托管。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>与官方文章对照 <small>2026-02 文章 ↔ 2026-12 现状 0.178.0</small></h2></div>
+    <div class="card">
+      <div class="tbl-scroll">
+      <table>
+        <thead><tr><th>主题</th><th>文章（2026-02，Unlocking the Codex harness）</th><th>本机现状（0.178.0）</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>TUI / CLI</b></td>
+            <td>TUI 是「原生」客户端，与 agent loop <b>同进程</b>、直接调 Rust core 类型，<b>不走</b> app-server；「计划」重构</td>
+            <td><span class="ok">已重构落地</span>：TUI 连本地 <b>daemon</b>（unix socket），feature <code>tui_app_server</code> 已毕业常开</td>
+          </tr>
+          <tr>
+            <td><b>App Server 形态</b></td>
+            <td>本地客户端把 app-server 作为<b>长驻子进程</b>（每客户端一份）</td>
+            <td>多出一个<b>托管 daemon</b>：自动启动 / 自动更新 / pid 管理，TUI 共享它</td>
+          </tr>
+          <tr>
+            <td><b>传输</b></td>
+            <td>JSON-RPC over stdio（JSONL）</td>
+            <td>stdio 之外新增 <code>unix://</code>（daemon 默认）与 <code>ws://</code>，并有 <code>--ws-auth</code>（capability-token / signed-bearer-token）</td>
+          </tr>
+          <tr>
+            <td><b>远程</b></td>
+            <td>文章提到 TUI 重构后可连<b>远程机器</b>上的 Codex server（愿景）</td>
+            <td><span class="ok">已提供</span>：<code>--remote &lt;ADDR&gt;</code> + <code>remote-control start/stop/pair</code>（配对码）</td>
+          </tr>
+          <tr>
+            <td><b>VS Code 扩展</b></td>
+            <td>随附平台二进制、固定测试版本，起 app-server 子进程</td>
+            <td>一致：扩展自起 <code>app-server</code> 子进程，走 stdio</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2>命令速查</h2></div>
+    <div class="card">
+      <pre><code># 版本与 daemon 状态
+codex --version
+codex app-server daemon version          # running? 版本? socket 在哪?
+
+# 结构探查
+codex app-server --help                  # --listen stdio://|unix://|ws://...
+codex app-server daemon --help           # bootstrap/start/stop/enable-remote-control...
+codex remote-control --help              # start/stop/pair（带远程控制）
+codex features list | grep -E 'daemon|tui_app_server'
+
+# 实测「谁连着 daemon」
+lsof -U | grep codex-daemon</code></pre>
+      <div class="quote">注：以上输出随版本变化；本页所有结论均面向上表的 <b>codex-cli 0.178.0</b> 基线。</div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section>
+    <div class="sec-head"><span class="sec-num">07</span><h2>术语速查</h2></div>
+    <div class="grid cols-2">
+      <div class="card"><h3><span class="dot"></span>app-server</h3><p>对外暴露 Codex core 的 JSON-RPC 服务；既是协议，也是托管 core threads 的进程。</p></div>
+      <div class="card"><h3><span class="dot"></span>app-server daemon</h3><p>被 CLI 托管的<b>常驻</b> app-server，默认 <code>unix://</code>，支持自动启停/更新与远程控制。</p></div>
+      <div class="card"><h3><span class="dot"></span>control socket</h3><p>daemon 监听的本机 unix socket，客户端与 <code>proxy</code> 都经它通信。</p></div>
+      <div class="card"><h3><span class="dot"></span>tui_app_server</h3><p>控制「TUI 是否走 app-server」的开关；stage=<b>removed</b> 表示已毕业、行为常开。</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>本机实测笔记 · 基线 codex-cli 0.178.0 · 非官方文档，仅供内部学习参考</span>
+    <span>探测日期：2026-12-16</span>
+  </footer>
+
+</div>
+</body>
+</html>

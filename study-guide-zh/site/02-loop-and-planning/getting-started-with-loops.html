@@ -1,27 +1,105 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Loop 工程：上手 Claude Code 的循环 · Harness Engineering</title>
-  <link rel="stylesheet" href="../assets/library.css">
-  
-  <script defer src="../assets/navigation.js"></script>
-</head>
-<body>
-<header class="bar"><div class="shell">
-  <a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
-  <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
-</div></header>
-<main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">循环、停止条件与任务规划</p><h1>Loop 工程：上手 Claude Code 的循环</h1><p lang="en" class="original-title">Loop engineering: Getting started with loops</p><dl class="meta"><div><dt>作者</dt><dd>Delba de Oliveira、Michael Segner</dd></div><div><dt>发布</dt><dd>2026-06-30</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-18</dd></div></dl><div class="link-row"><a href="../../originals/getting-started-with-loops/source.html" class="btn">阅读本地原文</a><a href="https://claude.com/blog/getting-started-with-loops">打开发布者原文</a><a href="https://claude.com/resources/articles/getting-started-with-loops">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">定义与分类 什么是 loop engineering</a></li><li><a href="#section-2">四类循环速览 该交出什么、何时用、用什么</a></li><li><a href="#section-3">回合制循环 Turn-based</a></li><li><a href="#section-4">目标制循环 Goal-based · /goal</a></li><li><a href="#section-5">时间制循环 Time-based · /loop 与 /schedule</a></li><li><a href="#section-6">主动式循环 Proactive</a></li><li><a href="#section-7">维护代码质量 循环产出的质量取决于它周围的体系</a></li><li><a href="#section-8">管理 token 用量 循环要有清晰的边界</a></li><li><a href="#section-9">如何上手 Getting started</a></li><li><a href="#section-10">术语速查</a></li></ul></nav></details><article class="prose">
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Loop 工程：上手 Claude Code 的循环（Getting started with loops）</title>
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--card-2:#1d2129;--border:#2a2f3a;--text:#e6e8ec;--muted:#9aa3b2;--accent:#d97757;--accent-soft:rgba(217,119,87,.14);--blue:#7aa2f7;--green:#8fbf8f;--yellow:#d9c07a;--purple:#b48ead;--red:#e08b8b;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 20% -10%, #1b2029 0%, var(--bg) 55%);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;line-height:1.65;padding:48px 24px 96px;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto}
+  header{margin-bottom:40px}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(217,119,87,.3);padding:5px 12px;border-radius:999px;margin-bottom:18px}
+  h1{font-size:clamp(28px,4.2vw,44px);font-weight:750;letter-spacing:-.02em;line-height:1.14;margin-bottom:14px}
+  h1 .en{color:var(--muted);font-weight:500;font-size:.6em;display:block;margin-top:6px}
+  .meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 18px}
+  .meta b{color:var(--text);font-weight:600}
+  .meta a{color:var(--blue);text-decoration:none;border-bottom:1px dashed rgba(122,162,247,.4)}
+  section{margin-top:44px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:18px}
+  .sec-num{font-size:13px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;border:1px solid rgba(217,119,87,.35);border-radius:8px;padding:2px 9px;letter-spacing:.05em}
+  h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+  h2 small{color:var(--muted);font-weight:400;font-size:14px;margin-left:8px}
+  .grid{display:grid;gap:16px}
+  .cols-2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .cols-3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+  .card{background:linear-gradient(180deg,var(--card-2) 0%,var(--card) 100%);border:1px solid var(--border);border-radius:16px;padding:20px 22px;transition:border-color .18s, transform .18s}
+  .card:hover{border-color:#3a4150;transform:translateY(-2px)}
+  .card h3{font-size:16px;font-weight:680;margin-bottom:10px;display:flex;align-items:center;gap:9px}
+  .card h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none;box-shadow:0 0 0 4px var(--accent-soft)}
+  .card p{font-size:14.5px;color:#cfd4dd}
+  .card .sub{font-size:12.5px;color:var(--muted);margin-bottom:8px;letter-spacing:.02em}
+  ul.clean{list-style:none;font-size:14.5px;color:#cfd4dd}
+  ul.clean li{position:relative;padding-left:18px;margin:7px 0}
+  ul.clean li::before{content:"";position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.8}
+  .callout{background:linear-gradient(135deg,rgba(217,119,87,.16),rgba(217,119,87,.04));border:1px solid rgba(217,119,87,.35);border-radius:16px;padding:22px 24px;margin-bottom:8px;display:flex;gap:16px;align-items:flex-start}
+  .callout .qicon{font-size:26px;line-height:1;color:var(--accent)}
+  .callout p{font-size:16.5px;color:#eef0f3;font-weight:500}
+  .callout p b{color:var(--accent)}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:#232833;border:1px solid var(--border);border-radius:5px;padding:1px 5px;color:#d7c1b0}
+  pre{background:#12151b;border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow-x:auto;margin:10px 0;font-size:12.5px;line-height:1.55}
+  pre code{background:none;border:none;padding:0;color:#c9d1dc;display:block;white-space:pre}
+  .quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:10px 0;font-size:14px;color:#c8cdd6;font-style:italic}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  .tbl-scroll{overflow-x:auto}
+  .k{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:#d7c1b0}
+  .taggood{color:var(--green);font-weight:700}
+  .tagwarn{color:var(--yellow);font-weight:700}
+  .tagbad{color:var(--red);font-weight:700}
+  .tagblue{color:var(--blue);font-weight:700}
+  .chip{display:inline-block;font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;padding:1px 7px;border-radius:999px;border:1px solid var(--border);background:#1b2029;color:#c9d1dc;margin:2px 3px 2px 0}
+  .chip.y{border-color:rgba(217,192,122,.45);color:var(--yellow)}
+  .chip.g{border-color:rgba(143,191,143,.45);color:var(--green)}
+  .imgfig{margin:14px 0;border:1px solid var(--border);border-radius:12px;background:#f4f5f7;padding:10px;text-align:center}
+  .imgfig img{max-width:100%;height:auto;display:block;margin:0 auto;border-radius:6px}
+  .imgfig figcaption{font-size:12px;color:var(--muted);margin-top:8px;text-align:center}
+  .loop-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px;margin-bottom:10px}
+  .loop-meta div{font-size:13.5px;color:#cfd4dd}
+  .loop-meta b{color:var(--text)}
+  footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  footer a{color:var(--blue);text-decoration:none}
+</style>
+<style>
+.guide-rail,.guide-sources{max-width:1080px;margin:0 auto 26px;padding:12px 16px;background:#1a202a;
+border:1px solid #43505b;border-radius:10px;color:#dee8e4;font:14px/1.7 system-ui,sans-serif}
+.guide-rail,.guide-rail nav,.guide-sources nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.guide-rail{justify-content:space-between}.guide-rail a,.guide-sources a{color:#bfe8df;text-underline-offset:.22em}
+.guide-sources{margin-top:36px}.guide-sources h2{font-size:19px;margin:0 0 6px;color:#fff}
+.guide-sources p{margin:8px 0}.guide-rail :focus-visible,.guide-sources :focus-visible{outline:3px solid #f0c492}
+.guide-diagrams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.guide-diagrams figure{margin:0}.guide-diagrams img{display:block;max-width:100%;height:auto;background:white}
+.guide-diagrams figcaption{font-size:13px;margin-top:6px}
+@media(max-width:700px){body{padding:16px 12px 40px!important}.grid,.cols-2,.cols-3{grid-template-columns:minmax(0,1fr)!important}pre,.tbl-scroll{max-width:100%;overflow:auto}img{max-width:100%}}
+</style></head>
+<body><div class="guide-rail"><nav aria-label="学习导航"><a href="../index.html#level-02">← 闯关地图</a><a href="index.html">第 02 关 · 循环、停止条件与任务规划</a><a href="#guide-source">原文与归档 ↓</a></nav><span>关卡详读 · 编入 2026-12-22</span></div>
+<div class="wrap">
+<header>
+<div class="eyebrow">Anthropic · Claude Code · Best practices</div>
+<h1>
+      Loop 工程：上手 Claude Code 的循环
+      <span class="en">Loop engineering: Getting started with loops</span>
+</h1>
+<div class="meta">
+<span>来源：<a href="https://claude.com/resources/articles/getting-started-with-loops" rel="noopener" target="_blank">claude.com/resources/articles/getting-started-with-loops</a></span>
+<span>作者：<b>Delba de Oliveira、Michael Segner</b></span>
+<span>发布：<b>2026-06-30</b></span>
+<span>产品：<b>Claude Code</b></span>
+<span>整理日期：<b>2026-12-17</b></span>
+</div>
+</header>
 <div class="callout">
 <div class="qicon">❝</div>
 <p>在 Claude Code 团队的定义里，<b>循环（loop）= 智能体重复工作周期，直到满足停止条件</b>。按 <b>如何触发 / 如何停止 / 用了哪个 Claude Code 原语 / 最适合什么任务</b> 分成几类。<b>不是所有任务都需要复杂循环——从最简单的方案开始，按需选用这些模式。</b></p>
 </div>
 <!-- 01 -->
 <section>
-<div class="sec-head"><span class="sec-num">01</span><h2 id="section-1">定义与分类 <small>什么是 loop engineering</small></h2></div>
+<div class="sec-head"><span class="sec-num">01</span><h2>定义与分类 <small>什么是 loop engineering</small></h2></div>
 <div class="card">
 <ul class="clean">
 <li>与其纠结"循环到底是什么"的各种说法，团队给出清晰定义：<b>智能体重复工作周期，直到满足停止条件</b></li>
@@ -32,7 +110,7 @@
 </section>
 <!-- 02 -->
 <section>
-<div class="sec-head"><span class="sec-num">02</span><h2 id="section-2">四类循环速览 <small>该交出什么、何时用、用什么</small></h2></div>
+<div class="sec-head"><span class="sec-num">02</span><h2>四类循环速览 <small>该交出什么、何时用、用什么</small></h2></div>
 <div class="card">
 <div class="tbl-scroll">
 <table>
@@ -49,7 +127,7 @@
 </section>
 <!-- 03 -->
 <section>
-<div class="sec-head"><span class="sec-num">03</span><h2 id="section-3">回合制循环 <small>Turn-based</small></h2></div>
+<div class="sec-head"><span class="sec-num">03</span><h2>回合制循环 <small>Turn-based</small></h2></div>
 <div class="card">
 <div class="loop-meta">
 <div><b>触发</b>：用户发一条提示词</div>
@@ -65,7 +143,7 @@
 </ul>
 <figure class="imgfig">
 <img alt="回合制循环（Turn-based loop）示意图" loading="lazy" src="../../originals/media/719eea052ca6028077.png"/>
-<figcaption>回合制循环（原图来自 Anthropic 原文）<a href="https://assets.claude.com/84b1736ddd601209f65849c09d999d15bb4ccb96.png">查看发布者原图</a></figcaption>
+<figcaption>回合制循环（原图来自 Anthropic 原文）</figcaption>
 </figure>
 <p class="sub" style="margin-top:6px">示例：把 verification 编码进 SKILL.md</p>
 <pre><code>---
@@ -86,7 +164,7 @@ partially verified work.</code></pre>
 </section>
 <!-- 04 -->
 <section>
-<div class="sec-head"><span class="sec-num">04</span><h2 id="section-4">目标制循环 <small>Goal-based · <code>/goal</code></small></h2></div>
+<div class="sec-head"><span class="sec-num">04</span><h2>目标制循环 <small>Goal-based · <code>/goal</code></small></h2></div>
 <div class="card">
 <div class="loop-meta">
 <div><b>触发</b>：实时的手动提示词</div>
@@ -101,14 +179,14 @@ partially verified work.</code></pre>
 </ul>
 <figure class="imgfig">
 <img alt="目标制循环（Goal-based loop）示意图" loading="lazy" src="../../originals/media/bfdafff8507a9258d9.png"/>
-<figcaption>目标制循环（原图来自 Anthropic 原文）<a href="https://assets.claude.com/0c0fab39c03f3bef320d3a017d73ecd8592dd7b6.png">查看发布者原图</a></figcaption>
+<figcaption>目标制循环（原图来自 Anthropic 原文）</figcaption>
 </figure>
 <pre><code>/goal get the homepage Lighthouse score to 90 or above, stop after 5 tries.</code></pre>
 </div>
 </section>
 <!-- 05 -->
 <section>
-<div class="sec-head"><span class="sec-num">05</span><h2 id="section-5">时间制循环 <small>Time-based · <code>/loop</code> 与 <code>/schedule</code></small></h2></div>
+<div class="sec-head"><span class="sec-num">05</span><h2>时间制循环 <small>Time-based · <code>/loop</code> 与 <code>/schedule</code></small></h2></div>
 <div class="card">
 <div class="loop-meta">
 <div><b>触发</b>：指定的时间间隔</div>
@@ -127,7 +205,7 @@ partially verified work.</code></pre>
 </section>
 <!-- 06 -->
 <section>
-<div class="sec-head"><span class="sec-num">06</span><h2 id="section-6">主动式循环 <small>Proactive</small></h2></div>
+<div class="sec-head"><span class="sec-num">06</span><h2>主动式循环 <small>Proactive</small></h2></div>
 <div class="card">
 <div class="loop-meta">
 <div><b>触发</b>：事件或日程，<b>实时无人参与</b></div>
@@ -141,7 +219,7 @@ partially verified work.</code></pre>
 </ul>
 <figure class="imgfig">
 <img alt="主动式循环（Proactive loop）示意图" loading="lazy" src="../../originals/media/c8f372f655450b9c89.png"/>
-<figcaption>主动式循环（原图来自 Anthropic 原文）<a href="https://assets.claude.com/1df86a865356e379c8eb780517c24479c0f59489.png">查看发布者原图</a></figcaption>
+<figcaption>主动式循环（原图来自 Anthropic 原文）</figcaption>
 </figure>
 <pre><code>/schedule every hour: check #project-feedback for bug reports.
 /goal: don't stop until every report found this run is triaged, actioned,
@@ -151,7 +229,7 @@ solutions in parallel worktrees and have a judge adversarially review them.</cod
 </section>
 <!-- 07 -->
 <section>
-<div class="sec-head"><span class="sec-num">07</span><h2 id="section-7">维护代码质量 <small>循环产出的质量取决于它周围的体系</small></h2></div>
+<div class="sec-head"><span class="sec-num">07</span><h2>维护代码质量 <small>循环产出的质量取决于它周围的体系</small></h2></div>
 <div class="card">
 <ul class="clean">
 <li><b>保持代码库本身干净</b>：Claude 会沿用它已有的模式与约定</li>
@@ -165,7 +243,7 @@ solutions in parallel worktrees and have a judge adversarially review them.</cod
 </section>
 <!-- 08 -->
 <section>
-<div class="sec-head"><span class="sec-num">08</span><h2 id="section-8">管理 token 用量 <small>循环要有清晰的边界</small></h2></div>
+<div class="sec-head"><span class="sec-num">08</span><h2>管理 token 用量 <small>循环要有清晰的边界</small></h2></div>
 <div class="card">
 <ul class="clean">
 <li><b>选对原语与模型</b>：小任务不需要多智能体/循环；有些任务用更便宜更快的模型即可</li>
@@ -180,7 +258,7 @@ solutions in parallel worktrees and have a judge adversarially review them.</cod
 </section>
 <!-- 09 -->
 <section>
-<div class="sec-head"><span class="sec-num">09</span><h2 id="section-9">如何上手 <small>Getting started</small></h2></div>
+<div class="sec-head"><span class="sec-num">09</span><h2>如何上手 <small>Getting started</small></h2></div>
 <div class="card">
 <p>做法：<b>看看你现在已经在做的工作</b>，挑一个你正卡在中间的任务，问自己哪一块可以交出去——</p>
 <ul class="clean">
@@ -193,18 +271,20 @@ solutions in parallel worktrees and have a judge adversarially review them.</cod
 </section>
 <!-- 术语 -->
 <section>
-<div class="sec-head"><span class="sec-num">10</span><h2 id="section-10">术语速查</h2></div>
+<div class="sec-head"><span class="sec-num">10</span><h2>术语速查</h2></div>
 <div class="grid cols-2">
-<div class="card"><h4><span class="dot"></span>Loop（循环）</h4><p>智能体重复工作周期直到满足停止条件。</p></div>
-<div class="card"><h4><span class="dot"></span>/goal</h4><p>定义"做完"是什么样；每次想停由评估器检查条件、打回继续，直到达标或到轮数上限。</p></div>
-<div class="card"><h4><span class="dot"></span>/loop</h4><p>按时间间隔重跑一条提示词；运行在<b>本机</b>，关机即停。</p></div>
-<div class="card"><h4><span class="dot"></span>/schedule</h4><p>把循环移到<b>云端</b>（创建 routine），脱离本机运行。</p></div>
-<div class="card"><h4><span class="dot"></span>auto mode</h4><p>让 routine 不中断地运行，不再停下请求权限。</p></div>
-<div class="card"><h4><span class="dot"></span>dynamic workflows</h4><p>研究预览；可编排大规模子智能体（如并行 worktree 探索 + judge 评审）。</p></div>
+<div class="card"><h3><span class="dot"></span>Loop（循环）</h3><p>智能体重复工作周期直到满足停止条件。</p></div>
+<div class="card"><h3><span class="dot"></span>/goal</h3><p>定义"做完"是什么样；每次想停由评估器检查条件、打回继续，直到达标或到轮数上限。</p></div>
+<div class="card"><h3><span class="dot"></span>/loop</h3><p>按时间间隔重跑一条提示词；运行在<b>本机</b>，关机即停。</p></div>
+<div class="card"><h3><span class="dot"></span>/schedule</h3><p>把循环移到<b>云端</b>（创建 routine），脱离本机运行。</p></div>
+<div class="card"><h3><span class="dot"></span>auto mode</h3><p>让 routine 不中断地运行，不再停下请求权限。</p></div>
+<div class="card"><h3><span class="dot"></span>dynamic workflows</h3><p>研究预览；可编排大规模子智能体（如并行 worktree 探索 + judge 评审）。</p></div>
 </div>
 </section>
-</article></div>
-</main>
-<footer class="shell site-foot"><a href="#top">返回页首</a></footer>
-</body>
+<footer>
+<span>核心内容提炼自 Anthropic 原文「Loop engineering: Getting started with loops」· 图片来自原文 CDN · 仅供内部学习参考</span>
+<span>整理日期：2026-12-17</span>
+</footer>
+</div>
+<aside class="guide-sources" id="guide-source"><h2>原文与学习索引</h2><nav><a href="../../originals/getting-started-with-loops/source.html">本地原文与下载记录</a><a href="https://claude.com/blog/getting-started-with-loops">发布者原文</a><a href="index.html">第 02 关 · 循环、停止条件与任务规划</a><a href="../index.html#level-02">回到地图</a></nav></aside></body>
 </html>
