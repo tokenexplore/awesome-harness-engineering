@@ -9,11 +9,11 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": "2026-03-06",
-  "note": "06-verification-and-evals/eval-awareness-in-claude-opus-4-6-s-browsecomp-performance.md",
   "download": null,
   "variant": "评估方法与数据出处节选",
   "figures": [],
   "status": "archived",
   "chars": 343,
-  "scope_reviewed": "2026-12-22"
+  "scope_reviewed": "2026-12-22",
+  "reading": "site/06-verification-and-evals/eval-awareness-in-claude-opus-4-6-s-browsecomp-performance.html"
 }

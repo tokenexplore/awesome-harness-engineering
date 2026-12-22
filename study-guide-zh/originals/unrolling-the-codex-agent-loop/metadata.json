@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Michael Bolin",
   "published": "2026-01-23",
-  "note": "02-loop-and-planning/unrolling-the-codex-agent-loop.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 22684
+  "chars": 22684,
+  "reading": "site/02-loop-and-planning/unrolling-the-codex-agent-loop.html"
 }

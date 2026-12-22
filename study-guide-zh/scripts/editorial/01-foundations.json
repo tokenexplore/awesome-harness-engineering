@@ -2,7 +2,6 @@
   {
     "id": "my-ai-adoption-journey",
     "module": "01-foundations",
-    "note": "01-foundations/my-ai-adoption-journey.md",
     "source_url": "https://mitchellh.com/writing/my-ai-adoption-journey",
     "zh_title": "从聊天窗口走向可执行代理",
     "edited": "2026-12-18",
@@ -38,7 +37,6 @@
   {
     "id": "harness-engineering",
     "module": "01-foundations",
-    "note": "01-foundations/harness-engineering.md",
     "source_url": "https://openai.com/index/harness-engineering/",
     "zh_title": "把仓库建成 Codex 能理解并验证的工作环境",
     "edited": "2026-12-18",
@@ -53,7 +51,6 @@
   {
     "id": "building-effective-agents",
     "module": "01-foundations",
-    "note": "01-foundations/building-effective-agents.md",
     "source_url": "https://www.anthropic.com/research/building-effective-agents",
     "zh_title": "从增强模型到工作流和自主代理",
     "edited": "2026-12-18",
@@ -85,7 +82,6 @@
   {
     "id": "what-is-an-ai-agent",
     "module": "01-foundations",
-    "note": "01-foundations/what-is-an-ai-agent.md",
     "source_url": "https://www.ibm.com/think/topics/ai-agents",
     "zh_title": "认识 AI Agent 的输入、决策和行动",
     "edited": "2026-12-18",
@@ -121,7 +117,6 @@
   {
     "id": "the-anatomy-of-an-agent-harness",
     "module": "01-foundations",
-    "note": "01-foundations/the-anatomy-of-an-agent-harness.md",
     "source_url": "https://blog.langchain.com/the-anatomy-of-an-agent-harness/",
     "zh_title": "从代理能力反推 Harness 原语",
     "edited": "2026-12-18",
@@ -149,7 +144,6 @@
   {
     "id": "harness-engineering-for-coding-agent-users",
     "module": "01-foundations",
-    "note": "01-foundations/harness-engineering-for-coding-agent-users.md",
     "source_url": "https://martinfowler.com/articles/harness-engineering.html",
     "zh_title": "用前馈和反馈塑造编码代理的行为",
     "edited": "2026-12-18",
@@ -181,7 +175,6 @@
   {
     "id": "a-practical-guide-to-building-ai-agents",
     "module": "01-foundations",
-    "note": "01-foundations/a-practical-guide-to-building-ai-agents.md",
     "source_url": "https://openai.com/business/guides-and-resources/a-practical-guide-to-building-ai-agents/",
     "zh_title": "以指令、工具、编排和护栏构建首个代理",
     "edited": "2026-12-18",
@@ -209,7 +202,6 @@
   {
     "id": "agent-harness-design-3-patterns-for-harnessing-claude-s-intelligence",
     "module": "01-foundations",
-    "note": "01-foundations/agent-harness-design-3-patterns-for-harnessing-claude-s-intelligence.md",
     "source_url": "https://claude.com/blog/harnessing-claudes-intelligence",
     "zh_title": "用证据决定保留和删减哪些脚手架",
     "edited": "2026-12-18",
@@ -237,7 +229,6 @@
   {
     "id": "harness-engineering-how-to-build-reliable-ai-agents-by-engineering-the-system-not",
     "module": "01-foundations",
-    "note": "01-foundations/harness-engineering-how-to-build-reliable-ai-agents-by-engineering-the-system-not.md",
     "source_url": "https://www.deepset.ai/blog/harness-engineering",
     "zh_title": "给代理故障做分层归因",
     "edited": "2026-12-18",
@@ -265,7 +256,6 @@
   {
     "id": "agent-harness-engineering",
     "module": "01-foundations",
-    "note": "01-foundations/agent-harness-engineering.md",
     "source_url": "https://addyosmani.com/blog/agent-harness-engineering/",
     "zh_title": "把重复错误沉淀成可维护的约束",
     "edited": "2026-12-18",
@@ -293,7 +283,6 @@
   {
     "id": "learn-harness-engineering",
     "module": "01-foundations",
-    "note": "01-foundations/learn-harness-engineering.md",
     "source_url": "https://walkinglabs.github.io/learn-harness-engineering/en/",
     "zh_title": "按实作项目学习编码代理 Harness",
     "edited": "2026-12-18",
@@ -321,7 +310,6 @@
   {
     "id": "skill-issue-harness-engineering-for-coding-agents",
     "module": "01-foundations",
-    "note": "01-foundations/skill-issue-harness-engineering-for-coding-agents.md",
     "source_url": "https://www.humanlayer.dev/blog/skill-issue-harness-engineering-for-coding-agents",
     "zh_title": "按任务维护代理说明、技能、工具和验证",
     "edited": "2026-12-18",
@@ -349,7 +337,6 @@
   {
     "id": "ai-agent-guide-xyutil",
     "module": "01-foundations",
-    "note": "01-foundations/ai-agent-guide-xyutil.md",
     "source_url": "https://www.xyutil.com/ai-agent-guide/en/",
     "zh_title": "通过交互式指南串起从模型到代理",
     "edited": "2026-12-18",

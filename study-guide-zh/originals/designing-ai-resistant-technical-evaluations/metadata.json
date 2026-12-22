@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": "2026-01-21",
-  "note": "06-verification-and-evals/designing-ai-resistant-technical-evaluations.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 17021
+  "chars": 17021,
+  "reading": "site/06-verification-and-evals/designing-ai-resistant-technical-evaluations.html"
 }

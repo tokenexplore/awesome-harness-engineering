@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": "2025-09-11",
-  "note": "04-tools-skills-protocols/writing-effective-tools-for-agents.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 21630
+  "chars": 21630,
+  "reading": "site/04-tools-skills-protocols/writing-effective-tools-for-agents.html"
 }

@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Shawn Henry",
   "published": "2026-04-03",
-  "note": "09-reference-implementations/microsoft-agent-framework-1-0.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 13371
+  "chars": 13371,
+  "reading": "site/09-reference-implementations/microsoft-agent-framework-1-0.html"
 }

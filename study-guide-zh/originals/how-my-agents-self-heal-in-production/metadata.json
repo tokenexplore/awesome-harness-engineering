@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "10-production-and-operations/how-my-agents-self-heal-in-production.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 9252
+  "chars": 9252,
+  "reading": "site/10-production-and-operations/how-my-agents-self-heal-in-production.html"
 }

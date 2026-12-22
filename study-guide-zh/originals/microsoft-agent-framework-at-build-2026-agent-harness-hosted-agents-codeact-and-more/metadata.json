@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Shawn Henry",
   "published": "2026-06-03",
-  "note": "09-reference-implementations/microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 11819
+  "chars": 11819,
+  "reading": "site/09-reference-implementations/microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more.html"
 }

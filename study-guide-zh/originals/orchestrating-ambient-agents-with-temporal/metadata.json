@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "08-orchestration-and-recovery/orchestrating-ambient-agents-with-temporal.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 19345
+  "chars": 19345,
+  "reading": "site/08-orchestration-and-recovery/orchestrating-ambient-agents-with-temporal.html"
 }

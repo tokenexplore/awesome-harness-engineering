@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": "2024-12-19",
-  "note": "01-foundations/building-effective-agents.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -25,5 +24,6 @@
     }
   ],
   "status": "archived",
-  "chars": 18208
+  "chars": 18208,
+  "reading": "site/01-foundations/building-effective-agents.html"
 }

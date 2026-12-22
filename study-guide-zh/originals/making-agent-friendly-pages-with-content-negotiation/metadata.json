@@ -9,10 +9,10 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": "2026-02-03",
-  "note": "03-context-and-memory/making-agent-friendly-pages-with-content-negotiation.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [],
   "status": "archived",
-  "chars": 7332
+  "chars": 7332,
+  "reading": "site/03-context-and-memory/making-agent-friendly-pages-with-content-negotiation.html"
 }

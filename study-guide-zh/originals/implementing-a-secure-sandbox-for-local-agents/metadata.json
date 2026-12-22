@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Ani Betts",
   "published": "2026-02-18",
-  "note": "05-permissions-and-oversight/implementing-a-secure-sandbox-for-local-agents.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 7473
+  "chars": 7473,
+  "reading": "site/05-permissions-and-oversight/implementing-a-secure-sandbox-for-local-agents.html"
 }

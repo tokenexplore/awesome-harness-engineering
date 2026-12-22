@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "10-production-and-operations/finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 13011
+  "chars": 13011,
+  "reading": "site/10-production-and-operations/finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics.html"
 }

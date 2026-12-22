@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "05-permissions-and-oversight/build-zero-trust-ai-agents-with-google-s-agent-development-kit.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 13057
+  "chars": 13057,
+  "reading": "site/05-permissions-and-oversight/build-zero-trust-ai-agents-with-google-s-agent-development-kit.html"
 }

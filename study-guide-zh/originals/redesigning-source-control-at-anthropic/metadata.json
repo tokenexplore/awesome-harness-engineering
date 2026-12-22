@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": "2026-10-13",
-  "note": "10-production-and-operations/redesigning-source-control-at-anthropic.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 23131
+  "chars": 23131,
+  "reading": "site/10-production-and-operations/redesigning-source-control-at-anthropic.html"
 }

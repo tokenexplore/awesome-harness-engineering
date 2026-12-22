@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Louis-François Bouchard",
   "published": "2026-08-18",
-  "note": "03-context-and-memory/context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 36794
+  "chars": 36794,
+  "reading": "site/03-context-and-memory/context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context.html"
 }

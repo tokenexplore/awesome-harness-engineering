@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "03-context-and-memory/context-engineering-for-reliable-ai-agents-lessons-from-building-azure-sre-agent.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -35,5 +34,6 @@
     }
   ],
   "status": "archived",
-  "chars": 13545
+  "chars": 13545,
+  "reading": "site/03-context-and-memory/context-engineering-for-reliable-ai-agents-lessons-from-building-azure-sre-agent.html"
 }

@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "10-production-and-operations/minions-stripe-s-one-shot-end-to-end-coding-agents-part-2.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 16200
+  "chars": 16200,
+  "reading": "site/10-production-and-operations/minions-stripe-s-one-shot-end-to-end-coding-agents-part-2.html"
 }

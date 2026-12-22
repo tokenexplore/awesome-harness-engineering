@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "06-verification-and-evals/driving-the-agent-quality-flywheel-from-your-coding-agent.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 15630
+  "chars": 15630,
+  "reading": "site/06-verification-and-evals/driving-the-agent-quality-flywheel-from-your-coding-agent.html"
 }

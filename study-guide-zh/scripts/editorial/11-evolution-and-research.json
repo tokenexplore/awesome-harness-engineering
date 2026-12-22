@@ -2,7 +2,6 @@
   {
     "id": "tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook",
     "module": "11-evolution-and-research",
-    "note": "11-evolution-and-research/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook.md",
     "source_url": "https://blog.langchain.com/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook",
     "zh_title": "用评估集调校开源模型所用 Harness",
     "edited": "2026-12-18",
@@ -30,7 +29,6 @@
   {
     "id": "harness-engineering-for-self-improvement",
     "module": "11-evolution-and-research",
-    "note": "11-evolution-and-research/harness-engineering-for-self-improvement.md",
     "source_url": "https://lilianweng.github.io/posts/2026-07-04-harness/",
     "zh_title": "从手工改进走向可复测的自改进 Harness",
     "edited": "2026-12-18",
@@ -66,7 +64,6 @@
   {
     "id": "improving-deep-agents-with-harness-engineering",
     "module": "11-evolution-and-research",
-    "note": "11-evolution-and-research/improving-deep-agents-with-harness-engineering.md",
     "source_url": "https://blog.langchain.com/improving-deep-agents-with-harness-engineering/",
     "zh_title": "用轨迹定位 Deep Agents 的可改进环节",
     "edited": "2026-12-18",
@@ -94,7 +91,6 @@
   {
     "id": "boris-cherny-building-claude-code-yc-startup-school-july-2026",
     "module": "11-evolution-and-research",
-    "note": "11-evolution-and-research/boris-cherny-building-claude-code-yc-startup-school-july-2026.md",
     "source_url": "https://www.ycombinator.com/library/UN-boris-cherny-building-claude-code",
     "zh_title": "模型更新时重新验证 Claude Code 的脚手架",
     "edited": "2026-12-18",
@@ -130,7 +126,6 @@
   {
     "id": "continual-learning-for-ai-agents",
     "module": "11-evolution-and-research",
-    "note": "11-evolution-and-research/continual-learning-for-ai-agents.md",
     "source_url": "https://blog.langchain.com/continual-learning-for-ai-agents/",
     "zh_title": "分别理解模型、Harness 与上下文的持续学习",
     "edited": "2026-12-18",
@@ -158,7 +153,6 @@
   {
     "id": "human-judgment-in-the-agent-improvement-loop",
     "module": "11-evolution-and-research",
-    "note": "11-evolution-and-research/human-judgment-in-the-agent-improvement-loop.md",
     "source_url": "https://blog.langchain.com/human-judgment-in-the-agent-improvement-loop/",
     "zh_title": "把专家判断反馈到工作流、上下文和评分器",
     "edited": "2026-12-18",
@@ -186,7 +180,6 @@
   {
     "id": "hyperagents-self-improving-ai-systems",
     "module": "11-evolution-and-research",
-    "note": "11-evolution-and-research/hyperagents-self-improving-ai-systems.md",
     "source_url": "https://web.archive.org/web/20260408090850/https://pooya.blog/blog/hyperagents-self-improving-ai-meta-research-2026/",
     "zh_title": "通过评估循环理解可修改的代理实现",
     "edited": "2026-12-18",

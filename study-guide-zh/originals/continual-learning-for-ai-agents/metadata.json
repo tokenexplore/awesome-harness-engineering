@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "11-evolution-and-research/continual-learning-for-ai-agents.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 6083
+  "chars": 6083,
+  "reading": "site/11-evolution-and-research/continual-learning-for-ai-agents.html"
 }

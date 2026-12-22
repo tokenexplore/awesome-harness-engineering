@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": "2026-03-25",
-  "note": "05-permissions-and-oversight/claude-code-auto-mode-a-safer-way-to-skip-permissions.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 22436
+  "chars": 22436,
+  "reading": "site/05-permissions-and-oversight/claude-code-auto-mode-a-safer-way-to-skip-permissions.html"
 }

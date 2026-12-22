@@ -2,7 +2,6 @@
   {
     "id": "agent-development-kit-making-it-easy-to-build-multi-agent-applications",
     "module": "08-orchestration-and-recovery",
-    "note": "08-orchestration-and-recovery/agent-development-kit-making-it-easy-to-build-multi-agent-applications.md",
     "source_url": "https://developers.googleblog.com/en/agent-development-kit-easy-to-build-multi-agent-applications/",
     "zh_title": "用 ADK 组织工具、工作流与多个子代理",
     "edited": "2026-12-18",
@@ -30,7 +29,6 @@
   {
     "id": "introducing-dynamic-workflows-in-claude-code",
     "module": "08-orchestration-and-recovery",
-    "note": "08-orchestration-and-recovery/introducing-dynamic-workflows-in-claude-code.md",
     "source_url": "https://claude.com/blog/introducing-dynamic-workflows-in-claude-code",
     "zh_title": "让 Claude Code 生成并执行动态工作流",
     "edited": "2026-12-18",
@@ -58,7 +56,6 @@
   {
     "id": "choosing-the-right-multi-agent-architecture",
     "module": "08-orchestration-and-recovery",
-    "note": "08-orchestration-and-recovery/choosing-the-right-multi-agent-architecture.md",
     "source_url": "https://blog.langchain.com/choosing-the-right-multi-agent-architecture/",
     "zh_title": "从协调方式选择多代理结构",
     "edited": "2026-12-18",
@@ -90,7 +87,6 @@
   {
     "id": "multi-agent-workflows-often-fail-here-s-how-to-engineer-ones-that-don",
     "module": "08-orchestration-and-recovery",
-    "note": "08-orchestration-and-recovery/multi-agent-workflows-often-fail-here-s-how-to-engineer-ones-that-don.md",
     "source_url": "https://github.blog/ai-and-ml/generative-ai/multi-agent-workflows-often-fail-heres-how-to-engineer-ones-that-dont/",
     "zh_title": "把多代理交接变成带类型的契约",
     "edited": "2026-12-18",
@@ -118,7 +114,6 @@
   {
     "id": "lightdag-lightagent",
     "module": "08-orchestration-and-recovery",
-    "note": "08-orchestration-and-recovery/lightdag-lightagent.md",
     "source_url": "https://github.com/wanxingai/LightAgent/blob/v0.11.0/docs/lightdag.md",
     "zh_title": "用 SQLite 保持动态任务图和可验收产物",
     "edited": "2026-12-18",
@@ -146,7 +141,6 @@
   {
     "id": "building-a-c-compiler-with-a-team-of-parallel-claudes",
     "module": "08-orchestration-and-recovery",
-    "note": "08-orchestration-and-recovery/building-a-c-compiler-with-a-team-of-parallel-claudes.md",
     "source_url": "https://www.anthropic.com/engineering/building-c-compiler",
     "zh_title": "用编译器实验观察并行代理协作",
     "edited": "2026-12-18",
@@ -174,7 +168,6 @@
   {
     "id": "build-long-running-ai-agents-that-pause-resume-and-never-lose-context-with",
     "module": "08-orchestration-and-recovery",
-    "note": "08-orchestration-and-recovery/build-long-running-ai-agents-that-pause-resume-and-never-lose-context-with.md",
     "source_url": "https://developers.googleblog.com/build-long-running-ai-agents-that-pause-resume-and-never-lose-context-with-adk/",
     "zh_title": "把可暂停的入职流程建成耐久状态机",
     "edited": "2026-12-18",
@@ -202,7 +195,6 @@
   {
     "id": "build-cross-language-multi-agent-team-with-google-s-agent-development-kit-and",
     "module": "08-orchestration-and-recovery",
-    "note": "08-orchestration-and-recovery/build-cross-language-multi-agent-team-with-google-s-agent-development-kit-and.md",
     "source_url": "https://developers.googleblog.com/en/build-cross-language-multi-agent-team-with-google-agent-development-kit-and-a2a/",
     "zh_title": "通过 A2A 协作 Python 与 Go 合规代理",
     "edited": "2026-12-18",
@@ -230,7 +222,6 @@
   {
     "id": "orchestrating-ambient-agents-with-temporal",
     "module": "08-orchestration-and-recovery",
-    "note": "08-orchestration-and-recovery/orchestrating-ambient-agents-with-temporal.md",
     "source_url": "https://temporal.io/blog/orchestrating-ambient-agents-with-temporal",
     "zh_title": "用 Temporal 管理定时与外部信号驱动的代理",
     "edited": "2026-12-18",
@@ -258,7 +249,6 @@
   {
     "id": "how-to-orchestrate-agents-using-mission-control",
     "module": "08-orchestration-and-recovery",
-    "note": "08-orchestration-and-recovery/how-to-orchestrate-agents-using-mission-control.md",
     "source_url": "https://github.blog/ai-and-ml/github-copilot/how-to-orchestrate-agents-using-mission-control/",
     "zh_title": "在任务彼此独立时再使用并行编码代理",
     "edited": "2026-12-18",

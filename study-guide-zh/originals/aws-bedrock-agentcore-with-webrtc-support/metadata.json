@@ -9,10 +9,10 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "09-reference-implementations/aws-bedrock-agentcore-with-webrtc-support.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [],
   "status": "archived",
-  "chars": 1943
+  "chars": 1943,
+  "reading": "site/09-reference-implementations/aws-bedrock-agentcore-with-webrtc-support.html"
 }

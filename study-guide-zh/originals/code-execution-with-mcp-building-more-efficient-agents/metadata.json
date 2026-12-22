@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": "2025-11-04",
-  "note": "04-tools-skills-protocols/code-execution-with-mcp-building-more-efficient-agents.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 13961
+  "chars": 13961,
+  "reading": "site/04-tools-skills-protocols/code-execution-with-mcp-building-more-efficient-agents.html"
 }

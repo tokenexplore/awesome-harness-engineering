@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Sam Alba",
   "published": "2026-04-10",
-  "note": "05-permissions-and-oversight/the-agent-harness-belongs-outside-the-sandbox.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 10889
+  "chars": 10889,
+  "reading": "site/05-permissions-and-oversight/the-agent-harness-belongs-outside-the-sandbox.html"
 }

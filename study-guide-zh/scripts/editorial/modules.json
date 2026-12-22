@@ -3,66 +3,509 @@
     "key": "01-foundations",
     "title": "认识 Agent 与 Harness",
     "objective": "知道模型、工具、运行时和反馈各做什么。能判断一项任务适合固定工作流还是自己决定下一步的 Agent。",
-    "check": "能指出哪一步必须用模型，哪一步可由程序可靠地执行。"
+    "check": "能指出哪一步必须用模型，哪一步可由程序可靠地执行。",
+    "topics": [
+      {
+        "name": "从模型到 Agent",
+        "anchor": "what-is-an-agent"
+      },
+      {
+        "name": "把失败变成可验证的工程约束",
+        "anchor": "harness-engineering"
+      },
+      {
+        "name": "架构定义、调研与术语",
+        "anchor": "architecture-surveys"
+      },
+      {
+        "name": "课程、架构拆解与学习资料",
+        "anchor": "courses"
+      },
+      {
+        "name": "可继续追踪的资料库",
+        "anchor": "collections"
+      }
+    ],
+    "reading_order": [
+      "what-is-an-ai-agent",
+      "building-effective-agents",
+      "the-anatomy-of-an-agent-harness",
+      "harness-engineering",
+      "harness-engineering-for-coding-agent-users",
+      "ai-agent-guide-xyutil",
+      "my-ai-adoption-journey",
+      "agent-harness-engineering",
+      "agent-harness-design-3-patterns-for-harnessing-claude-s-intelligence",
+      "a-practical-guide-to-building-ai-agents",
+      "harness-engineering-how-to-build-reliable-ai-agents-by-engineering-the-system-not",
+      "skill-issue-harness-engineering-for-coding-agents",
+      "learn-harness-engineering"
+    ]
   },
   {
     "key": "02-loop-and-planning",
     "title": "循环、停止条件与任务规划",
     "objective": "理解一次工具调用如何回到模型，学会用计划、里程碑和外部产物让代理接着工作。",
-    "check": "新会话能用计划和进度判断已结束的步骤，报告包含可检查的证据。"
+    "check": "新会话能用计划和进度判断已结束的步骤，报告包含可检查的证据。",
+    "topics": [
+      {
+        "name": "循环、推理预算与停止条件",
+        "anchor": "agent-loop"
+      },
+      {
+        "name": "生命周期事件和客户端接口",
+        "anchor": "lifecycle"
+      },
+      {
+        "name": "计划、规格与任务验收",
+        "anchor": "planning"
+      },
+      {
+        "name": "长程任务的跨会话交接",
+        "anchor": "long-running"
+      }
+    ],
+    "reading_order": [
+      "unrolling-the-codex-agent-loop",
+      "run-long-horizon-tasks-with-codex",
+      "harness-engineering-structured-workflows-for-ai-assisted-development",
+      "effective-harnesses-for-long-running-agents",
+      "getting-started-with-loops",
+      "the-art-of-loop-engineering",
+      "extended-thinking-claude-api-docs",
+      "langgraph-low-level-concepts",
+      "unlocking-the-codex-harness-how-we-built-the-app-server",
+      "hooks-codex",
+      "how-middleware-lets-you-customize-your-agent-harness",
+      "the-coding-harness-behind-github-copilot-in-vs-code",
+      "plan-and-execute-agents",
+      "harness-design-for-long-running-application-development"
+    ]
   },
   {
     "key": "03-context-and-memory",
     "title": "上下文、压缩与持久记忆",
     "objective": "知道信息何时进入当前窗口、何时留在外部，以及怎样识别缓存命中、压缩丢失和记忆陈旧。",
-    "check": "压缩后仍保留关键约束，并能验证记忆是否过期。"
+    "check": "压缩后仍保留关键约束，并能验证记忆是否过期。",
+    "topics": [
+      {
+        "name": "信息选择、按需交付与检索",
+        "anchor": "context-delivery"
+      },
+      {
+        "name": "有损压缩、清理和保留质量",
+        "anchor": "compaction"
+      },
+      {
+        "name": "缓存与输入成本",
+        "anchor": "caching"
+      },
+      {
+        "name": "子代理上下文、代码索引和文件访问",
+        "anchor": "isolation"
+      },
+      {
+        "name": "会话之外的记忆与证据",
+        "anchor": "persistent-memory"
+      },
+      {
+        "name": "记忆建模、提取与多模态",
+        "anchor": "memory-retrieval"
+      },
+      {
+        "name": "记忆修订、有效期和团队共享",
+        "anchor": "memory-revision"
+      }
+    ],
+    "reading_order": [
+      "effective-context-engineering-for-ai-agents",
+      "context-management-in-agent-harnesses-memory-files-and-subagents",
+      "building-an-agentic-memory-system-for-github-copilot",
+      "context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context",
+      "context-engineering-for-reliable-ai-agents-lessons-from-building-azure-sre-agent",
+      "making-agent-friendly-pages-with-content-negotiation",
+      "agents-md-vs-claude-md-which-file-each-harness-reads",
+      "compaction-claude-api-docs",
+      "autonomous-context-compression",
+      "claude-code-compaction-how-context-compression-works",
+      "vis-the-model-folds-its-own-context",
+      "prompt-caching-claude-api-docs",
+      "organizing-context-in-a-multi-agent-harness",
+      "how-we-built-agent-builder-s-memory-system",
+      "building-self-correcting-memory-in-openwiki",
+      "one-brain-many-agents",
+      "senrelay-agent-host-reference"
+    ]
   },
   {
     "key": "04-tools-skills-protocols",
     "title": "工具、Skills 与通信协议",
     "objective": "能设计模型可用的工具契约，区分工具执行、按需过程知识和宿主间通信。",
-    "check": "模型能选对工具。调用者可区分业务发现与程序错误，并复现输出。"
+    "check": "模型能选对工具。调用者可区分业务发现与程序错误，并复现输出。",
+    "topics": [
+      {
+        "name": "工具名称、输入输出和错误契约",
+        "anchor": "tool-contracts"
+      },
+      {
+        "name": "工具组合、检索和渐进披露",
+        "anchor": "tool-execution"
+      },
+      {
+        "name": "MCP 接入、传输和运行机制",
+        "anchor": "mcp-integration"
+      },
+      {
+        "name": "连接器和能力发现",
+        "anchor": "connectors"
+      },
+      {
+        "name": "跨代理、应用及交互协议",
+        "anchor": "interoperability"
+      },
+      {
+        "name": "用 Skills 交付可复用做法",
+        "anchor": "skill-authoring"
+      }
+    ],
+    "reading_order": [
+      "writing-effective-tools-for-agents",
+      "function-calling-openai-docs",
+      "model-context-protocol",
+      "shell-skills-compaction-tips-for-long-running-agents",
+      "developer-s-guide-to-ai-agent-protocols",
+      "a-failed-network-check-is-a-finding-not-a-tool-crash",
+      "tool-use-claude-api-docs",
+      "tool-search-tool-claude-api-docs",
+      "code-execution-with-mcp-building-more-efficient-agents",
+      "mcp-streamable-http-transport",
+      "the-2026-mcp-roadmap",
+      "the-2026-07-28-mcp-specification-release-candidate",
+      "announcing-official-mcp-support-for-google-services",
+      "mcp-servers-over-stdio-startup-time-call-latency-and-failures",
+      "announcing-the-agentic-resource-discovery-specification",
+      "supercharge-your-ai-agents-the-new-adk-integrations-ecosystem",
+      "mods-overview-claude-code-docs",
+      "google-developers-closing-the-knowledge-gap-with-agent-skills",
+      "dataverse-skills-your-coding-agent-now-speaks-dataverse",
+      "you-can-t-whisper-at-an-ai-agent"
+    ]
   },
   {
     "key": "05-permissions-and-oversight",
     "title": "权限、隔离与人工审批",
     "objective": "能说明身份、权限范围、实际隔离和审批之间的关系，并为工具调用指定问责路径。",
-    "check": "越界读取或写入在执行层被阻止。待批、拒绝和成功均有证据。"
+    "check": "越界读取或写入在执行层被阻止。待批、拒绝和成功均有证据。",
+    "topics": [
+      {
+        "name": "威胁建模、内容来源与最小权限",
+        "anchor": "risk-model"
+      },
+      {
+        "name": "身份委托、凭据与工具授权",
+        "anchor": "identity"
+      },
+      {
+        "name": "运行时策略、企业治理与供应链",
+        "anchor": "guards"
+      },
+      {
+        "name": "隔离文件、进程、网络与凭据",
+        "anchor": "sandboxing"
+      },
+      {
+        "name": "比较沙箱和隔离运行时实现",
+        "anchor": "sandbox-backends"
+      },
+      {
+        "name": "人工审批、暂停和恢复",
+        "anchor": "human-approval"
+      },
+      {
+        "name": "监督、业务责任与授权证据",
+        "anchor": "oversight"
+      },
+      {
+        "name": "防护验证和安全审查",
+        "anchor": "defensive-testing"
+      }
+    ],
+    "reading_order": [
+      "owasp-llm06-2025-excessive-agency",
+      "beyond-permission-prompts",
+      "two-different-types-of-agent-authorization",
+      "human-in-the-loop-approval-llm-ux-patterns",
+      "how-we-contain-claude-across-products",
+      "owasp-llm01-2025-prompt-injection",
+      "tool-annotations-as-risk-vocabulary",
+      "trustworthy-agents-in-practice",
+      "claude-agent-sdk-configure-permissions",
+      "model-context-protocol-authorization",
+      "authorization-and-governance-for-ai-agents-runtime-authorization-beyond-identity-at-scale",
+      "connections-managed-credentials-and-per-caller-identity-for-managed-deep-agents",
+      "build-zero-trust-ai-agents-with-google-s-agent-development-kit",
+      "github-enterprise-governing-agents",
+      "claude-code-auto-mode-a-safer-way-to-skip-permissions",
+      "building-a-safe-effective-sandbox-to-enable-codex-on-windows",
+      "the-agent-harness-belongs-outside-the-sandbox",
+      "langsmith-sandboxes-secure-code-execution-for-agents",
+      "implementing-a-secure-sandbox-for-local-agents",
+      "practical-security-guidance-for-sandboxing-agentic-workflows",
+      "sandbox-agents-openai-api-docs",
+      "cloudflare-dynamic-workers",
+      "why-sandboxing-your-agent-is-not-enough",
+      "claude-agent-sdk-handle-approvals-and-user-input",
+      "openai-agents-sdk-human-in-the-loop",
+      "langgraph-human-in-the-loop-concepts",
+      "dify-human-in-the-loop-node",
+      "autogen-human-in-the-loop",
+      "humans-and-agents-in-software-engineering-loops",
+      "measuring-ai-agent-autonomy-in-practice",
+      "building-governed-ai-agents",
+      "under-the-hood-security-architecture-of-github-agentic-workflows",
+      "mcp-security-testing-checklist",
+      "red-teaming-anthropic-s-internal-agent-monitoring-systems-metr",
+      "community-powered-security-with-ai-an-open-source-framework-for-security-research",
+      "agent-skills-hub-how-we-grade"
+    ]
   },
   {
     "key": "06-verification-and-evals",
     "title": "验收、评估与回归",
     "objective": "从真实任务设计评分器，检查最终状态和过程风险，分开衡量新能力和已知回归。",
-    "check": "评估能识别错误产物。分母包含超时，记录模型、工具、环境版本与重复运行表现。"
+    "check": "评估能识别错误产物。分母包含超时，记录模型、工具、环境版本与重复运行表现。",
+    "topics": [
+      {
+        "name": "从任务、运行到可信评分",
+        "anchor": "evaluation"
+      },
+      {
+        "name": "将确定性验证接进工作流和 CI",
+        "anchor": "regression"
+      },
+      {
+        "name": "测试工具和技能是否改善结果",
+        "anchor": "tool-skill-eval"
+      },
+      {
+        "name": "读懂公开基准与覆盖边界",
+        "anchor": "benchmarks"
+      },
+      {
+        "name": "评分器、数据质量与对照实验",
+        "anchor": "graders"
+      },
+      {
+        "name": "评估工具和在线质量监测",
+        "anchor": "eval-platforms"
+      }
+    ],
+    "reading_order": [
+      "demystifying-evals-for-ai-agents",
+      "agent-evaluation-readiness-checklist",
+      "testing-agent-skills-systematically-with-evals",
+      "quantifying-infrastructure-noise-in-agentic-coding-evals",
+      "why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone",
+      "eval-driven-development-build-and-evaluate-reliable-ai-agents",
+      "driving-the-agent-quality-flywheel-from-your-coding-agent",
+      "evaluating-skills",
+      "claude-design-skills-tested",
+      "eval-awareness-in-claude-opus-4-6-s-browsecomp-performance",
+      "designing-ai-resistant-technical-evaluations",
+      "investigating-unintended-model-actions-in-our-evaluations-and-internal-use",
+      "amazon-bedrock-agentcore-evaluations-is-now-generally-available"
+    ]
   },
   {
     "key": "07-tracing-and-debugging",
     "title": "追踪、调试与故障归因",
     "objective": "能从一次任务的 trace 找到首次异常，区分配置、上下文、权限、工具和评分器的失误。",
-    "check": "仅凭日志可以定位首次失败、实际副作用、停止原因与复跑参数。"
+    "check": "仅凭日志可以定位首次失败、实际副作用、停止原因与复跑参数。",
+    "topics": [
+      {
+        "name": "以分布式追踪还原调用链",
+        "anchor": "tracing"
+      },
+      {
+        "name": "观测平台、信号与事件工具",
+        "anchor": "telemetry"
+      },
+      {
+        "name": "复现、定位根因与回放",
+        "anchor": "debugging"
+      }
+    ],
+    "reading_order": [
+      "distributed-tracing-for-agentic-workflows-with-opentelemetry",
+      "agentrx-systematic-debugging-for-ai-agents",
+      "an-update-on-recent-claude-code-quality-reports",
+      "why-ai-coding-agents-actually-fail-it-s-not-the-model",
+      "building-observable-ai-agents-temporal-now-integrates-with-braintrust",
+      "introducing-bigquery-agent-analytics",
+      "debugging-deep-agents-with-langsmith",
+      "claude-code-doctor",
+      "more-visibility-into-copilot-coding-agent-sessions"
+    ]
   },
   {
     "key": "08-orchestration-and-recovery",
     "title": "编排、并行与耐久执行",
     "objective": "能选择单代理或多个分工者，并设计暂停、租约、重试、幂等和受控交接。",
-    "check": "并行产物可验收和合并。重复派发与进程重启均不会造成两次写入。"
+    "check": "并行产物可验收和合并。重复派发与进程重启均不会造成两次写入。",
+    "topics": [
+      {
+        "name": "选择调度、委派和汇总方式",
+        "anchor": "coordination"
+      },
+      {
+        "name": "用持久状态处理暂停、重试与恢复",
+        "anchor": "durability"
+      },
+      {
+        "name": "用 SDK 和框架实现调度",
+        "anchor": "frameworks"
+      },
+      {
+        "name": "调度后台任务和隔离工作区",
+        "anchor": "workspaces"
+      }
+    ],
+    "reading_order": [
+      "choosing-the-right-multi-agent-architecture",
+      "multi-agent-workflows-often-fail-here-s-how-to-engineer-ones-that-don",
+      "build-long-running-ai-agents-that-pause-resume-and-never-lose-context-with",
+      "orchestrating-ambient-agents-with-temporal",
+      "lightdag-lightagent",
+      "introducing-dynamic-workflows-in-claude-code",
+      "building-a-c-compiler-with-a-team-of-parallel-claudes",
+      "build-cross-language-multi-agent-team-with-google-s-agent-development-kit-and",
+      "how-to-orchestrate-agents-using-mission-control",
+      "agent-development-kit-making-it-easy-to-build-multi-agent-applications"
+    ]
   },
   {
     "key": "09-reference-implementations",
     "title": "动手搭建与对照实现",
     "objective": "把前八个模块的概念映射到可运行项目，读出实现里的循环、状态、工具、隔离和交付边界。",
-    "check": "能指到源码或文档中处理上下文、调用工具、记录反馈和退出的位置。"
+    "check": "能指到源码或文档中处理上下文、调用工具、记录反馈和退出的位置。",
+    "topics": [
+      {
+        "name": "读源码并做第一个可执行版本",
+        "anchor": "minimal-builds"
+      },
+      {
+        "name": "终端代理与编码环境的实现",
+        "anchor": "language-and-cli"
+      },
+      {
+        "name": "浏览器、屏幕、语音和多模态执行",
+        "anchor": "browser-and-voice"
+      },
+      {
+        "name": "面向工作场景的专用代理",
+        "anchor": "domain-harnesses"
+      },
+      {
+        "name": "将现成代理嵌入应用与工程习惯",
+        "anchor": "integration"
+      }
+    ],
+    "reading_order": [
+      "codex-as-a-platform-build-on-the-open-agent-harness",
+      "the-next-evolution-of-the-agents-sdk",
+      "building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety",
+      "aws-bedrock-agentcore-with-webrtc-support",
+      "hermes-agent-unified-streaming-for-real-time-agent-workflows",
+      "what-s-new-with-github-copilot-coding-agent",
+      "github-agentic-workflows",
+      "codex-sdk",
+      "claude-agent-sdk",
+      "microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more",
+      "microsoft-agent-framework-1-0",
+      "openai-agents-api"
+    ]
   },
   {
     "key": "10-production-and-operations",
     "title": "生产落地、运营与成本",
     "objective": "能衡量任务交付、可恢复性、隔离、预算与上线后质量，理解新一代托管 Harness 的运行边界。",
-    "check": "可说明每次成功成本、维护人、故障恢复方式，以及出现质量或权限异常时何时暂停。"
+    "check": "可说明每次成功成本、维护人、故障恢复方式，以及出现质量或权限异常时何时暂停。",
+    "topics": [
+      {
+        "name": "实际交付、运维与质量反馈",
+        "anchor": "production-case-studies"
+      },
+      {
+        "name": "部署边界、控制面与治理",
+        "anchor": "deployment"
+      },
+      {
+        "name": "成本、延迟和容量边界",
+        "anchor": "economics"
+      },
+      {
+        "name": "大规模工作区、源代码与版本",
+        "anchor": "workspaces-at-scale"
+      },
+      {
+        "name": "行业报告与实践趋势",
+        "anchor": "reports"
+      }
+    ],
+    "reading_order": [
+      "scaling-managed-agents-decoupling-the-brain-from-the-hands",
+      "minions-stripe-s-one-shot-end-to-end-coding-agents-part-2",
+      "how-we-build-azure-sre-agent-with-agentic-workflows",
+      "finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics",
+      "redesigning-source-control-at-anthropic",
+      "ranking-engineer-agent-rea-meta-s-autonomous-ai-system-for-ads-ranking",
+      "open-swe-an-open-source-framework-for-internal-coding-agents",
+      "kernelevolve-how-meta-s-ranking-engineer-agent-optimizes-ai-infrastructure",
+      "how-my-agents-self-heal-in-production",
+      "building-an-agentic-harness-that-outlasts-the-model",
+      "backtesting-ai-agents-how-sre-teams-prove-reliability-before-production",
+      "claude-managed-agents-self-hosted-sandboxes-and-mcp-tunnels",
+      "claude-platform-mcp-tunnels",
+      "ai-agent-scaling-gap-pilot-to-production-march-2026",
+      "agentic-development-what-it-means-for-engineering-infrastructure-in-2026",
+      "aws-agent-registry-for-centralized-agent-discovery-and-governance",
+      "a-dev-s-guide-to-production-ready-ai-agents",
+      "enhanced-tool-governance-in-vertex-ai-agent-builder",
+      "what-is-an-agent-harness-running-governed-managed-agents-in-production",
+      "building-governed-agents-a-framework-for-cost-control-and-compliance",
+      "ai-agent-cost-optimization-guide-2026-reduce-spend-by-60-80",
+      "2026-agentic-coding-trends-report",
+      "the-state-of-ai-harness-engineering-2026",
+      "state-of-agent-engineering-2026"
+    ]
   },
   {
     "key": "11-evolution-and-research",
     "title": "跟进研究与 Harness 演进",
     "objective": "能根据失败轨迹和模型变化决定保留、删除或改写 Harness，并读懂新论文的实验边界。",
-    "check": "能用结果解释质量、成本和副作用的变化，并写出回滚与继续验证条件。"
+    "check": "能用结果解释质量、成本和副作用的变化，并写出回滚与继续验证条件。",
+    "topics": [
+      {
+        "name": "从失败轨迹到可验证的持续改进",
+        "anchor": "feedback-learning"
+      },
+      {
+        "name": "生成、搜索和改进 Harness 的实证研究",
+        "anchor": "meta-harness"
+      },
+      {
+        "name": "比较可配置生成器与自改进实现",
+        "anchor": "builders"
+      }
+    ],
+    "reading_order": [
+      "harness-engineering-for-self-improvement",
+      "boris-cherny-building-claude-code-yc-startup-school-july-2026",
+      "tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook",
+      "improving-deep-agents-with-harness-engineering",
+      "continual-learning-for-ai-agents",
+      "human-judgment-in-the-agent-improvement-loop",
+      "hyperagents-self-improving-ai-systems"
+    ]
   }
 ]

@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Lilian Weng",
   "published": "2026-07-04",
-  "note": "11-evolution-and-research/harness-engineering-for-self-improvement.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 45168
+  "chars": 45168,
+  "reading": "site/11-evolution-and-research/harness-engineering-for-self-improvement.html"
 }

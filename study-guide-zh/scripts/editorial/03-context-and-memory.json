@@ -2,7 +2,6 @@
   {
     "id": "context-engineering-for-reliable-ai-agents-lessons-from-building-azure-sre-agent",
     "module": "03-context-and-memory",
-    "note": "03-context-and-memory/context-engineering-for-reliable-ai-agents-lessons-from-building-azure-sre-agent.md",
     "source_url": "https://techcommunity.microsoft.com/blog/appsonazureblog/context-engineering-lessons-from-building-azure-sre-agent/4481200/",
     "zh_title": "从一百多个工具回到少量通用工具",
     "edited": "2026-12-18",
@@ -30,7 +29,6 @@
   {
     "id": "effective-context-engineering-for-ai-agents",
     "module": "03-context-and-memory",
-    "note": "03-context-and-memory/effective-context-engineering-for-ai-agents.md",
     "source_url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
     "zh_title": "把上下文当作有限的工作记忆",
     "edited": "2026-12-18",
@@ -62,7 +60,6 @@
   {
     "id": "compaction-claude-api-docs",
     "module": "03-context-and-memory",
-    "note": "03-context-and-memory/compaction-claude-api-docs.md",
     "source_url": "https://platform.claude.com/docs/en/build-with-claude/compaction",
     "zh_title": "选择 Claude 压缩触发与实施方式",
     "edited": "2026-12-18",
@@ -86,7 +83,6 @@
   {
     "id": "prompt-caching-claude-api-docs",
     "module": "03-context-and-memory",
-    "note": "03-context-and-memory/prompt-caching-claude-api-docs.md",
     "source_url": "https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching",
     "zh_title": "用稳定提示前缀节省重复输入成本",
     "edited": "2026-12-18",
@@ -114,7 +110,6 @@
   {
     "id": "autonomous-context-compression",
     "module": "03-context-and-memory",
-    "note": "03-context-and-memory/autonomous-context-compression.md",
     "source_url": "https://blog.langchain.com/autonomous-context-compression/",
     "zh_title": "让模型在合适的阶段主动压缩上下文",
     "edited": "2026-12-18",
@@ -142,7 +137,6 @@
   {
     "id": "making-agent-friendly-pages-with-content-negotiation",
     "module": "03-context-and-memory",
-    "note": "03-context-and-memory/making-agent-friendly-pages-with-content-negotiation.md",
     "source_url": "https://vercel.com/blog/making-agent-friendly-pages-with-content-negotiation",
     "zh_title": "用 HTTP 内容协商给代理交付正文",
     "edited": "2026-12-18",
@@ -170,7 +164,6 @@
   {
     "id": "claude-code-compaction-how-context-compression-works",
     "module": "03-context-and-memory",
-    "note": "03-context-and-memory/claude-code-compaction-how-context-compression-works.md",
     "source_url": "https://okhlopkov.com/claude-code-compaction-explained/",
     "zh_title": "理解 Claude Code 压缩后还留下什么",
     "edited": "2026-12-18",
@@ -198,7 +191,6 @@
   {
     "id": "organizing-context-in-a-multi-agent-harness",
     "module": "03-context-and-memory",
-    "note": "03-context-and-memory/organizing-context-in-a-multi-agent-harness.md",
     "source_url": "https://www.langchain.com/blog/organizing-context-in-a-multi-agent-harness",
     "zh_title": "按任务选择隔离或分叉的子代理上下文",
     "edited": "2026-12-18",
@@ -226,7 +218,6 @@
   {
     "id": "context-management-in-agent-harnesses-memory-files-and-subagents",
     "module": "03-context-and-memory",
-    "note": "03-context-and-memory/context-management-in-agent-harnesses-memory-files-and-subagents.md",
     "source_url": "https://arize.com/blog/context-management-in-agent-harnesses/",
     "zh_title": "用文件、截断和子代理管理上下文增长",
     "edited": "2026-12-18",
@@ -254,7 +245,6 @@
   {
     "id": "context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context",
     "module": "03-context-and-memory",
-    "note": "03-context-and-memory/context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context.md",
     "source_url": "https://www.louisbouchard.ai/context-engineering-2026/",
     "zh_title": "用实际教学任务比较缓存和压缩",
     "edited": "2026-12-18",
@@ -282,7 +272,6 @@
   {
     "id": "agents-md-vs-claude-md-which-file-each-harness-reads",
     "module": "03-context-and-memory",
-    "note": "03-context-and-memory/agents-md-vs-claude-md-which-file-each-harness-reads.md",
     "source_url": "https://rigfit-harness.vercel.app/agents-md-vs-claude-md/",
     "zh_title": "验证编码代理实际读取什么规则文件",
     "edited": "2026-12-18",
@@ -310,7 +299,6 @@
   {
     "id": "vis-the-model-folds-its-own-context",
     "module": "03-context-and-memory",
-    "note": "03-context-and-memory/vis-the-model-folds-its-own-context.md",
     "source_url": "https://github.com/Blockether/vis/blob/main/resources/vis-docs/context-management.md",
     "zh_title": "让模型折叠已完成的步骤并保留底层记录",
     "edited": "2026-12-18",
@@ -338,7 +326,6 @@
   {
     "id": "how-we-built-agent-builder-s-memory-system",
     "module": "03-context-and-memory",
-    "note": "03-context-and-memory/how-we-built-agent-builder-s-memory-system.md",
     "source_url": "https://blog.langchain.com/how-we-built-agent-builders-memory-system/",
     "zh_title": "用文件呈现和编辑长期记忆",
     "edited": "2026-12-18",
@@ -366,7 +353,6 @@
   {
     "id": "building-an-agentic-memory-system-for-github-copilot",
     "module": "03-context-and-memory",
-    "note": "03-context-and-memory/building-an-agentic-memory-system-for-github-copilot.md",
     "source_url": "https://github.blog/ai-and-ml/github-copilot/building-an-agentic-memory-system-for-github-copilot/",
     "zh_title": "用代码证据验证跨代理记忆",
     "edited": "2026-12-18",
@@ -394,7 +380,6 @@
   {
     "id": "building-self-correcting-memory-in-openwiki",
     "module": "03-context-and-memory",
-    "note": "03-context-and-memory/building-self-correcting-memory-in-openwiki.md",
     "source_url": "https://www.langchain.com/blog/self-correcting-memory-openwiki",
     "zh_title": "给长期记忆增添主张与证据的更新机制",
     "edited": "2026-12-18",
@@ -422,7 +407,6 @@
   {
     "id": "one-brain-many-agents",
     "module": "03-context-and-memory",
-    "note": "03-context-and-memory/one-brain-many-agents.md",
     "source_url": "https://mm7382.github.io/pec-ai-agent-training/journal-one-brain-many-agents-deep-dive.html",
     "zh_title": "用人工审核的知识库给多个代理共享记忆",
     "edited": "2026-12-18",
@@ -450,7 +434,6 @@
   {
     "id": "senrelay-agent-host-reference",
     "module": "03-context-and-memory",
-    "note": "03-context-and-memory/senrelay-agent-host-reference.md",
     "source_url": "https://senrelay.com/en/hosts.html",
     "zh_title": "核对 MCP 与技能配置在各宿主中的位置",
     "edited": "2026-12-18",

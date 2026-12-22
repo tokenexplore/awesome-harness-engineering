@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": "2026-03-17",
-  "note": "10-production-and-operations/ranking-engineer-agent-rea-meta-s-autonomous-ai-system-for-ads-ranking.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 12836
+  "chars": 12836,
+  "reading": "site/10-production-and-operations/ranking-engineer-agent-rea-meta-s-autonomous-ai-system-for-ads-ranking.html"
 }

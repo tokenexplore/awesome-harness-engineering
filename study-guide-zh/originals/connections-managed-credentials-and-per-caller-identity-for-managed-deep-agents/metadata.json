@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "05-permissions-and-oversight/connections-managed-credentials-and-per-caller-identity-for-managed-deep-agents.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 10013
+  "chars": 10013,
+  "reading": "site/05-permissions-and-oversight/connections-managed-credentials-and-per-caller-identity-for-managed-deep-agents.html"
 }

@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Ryan Lopopolo",
   "published": "2026-02-11",
-  "note": "01-foundations/harness-engineering.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -35,5 +34,6 @@
     }
   ],
   "status": "archived",
-  "chars": 19782
+  "chars": 19782,
+  "reading": "site/01-foundations/harness-engineering.html"
 }

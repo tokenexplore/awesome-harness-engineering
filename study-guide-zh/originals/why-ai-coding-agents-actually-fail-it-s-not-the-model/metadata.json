@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "07-tracing-and-debugging/why-ai-coding-agents-actually-fail-it-s-not-the-model.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 11627
+  "chars": 11627,
+  "reading": "site/07-tracing-and-debugging/why-ai-coding-agents-actually-fail-it-s-not-the-model.html"
 }

@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Anna Gutowska",
   "published": "2024-07-03",
-  "note": "01-foundations/what-is-an-ai-agent.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -40,5 +39,6 @@
     }
   ],
   "status": "archived",
-  "chars": 21313
+  "chars": 21313,
+  "reading": "site/01-foundations/what-is-an-ai-agent.html"
 }

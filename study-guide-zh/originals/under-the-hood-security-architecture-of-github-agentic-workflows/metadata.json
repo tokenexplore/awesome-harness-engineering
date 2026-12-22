@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Landon Cox",
   "published": "2026-03-09",
-  "note": "05-permissions-and-oversight/under-the-hood-security-architecture-of-github-agentic-workflows.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 10868
+  "chars": 10868,
+  "reading": "site/05-permissions-and-oversight/under-the-hood-security-architecture-of-github-agentic-workflows.html"
 }

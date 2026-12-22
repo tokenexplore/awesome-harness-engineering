@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Tiferet Gazit",
   "published": "2026-01-15",
-  "note": "03-context-and-memory/building-an-agentic-memory-system-for-github-copilot.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 10595
+  "chars": 10595,
+  "reading": "site/03-context-and-memory/building-an-agentic-memory-system-for-github-copilot.html"
 }

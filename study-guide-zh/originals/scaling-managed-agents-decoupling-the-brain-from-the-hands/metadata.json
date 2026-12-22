@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": "2026-04-08",
-  "note": "10-production-and-operations/scaling-managed-agents-decoupling-the-brain-from-the-hands.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 12794
+  "chars": 12794,
+  "reading": "site/10-production-and-operations/scaling-managed-agents-decoupling-the-brain-from-the-hands.html"
 }

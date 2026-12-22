@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": "2026-01-15",
-  "note": "01-foundations/a-practical-guide-to-building-ai-agents.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 27517
+  "chars": 27517,
+  "reading": "site/01-foundations/a-practical-guide-to-building-ai-agents.html"
 }

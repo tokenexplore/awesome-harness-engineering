@@ -26,7 +26,6 @@ SITE = ROOT / "site"
 ARCHIVES = ROOT / "originals"
 EDITORIAL = ROOT / "scripts" / "editorial"
 RENDER = MarkdownIt("commonmark", {"html": True}).enable("table")
-TITLE = re.compile(r"^# (.+)$", re.M)
 H2 = re.compile(r"<(h[23])([^>]*)>(.*?)</\1>", re.S)
 
 
@@ -126,17 +125,15 @@ def markdown(text: str) -> str:
     return view.replace("<table>", '<div class="table-wrap"><table>').replace("</table>", "</table></div>")
 
 
-def rewrite_links(content: str, from_note: Path, destination: Path, routes: dict[Path, Path]) -> str:
+def rewrite_links(content: str, from_note: Path, destination: Path) -> str:
     doc = BeautifulSoup(content, "html.parser")
     for element in doc.select("a[href]"):
         href = urlsplit(element["href"])
         if href.scheme or href.netloc or not href.path:
             continue
-        disk = (from_note.parent / href.path).resolve()
-        target = routes.get(disk, disk)
-        if target.is_file() or disk in routes:
-            suffix = ("?" + href.query if href.query else "") + ("#" + href.fragment if href.fragment else "")
-            element["href"] = rel(target, destination) + suffix
+        target = (from_note.parent / href.path).resolve()
+        suffix = ("?" + href.query if href.query else "") + ("#" + href.fragment if href.fragment else "")
+        element["href"] = rel(target, destination) + suffix
     return str(doc)
 
 
@@ -228,13 +225,6 @@ def main() -> None:
         for dossier in json.loads(path.read_text()):
             assert dossier["id"] not in dossiers, dossier["id"]
             dossiers[dossier["id"]] = dossier
-    routes = {(ROOT/"README.md").resolve(): SITE/"index.html", (ROOT/"source-status.md").resolve(): SITE/"sources.html"}
-    for module in modules:
-        title = module["key"]
-        routes[(ROOT/title/"README.md").resolve()] = SITE/title/"index.html"
-    for name,record in dossiers.items():
-        routes[(ROOT/record["note"]).resolve()] = SITE/record["module"]/(name+".html")
-
     pictures = picture_manifest()
     workbook = {}
     for path in sorted(EDITORIAL.glob("workbook*.json")):
@@ -258,15 +248,14 @@ def main() -> None:
         key = module["key"]
         slugs = [row["id"] for row in dossiers.values() if row["module"] == key]
         slugs += [slug for slug, entry in SUPPLEMENTS.items() if entry[0] == key]
-        sequences[key] = chapters.reading_order(key, (ROOT/key/"README.md").read_text(), quest.QUESTS[key]["reads"],
+        sequences[key] = chapters.reading_order(module, quest.QUESTS[key]["reads"],
                                                {slug: titles[slug] for slug in slugs})
     for name, record in dossiers.items():
         original = ARCHIVES / name / "source.html"
         info = json.loads((original.parent/"metadata.json").read_text())
         assert info["source_url"] == record["source_url"], name
         record = {**info, **record}
-        read_note = ROOT / record["note"]
-        target = routes[read_note.resolve()]
+        target = SITE / record["module"] / (name + ".html")
         label = next(m["title"] for m in modules if m["key"] == record["module"])
         if name in workbook:
             record.update(lesson=workbook[name], edited="2026-12-22", evidence=evidence.get(name, []),
@@ -306,7 +295,6 @@ def main() -> None:
     for number, module in enumerate(modules, 1):
         key, title = module["key"], module["title"]
         location = SITE / key / "index.html"
-        raw = (ROOT / key / "README.md").read_text()
         extra = [(slug, entry) for slug, entry in SUPPLEMENTS.items() if entry[0] == key]
         body = hero(title, f"第 {number:02} 关", intro=module["objective"])
         body += quest.module_intro(module)
@@ -316,7 +304,7 @@ def main() -> None:
         if extra:
             body += "<section><h2>配套详读</h2><ul>" + "".join(
                 f'<li>{link(entry[1], slug+".html")}</li>' for slug, entry in extra) + "</ul></section>"
-        body += chapters.catalogue(key, raw, resources, titles)
+        body += chapters.catalogue(module, resources, titles)
         nav = (("闯关地图", f"../index.html#level-{number:02}"),
                ("本关速记", "../../cards.html#"+key[3:]), ("来源目录", "../sources.html"))
         save(location, page(title, location, body, nav, extra_head=quest.head(prefix="../")))
@@ -334,7 +322,7 @@ def main() -> None:
 <p id="library-result-count" role="status">可按中文内容、原文标题和归档正文搜索。论文与项目可查<a href="sources.html">完整来源目录</a>。</p>
 <ul class="results" id="library-results"></ul></section>'''
     timeline = "## 发展脉络" + start_index.split("## 发展脉络",1)[1].split("## 本仓库模板",1)[0]
-    body += '<article class="prose timeline">' + rewrite_links(markdown(timeline), original_index, SITE/"index.html", routes) + "</article>"
+    body += '<article class="prose timeline">' + rewrite_links(markdown(timeline), original_index, SITE/"index.html") + "</article>"
     assets = SITE/"index.html"
     save(assets, page("Harness Engineering 闯关地图", assets, body, (("搜索", "#search-title"),("速记卡片", "../cards.html"),("来源目录", "sources.html")), search=True, extra_head=quest.head()))
     save(SITE/"search-index.js", "window.harnessLibrary = " + json.dumps(all_results,ensure_ascii=False,separators=(",",":")) + ";\n")

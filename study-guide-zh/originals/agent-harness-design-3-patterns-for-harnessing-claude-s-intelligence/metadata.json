@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Lance Martin",
   "published": "2026-04-02",
-  "note": "01-foundations/agent-harness-design-3-patterns-for-harnessing-claude-s-intelligence.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 14216
+  "chars": 14216,
+  "reading": "site/01-foundations/agent-harness-design-3-patterns-for-harnessing-claude-s-intelligence.html"
 }

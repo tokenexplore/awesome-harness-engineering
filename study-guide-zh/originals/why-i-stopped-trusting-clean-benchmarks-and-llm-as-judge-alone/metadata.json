@@ -9,10 +9,10 @@
   "archive_date": "2026-12-18",
   "author": "Calder (Lin Luo)",
   "published": "2026-12-06",
-  "note": "06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [],
   "status": "archived",
-  "chars": 6124
+  "chars": 6124,
+  "reading": "site/06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.html"
 }

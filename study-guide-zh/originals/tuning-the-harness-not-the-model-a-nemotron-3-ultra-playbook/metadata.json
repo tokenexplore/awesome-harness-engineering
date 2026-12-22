@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "11-evolution-and-research/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 15009
+  "chars": 15009,
+  "reading": "site/11-evolution-and-research/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook.html"
 }

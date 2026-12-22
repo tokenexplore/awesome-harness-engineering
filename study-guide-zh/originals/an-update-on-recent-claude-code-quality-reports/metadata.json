@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": "2026-04-23",
-  "note": "07-tracing-and-debugging/an-update-on-recent-claude-code-quality-reports.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 10381
+  "chars": 10381,
+  "reading": "site/07-tracing-and-debugging/an-update-on-recent-claude-code-quality-reports.html"
 }

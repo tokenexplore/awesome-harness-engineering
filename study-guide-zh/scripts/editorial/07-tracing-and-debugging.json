@@ -2,7 +2,6 @@
   {
     "id": "an-update-on-recent-claude-code-quality-reports",
     "module": "07-tracing-and-debugging",
-    "note": "07-tracing-and-debugging/an-update-on-recent-claude-code-quality-reports.md",
     "source_url": "https://www.anthropic.com/engineering/april-23-postmortem",
     "zh_title": "Claude Code 质量下降的三条因果链",
     "edited": "2026-12-18",
@@ -30,7 +29,6 @@
   {
     "id": "building-observable-ai-agents-temporal-now-integrates-with-braintrust",
     "module": "07-tracing-and-debugging",
-    "note": "07-tracing-and-debugging/building-observable-ai-agents-temporal-now-integrates-with-braintrust.md",
     "source_url": "https://temporal.io/blog/building-observable-ai-agents-temporal-now-integrates-with-braintrust",
     "zh_title": "把 Temporal 的执行历史和 Braintrust 的模型追踪关联",
     "edited": "2026-12-18",
@@ -58,7 +56,6 @@
   {
     "id": "introducing-bigquery-agent-analytics",
     "module": "07-tracing-and-debugging",
-    "note": "07-tracing-and-debugging/introducing-bigquery-agent-analytics.md",
     "source_url": "https://cloud.google.com/blog/products/data-analytics/introducing-bigquery-agent-analytics/",
     "zh_title": "在 BigQuery 分析代理的交互和执行事件",
     "edited": "2026-12-18",
@@ -86,7 +83,6 @@
   {
     "id": "distributed-tracing-for-agentic-workflows-with-opentelemetry",
     "module": "07-tracing-and-debugging",
-    "note": "07-tracing-and-debugging/distributed-tracing-for-agentic-workflows-with-opentelemetry.md",
     "source_url": "https://developers.redhat.com/articles/2026/04/06/distributed-tracing-agentic-workflows-opentelemetry",
     "zh_title": "在代理、检索与工具之间传递 Trace Context",
     "edited": "2026-12-18",
@@ -114,7 +110,6 @@
   {
     "id": "claude-code-doctor",
     "module": "07-tracing-and-debugging",
-    "note": "07-tracing-and-debugging/claude-code-doctor.md",
     "source_url": "https://code.claude.com/docs/en/commands",
     "zh_title": "用 Claude Code 的命令参考定位环境问题",
     "edited": "2026-12-18",
@@ -150,7 +145,6 @@
   {
     "id": "agentrx-systematic-debugging-for-ai-agents",
     "module": "07-tracing-and-debugging",
-    "note": "07-tracing-and-debugging/agentrx-systematic-debugging-for-ai-agents.md",
     "source_url": "https://www.microsoft.com/en-us/research/blog/systematic-debugging-for-ai-agents-introducing-the-agentrx-framework/",
     "zh_title": "从长轨迹定位第一处关键错误",
     "edited": "2026-12-18",
@@ -178,7 +172,6 @@
   {
     "id": "debugging-deep-agents-with-langsmith",
     "module": "07-tracing-and-debugging",
-    "note": "07-tracing-and-debugging/debugging-deep-agents-with-langsmith.md",
     "source_url": "https://blog.langchain.com/debugging-deep-agents-with-langsmith/",
     "zh_title": "在 LangSmith 追踪复杂代理的失败",
     "edited": "2026-12-18",
@@ -206,7 +199,6 @@
   {
     "id": "more-visibility-into-copilot-coding-agent-sessions",
     "module": "07-tracing-and-debugging",
-    "note": "07-tracing-and-debugging/more-visibility-into-copilot-coding-agent-sessions.md",
     "source_url": "https://github.blog/changelog/2026-03-19-more-visibility-into-copilot-coding-agent-sessions/",
     "zh_title": "在 Copilot 编码任务结束前后查看执行记录",
     "edited": "2026-12-18",
@@ -234,7 +226,6 @@
   {
     "id": "why-ai-coding-agents-actually-fail-it-s-not-the-model",
     "module": "07-tracing-and-debugging",
-    "note": "07-tracing-and-debugging/why-ai-coding-agents-actually-fail-it-s-not-the-model.md",
     "source_url": "https://www.faros.ai/blog/why-do-ai-coding-agents-fail",
     "zh_title": "从约四千条失败中区分提示冲突与难任务",
     "edited": "2026-12-18",

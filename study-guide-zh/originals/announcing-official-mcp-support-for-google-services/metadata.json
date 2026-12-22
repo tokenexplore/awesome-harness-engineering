@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "04-tools-skills-protocols/announcing-official-mcp-support-for-google-services.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 7058
+  "chars": 7058,
+  "reading": "site/04-tools-skills-protocols/announcing-official-mcp-support-for-google-services.html"
 }

@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "09-reference-implementations/codex-as-a-platform-build-on-the-open-agent-harness.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 8132
+  "chars": 8132,
+  "reading": "site/09-reference-implementations/codex-as-a-platform-build-on-the-open-agent-harness.html"
 }

@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "05-permissions-and-oversight/humans-and-agents-in-software-engineering-loops.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 10062
+  "chars": 10062,
+  "reading": "site/05-permissions-and-oversight/humans-and-agents-in-software-engineering-loops.html"
 }

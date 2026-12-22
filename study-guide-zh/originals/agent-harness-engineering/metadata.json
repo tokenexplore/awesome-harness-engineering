@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Addy Osmani",
   "published": "2026-04-19",
-  "note": "01-foundations/agent-harness-engineering.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 20019
+  "chars": 20019,
+  "reading": "site/01-foundations/agent-harness-engineering.html"
 }

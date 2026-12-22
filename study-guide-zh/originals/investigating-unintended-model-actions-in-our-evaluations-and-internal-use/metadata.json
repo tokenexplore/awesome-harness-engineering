@@ -9,10 +9,10 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": "2026-10-09",
-  "note": "06-verification-and-evals/investigating-unintended-model-actions-in-our-evaluations-and-internal-use.md",
   "download": null,
   "variant": "公开概述与防护段落",
   "figures": [],
   "status": "archived",
-  "chars": 4683
+  "chars": 4683,
+  "reading": "site/06-verification-and-evals/investigating-unintended-model-actions-in-our-evaluations-and-internal-use.html"
 }

@@ -9,10 +9,10 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "03-context-and-memory/agents-md-vs-claude-md-which-file-each-harness-reads.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [],
   "status": "archived",
-  "chars": 6116
+  "chars": 6116,
+  "reading": "site/03-context-and-memory/agents-md-vs-claude-md-which-file-each-harness-reads.html"
 }

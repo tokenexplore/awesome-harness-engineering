@@ -2,7 +2,6 @@
   {
     "id": "ranking-engineer-agent-rea-meta-s-autonomous-ai-system-for-ads-ranking",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/ranking-engineer-agent-rea-meta-s-autonomous-ai-system-for-ads-ranking.md",
     "source_url": "https://engineering.fb.com/2026/03/17/developer-tools/ranking-engineer-agent-rea-autonomous-ai-system-accelerating-meta-ads-ranking-innovation/",
     "zh_title": "让多日 ML 实验可以休眠和恢复",
     "edited": "2026-12-18",
@@ -30,7 +29,6 @@
   {
     "id": "2026-agentic-coding-trends-report",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/2026-agentic-coding-trends-report.md",
     "source_url": "https://resources.anthropic.com/hubfs/2026%20Agentic%20Coding%20Trends%20Report.pdf?hsLang=en",
     "zh_title": "2026 编码代理趋势报告",
     "edited": "2026-12-18",
@@ -59,7 +57,6 @@
   {
     "id": "how-we-build-azure-sre-agent-with-agentic-workflows",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/how-we-build-azure-sre-agent-with-agentic-workflows.md",
     "source_url": "https://techcommunity.microsoft.com/blog/appsonazureblog/how-we-build-azure-sre-agent-with-agentic-workflows/4508753",
     "zh_title": "用事件处置串起 Azure SRE Agent",
     "edited": "2026-12-18",
@@ -87,7 +84,6 @@
   {
     "id": "the-state-of-ai-harness-engineering-2026",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/the-state-of-ai-harness-engineering-2026.md",
     "source_url": "https://marmelab.com/blog/2026/09/24/the-state-of-ai-harness-engineering-2026.html",
     "zh_title": "用实验和维护纪律减少 Harness 漂移",
     "edited": "2026-12-18",
@@ -115,7 +111,6 @@
   {
     "id": "scaling-managed-agents-decoupling-the-brain-from-the-hands",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/scaling-managed-agents-decoupling-the-brain-from-the-hands.md",
     "source_url": "https://www.anthropic.com/engineering/managed-agents",
     "zh_title": "把会话、推理循环与沙箱拆成独立服务",
     "edited": "2026-12-18",
@@ -147,7 +142,6 @@
   {
     "id": "open-swe-an-open-source-framework-for-internal-coding-agents",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/open-swe-an-open-source-framework-for-internal-coding-agents.md",
     "source_url": "https://blog.langchain.com/open-swe-an-open-source-framework-for-internal-coding-agents/",
     "zh_title": "拆解企业内部编码代理 Open SWE",
     "edited": "2026-12-18",
@@ -175,7 +169,6 @@
   {
     "id": "claude-managed-agents-self-hosted-sandboxes-and-mcp-tunnels",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/claude-managed-agents-self-hosted-sandboxes-and-mcp-tunnels.md",
     "source_url": "https://platform.claude.com/docs/en/managed-agents/self-hosted-sandboxes",
     "zh_title": "把 Claude Managed Agents 的工具执行留在自有环境",
     "edited": "2026-12-18",
@@ -203,7 +196,6 @@
   {
     "id": "ai-agent-scaling-gap-pilot-to-production-march-2026",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/ai-agent-scaling-gap-pilot-to-production-march-2026.md",
     "source_url": "https://www.digitalapplied.com/blog/ai-agent-scaling-gap-march-2026-pilot-to-production",
     "zh_title": "为生产试点定义业务和运行验收",
     "edited": "2026-12-18",
@@ -231,7 +223,6 @@
   {
     "id": "ai-agent-cost-optimization-guide-2026-reduce-spend-by-60-80",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/ai-agent-cost-optimization-guide-2026-reduce-spend-by-60-80.md",
     "source_url": "https://moltbook-ai.com/posts/ai-agent-cost-optimization-2026",
     "zh_title": "从成本拆分识别代理运行中的浪费",
     "edited": "2026-12-18",
@@ -259,7 +250,6 @@
   {
     "id": "kernelevolve-how-meta-s-ranking-engineer-agent-optimizes-ai-infrastructure",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/kernelevolve-how-meta-s-ranking-engineer-agent-optimizes-ai-infrastructure.md",
     "source_url": "https://engineering.fb.com/2026/04/02/developer-tools/kernelevolve-how-metas-ranking-engineer-agent-optimizes-ai-infrastructure/",
     "zh_title": "用有证据的搜索流程优化 GPU 程序",
     "edited": "2026-12-18",
@@ -287,7 +277,6 @@
   {
     "id": "state-of-agent-engineering-2026",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/state-of-agent-engineering-2026.md",
     "source_url": "https://www.langchain.com/state-of-agent-engineering",
     "zh_title": "辨认年度调查入口的版本变化",
     "edited": "2026-12-18",
@@ -315,7 +304,6 @@
   {
     "id": "agentic-development-what-it-means-for-engineering-infrastructure-in-2026",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/agentic-development-what-it-means-for-engineering-infrastructure-in-2026.md",
     "source_url": "https://www.bunnyshell.com/guides/agentic-development/",
     "zh_title": "为不同编码代理模式准备执行基础设施",
     "edited": "2026-12-18",
@@ -343,7 +331,6 @@
   {
     "id": "finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics.md",
     "source_url": "https://www.infoworld.com/article/4138748/finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics-of-agentic-saas.html",
     "zh_title": "把调用预算映射到每次成功交付的成本",
     "edited": "2026-12-18",
@@ -371,7 +358,6 @@
   {
     "id": "backtesting-ai-agents-how-sre-teams-prove-reliability-before-production",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/backtesting-ai-agents-how-sre-teams-prove-reliability-before-production.md",
     "source_url": "https://drdroid.io/blog/backtesting-ai-agents-how-sre-teams-prove-reliability-before-production",
     "zh_title": "用历史事件回放测试生产可靠性",
     "edited": "2026-12-18",
@@ -399,7 +385,6 @@
   {
     "id": "how-my-agents-self-heal-in-production",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/how-my-agents-self-heal-in-production.md",
     "source_url": "https://blog.langchain.com/production-agents-self-heal/",
     "zh_title": "从部署后的异常触发诊断和修复提议",
     "edited": "2026-12-18",
@@ -427,7 +412,6 @@
   {
     "id": "minions-stripe-s-one-shot-end-to-end-coding-agents-part-2",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/minions-stripe-s-one-shot-end-to-end-coding-agents-part-2.md",
     "source_url": "https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2",
     "zh_title": "用 Stripe Minions 看稳定的大规模后台编码",
     "edited": "2026-12-18",
@@ -455,7 +439,6 @@
   {
     "id": "aws-agent-registry-for-centralized-agent-discovery-and-governance",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/aws-agent-registry-for-centralized-agent-discovery-and-governance.md",
     "source_url": "https://aws.amazon.com/about-aws/whats-new/2026/04/aws-agent-registry-in-agentcore-preview/",
     "zh_title": "通过私有目录发布和发现可用代理能力",
     "edited": "2026-12-18",
@@ -479,7 +462,6 @@
   {
     "id": "a-dev-s-guide-to-production-ready-ai-agents",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/a-dev-s-guide-to-production-ready-ai-agents.md",
     "source_url": "https://cloud.google.com/blog/products/ai-machine-learning/a-devs-guide-to-production-ready-ai-agents",
     "zh_title": "按生产生命周期组织代理设计",
     "edited": "2026-12-18",
@@ -507,7 +489,6 @@
   {
     "id": "enhanced-tool-governance-in-vertex-ai-agent-builder",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/enhanced-tool-governance-in-vertex-ai-agent-builder.md",
     "source_url": "https://cloud.google.com/blog/products/ai-machine-learning/new-enhanced-tool-governance-in-vertex-ai-agent-builder",
     "zh_title": "把工具身份和访问策略纳入统一平台",
     "edited": "2026-12-18",
@@ -535,7 +516,6 @@
   {
     "id": "what-is-an-agent-harness-running-governed-managed-agents-in-production",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/what-is-an-agent-harness-running-governed-managed-agents-in-production.md",
     "source_url": "https://www.truefoundry.com/blog/agent-harness-managed-ai-agents",
     "zh_title": "从治理视角拆解 Managed Agent 的控制面",
     "edited": "2026-12-18",
@@ -563,7 +543,6 @@
   {
     "id": "building-governed-agents-a-framework-for-cost-control-and-compliance",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/building-governed-agents-a-framework-for-cost-control-and-compliance.md",
     "source_url": "https://www.langchain.com/blog/building-governed-agents-a-framework-for-cost-control-and-compliance",
     "zh_title": "为每次模型、工具和代理调用落实企业治理",
     "edited": "2026-12-18",
@@ -591,7 +570,6 @@
   {
     "id": "redesigning-source-control-at-anthropic",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/redesigning-source-control-at-anthropic.md",
     "source_url": "https://www.anthropic.com/engineering/redesigning-source-control",
     "zh_title": "让版本控制能承载高并行的代理工作区",
     "edited": "2026-12-18",
@@ -619,7 +597,6 @@
   {
     "id": "building-an-agentic-harness-that-outlasts-the-model",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/building-an-agentic-harness-that-outlasts-the-model.md",
     "source_url": "https://shopify.engineering/building-an-agentic-harness-that-outlasts-the-model",
     "zh_title": "让代码安全审查的证据跨模型复用",
     "edited": "2026-12-18",
@@ -647,7 +624,6 @@
   {
     "id": "claude-platform-mcp-tunnels",
     "module": "10-production-and-operations",
-    "note": "10-production-and-operations/claude-platform-mcp-tunnels.md",
     "source_url": "https://platform.claude.com/docs/en/agents-and-tools/mcp-tunnels/overview",
     "zh_title": "用 MCP 隧道连接私网工具服务",
     "edited": "2026-12-18",

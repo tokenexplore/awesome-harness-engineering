@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "07-tracing-and-debugging/debugging-deep-agents-with-langsmith.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 8061
+  "chars": 8061,
+  "reading": "site/07-tracing-and-debugging/debugging-deep-agents-with-langsmith.html"
 }

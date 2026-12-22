@@ -2,7 +2,6 @@
   {
     "id": "aws-bedrock-agentcore-with-webrtc-support",
     "module": "09-reference-implementations",
-    "note": "09-reference-implementations/aws-bedrock-agentcore-with-webrtc-support.md",
     "source_url": "https://aws.amazon.com/about-aws/whats-new/2026/03/amazon-bedrock-webrtc/",
     "zh_title": "用 WebRTC 支撑语音代理的双向流",
     "edited": "2026-12-18",
@@ -30,7 +29,6 @@
   {
     "id": "hermes-agent-unified-streaming-for-real-time-agent-workflows",
     "module": "09-reference-implementations",
-    "note": "09-reference-implementations/hermes-agent-unified-streaming-for-real-time-agent-workflows.md",
     "source_url": "https://juliangoldie.com/hermes-agent-unified-streaming/",
     "zh_title": "让 Hermes 用户在运行中看见反馈",
     "edited": "2026-12-18",
@@ -58,7 +56,6 @@
   {
     "id": "what-s-new-with-github-copilot-coding-agent",
     "module": "09-reference-implementations",
-    "note": "09-reference-implementations/what-s-new-with-github-copilot-coding-agent.md",
     "source_url": "https://github.blog/ai-and-ml/github-copilot/whats-new-with-github-copilot-coding-agent/",
     "zh_title": "了解 Copilot 在后台编码任务里的质量措施",
     "edited": "2026-12-18",
@@ -86,7 +83,6 @@
   {
     "id": "codex-sdk",
     "module": "09-reference-implementations",
-    "note": "09-reference-implementations/codex-sdk.md",
     "source_url": "https://developers.openai.com/codex/sdk",
     "zh_title": "将本地 Codex 会话嵌入应用",
     "edited": "2026-12-18",
@@ -122,7 +118,6 @@
   {
     "id": "codex-as-a-platform-build-on-the-open-agent-harness",
     "module": "09-reference-implementations",
-    "note": "09-reference-implementations/codex-as-a-platform-build-on-the-open-agent-harness.md",
     "source_url": "https://developers.openai.com/blog/codex-as-a-platform",
     "zh_title": "选择集成 Codex 的运行时接口",
     "edited": "2026-12-18",
@@ -150,7 +145,6 @@
   {
     "id": "microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more",
     "module": "09-reference-implementations",
-    "note": "09-reference-implementations/microsoft-agent-framework-at-build-2026-agent-harness-hosted-agents-codeact-and-more.md",
     "source_url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-at-build-2026-announce/",
     "zh_title": "了解 Microsoft Agent Framework 在 Build 2026 的运行时构件",
     "edited": "2026-12-18",
@@ -178,7 +172,6 @@
   {
     "id": "microsoft-agent-framework-1-0",
     "module": "09-reference-implementations",
-    "note": "09-reference-implementations/microsoft-agent-framework-1-0.md",
     "source_url": "https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/",
     "zh_title": "了解 Microsoft Agent Framework 1.0 的稳定接口",
     "edited": "2026-12-18",
@@ -210,7 +203,6 @@
   {
     "id": "the-next-evolution-of-the-agents-sdk",
     "module": "09-reference-implementations",
-    "note": "09-reference-implementations/the-next-evolution-of-the-agents-sdk.md",
     "source_url": "https://openai.com/index/the-next-evolution-of-the-agents-sdk/",
     "zh_title": "在新版 OpenAI Agents SDK 中运行受控的长任务",
     "edited": "2026-12-18",
@@ -238,7 +230,6 @@
   {
     "id": "claude-agent-sdk",
     "module": "09-reference-implementations",
-    "note": "09-reference-implementations/claude-agent-sdk.md",
     "source_url": "https://platform.claude.com/docs/en/agent-sdk/overview",
     "zh_title": "把 Claude Code 的执行能力嵌入自己的应用",
     "edited": "2026-12-18",
@@ -266,7 +257,6 @@
   {
     "id": "building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety",
     "module": "09-reference-implementations",
-    "note": "09-reference-implementations/building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety.md",
     "source_url": "https://developer.nvidia.com/blog/building-nvidia-nemotron-3-agents-for-reasoning-multimodal-rag-voice-and-safety/",
     "zh_title": "将多模态、语音和安全能力分配给不同组件",
     "edited": "2026-12-18",
@@ -294,7 +284,6 @@
   {
     "id": "github-agentic-workflows",
     "module": "09-reference-implementations",
-    "note": "09-reference-implementations/github-agentic-workflows.md",
     "source_url": "https://github.blog/changelog/2026-02-13-github-agentic-workflows-are-now-in-technical-preview/",
     "zh_title": "在 GitHub Actions 中用受约束的代理工作流",
     "edited": "2026-12-18",
@@ -322,7 +311,6 @@
   {
     "id": "openai-agents-api",
     "module": "09-reference-implementations",
-    "note": "09-reference-implementations/openai-agents-api.md",
     "source_url": "https://developers.openai.com/api/docs/guides/agents",
     "zh_title": "按运行控制权选择 OpenAI Agents 入口",
     "edited": "2026-12-18",

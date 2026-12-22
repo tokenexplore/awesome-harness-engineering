@@ -9,10 +9,10 @@
   "archive_date": "2026-12-18",
   "author": "Даниил Охлопков",
   "published": "2026-03-31",
-  "note": "03-context-and-memory/claude-code-compaction-how-context-compression-works.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [],
   "status": "archived",
-  "chars": 13652
+  "chars": 13652,
+  "reading": "site/03-context-and-memory/claude-code-compaction-how-context-compression-works.html"
 }

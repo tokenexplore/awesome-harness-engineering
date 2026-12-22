@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "08-orchestration-and-recovery/choosing-the-right-multi-agent-architecture.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 12052
+  "chars": 12052,
+  "reading": "site/08-orchestration-and-recovery/choosing-the-right-multi-agent-architecture.html"
 }

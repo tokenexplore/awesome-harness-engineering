@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": "2026-04-15",
-  "note": "09-reference-implementations/the-next-evolution-of-the-agents-sdk.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 7434
+  "chars": 7434,
+  "reading": "site/09-reference-implementations/the-next-evolution-of-the-agents-sdk.html"
 }

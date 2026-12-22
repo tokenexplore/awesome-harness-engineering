@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Delba de Oliveira、Michael Segner",
   "published": "2026-06-30",
-  "note": "02-loop-and-planning/getting-started-with-loops.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -30,5 +29,6 @@
     }
   ],
   "status": "archived",
-  "chars": 11553
+  "chars": 11553,
+  "reading": "site/02-loop-and-planning/getting-started-with-loops.html"
 }

@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": "2026-02-05",
-  "note": "06-verification-and-evals/quantifying-infrastructure-noise-in-agentic-coding-evals.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 12129
+  "chars": 12129,
+  "reading": "site/06-verification-and-evals/quantifying-infrastructure-noise-in-agentic-coding-evals.html"
 }

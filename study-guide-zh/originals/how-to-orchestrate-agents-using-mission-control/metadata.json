@@ -9,10 +9,10 @@
   "archive_date": "2026-12-18",
   "author": "Matt Nigh",
   "published": "2025-12-01",
-  "note": "08-orchestration-and-recovery/how-to-orchestrate-agents-using-mission-control.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [],
   "status": "archived",
-  "chars": 9060
+  "chars": 9060,
+  "reading": "site/08-orchestration-and-recovery/how-to-orchestrate-agents-using-mission-control.html"
 }

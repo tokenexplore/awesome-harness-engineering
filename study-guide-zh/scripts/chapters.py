@@ -1,6 +1,5 @@
 """Render the local reading order and the complete subject catalogue of a level."""
 import html
-import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -16,10 +15,10 @@ def local(path):
     return "../../" + path
 
 
-def catalogue(key, source, records, titles):
+def catalogue(module, records, titles):
+    key = module["key"]
     groups = defaultdict(list)
-    old_anchors = dict((name.strip(), anchor) for anchor, name in re.findall(
-        r'<a id="([^"]+)"></a>\s*### (.+)', source))
+    old_anchors = {topic["name"]: topic["anchor"] for topic in module["topics"]}
     for row in records:
         if row["module"] == key:
             groups[row["group"]].append(row)
@@ -43,13 +42,9 @@ def catalogue(key, source, records, titles):
     return "".join(chunks)
 
 
-def reading_order(module, source, recommended, titles):
-    # Start with the guided exercise, then follow the editor's topic order.
-    # Titles also includes the local supplementary notes absent from the old index.
-    slugs = [slug for slug, _, _ in recommended]
-    slugs.extend(Path(path).stem for path in re.findall(r'\]\(([^():/]+\.md)\)', source))
-    slugs.extend(titles)
-    return [(titles[slug], f"{module}/{slug}.html") for slug in dict.fromkeys(slugs) if slug in titles]
+def reading_order(module, recommended, titles):
+    slugs = [slug for slug, _, _ in recommended] + module["reading_order"] + list(titles)
+    return [(titles[slug], f'{module["key"]}/{slug}.html') for slug in dict.fromkeys(slugs) if slug in titles]
 
 
 def trail(record, sequence, label):

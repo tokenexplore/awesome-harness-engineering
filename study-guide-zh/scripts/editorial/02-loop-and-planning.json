@@ -2,7 +2,6 @@
   {
     "id": "unrolling-the-codex-agent-loop",
     "module": "02-loop-and-planning",
-    "note": "02-loop-and-planning/unrolling-the-codex-agent-loop.md",
     "source_url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
     "zh_title": "用 Codex 看清一次 Agent 循环",
     "edited": "2026-12-18",
@@ -30,7 +29,6 @@
   {
     "id": "run-long-horizon-tasks-with-codex",
     "module": "02-loop-and-planning",
-    "note": "02-loop-and-planning/run-long-horizon-tasks-with-codex.md",
     "source_url": "https://developers.openai.com/blog/run-long-horizon-tasks-with-codex/",
     "zh_title": "通过里程碑文件支撑长任务",
     "edited": "2026-12-18",
@@ -62,7 +60,6 @@
   {
     "id": "harness-design-for-long-running-application-development",
     "module": "02-loop-and-planning",
-    "note": "02-loop-and-planning/harness-design-for-long-running-application-development.md",
     "source_url": "https://www.anthropic.com/engineering/harness-design-long-running-apps",
     "zh_title": "给长时间应用开发分配规划、实现和评审角色",
     "edited": "2026-12-18",
@@ -90,7 +87,6 @@
   {
     "id": "harness-engineering-structured-workflows-for-ai-assisted-development",
     "module": "02-loop-and-planning",
-    "note": "02-loop-and-planning/harness-engineering-structured-workflows-for-ai-assisted-development.md",
     "source_url": "https://developers.redhat.com/articles/2026/04/07/harness-engineering-structured-workflows-ai-assisted-development",
     "zh_title": "先画仓库影响图，再让代理实施",
     "edited": "2026-12-18",
@@ -118,7 +114,6 @@
   {
     "id": "langgraph-low-level-concepts",
     "module": "02-loop-and-planning",
-    "note": "02-loop-and-planning/langgraph-low-level-concepts.md",
     "source_url": "https://langchain-ai.github.io/langgraph/concepts/low_level/",
     "zh_title": "用节点、状态和边表达 LangGraph 工作流",
     "edited": "2026-12-18",
@@ -150,7 +145,6 @@
   {
     "id": "unlocking-the-codex-harness-how-we-built-the-app-server",
     "module": "02-loop-and-planning",
-    "note": "02-loop-and-planning/unlocking-the-codex-harness-how-we-built-the-app-server.md",
     "source_url": "https://openai.com/index/unlocking-the-codex-harness/",
     "zh_title": "把 Codex 的运行时和客户端解耦",
     "edited": "2026-12-18",
@@ -178,7 +172,6 @@
   {
     "id": "hooks-codex",
     "module": "02-loop-and-planning",
-    "note": "02-loop-and-planning/hooks-codex.md",
     "source_url": "https://developers.openai.com/codex/hooks",
     "zh_title": "通过 Codex Hooks 执行生命周期规则",
     "edited": "2026-12-18",
@@ -214,7 +207,6 @@
   {
     "id": "extended-thinking-claude-api-docs",
     "module": "02-loop-and-planning",
-    "note": "02-loop-and-planning/extended-thinking-claude-api-docs.md",
     "source_url": "https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking",
     "zh_title": "在 Claude 请求里配置和保留扩展思考",
     "edited": "2026-12-18",
@@ -242,7 +234,6 @@
   {
     "id": "getting-started-with-loops",
     "module": "02-loop-and-planning",
-    "note": "02-loop-and-planning/getting-started-with-loops.md",
     "source_url": "https://claude.com/blog/getting-started-with-loops",
     "zh_title": "Loop 工程：上手 Claude Code 的循环",
     "edited": "2026-12-18",
@@ -257,7 +248,6 @@
   {
     "id": "how-middleware-lets-you-customize-your-agent-harness",
     "module": "02-loop-and-planning",
-    "note": "02-loop-and-planning/how-middleware-lets-you-customize-your-agent-harness.md",
     "source_url": "https://blog.langchain.com/how-middleware-lets-you-customize-your-agent-harness/",
     "zh_title": "在循环中间件统一插入可复用行为",
     "edited": "2026-12-18",
@@ -285,7 +275,6 @@
   {
     "id": "the-art-of-loop-engineering",
     "module": "02-loop-and-planning",
-    "note": "02-loop-and-planning/the-art-of-loop-engineering.md",
     "source_url": "https://www.langchain.com/blog/the-art-of-loop-engineering",
     "zh_title": "把四种循环放在各自的时间尺度上",
     "edited": "2026-12-18",
@@ -313,7 +302,6 @@
   {
     "id": "the-coding-harness-behind-github-copilot-in-vs-code",
     "module": "02-loop-and-planning",
-    "note": "02-loop-and-planning/the-coding-harness-behind-github-copilot-in-vs-code.md",
     "source_url": "https://code.visualstudio.com/blogs/2026/05/15/agent-harnesses-github-copilot-vscode",
     "zh_title": "把 Copilot 的产品行为作为可持续评估的编辑面",
     "edited": "2026-12-18",
@@ -341,7 +329,6 @@
   {
     "id": "plan-and-execute-agents",
     "module": "02-loop-and-planning",
-    "note": "02-loop-and-planning/plan-and-execute-agents.md",
     "source_url": "https://blog.langchain.com/plan-and-execute-agents/",
     "zh_title": "把高层规划与逐步执行拆开",
     "edited": "2026-12-18",
@@ -369,7 +356,6 @@
   {
     "id": "effective-harnesses-for-long-running-agents",
     "module": "02-loop-and-planning",
-    "note": "02-loop-and-planning/effective-harnesses-for-long-running-agents.md",
     "source_url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
     "zh_title": "通过初始化器和进度产物保持跨会话开发",
     "edited": "2026-12-18",

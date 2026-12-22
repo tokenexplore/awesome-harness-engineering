@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Fabio Massimo Ercoli",
   "published": "2026-04-06",
-  "note": "07-tracing-and-debugging/distributed-tracing-for-agentic-workflows-with-opentelemetry.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 26402
+  "chars": 26402,
+  "reading": "site/07-tracing-and-debugging/distributed-tracing-for-agentic-workflows-with-opentelemetry.html"
 }

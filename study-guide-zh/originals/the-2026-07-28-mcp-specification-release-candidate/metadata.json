@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "David Soria Parra, Den Delimarsky",
   "published": "2026-05-21",
-  "note": "04-tools-skills-protocols/the-2026-07-28-mcp-specification-release-candidate.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 13307
+  "chars": 13307,
+  "reading": "site/04-tools-skills-protocols/the-2026-07-28-mcp-specification-release-candidate.html"
 }

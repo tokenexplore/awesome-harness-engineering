@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": "2026-01-09",
-  "note": "06-verification-and-evals/demystifying-evals-for-ai-agents.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -25,5 +24,6 @@
     }
   ],
   "status": "archived",
-  "chars": 39835
+  "chars": 39835,
+  "reading": "site/06-verification-and-evals/demystifying-evals-for-ai-agents.html"
 }

@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Michael Dawson",
   "published": "2026-03-23",
-  "note": "06-verification-and-evals/eval-driven-development-build-and-evaluate-reliable-ai-agents.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 27230
+  "chars": 27230,
+  "reading": "site/06-verification-and-evals/eval-driven-development-build-and-evaluate-reliable-ai-agents.html"
 }

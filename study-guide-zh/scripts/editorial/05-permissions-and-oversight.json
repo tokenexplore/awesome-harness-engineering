@@ -2,7 +2,6 @@
   {
     "id": "beyond-permission-prompts",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/beyond-permission-prompts.md",
     "source_url": "https://www.anthropic.com/engineering/claude-code-sandboxing",
     "zh_title": "用文件与网络隔离减少重复审批",
     "edited": "2026-12-18",
@@ -30,7 +29,6 @@
   {
     "id": "tool-annotations-as-risk-vocabulary",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/tool-annotations-as-risk-vocabulary.md",
     "source_url": "https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/",
     "zh_title": "把 MCP 注解读作风险提示",
     "edited": "2026-12-18",
@@ -58,7 +56,6 @@
   {
     "id": "owasp-llm06-2025-excessive-agency",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/owasp-llm06-2025-excessive-agency.md",
     "source_url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
     "zh_title": "防止代理获得超出任务需要的行动能力",
     "edited": "2026-12-18",
@@ -86,7 +83,6 @@
   {
     "id": "github-enterprise-governing-agents",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/github-enterprise-governing-agents.md",
     "source_url": "https://wellarchitected.github.com/library/governance/recommendations/governing-agents/",
     "zh_title": "把企业级代理部署纳入分层治理",
     "edited": "2026-12-18",
@@ -114,7 +110,6 @@
   {
     "id": "claude-code-auto-mode-a-safer-way-to-skip-permissions",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/claude-code-auto-mode-a-safer-way-to-skip-permissions.md",
     "source_url": "https://www.anthropic.com/engineering/claude-code-auto-mode",
     "zh_title": "用行为审核和隔离降低审批疲劳",
     "edited": "2026-12-18",
@@ -142,7 +137,6 @@
   {
     "id": "claude-agent-sdk-configure-permissions",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/claude-agent-sdk-configure-permissions.md",
     "source_url": "https://platform.claude.com/docs/en/agent-sdk/permissions",
     "zh_title": "掌握 Claude Agent SDK 的权限决策顺序",
     "edited": "2026-12-18",
@@ -170,7 +164,6 @@
   {
     "id": "two-different-types-of-agent-authorization",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/two-different-types-of-agent-authorization.md",
     "source_url": "https://blog.langchain.com/two-different-types-of-agent-authorization/",
     "zh_title": "区分代理自身和代表用户的两种身份",
     "edited": "2026-12-18",
@@ -198,7 +191,6 @@
   {
     "id": "authorization-and-governance-for-ai-agents-runtime-authorization-beyond-identity-at-scale",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/authorization-and-governance-for-ai-agents-runtime-authorization-beyond-identity-at-scale.md",
     "source_url": "https://techcommunity.microsoft.com/blog/microsoft-security-blog/authorization-and-governance-for-ai-agents-runtime-authorization-beyond-identity/4509161",
     "zh_title": "在工具调用时重新评估企业访问策略",
     "edited": "2026-12-18",
@@ -226,7 +218,6 @@
   {
     "id": "connections-managed-credentials-and-per-caller-identity-for-managed-deep-agents",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/connections-managed-credentials-and-per-caller-identity-for-managed-deep-agents.md",
     "source_url": "https://www.langchain.com/blog/connections-managed-credentials-and-per-caller-identity-for-managed-deep-agents",
     "zh_title": "让连接的所有者与凭据类型独立配置",
     "edited": "2026-12-18",
@@ -254,7 +245,6 @@
   {
     "id": "red-teaming-anthropic-s-internal-agent-monitoring-systems-metr",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/red-teaming-anthropic-s-internal-agent-monitoring-systems-metr.md",
     "source_url": "https://metr.org/blog/2026-03-25-red-teaming-anthropic-agent-monitoring/",
     "zh_title": "定期检查代理监控的覆盖范围",
     "edited": "2026-12-18",
@@ -282,7 +272,6 @@
   {
     "id": "dify-human-in-the-loop-node",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/dify-human-in-the-loop-node.md",
     "source_url": "https://github.com/langgenius/dify/discussions/32245",
     "zh_title": "把人工确认作为 Dify 流程的可恢复节点",
     "edited": "2026-12-18",
@@ -314,7 +303,6 @@
   {
     "id": "langgraph-human-in-the-loop-concepts",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/langgraph-human-in-the-loop-concepts.md",
     "source_url": "https://langchain-ai.github.io/langgraph/concepts/human_in_the_loop/",
     "zh_title": "用 LangGraph Interrupt 暂停、审阅并继续",
     "edited": "2026-12-18",
@@ -342,7 +330,6 @@
   {
     "id": "openai-agents-sdk-human-in-the-loop",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/openai-agents-sdk-human-in-the-loop.md",
     "source_url": "https://openai.github.io/openai-agents-python/human_in_the_loop/",
     "zh_title": "在 OpenAI Agents SDK 中暂停并恢复待审批的动作",
     "edited": "2026-12-18",
@@ -370,7 +357,6 @@
   {
     "id": "autogen-human-in-the-loop",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/autogen-human-in-the-loop.md",
     "source_url": "https://microsoft.github.io/autogen/0.2/docs/tutorial/human-in-the-loop/",
     "zh_title": "了解 AutoGen 0.2 的人工输入模式",
     "edited": "2026-12-18",
@@ -402,7 +388,6 @@
   {
     "id": "claude-agent-sdk-handle-approvals-and-user-input",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/claude-agent-sdk-handle-approvals-and-user-input.md",
     "source_url": "https://platform.claude.com/docs/en/agent-sdk/user-input",
     "zh_title": "将 Claude 的批准请求与澄清问题交给用户",
     "edited": "2026-12-18",
@@ -430,7 +415,6 @@
   {
     "id": "humans-and-agents-in-software-engineering-loops",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/humans-and-agents-in-software-engineering-loops.md",
     "source_url": "https://martinfowler.com/articles/exploring-gen-ai/humans-and-agents.html",
     "zh_title": "在人与代理之间分配决策、执行和监督",
     "edited": "2026-12-18",
@@ -458,7 +442,6 @@
   {
     "id": "measuring-ai-agent-autonomy-in-practice",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/measuring-ai-agent-autonomy-in-practice.md",
     "source_url": "https://www.anthropic.com/news/measuring-agent-autonomy",
     "zh_title": "用真实使用轨迹测量代理自治",
     "edited": "2026-12-18",
@@ -486,7 +469,6 @@
   {
     "id": "human-in-the-loop-approval-llm-ux-patterns",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/human-in-the-loop-approval-llm-ux-patterns.md",
     "source_url": "https://stepikin.com/llm-ux-patterns/human-in-the-loop/",
     "zh_title": "让人工确认界面显示将发生的具体影响",
     "edited": "2026-12-18",
@@ -514,7 +496,6 @@
   {
     "id": "building-governed-ai-agents",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/building-governed-ai-agents.md",
     "source_url": "https://developers.openai.com/cookbook/examples/partners/agentic_governance_guide/agentic_governance_cookbook",
     "zh_title": "把治理要求落实到代理的运行与审计",
     "edited": "2026-12-18",
@@ -542,7 +523,6 @@
   {
     "id": "how-we-contain-claude-across-products",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/how-we-contain-claude-across-products.md",
     "source_url": "https://www.anthropic.com/engineering/how-we-contain-claude",
     "zh_title": "根据产品边界组合代理防护层",
     "edited": "2026-12-18",
@@ -570,7 +550,6 @@
   {
     "id": "building-a-safe-effective-sandbox-to-enable-codex-on-windows",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/building-a-safe-effective-sandbox-to-enable-codex-on-windows.md",
     "source_url": "https://openai.com/index/building-codex-windows-sandbox/",
     "zh_title": "在 Windows 用系统隔离构建 Codex 沙箱",
     "edited": "2026-12-18",
@@ -598,7 +577,6 @@
   {
     "id": "the-agent-harness-belongs-outside-the-sandbox",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/the-agent-harness-belongs-outside-the-sandbox.md",
     "source_url": "https://www.mendral.com/blog/agent-harness-belongs-outside-sandbox",
     "zh_title": "为可恢复代理划分控制面与执行环境",
     "edited": "2026-12-18",
@@ -626,7 +604,6 @@
   {
     "id": "build-zero-trust-ai-agents-with-google-s-agent-development-kit",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/build-zero-trust-ai-agents-with-google-s-agent-development-kit.md",
     "source_url": "https://developers.googleblog.com/build-zero-trust-ai-agents-with-googles-agent-development-kit/",
     "zh_title": "在代理运行之外验证每个敏感写入",
     "edited": "2026-12-18",
@@ -654,7 +631,6 @@
   {
     "id": "model-context-protocol-authorization",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/model-context-protocol-authorization.md",
     "source_url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization",
     "zh_title": "按指定版本实现远程 MCP 授权",
     "edited": "2026-12-18",
@@ -690,7 +666,6 @@
   {
     "id": "owasp-llm01-2025-prompt-injection",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/owasp-llm01-2025-prompt-injection.md",
     "source_url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
     "zh_title": "把提示注入当作跨信任边界的数据问题",
     "edited": "2026-12-18",
@@ -718,7 +693,6 @@
   {
     "id": "langsmith-sandboxes-secure-code-execution-for-agents",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/langsmith-sandboxes-secure-code-execution-for-agents.md",
     "source_url": "https://blog.langchain.com/introducing-langsmith-sandboxes-secure-code-execution-for-agents/",
     "zh_title": "了解 LangSmith 托管沙箱的运行模型",
     "edited": "2026-12-18",
@@ -746,7 +720,6 @@
   {
     "id": "implementing-a-secure-sandbox-for-local-agents",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/implementing-a-secure-sandbox-for-local-agents.md",
     "source_url": "https://cursor.com/blog/agent-sandboxing",
     "zh_title": "为本地代理适配不同操作系统的沙箱",
     "edited": "2026-12-18",
@@ -774,7 +747,6 @@
   {
     "id": "practical-security-guidance-for-sandboxing-agentic-workflows",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/practical-security-guidance-for-sandboxing-agentic-workflows.md",
     "source_url": "https://developer.nvidia.com/blog/practical-security-guidance-for-sandboxing-agentic-workflows-and-managing-execution-risk/",
     "zh_title": "把代理隔离策略落实到操作系统",
     "edited": "2026-12-18",
@@ -802,7 +774,6 @@
   {
     "id": "under-the-hood-security-architecture-of-github-agentic-workflows",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/under-the-hood-security-architecture-of-github-agentic-workflows.md",
     "source_url": "https://github.blog/ai-and-ml/generative-ai/under-the-hood-security-architecture-of-github-agentic-workflows/",
     "zh_title": "用双阶段输出机制保护 GitHub Actions",
     "edited": "2026-12-18",
@@ -830,7 +801,6 @@
   {
     "id": "community-powered-security-with-ai-an-open-source-framework-for-security-research",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/community-powered-security-with-ai-an-open-source-framework-for-security-research.md",
     "source_url": "https://github.blog/security/community-powered-security-with-ai-an-open-source-framework-for-security-research/",
     "zh_title": "用受管环境组织开源项目的防御性安全审查",
     "edited": "2026-12-18",
@@ -858,7 +828,6 @@
   {
     "id": "sandbox-agents-openai-api-docs",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/sandbox-agents-openai-api-docs.md",
     "source_url": "https://developers.openai.com/api/docs/guides/agents/sandboxes",
     "zh_title": "在 OpenAI Agents SDK 中配置执行环境与产物",
     "edited": "2026-12-18",
@@ -894,7 +863,6 @@
   {
     "id": "cloudflare-dynamic-workers",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/cloudflare-dynamic-workers.md",
     "source_url": "https://blog.cloudflare.com/dynamic-workers/",
     "zh_title": "用轻量隔离运行代理生成的短脚本",
     "edited": "2026-12-18",
@@ -922,7 +890,6 @@
   {
     "id": "why-sandboxing-your-agent-is-not-enough",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/why-sandboxing-your-agent-is-not-enough.md",
     "source_url": "https://www.cncf.io/blog/2026/07/07/why-sandboxing-your-agent-is-not-enough/",
     "zh_title": "区分 Kubernetes 的隔离环境与上层运行时",
     "edited": "2026-12-18",
@@ -950,7 +917,6 @@
   {
     "id": "trustworthy-agents-in-practice",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/trustworthy-agents-in-practice.md",
     "source_url": "https://www.anthropic.com/research/trustworthy-agents",
     "zh_title": "让人能理解、控制和追查代理动作",
     "edited": "2026-12-18",
@@ -978,7 +944,6 @@
   {
     "id": "mcp-security-testing-checklist",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/mcp-security-testing-checklist.md",
     "source_url": "https://loki-intelligence.com/blog/mcp-security-testing-checklist",
     "zh_title": "建立 MCP 集成的防守验收清单",
     "edited": "2026-12-18",
@@ -1006,7 +971,6 @@
   {
     "id": "agent-skills-hub-how-we-grade",
     "module": "05-permissions-and-oversight",
-    "note": "05-permissions-and-oversight/agent-skills-hub-how-we-grade.md",
     "source_url": "https://agentskillshub.top/how-we-grade/",
     "zh_title": "用可解释规则做技能安装前筛查",
     "edited": "2026-12-18",

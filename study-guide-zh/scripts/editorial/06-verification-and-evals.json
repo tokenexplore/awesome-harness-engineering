@@ -2,7 +2,6 @@
   {
     "id": "demystifying-evals-for-ai-agents",
     "module": "06-verification-and-evals",
-    "note": "06-verification-and-evals/demystifying-evals-for-ai-agents.md",
     "source_url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
     "zh_title": "为会调用工具的代理建立评估体系",
     "edited": "2026-12-18",
@@ -38,7 +37,6 @@
   {
     "id": "claude-design-skills-tested",
     "module": "06-verification-and-evals",
-    "note": "06-verification-and-evals/claude-design-skills-tested.md",
     "source_url": "https://agentcraft.dev/en/blog/claude-design-skills-tested/",
     "zh_title": "用相同任务评审设计技能的影响",
     "edited": "2026-12-18",
@@ -66,7 +64,6 @@
   {
     "id": "testing-agent-skills-systematically-with-evals",
     "module": "06-verification-and-evals",
-    "note": "06-verification-and-evals/testing-agent-skills-systematically-with-evals.md",
     "source_url": "https://developers.openai.com/blog/eval-skills",
     "zh_title": "用小型可重复评估测试技能",
     "edited": "2026-12-18",
@@ -94,7 +91,6 @@
   {
     "id": "agent-evaluation-readiness-checklist",
     "module": "06-verification-and-evals",
-    "note": "06-verification-and-evals/agent-evaluation-readiness-checklist.md",
     "source_url": "https://blog.langchain.com/agent-evaluation-readiness-checklist/",
     "zh_title": "在投资评估基础设施前校准成功标准",
     "edited": "2026-12-18",
@@ -122,7 +118,6 @@
   {
     "id": "evaluating-skills",
     "module": "06-verification-and-evals",
-    "note": "06-verification-and-evals/evaluating-skills.md",
     "source_url": "https://blog.langchain.com/evaluating-skills/",
     "zh_title": "分别测试技能触发、执行和产物",
     "edited": "2026-12-18",
@@ -150,7 +145,6 @@
   {
     "id": "eval-driven-development-build-and-evaluate-reliable-ai-agents",
     "module": "06-verification-and-evals",
-    "note": "06-verification-and-evals/eval-driven-development-build-and-evaluate-reliable-ai-agents.md",
     "source_url": "https://developers.redhat.com/articles/2026/03/23/eval-driven-development-build-evaluate-ai-agents",
     "zh_title": "把真实对话和已知坏对话放进评估开发循环",
     "edited": "2026-12-18",
@@ -178,7 +172,6 @@
   {
     "id": "driving-the-agent-quality-flywheel-from-your-coding-agent",
     "module": "06-verification-and-evals",
-    "note": "06-verification-and-evals/driving-the-agent-quality-flywheel-from-your-coding-agent.md",
     "source_url": "https://developers.googleblog.com/en/driving-the-agent-quality-flywheel-from-your-coding-agent/",
     "zh_title": "从真实失败到修复、复测和门禁",
     "edited": "2026-12-18",
@@ -206,7 +199,6 @@
   {
     "id": "quantifying-infrastructure-noise-in-agentic-coding-evals",
     "module": "06-verification-and-evals",
-    "note": "06-verification-and-evals/quantifying-infrastructure-noise-in-agentic-coding-evals.md",
     "source_url": "https://www.anthropic.com/engineering/infrastructure-noise",
     "zh_title": "从编码评估中找出基础设施噪声",
     "edited": "2026-12-18",
@@ -234,7 +226,6 @@
   {
     "id": "eval-awareness-in-claude-opus-4-6-s-browsecomp-performance",
     "module": "06-verification-and-evals",
-    "note": "06-verification-and-evals/eval-awareness-in-claude-opus-4-6-s-browsecomp-performance.md",
     "source_url": "https://www.anthropic.com/engineering/eval-awareness-browsecomp",
     "zh_title": "识别浏览型评估里的答案污染与评估意识",
     "edited": "2026-12-18",
@@ -262,7 +253,6 @@
   {
     "id": "designing-ai-resistant-technical-evaluations",
     "module": "06-verification-and-evals",
-    "note": "06-verification-and-evals/designing-ai-resistant-technical-evaluations.md",
     "source_url": "https://www.anthropic.com/engineering/AI-resistant-technical-evaluations",
     "zh_title": "随着模型变化反复验证技术评估",
     "edited": "2026-12-18",
@@ -290,7 +280,6 @@
   {
     "id": "amazon-bedrock-agentcore-evaluations-is-now-generally-available",
     "module": "06-verification-and-evals",
-    "note": "06-verification-and-evals/amazon-bedrock-agentcore-evaluations-is-now-generally-available.md",
     "source_url": "https://aws.amazon.com/about-aws/whats-new/2026/03/agentcore-evaluations-generally-available/",
     "zh_title": "了解 Bedrock AgentCore 的在线质量评估能力",
     "edited": "2026-12-18",
@@ -318,7 +307,6 @@
   {
     "id": "investigating-unintended-model-actions-in-our-evaluations-and-internal-use",
     "module": "06-verification-and-evals",
-    "note": "06-verification-and-evals/investigating-unintended-model-actions-in-our-evaluations-and-internal-use.md",
     "source_url": "https://www.anthropic.com/research/investigating-unintended-model-actions",
     "zh_title": "把评估里出现的非预期动作转成防护用例",
     "edited": "2026-12-18",
@@ -346,7 +334,6 @@
   {
     "id": "why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone",
     "module": "06-verification-and-evals",
-    "note": "06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.md",
     "source_url": "https://calderbuild.github.io/blog/2026/12/06/why-clean-benchmarks-and-llm-judges-fail/",
     "zh_title": "用失败样本校准评估集与模型评分器",
     "edited": "2026-12-18",

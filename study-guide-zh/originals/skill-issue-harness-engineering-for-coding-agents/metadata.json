@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Kyle",
   "published": "3/12/2026",
-  "note": "01-foundations/skill-issue-harness-engineering-for-coding-agents.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 27098
+  "chars": 27098,
+  "reading": "site/01-foundations/skill-issue-harness-engineering-for-coding-agents.html"
 }

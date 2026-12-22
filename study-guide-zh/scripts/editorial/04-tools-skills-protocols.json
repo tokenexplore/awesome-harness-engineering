@@ -2,7 +2,6 @@
   {
     "id": "writing-effective-tools-for-agents",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/writing-effective-tools-for-agents.md",
     "source_url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
     "zh_title": "把工具当作面向代理的交互接口",
     "edited": "2026-12-18",
@@ -34,7 +33,6 @@
   {
     "id": "supercharge-your-ai-agents-the-new-adk-integrations-ecosystem",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/supercharge-your-ai-agents-the-new-adk-integrations-ecosystem.md",
     "source_url": "https://developers.googleblog.com/en/supercharge-your-ai-agents-adk-integrations-ecosystem/",
     "zh_title": "把 ADK 连接器按能力选择",
     "edited": "2026-12-18",
@@ -62,7 +60,6 @@
   {
     "id": "a-failed-network-check-is-a-finding-not-a-tool-crash",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/a-failed-network-check-is-a-finding-not-a-tool-crash.md",
     "source_url": "https://gist.github.com/seifip/fa05e77888fc8ec0e99463084f056ae6#file-readme-md",
     "zh_title": "分开记录工具执行失败和检查发现异常",
     "edited": "2026-12-18",
@@ -90,7 +87,6 @@
   {
     "id": "tool-use-claude-api-docs",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/tool-use-claude-api-docs.md",
     "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
     "zh_title": "理解 Claude 的客户端与服务器工具语义",
     "edited": "2026-12-18",
@@ -118,7 +114,6 @@
   {
     "id": "function-calling-openai-docs",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/function-calling-openai-docs.md",
     "source_url": "https://platform.openai.com/docs/guides/function-calling",
     "zh_title": "走通 OpenAI Function Calling 的五步协议",
     "edited": "2026-12-18",
@@ -146,7 +141,6 @@
   {
     "id": "tool-search-tool-claude-api-docs",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/tool-search-tool-claude-api-docs.md",
     "source_url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool",
     "zh_title": "让 Claude 按需发现和加载工具定义",
     "edited": "2026-12-18",
@@ -174,7 +168,6 @@
   {
     "id": "model-context-protocol",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/model-context-protocol.md",
     "source_url": "https://modelcontextprotocol.io/introduction",
     "zh_title": "理解 MCP 的宿主、客户端与服务器角色",
     "edited": "2026-12-18",
@@ -202,7 +195,6 @@
   {
     "id": "announcing-the-agentic-resource-discovery-specification",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/announcing-the-agentic-resource-discovery-specification.md",
     "source_url": "https://developers.googleblog.com/announcing-the-agentic-resource-discovery-specification/",
     "zh_title": "通过 Agentic Resource Discovery 发现外部能力",
     "edited": "2026-12-18",
@@ -230,7 +222,6 @@
   {
     "id": "shell-skills-compaction-tips-for-long-running-agents",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/shell-skills-compaction-tips-for-long-running-agents.md",
     "source_url": "https://developers.openai.com/blog/skills-shell-tips",
     "zh_title": "组合技能、Shell 和压缩支持长程执行",
     "edited": "2026-12-18",
@@ -258,7 +249,6 @@
   {
     "id": "mcp-streamable-http-transport",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/mcp-streamable-http-transport.md",
     "source_url": "https://modelcontextprotocol.io/specification/2025-11-25/basic/transports",
     "zh_title": "核对旧版 MCP 的 Streamable HTTP 传输约定",
     "edited": "2026-12-18",
@@ -294,7 +284,6 @@
   {
     "id": "the-2026-mcp-roadmap",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/the-2026-mcp-roadmap.md",
     "source_url": "https://blog.modelcontextprotocol.io/posts/2026-mcp-roadmap/",
     "zh_title": "了解 MCP 2026 路线图的优先事项",
     "edited": "2026-12-18",
@@ -322,7 +311,6 @@
   {
     "id": "the-2026-07-28-mcp-specification-release-candidate",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/the-2026-07-28-mcp-specification-release-candidate.md",
     "source_url": "https://blog.modelcontextprotocol.io/posts/2026-07-28-release-candidate/",
     "zh_title": "追踪 MCP 2026-07-28 候选版的接口变迁",
     "edited": "2026-12-18",
@@ -362,7 +350,6 @@
   {
     "id": "developer-s-guide-to-ai-agent-protocols",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/developer-s-guide-to-ai-agent-protocols.md",
     "source_url": "https://developers.googleblog.com/en/developers-guide-to-ai-agent-protocols/",
     "zh_title": "按交互边界选择 Agent 协议",
     "edited": "2026-12-18",
@@ -390,7 +377,6 @@
   {
     "id": "code-execution-with-mcp-building-more-efficient-agents",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/code-execution-with-mcp-building-more-efficient-agents.md",
     "source_url": "https://www.anthropic.com/engineering/code-execution-with-mcp",
     "zh_title": "在受限执行环境处理 MCP 的大批量数据",
     "edited": "2026-12-18",
@@ -418,7 +404,6 @@
   {
     "id": "google-developers-closing-the-knowledge-gap-with-agent-skills",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/google-developers-closing-the-knowledge-gap-with-agent-skills.md",
     "source_url": "https://developers.googleblog.com/closing-the-knowledge-gap-with-agent-skills/",
     "zh_title": "用按需加载的技能更新工具知识",
     "edited": "2026-12-18",
@@ -446,7 +431,6 @@
   {
     "id": "announcing-official-mcp-support-for-google-services",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/announcing-official-mcp-support-for-google-services.md",
     "source_url": "https://cloud.google.com/blog/products/ai-machine-learning/announcing-official-mcp-support-for-google-services",
     "zh_title": "给 Google 服务接入官方 MCP 接口",
     "edited": "2026-12-18",
@@ -474,7 +458,6 @@
   {
     "id": "dataverse-skills-your-coding-agent-now-speaks-dataverse",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/dataverse-skills-your-coding-agent-now-speaks-dataverse.md",
     "source_url": "https://devblogs.microsoft.com/powerplatform/dataverse-skills-your-coding-agent-now-speaks-dataverse",
     "zh_title": "将 Dataverse 领域操作写成可复用技能",
     "edited": "2026-12-18",
@@ -502,7 +485,6 @@
   {
     "id": "you-can-t-whisper-at-an-ai-agent",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/you-can-t-whisper-at-an-ai-agent.md",
     "source_url": "https://stripe.dev/blog/ai-steering-experiments",
     "zh_title": "用工具与验证影响代理的 Stripe 集成习惯",
     "edited": "2026-12-18",
@@ -530,7 +512,6 @@
   {
     "id": "mods-overview-claude-code-docs",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/mods-overview-claude-code-docs.md",
     "source_url": "https://code.claude.com/docs/en/plugins/mods/overview",
     "zh_title": "使用 Claude Code Mods 扩展用户界面和工具规则",
     "edited": "2026-12-18",
@@ -562,7 +543,6 @@
   {
     "id": "mcp-servers-over-stdio-startup-time-call-latency-and-failures",
     "module": "04-tools-skills-protocols",
-    "note": "04-tools-skills-protocols/mcp-servers-over-stdio-startup-time-call-latency-and-failures.md",
     "source_url": "https://theagenticweekly.com/research/mcp-servers-latency-and-failures",
     "zh_title": "拆开测量 MCP 初始化和调用延迟",
     "edited": "2026-12-18",

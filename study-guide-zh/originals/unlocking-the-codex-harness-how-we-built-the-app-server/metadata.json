@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": "2026-02-04",
-  "note": "02-loop-and-planning/unlocking-the-codex-harness-how-we-built-the-app-server.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 17407
+  "chars": 17407,
+  "reading": "site/02-loop-and-planning/unlocking-the-codex-harness-how-we-built-the-app-server.html"
 }

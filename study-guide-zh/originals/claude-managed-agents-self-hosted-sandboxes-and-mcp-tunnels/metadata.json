@@ -9,10 +9,10 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "10-production-and-operations/claude-managed-agents-self-hosted-sandboxes-and-mcp-tunnels.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [],
   "status": "archived",
-  "chars": 19000
+  "chars": 19000,
+  "reading": "site/10-production-and-operations/claude-managed-agents-self-hosted-sandboxes-and-mcp-tunnels.html"
 }

@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": null,
   "published": null,
-  "note": "09-reference-implementations/hermes-agent-unified-streaming-for-real-time-agent-workflows.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 10150
+  "chars": 10150,
+  "reading": "site/09-reference-implementations/hermes-agent-unified-streaming-for-real-time-agent-workflows.html"
 }

@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Suyash Kshirsagar",
   "published": "2026-04-01",
-  "note": "04-tools-skills-protocols/dataverse-skills-your-coding-agent-now-speaks-dataverse.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 6721
+  "chars": 6721,
+  "reading": "site/04-tools-skills-protocols/dataverse-skills-your-coding-agent-now-speaks-dataverse.html"
 }

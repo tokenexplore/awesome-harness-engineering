@@ -9,7 +9,6 @@
   "archive_date": "2026-12-18",
   "author": "Birgitta Böckeler",
   "published": null,
-  "note": "01-foundations/harness-engineering-for-coding-agent-users.md",
   "download": "download.html.gz",
   "variant": "正文视图",
   "figures": [
@@ -20,5 +19,6 @@
     }
   ],
   "status": "archived",
-  "chars": 16869
+  "chars": 16869,
+  "reading": "site/01-foundations/harness-engineering-for-coding-agent-users.html"
 }
