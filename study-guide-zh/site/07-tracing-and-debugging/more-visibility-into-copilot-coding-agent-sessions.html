@@ -14,7 +14,7 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">追踪、调试与故障归因</p><h1>在 Copilot 编码任务结束前后查看执行记录</h1><p lang="en" class="original-title">More visibility into Copilot coding agent sessions</p><dl class="meta"><div><dt>发布</dt><dd>2026-03-19</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/more-visibility-into-copilot-coding-agent-sessions/source.html" class="btn">阅读本地原文</a><a href="https://github.blog/changelog/2026-03-19-more-visibility-into-copilot-coding-agent-sessions/">打开发布者原文</a><a href="https://blog.github.com/changelog/2026-03-19-more-visibility-into-copilot-coding-agent-sessions/">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">日志让后台代理的 PR 可核查</a></li><li><a href="#section-3">将结果证据与环境异常区分</a></li><li><a href="#section-4">把后台审查变成可回查流程</a></li><li><a href="#section-5">用后台会话日志解释一个空 PR</a></li><li><a href="#section-6">原文图表</a></li><li><a href="#section-7">结论与取舍</a></li><li><a href="#section-8">动手练习</a></li><li><a href="#section-9">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>公告展示通过会话日志查看后台代理正在做什么、调用了什么及失败原因。开发者能把代码变更与执行轨迹对照。</p></div>
+<header class="hero"><p class="breadcrumb">追踪、调试与故障归因</p><h1>在 Copilot 编码任务结束前后查看执行记录</h1><p lang="en" class="original-title">More visibility into Copilot coding agent sessions</p><dl class="meta"><div><dt>发布</dt><dd>2026-03-19</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/more-visibility-into-copilot-coding-agent-sessions/source.html" class="btn">阅读本地原文</a><a href="https://github.blog/changelog/2026-03-19-more-visibility-into-copilot-coding-agent-sessions/">打开发布者原文</a><a href="https://blog.github.com/changelog/2026-03-19-more-visibility-into-copilot-coding-agent-sessions/">当前发布页</a><a href="../../originals/more-visibility-into-copilot-coding-agent-sessions/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">日志让后台代理的 PR 可核查</a></li><li><a href="#section-3">将结果证据与环境异常区分</a></li><li><a href="#section-4">把后台审查变成可回查流程</a></li><li><a href="#section-5">用后台会话日志解释一个空 PR</a></li><li><a href="#section-6">按 setup、代理工作与交付三个阶段读日志</a></li><li><a href="#section-7">原文中的关键细节</a></li><li><a href="#section-8">原文图表</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>公告展示通过会话日志查看后台代理正在做什么、调用了什么及失败原因。开发者能把代码变更与执行轨迹对照。</p></div>
 <section class="section"><h2 id="section-2">日志让后台代理的 PR 可核查</h2><p>GitHub 公告展示 Session 日志更多细节，包括标准及自定义准备步骤和部分子代理活动。开发者可从 PR 找到后台执行流程，核对依赖是否正确安装、测试实际何时运行，以及失败后做了什么。</p>
 </section>
 <section class="section"><h2 id="section-3">将结果证据与环境异常区分</h2><p>配置脚本失败可能阻碍代理访问必要依赖，不能直接归因到补丁。看最终变更、真实测试退出状态和执行轨迹，核对代理采取替代步骤是否仍符合约束。工具功能视客户端、组织与版本。</p>
@@ -24,14 +24,18 @@
 <section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">用后台会话日志解释一个空 PR</h2><p>代理可能尚在准备依赖、已遇到权限问题，或已经做完调查却没有生成修改。公告提到提高内置 setup 等会话步骤的可见性。先看作业在哪一段停止，再核对仓库里有没有对应文件差异。</p>
 <p>向同事交接时把会话、提交和失败步骤关联起来。日志证明尝试过什么，测试或运行产物证明交付状态。保留一个能在相同环境重做的入口，避免只发一张状态截图。</p>
 </section>
-<section><h2 id="section-6">原文图表</h2>
+<section class="section"><h2 id="section-6">按 setup、代理工作与交付三个阶段读日志</h2><p>公告具体提到内置的仓库克隆、防火墙准备，以及仓库自定义的 copilot-setup-steps.yml。若依赖安装在 setup 阶段失败，日志里不会出现有意义的编码步骤；不断改写任务说明也不会修好环境。</p>
+<p>用户可以先确认准备动作是否成功、代理是否读到正确分支，再把后面的差异与 PR 关联。区分“这次配置没有生效”“代理判断错误”和“工作已做但 PR 没创建”，下次复跑才知道应该只重做哪一段。</p>
+</section>
+<section><h2 id="section-7">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">准备阶段也有起止事件</th><td>Copilot 开工前要克隆仓库，并在启用时启动防火墙。新版会话日志标出这些动作何时开始、何时结束；用户等待任务时可以区分环境尚在准备还是代理已开始工作。</td></tr><tr><th scope="row">自定义环境的输出</th><td>仓库自带的 copilot-setup-steps.yml 可以安装依赖、准备工具。该步骤的输出进入会话日志，测试失败时可就地对照依赖安装是否成功，再看代码改动。</td></tr><tr><th scope="row">子代理运行可展开</th><td>委派给子代理的工作默认折叠，摘要栏显示正在做什么，展开后可查看活动。PR 最终体现改了哪些文件，日志还能解释进入这些改动前花了多少时间收集上下文。</td></tr></tbody></table></div></section>
+<section><h2 id="section-8">原文图表</h2>
 <figure><img loading="lazy" src="../../originals/media/f179b6bff26d57c6d5.png" alt="后台编码任务的执行记录"><figcaption><span>后台编码任务的执行记录</span><a href="https://blog.github.com/media/changelog/more-visibility-into-copilot-coding-agent-sessions/719af188-a616-4bc2-9dde-479d0071ae0a.png">查看发布者原图</a></figcaption></figure>
 </section>
-<section class="section"><h2 id="section-7">结论与取舍</h2><p>功能的入口和可见信息会随客户端或组织配置变化。源文对应一次发布。</p></section>
-<section class="exercise"><h2 id="section-8">动手练习</h2><p>复核后台代理 PR 时同时看失败后重试、测试动作和最终证据，给异常路径留下可追查记录。</p>
+<section class="section"><h2 id="section-9">结论与取舍</h2><p>功能的入口和可见信息会随客户端或组织配置变化。源文对应一次发布。</p></section>
+<section class="exercise"><h2 id="section-10">动手练习</h2><p>复核后台代理 PR 时同时看失败后重试、测试动作和最终证据，给异常路径留下可追查记录。</p>
 </section>
-<section class="review"><h2 id="section-9">读后自测</h2><p>日志最后一句是“准备发送 PR”，算交付成功吗？</p><details><summary>展开参考判断</summary><p>还需要仓库的实际 PR、预期差异和验证结果。日志中的计划与外部系统状态应独立核对。</p>
-</details></section></article></div>
+<section class="review"><h2 id="section-11">读后自测</h2><p>日志最后一句是“准备发送 PR”，算交付成功吗？</p><details><summary>展开参考判断</summary><p>还需要仓库的实际 PR、预期差异和验证结果。日志中的计划与外部系统状态应独立核对。</p>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 07 关 · 追踪、调试与故障归因</a><a href="../index.html#challenge-07">进入本关挑战 →</a></nav></article></div>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

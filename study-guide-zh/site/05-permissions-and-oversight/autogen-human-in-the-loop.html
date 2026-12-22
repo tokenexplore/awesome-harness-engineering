@@ -14,7 +14,7 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>了解 AutoGen 0.2 的人工输入模式</h1><p lang="en" class="original-title">Allowing Human Feedback in Agents | AutoGen 0.2</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/autogen-human-in-the-loop/source.html" class="btn">阅读本地原文</a><a href="https://microsoft.github.io/autogen/0.2/docs/tutorial/human-in-the-loop/">打开发布者原文</a></div></header><p class="status">版本说明　AutoGen 0.2 历史接口</p><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">三种 human input 模式的触发</a></li><li><a href="#section-3">终止语义和用户回复需要分别校验</a></li><li><a href="#section-4">把三种模式放进同一个对话例子</a></li><li><a href="#section-5">识别此类 API 示例的适用条件</a></li><li><a href="#section-6">在旧版 AutoGen 示例中预测下一位发言者</a></li><li><a href="#section-7">原文图表</a></li><li><a href="#section-8">结论与取舍</a></li><li><a href="#section-9">动手练习</a></li><li><a href="#section-10">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>旧版文档通过 ConversableAgent 说明 NEVER、ALWAYS 和 TERMINATE 三种模式，以及终止条件和自动回复计数。</p></div>
+<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>了解 AutoGen 0.2 的人工输入模式</h1><p lang="en" class="original-title">Allowing Human Feedback in Agents | AutoGen 0.2</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/autogen-human-in-the-loop/source.html" class="btn">阅读本地原文</a><a href="https://microsoft.github.io/autogen/0.2/docs/tutorial/human-in-the-loop/">打开发布者原文</a><a href="../../originals/autogen-human-in-the-loop/download.html.gz">下载归档原件</a></div></header><p class="status">版本说明　AutoGen 0.2 历史接口</p><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">三种 human input 模式的触发</a></li><li><a href="#section-3">终止语义和用户回复需要分别校验</a></li><li><a href="#section-4">把三种模式放进同一个对话例子</a></li><li><a href="#section-5">识别此类 API 示例的适用条件</a></li><li><a href="#section-6">在旧版 AutoGen 示例中预测下一位发言者</a></li><li><a href="#section-7">原文中的关键细节</a></li><li><a href="#section-8">原文图表</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>旧版文档通过 ConversableAgent 说明 NEVER、ALWAYS 和 TERMINATE 三种模式，以及终止条件和自动回复计数。</p></div>
 <section class="section"><h2 id="section-2">三种 human input 模式的触发</h2><p>AutoGen 0.2 的 ConversableAgent 支持 NEVER 全自动、ALWAYS 逐轮请人输入、TERMINATE 到阈值或终止条件才询问。每一种模式解决的核心问题是何时把控制交给人意会。相同的代理交互，也可表现为自动回答次数与人工等待不同。</p>
 </section>
 <section class="section"><h2 id="section-3">终止语义和用户回复需要分别校验</h2><p>终止字符串或自动回复上限通常触发停或求助，是否允许人在这一步继续由模式决定。一种良好对照是两方对话在同样问题上跑三个模式，记录每次中断、用户回复和最终结束原因。此页是历史版 API，当前实现用适用版本文档复测。</p>
@@ -51,14 +51,15 @@
 <section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-6">在旧版 AutoGen 示例中预测下一位发言者</h2><p>对同一对话分别设置 NEVER、ALWAYS 和 TERMINATE，写下何时应询问人、何时走自动回复、何时停止。人的回复可改变后续对话，触发终止条件不总等于当场结束，取决于输入模式及当时的回复。</p>
 <p>这是旧版 ConversableAgent 的接口示例。复用它的状态机思路时要记录实际包版本。用主动结束、没有人工输入和达到自动回复上限三组情景，逐一观察谁接手。</p>
 </section>
-<section><h2 id="section-7">原文图表</h2>
+<section><h2 id="section-7">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">NEVER、ALWAYS、TERMINATE</th><td>旧版 ConversableAgent 的 human_input_mode 决定何时向人索取一条消息。NEVER 不询问，ALWAYS 给人每轮介入机会，TERMINATE 与终止条件或自动回复上限联动。</td></tr><tr><th scope="row">终止谓词与消息</th><td>终止条件针对当前消息判断，人工回答也可能成为下一轮输入。观察对话结束时要记录是命中终止消息、到自动回复上限还是人主动停止。</td></tr><tr><th scope="row">猜数示例的意义</th><td>示例中人的“仍偏高但很接近”向代理补充难以从自身消息得到的反馈。这演示了把人当作信息来源，不能据此推出所有工具动作都经过授权。</td></tr></tbody></table></div></section>
+<section><h2 id="section-8">原文图表</h2>
 <figure><img loading="lazy" src="../../originals/media/8da585b39f100ae4ef.png" alt="AutoGen 0.2 的人工输入流程"><figcaption><span>AutoGen 0.2 的人工输入流程</span><a href="https://microsoft.github.io/autogen/0.2/assets/images/human-in-the-loop-56dc002683ab4481042ffd3d346d1759.png">查看发布者原图</a></figcaption></figure>
 </section>
-<section class="section"><h2 id="section-8">结论与取舍</h2><p>这些模式决定什么时候暂停向人询问。0.2 的接口有版本范围，仍可用于理解审批和终止语义。</p></section>
-<section class="exercise"><h2 id="section-9">动手练习</h2><p>用示例对话分别模拟每轮询问和仅终止时询问。在当前系统核对相应 API。</p>
+<section class="section"><h2 id="section-9">结论与取舍</h2><p>这些模式决定什么时候暂停向人询问。0.2 的接口有版本范围，仍可用于理解审批和终止语义。</p></section>
+<section class="exercise"><h2 id="section-10">动手练习</h2><p>用示例对话分别模拟每轮询问和仅终止时询问。在当前系统核对相应 API。</p>
 </section>
-<section class="review"><h2 id="section-10">读后自测</h2><p>可以拿这篇的模式名直接推断新版框架的默认行为吗？</p><details><summary>展开参考判断</summary><p>模式名依产品版本定义。可迁移的是人为介入的时机、停止条件和回退路径，具体接口需按安装版本复核。</p>
-</details></section></article></div>
+<section class="review"><h2 id="section-11">读后自测</h2><p>可以拿这篇的模式名直接推断新版框架的默认行为吗？</p><details><summary>展开参考判断</summary><p>模式名依产品版本定义。可迁移的是人为介入的时机、停止条件和回退路径，具体接口需按安装版本复核。</p>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article></div>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

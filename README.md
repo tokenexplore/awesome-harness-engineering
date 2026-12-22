@@ -24,7 +24,7 @@
   </p>
 </div>
 
-- [Chinese Learning Guide](study-guide-zh/site/index.html) — Follow an eleven-module HTML reading path with detailed Chinese articles, local source archives, practical exercises, and offline review cards.
+- [Chinese Learning Guide](study-guide-zh/site/index.html) — Explore eleven levels of harness engineering through Chinese reading notes, a practical assignment and two scenario questions per level. The offline map, review cards, and searchable source archive make it easy to resume or check a claim against the original.
 
 Claude Code skills for many of the problems below are on [agentcraft.dev](https://agentcraft.dev/en/skills/), by category, with a preview of what each does and its install command.
 

@@ -3,7 +3,6 @@ from pathlib import Path
 from html import escape
 from urllib.parse import urlsplit
 import json
-import os
 
 from bs4 import BeautifulSoup
 
@@ -88,6 +87,13 @@ def note_page(slug, module, label, *, source_url, archive_url, figures, pictures
         used.add(key)
         if key in pictures:
             image["src"] = "../../originals/media/" + pictures[key]
+        elif image["src"].startswith("https://developers.openai.com/images/blog/long-horizon-"):
+            # These original figures returned HTTP 403 on all three retrieval attempts.
+            alt = image.get("alt") or "出版方原图"
+            fallback = doc.new_tag("a", href=image["src"])
+            fallback.string = f"查看发布者原图 · {alt}（未取得离线副本）"
+            image.replace_with(fallback)
+            continue
         image["loading"] = "lazy"
     others = []
     for fig in figures:

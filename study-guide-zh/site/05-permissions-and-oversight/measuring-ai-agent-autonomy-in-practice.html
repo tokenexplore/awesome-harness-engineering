@@ -14,7 +14,7 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>用真实使用轨迹测量代理自治</h1><p lang="en" class="original-title">Measuring AI agent autonomy in practice</p><dl class="meta"><div><dt>发布</dt><dd>2026-02-18</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/measuring-ai-agent-autonomy-in-practice/source.html" class="btn">阅读本地原文</a><a href="https://www.anthropic.com/news/measuring-agent-autonomy">打开发布者原文</a><a href="https://www.anthropic.com/research/measuring-agent-autonomy">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">用产品轨迹探索自治的多面度量</a></li><li><a href="#section-3">成熟使用者会同时提高委派和干预</a></li><li><a href="#section-4">建立自己可核对的自治仪表</a></li><li><a href="#section-5">把自主运行时长与监督强度分开读</a></li><li><a href="#section-6">原文图表</a></li><li><a href="#section-7">结论与取舍</a></li><li><a href="#section-8">动手练习</a></li><li><a href="#section-9">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Anthropic 以 Claude Code 会话和 API 工具使用数据观察持续运行、自动审批、工具风险及主动澄清。经验丰富者更常允许自动化，同时也主动中断。</p></div>
+<header class="hero"><p class="breadcrumb">权限、隔离与人工审批</p><h1>用真实使用轨迹测量代理自治</h1><p lang="en" class="original-title">Measuring AI agent autonomy in practice</p><dl class="meta"><div><dt>发布</dt><dd>2026-02-18</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/measuring-ai-agent-autonomy-in-practice/source.html" class="btn">阅读本地原文</a><a href="https://www.anthropic.com/news/measuring-agent-autonomy">打开发布者原文</a><a href="https://www.anthropic.com/research/measuring-agent-autonomy">当前发布页</a><a href="../../originals/measuring-ai-agent-autonomy-in-practice/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">用产品轨迹探索自治的多面度量</a></li><li><a href="#section-3">成熟使用者会同时提高委派和干预</a></li><li><a href="#section-4">建立自己可核对的自治仪表</a></li><li><a href="#section-5">把自主运行时长与监督强度分开读</a></li><li><a href="#section-6">原文中的关键细节</a></li><li><a href="#section-7">原文图表</a></li><li><a href="#section-8">结论与取舍</a></li><li><a href="#section-9">动手练习</a></li><li><a href="#section-10">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Anthropic 以 Claude Code 会话和 API 工具使用数据观察持续运行、自动审批、工具风险及主动澄清。经验丰富者更常允许自动化，同时也主动中断。</p></div>
 <section class="section"><h2 id="section-2">用产品轨迹探索自治的多面度量</h2><p>Anthropic 查看 Claude Code 使用记录与相关 API 工具动作，关注连续执行时长、停止原因、澄清与人为中断。长轮次成为可能，但不能只用时间代表任务复杂度或生产是否安全。风险也和可用工具、数据及用户目标相关。</p>
 </section>
 <section class="section"><h2 id="section-3">成熟使用者会同时提高委派和干预</h2><p>报告观察到有经验的使用者更可能自动批准，在必要时也会中断。这说明自治需要用户能观察过程、准确授权和介入。代理主动问澄清也是控制信号，可减少模型在要求不全时猜测。相关数据是产品观察，不能直接推导其他行业的待遇或意图。</p>
@@ -24,14 +24,15 @@
 <section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">把自主运行时长与监督强度分开读</h2><p>研究同时观察连续运行、自动批准和用户主动打断。经验用户可能允许代理独立走得更久，也更懂得在错误方向上提前纠正。仅按点击批准的次数排序，会把两个截然不同的使用习惯放在一起。</p>
 <p>复用度量时按任务类型、工具风险和用户经验分组，并标注观测来自哪个产品及时间。一次主动澄清可以缩短无效运行，却增加交互次数。解释自治程度时要连同任务结果一起看。</p>
 </section>
-<section><h2 id="section-6">原文图表</h2>
+<section><h2 id="section-6">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">经验组的分母</th><td>文章把不到 50 个会话的新用户与经验增长后的行为比较。新用户约两成场景采用全面自动批准，到约 750 个会话时超过四成。这是观察性分组，不是要求用户逐步取消确认。</td></tr><tr><th scope="row">主动打断与自动批准</th><td>经验更丰富的人既较常授予自动批准，也更可能在需要时主动阻止或重定向。监督从逐次确认移向主动介入时，批准次数不能完整表示人的控制程度。</td></tr><tr><th scope="row">分类具有估计误差</th><td>文章依据工具调用及其上下文估计风险、自治和人的参与，报告 73% 的调用看起来在某种程度上有人在环。该分类依赖模型和样本来源，不能当作外部系统最终授权的审计证明。</td></tr></tbody></table></div></section>
+<section><h2 id="section-7">原文图表</h2>
 <figure><img loading="lazy" src="../../originals/media/af12e863cf50775654.webp" alt="按目标复杂度比较主动澄清和人工中断"><figcaption><span>按目标复杂度比较主动澄清和人工中断</span><a href="https://assets.claude.com/ff8122208d6b9aa0739994f75cab63b476203904.png?w=2560&amp;q=70&amp;fm=webp&amp;fit=max">查看发布者原图</a></figcaption></figure>
 </section>
-<section class="section"><h2 id="section-7">结论与取舍</h2><p>一次会话能持续多久、是否需要人和是否有高风险动作是不同度量。样本反映该产品和人群的使用行为。</p></section>
-<section class="exercise"><h2 id="section-8">动手练习</h2><p>分别统计无人工干预的连续时长、停止原因与高影响动作。不要用单一时长代表可安全委派的范围。</p>
+<section class="section"><h2 id="section-8">结论与取舍</h2><p>一次会话能持续多久、是否需要人和是否有高风险动作是不同度量。样本反映该产品和人群的使用行为。</p></section>
+<section class="exercise"><h2 id="section-9">动手练习</h2><p>分别统计无人工干预的连续时长、停止原因与高影响动作。不要用单一时长代表可安全委派的范围。</p>
 </section>
-<section class="review"><h2 id="section-9">读后自测</h2><p>用户中断增多能单独说明模型变差吗？</p><details><summary>展开参考判断</summary><p>不能。任务可能更复杂，用户监督习惯也可能改变。需要比较同类任务的结果和中断原因。</p>
-</details></section></article></div>
+<section class="review"><h2 id="section-10">读后自测</h2><p>用户中断增多能单独说明模型变差吗？</p><details><summary>展开参考判断</summary><p>不能。任务可能更复杂，用户监督习惯也可能改变。需要比较同类任务的结果和中断原因。</p>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 05 关 · 权限、隔离与人工审批</a><a href="../index.html#challenge-05">进入本关挑战 →</a></nav></article></div>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

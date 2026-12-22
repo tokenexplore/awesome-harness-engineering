@@ -1151,7 +1151,7 @@
       "source_url": "https://www.anthropic.com/engineering/eval-awareness-browsecomp",
       "read_url": "https://www.anthropic.com/research/eval-awareness-browsecomp",
       "archive_date": "2026-12-18",
-      "variant": "正文视图",
+      "variant": "评估方法与数据出处节选",
       "page": "06-verification-and-evals/eval-awareness-in-claude-opus-4-6-s-browsecomp-performance.html",
       "archive": "../originals/eval-awareness-in-claude-opus-4-6-s-browsecomp-performance/source.html"
     },
@@ -1731,7 +1731,7 @@
       "source_url": "https://shopify.engineering/building-an-agentic-harness-that-outlasts-the-model",
       "read_url": "https://shopify.engineering/building-an-agentic-harness-that-outlasts-the-model",
       "archive_date": "2026-12-18",
-      "variant": "正文视图",
+      "variant": "公开概述与防护段落",
       "page": "10-production-and-operations/building-an-agentic-harness-that-outlasts-the-model.html",
       "archive": "../originals/building-an-agentic-harness-that-outlasts-the-model/source.html"
     },

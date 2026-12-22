@@ -25,99 +25,7 @@
       }
     ],
     "exercise": "比较窄接口和通用接口在新故障上的意图达成率。把工具筛选时间、上下文大小和权限范围纳入同一试验。",
-    "edition_note": null,
-    "examples": [
-      {
-        "section": "We started with 100+ tools and 50+ specialized agents. We ended with 5 core tools and a handful of generalists. The agent got more reliable, not less.",
-        "title": "我们从100+工具和50+专门特工开始。我们最后用5个核心工具和少数通论家。这个特工更加可靠，而不是更少。",
-        "paragraphs": [
-          {
-            "zh": "我们花了很长的时间来追求模型升级、抛光提示和讨论管弦乐策略。 这些成就在离线电压中是显而易见的，但它们并没有转化为我们想要的生产可靠性和结果。 真正的突破是在我们开始更多地关心我们所增加的内容、时间和形式时发生的。 换句话说，就是背景工程。",
-            "en": "We spent a long time chasing model upgrades, polishing prompts, and debating orchestration strategies. The gains were visible in offline evals, but they didn’t translate into the reliability and outcomes we wanted in production. The real breakthrough came when we started caring much more about what we were adding to the context, when, and in what form. In other words: context engineering."
-          },
-          {
-            "zh": "每个上下文决定都涉及权衡：延迟性、自主性(代理不问要多远)、用户监督、工作前(回答前检索/核实/计算)、代理如何决定有足够的证据以及错误的代价。按一个维度，通常你在别处支付。",
-            "en": "Every context decision involves tradeoffs: latency, autonomy (how far the agent goes without asking), user oversight, pre-work (retrieve/verify/compute before answering), how the agent decides it has sufficient evidence, and the cost of being wrong. Push on one dimension, and you usually pay for it elsewhere."
-          }
-        ]
-      },
-      {
-        "section": "Tool Explosion, Under-Reasoned",
-        "title": "工具爆炸，重力不足",
-        "paragraphs": [
-          {
-            "zh": "我们从每个人的开始：范围化的工具和指令性提示。我们不相信模型，所以我们限制了它。每个动作都有自己的工具。每个工具都有自己的护栏。",
-            "en": "We started where everyone starts: scoped tools and prescriptive prompts. We didn't trust the model in prod, so we constrained it. Every action got its own tool. Every tool got its own guardrails."
-          }
-        ]
-      },
-      {
-        "section": "Wide tools beat many tools",
-        "title": "宽度工具击败许多工具",
-        "paragraphs": [
-          {
-            "zh": "我们的第一个真正的突破来自于一个不同的问题：如果，而不是100个狭义的工具，我们给了模型两个宽的呢？",
-            "en": "Our first real breakthrough came from asking a different question: what if, instead of 100 narrow tools, we gave the model two wide ones?"
-          },
-          {
-            "zh": "我们引入了`az'和`kubectl’ CLI命令作为一流的工具。这些不是传统意义上的“工具 ” — —它们是整个命令线生态系统。 但从模型的角度来看，它们只是两个条目：“ 执行这个Azure CLI的命令 ” 和“执行这个Kubernetes的命令 ”",
-            "en": "We introduced `az` and `kubectl` CLI commands as first-class tools. These aren’t “tools” in the traditional sense - they’re entire command-line ecosystems. But from the model’s perspective, they’re just two entries: “execute this Azure CLI command” and “execute this Kubernetes command”"
-          }
-        ]
-      },
-      {
-        "section": "Multi-Agent Architectures: Promise, Pain, and the Pivot",
-        "title": "多代理建筑：承诺、痛苦和支柱",
-        "paragraphs": [
-          {
-            "zh": "审视通用工具的成功，我们更进一步构建了一套完整的多代理系统，并进行了交割。 “交割”意味着一个代理明确将控制权(以及运行中的背景和中间结果)转移给另一个代理。",
-            "en": "Looking at the success of generic tools, we went further and built a full multi-agent system with handoffs. A “handoff” meant one agent explicitly transferring control - along with the running context and intermediate results - to another agent."
-          },
-          {
-            "zh": "人类团队由专业组织，所以我们照搬了这种结构：具有专注人格的专门子代理，各自拥有一个Azure服务，当调查跨越边界时，交接。",
-            "en": "Human teams are organized by specialty, so we mirrored that structure: specialized sub-agents with focused personas, each owning one azure service, handing off when investigations crossed boundaries."
-          }
-        ]
-      },
-      {
-        "section": "A Real Example: The Agent Debugging Itself",
-        "title": "一个真实的例子：代理调试本身",
-        "paragraphs": [
-          {
-            "zh": "没有预先确定的工作流，它检查了部署日志，发现配额错误，询问我们的订阅限制，找到正确的支持请求类别，并向支援团队提交一张票。 第二天早上，我们收到电子邮件确认配额增加。",
-            "en": "Without any predefined workflow, it checked deployment logs, spotted a quota error, queried our subscription limits, found the correct support request category, and filed a ticket with the support team. The next morning, we had an email confirming our quota increase."
-          },
-          {
-            "zh": "我们的旧建筑不可能做到这一点——我们没有认知服务子代理，也没有支持请求工具。但是，用az作为广泛的工具和跨域知识，这个模型可以像人类一样导航Azure的表面区域。",
-            "en": "Our old architecture couldn't have done this - we had no Cognitive Services sub-agent, no support request tool. But with az as a wide tool and cross-domain knowledge, the model could navigate Azure's surface area the same way a human would."
-          }
-        ]
-      },
-      {
-        "section": "3. Progressive disclosure with Files",
-        "title": "3. 逐步披露档案",
-        "paragraphs": [
-          {
-            "zh": "真实的例子：一个内部 App 服务控制平面日志表，用户从一个 SELECT * – 样式查询中点火。 该表有 ~3,000 列，原因是遥测错误。 单位日志条目扩展为 200K+ 令牌。",
-            "en": "Real example: an internal App Service Control Plane log table on which a user fires off a SELECT * – style query. The table has ~3,000 columns due to a telemetry bug. Single digit log entry expands to 200K+ tokens."
-          },
-          {
-            "zh": "能够返回大有效载荷的工具调用从不直接进入上下文。相反，它们将“文件”写成一个沙箱环境，其中的数据可以是：",
-            "en": "Tool calls that can return large payloads never go straight into context. Instead, they write as a “file” into a sandboxed environment where the data can be:"
-          }
-        ]
-      },
-      {
-        "section": "4. What's Next: Tool Call Chaining",
-        "title": "4. 下一步是什么：工具调用链",
-        "paragraphs": [
-          {
-            "zh": "许多代理工作流是可预测的：“运行此查询，获取这些日志，切片此数据，总结结果。” 今天，我们经常强迫模型一次用一个工具走那条路径：",
-            "en": "A lot of agent workflows are predictable: “run this query, fetch these logs, slice this data, summarize the result.” Today, we often force the model to walk that path with one tool at a time:"
-          }
-        ]
-      }
-    ]
+    "edition_note": null
   },
   {
     "id": "effective-context-engineering-for-ai-agents",
@@ -149,85 +57,7 @@
       }
     ],
     "exercise": "测一次长对话中信息的可恢复性，把大输出存外部并只传索引或摘要。保留约束、已证实事实和下一步。",
-    "edition_note": null,
-    "examples": [
-      {
-        "section": "Effective context engineering for AI agents",
-        "title": "人工智能代理的有效环境工程",
-        "paragraphs": [
-          {
-            "zh": "在应用AI中，几年的快速工程成为关注焦点之后，一个新的名词开始显露出来：上下文工程。 语言模型的构建越来越没有为您的提示找到合适的字词和短语，而更多的是回答更广泛的问题：“ 什么样的上下文配置最有可能产生我们模型的理想行为 ”。",
-            "en": "After a few years of prompt engineering being the focus of attention in applied AI, a new term has come to prominence: context engineering. Building with language models is becoming less about finding the right words and phrases for your prompts, and more about answering the broader question of “what configuration of context is most likely to generate our model’s desired behavior?\""
-          },
-          {
-            "zh": "上下文是指从大语言模型(LLM)取样时包含的一组符号。 眼前的工程问题在于优化这些符号的用途与LLMs的固有限制，以便一致地取得预期的结果。 有效纠缠LLM常常需要从上下文中思考——换句话说：考虑到LLM在任何特定时间可以获得的整体状态以及该状态可能产生的潜在行为。",
-            "en": "Context refers to the set of tokens included when sampling from a large-language model (LLM). The engineering problem at hand is optimizing the utility of those tokens against the inherent constraints of LLMs in order to consistently achieve a desired outcome. Effectively wrangling LLMs often requires thinking in context — in other words: considering the holistic state available to the LLM at any given time and what potential behaviors that state might yield."
-          }
-        ]
-      },
-      {
-        "section": "Context engineering vs. prompt engineering",
-        "title": "环境工程与即时工程",
-        "paragraphs": [
-          {
-            "zh": "在Anthropic,我们把背景工程看作是即时工程的自然进步。即时工程指的是为最佳结果撰写和组织LLM指令的方法(请参见我们的文件概述和实用的即时工程战略 )。 背景工程是指一套在LLM推论期间用于校准和维护最优化的套符(信息)的战略，包括所有可能降落在提示之外的其他信息。",
-            "en": "At Anthropic, we view context engineering as the natural progression of prompt engineering. Prompt engineering refers to methods for writing and organizing LLM instructions for optimal outcomes (see our docs for an overview and useful prompt engineering strategies). Context engineering refers to the set of strategies for curating and maintaining the optimal set of tokens (information) during LLM inference, including all the other information that may land there outside of the prompts."
-          }
-        ]
-      },
-      {
-        "section": "The anatomy of effective context",
-        "title": "有效背景的解剖",
-        "paragraphs": [
-          {
-            "zh": "鉴于有限关注预算对地方政府的制约，良好的环境工程意味着找到尽可能小的一套高信号符，最大限度地实现某些预期结果的可能性。 实施这种做法比做起来容易得多，但在下一节中，我们概述了这一指导原则在不同的环境组成部分的实际含义。",
-            "en": "Given that LLMs are constrained by a finite attention budget, good context engineering means finding the smallest possible set of high-signal tokens that maximize the likelihood of some desired outcome. Implementing this practice is much easier said than done, but in the following section, we outline what this guiding principle means in practice across the different components of context."
-          },
-          {
-            "zh": "系统提示应当非常清晰，并使用简单、直接的语言为代理在正确的高度上提出想法。正确的高度是两个常见故障模式之间的Goldilocks区。在一个极端，我们看到工程师的硬编码复杂、简洁的逻辑在提示中引出精确的代理行为。这种方法造成了脆弱性，并随着时间的推移增加了维护的复杂性。另一个极端，工程师有时会提供模糊、高层次的指导，未能给所期望的产出给出LLM具体信号，或者错误地假设了共同的上下文。",
-            "en": "System prompts should be extremely clear and use simple, direct language that presents ideas at the right altitude for the agent. The right altitude is the Goldilocks zone between two common failure modes. At one extreme, we see engineers hardcoding complex, brittle logic in their prompts to elicit exact agentic behavior. This approach creates fragility and increases maintenance complexity over time. At the other extreme, engineers sometimes provide vague, high-level guidance that fails to give the LLM concrete signals for desired outputs or falsely assumes shared context."
-          }
-        ]
-      },
-      {
-        "section": "Context retrieval and agentic search",
-        "title": "上下文检索和代理搜索",
-        "paragraphs": [
-          {
-            "zh": "在构建有效的人工智能代理时，我们强调了基于LLM的工作流和代理之间的区别。 自从我们写了这篇文章以来，我们一直倾向于对代理的简单定义：LLMs在循环中自主使用工具。",
-            "en": "In Building effective AI agents, we highlighted the differences between LLM-based workflows and agents. Since we wrote that post, we’ve gravitated towards a simple definition for agents: LLMs autonomously using tools in a loop."
-          },
-          {
-            "zh": "与我们的客户一起工作，我们已经看到这个简单模式的场面趋同。 随着基本模式的能力增强，代理的自主程度可以扩大：更聪明的模型允许代理独立导航细微的问题空间并从错误中恢复。",
-            "en": "Working alongside our customers, we’ve seen the field converging on this simple paradigm. As the underlying models become more capable, the level of autonomy of agents can scale: smarter models allow agents to independently navigate nuanced problem spaces and recover from errors."
-          }
-        ]
-      },
-      {
-        "section": "Compaction",
-        "title": "压缩",
-        "paragraphs": [
-          {
-            "zh": "紧凑是接近上下文窗口限制的对话，总结其内容，并重新启用新的上下文窗口与摘要。紧凑通常成为上下文工程中第一个推动更长期一致性的工具。在核心方面，紧凑以高纯度的方式提炼上下文窗口的内容，使代理能够继续最小程度的性能退化。",
-            "en": "Compaction is the practice of taking a conversation nearing the context window limit, summarizing its contents, and reinitiating a new context window with the summary. Compaction typically serves as the first lever in context engineering to drive better long-term coherence. At its core, compaction distills the contents of a context window in a high-fidelity manner, enabling the agent to continue with minimal performance degradation."
-          },
-          {
-            "zh": "例如，在Claude Code 中，我们通过将消息历史传递到模型来归纳和压缩最关键的细节来实施这一点。该模型保存了建筑决定、未解决的错误和执行细节，同时丢弃了多余的工具输出或消息。然后代理机可以继续使用这种压缩上下文加上最近访问的五个文件。用户获得连续性而不用担心上下文窗口的限制。",
-            "en": "In Claude Code, for example, we implement this by passing the message history to the model to summarize and compress the most critical details. The model preserves architectural decisions, unresolved bugs, and implementation details while discarding redundant tool outputs or messages. The agent can then continue with this compressed context plus the five most recently accessed files. Users get continuity without worrying about context window limitations."
-          }
-        ]
-      },
-      {
-        "section": "Sub-agent architectures",
-        "title": "副代理架构",
-        "paragraphs": [
-          {
-            "zh": "这种方法可以明确区分各种关切——详细的搜索背景仍然孤立在子代理内部，而主导代理则侧重于合成和分析结果。 我们如何构建我们的多代理研究系统所讨论到的这一模式表明，与单一代理系统相比，复杂研究任务的单一代理系统有了重大改进。",
-            "en": "This approach achieves a clear separation of concerns—the detailed search context remains isolated within sub-agents, while the lead agent focuses on synthesizing and analyzing the results. This pattern, discussed in How we built our multi-agent research system, showed a substantial improvement over single-agent systems on complex research tasks."
-          }
-        ]
-      }
-    ]
+    "edition_note": null
   },
   {
     "id": "compaction-claude-api-docs",
@@ -251,47 +81,7 @@
       }
     ],
     "exercise": "选一个含长工具结果的会话分别测压缩前后的继续工作能力。对受支持模式和参数检查当前版本的子页面。",
-    "edition_note": null,
-    "examples": [
-      {
-        "section": "Compaction overview",
-        "title": "A. 压缩概况",
-        "paragraphs": [
-          {
-            "zh": "Concession 用克劳德在服务器上写的概要来取代对话的旧转折，所以不需要你自己的归纳代码，它将一个长长的对话或代理任务保留在上下文窗口内，并且使活动上下文保持小，因为响应质量随着对话的增长而退化。",
-            "en": "Compaction replaces the older turns of a conversation with a summary that Claude writes on the server, so you need no summarization code of your own. It keeps a long conversation or agent task inside the context window, and it keeps the active context small, because response quality degrades as a conversation grows."
-          },
-          {
-            "zh": "如果您想要跳过这个概览，请先按要求从 Concession 开始为您的应用程序添加压缩。 尽管它和 Concustion 在一个符号阈值中都在β 中，但按要求的 Conception 涵盖了更常见的用例。 要逐条清除旧工具结果或旧思维块，请参见上下文编辑。",
-            "en": "If you want to skip this overview, start with Compaction on demand to add compaction to your application. Although both it and Compaction at a token threshold are in beta, Compaction on demand covers more common use cases. To clear old tool results or old thinking blocks by rule instead of summarizing them, see Context editing."
-          }
-        ]
-      },
-      {
-        "section": "Choose how to compact",
-        "title": "选择如何压缩",
-        "paragraphs": [
-          {
-            "zh": "谁决定您何时通过发送请求 API, 当输入符到达触发器时您设定了 YouCode 您会写一个压缩循环，它会请求摘要并在普通请求中以一个参数互换 汇总调用，它的及时性，以及历史重写您在消息中发回的内容 返回的块，以取代它所归纳的信息。 平台：参见点播 API 支持部分 参见 阈值 API支持部分和 Basic useNone。",
-            "en": "Who decides whenYou, by sending a requestThe API, when input tokens reach the trigger you setYouCode you writeA compaction loop that requests the summary and swaps it inOne parameter on your ordinary requestsThe summarization call, its prompt, and the history rewriteWhat you send back afterwardThe returned block first in messages, in place of the messages it summarizesThe response, appended as usual. Platforms: see the on-demand API support sectionSee the threshold API support section and Basic usageNone."
-          }
-        ]
-      },
-      {
-        "section": "On-demand compaction options",
-        "title": "按需压缩选项",
-        "paragraphs": [
-          {
-            "zh": "按需压缩会显示一个循环，在应用程序等待时会总结整个对话。此列表的前两页会改变循环运行的方式，你可以合并循环。 如果您将思维块送回来，第三个则适用。",
-            "en": "Compaction on demand shows a loop that summarizes the whole conversation while your application waits. The first two pages in this list change how that loop runs, and you can combine them. The third applies if you send thinking blocks back and do either."
-          },
-          {
-            "zh": "紧凑的最近转弯：当最后几个转弯必须逐字到达克劳德时。 摘要只涵盖较旧的转弯。",
-            "en": "Compaction that keeps recent turns: when the last few turns must reach Claude word for word. The summary covers only the older turns."
-          }
-        ]
-      }
-    ]
+    "edition_note": null
   },
   {
     "id": "prompt-caching-claude-api-docs",
@@ -319,107 +109,7 @@
       }
     ],
     "exercise": "把稳定资料放在可缓存前缀，把每次变化的数据放到后部。追踪 cache creation、cache read 与真实成本。",
-    "edition_note": null,
-    "examples": [
-      {
-        "section": "Prompt caching",
-        "title": "快速缓存",
-        "paragraphs": [
-          {
-            "zh": "缓存提示前缀带有缓存_控制来削减成本和空闲度，使用5分钟或1小时TTL的自动缓存或明确断点。",
-            "en": "Cache prompt prefixes with cache_control to cut costs and latency, using automatic caching or explicit breakpoints with 5-minute or 1-hour TTLs."
-          },
-          {
-            "zh": "快速缓存优化了您的 API 使用，让 API 从提示中的特定前缀恢复。 这大大降低了重复任务或带有一致元素的提示的处理时间和成本。",
-            "en": "Prompt caching optimizes your API usage by letting the API resume from specific prefixes in your prompts. This significantly reduces processing time and costs for repetitive tasks or prompts with consistent elements."
-          }
-        ]
-      },
-      {
-        "section": "How prompt caching works",
-        "title": "如何快速缓存工作",
-        "paragraphs": [
-          {
-            "zh": "默认情况下，缓存有5分钟的寿命。 每次使用缓存内容时，缓存都会被刷新，不增加成本。",
-            "en": "By default, the cache has a 5-minute lifetime. The cache is refreshed for no additional cost each time the cached content is used."
-          },
-          {
-            "zh": "寿命从写或读取缓存条目的请求开始，而不是从回复的结束来测量。 生成回复花费的时间算作寿命：如果回复需要4分钟才能流出，重复使用同一缓存前缀的后续请求必须在回复完成后约1分钟内开始。",
-            "en": "The lifetime is measured from the start of the request that writes or reads the cache entry, not from the end of its response. Time spent generating a response counts against the lifetime: if a response takes 4 minutes to stream, a follow-up request that reuses the same cached prefix must start within about 1 minute of that response completing."
-          }
-        ]
-      },
-      {
-        "section": "What invalidates the cache",
-        "title": "是什么使缓存无效",
-        "paragraphs": [
-          {
-            "zh": "如Structuring 您的提示所示，缓存遵循等级：工具 → 系统 → 消息。 每个级别的变化都会使该级别和所有后续级别无效。",
-            "en": "As described in Structuring your prompt, the cache follows the hierarchy: tools → system → messages. Changes at each level invalidate that level and all subsequent levels."
-          },
-          {
-            "zh": "下表显示缓存中哪些部分被不同类型的更改无效。 QQ 表示缓存无效，而 QQ则表示缓存仍然有效。",
-            "en": "The following table shows which parts of the cache are invalidated by different types of changes. ✘ indicates that the cache is invalidated, whereas ✓ indicates that the cache remains valid."
-          }
-        ]
-      },
-      {
-        "section": "Caching with thinking blocks",
-        "title": "装满思维障碍的缓冲",
-        "paragraphs": [
-          {
-            "zh": "与其他内容一起自动缓存：虽然思维块不能被明确标记为缓存_控制，但是当您使用工具结果拨打API时，它们会被缓存为请求内容的一部分。 这通常发生在工具使用期间，当您通过思维块返回继续对话时。",
-            "en": "Automatic caching alongside other content: Although thinking blocks cannot be explicitly marked with cache_control, they get cached as part of the request content when you make subsequent API calls with tool results. This commonly occurs during tool use when you pass thinking blocks back to continue the conversation."
-          },
-          {
-            "zh": "输入符数：当从缓存读取思维块时，它们会算作您使用量度中的输入符数。 这对成本计算和符号预算编制很重要。",
-            "en": "Input token counting: When thinking blocks are read from cache, they count as input tokens in your usage metrics. This is important for cost calculation and token budgeting."
-          }
-        ]
-      },
-      {
-        "section": "Optimizing for different use cases",
-        "title": "优化不同用途的案例",
-        "paragraphs": [
-          {
-            "zh": "谈话代理：减少扩展对话的成本和延迟，特别是那些有长指令或上传文件的谈话。",
-            "en": "Conversational agents: Reduce cost and latency for extended conversations, especially those with long instructions or uploaded documents."
-          },
-          {
-            "zh": "编码助理：通过将相关章节或代码基础的概要版本保存在即时，改进自动完成和代码基础QQA.",
-            "en": "Coding assistants: Improve auto-complete and code base Q&A by keeping relevant sections or a summarized version of the code base in the prompt."
-          }
-        ]
-      },
-      {
-        "section": "Troubleshooting common issues",
-        "title": "解决共同问题",
-        "paragraphs": [
-          {
-            "zh": "确保缓存的段落在呼叫中相同。 对于明确的断点，请确认缓存控制标记位于相同位置。",
-            "en": "Ensure cached sections are identical across calls. For explicit breakpoints, verify that cache_control markers are in the same locations."
-          },
-          {
-            "zh": "确认您的断点位于一个在请求间保持相同的块上。缓存只发生在断点上，如果该断点改变(时间戳、按请求上下文、来信),则前缀散列永远不匹配。回望找不到断点后面的稳定内容；它只发现先前的请求在自己的断点上写过条目。",
-            "en": "Confirm your breakpoint is on a block that stays identical across requests. Cache writes occur only at the breakpoint, and if that block changes (timestamps, per-request context, the incoming message), the prefix hash never matches. The lookback does not find stable content behind the breakpoint; it only finds entries that earlier requests wrote at their own breakpoints."
-          }
-        ]
-      },
-      {
-        "section": "Mixing different TTLs",
-        "title": "混合不同的 TTL( T)",
-        "paragraphs": [
-          {
-            "zh": "您可以在同一请求中同时使用1小时和5分钟的缓存控制，但有一个重要的限制：TTL 更长的缓存条目必须在更短的 TTL 前出现(也就是说，在任何5分钟缓存条目之前必须出现1小时的缓存).",
-            "en": "You can use both 1-hour and 5-minute cache controls in the same request, but with an important constraint: Cache entries with longer TTL must appear before shorter TTLs (that is, a 1-hour cache entry must appear before any 5-minute cache entries)."
-          },
-          {
-            "zh": "一个读取了5分钟TTL缓存的条目的请求会重启其5分钟的寿命，即使该请求现在设置了\"ttl\":\"1h\".",
-            "en": "A request that reads an entry cached with a 5-minute TTL restarts its 5-minute lifetime, even if the request now sets \"ttl\": \"1h\"."
-          }
-        ]
-      }
-    ]
+    "edition_note": null
   },
   {
     "id": "autonomous-context-compression",
@@ -447,67 +137,7 @@
       }
     ],
     "exercise": "对阶段触发和阈值触发使用同一长任务，检查成本、丢失信息和最终成功率。",
-    "edition_note": null,
-    "examples": [
-      {
-        "section": "Autonomous context compression",
-        "title": "自动上下文压缩",
-        "paragraphs": [
-          {
-            "zh": "TL;DR:我们已经在深层代理SDK(Python)和CLI中添加了一个工具，允许模型在合适的时间压缩自己的上下文窗口。",
-            "en": "TL;DR: We've added a tool to the Deep Agents SDK (Python) and CLI that allows models to compress their own context windows at opportune times."
-          }
-        ]
-      },
-      {
-        "section": "Motivation",
-        "title": "动机",
-        "paragraphs": [
-          {
-            "zh": "上下文压缩是一种减少代理工作记忆中信息的行动。 旧消息被一个代理的进度的概括或缩合表示所取代，该描述保留了与任务相关的内容。 这一行动对于容纳有限的上下文窗口和减少上下文的烂坏来说往往是必要的。",
-            "en": "Context compression is an action that reduces the information in an agent’s working memory. Older messages are replaced by a summary or condensed representation of an agent’s progress that preserves what’s relevant to a task. This action is often necessary to accommodate finite context windows and reduce context rot."
-          }
-        ]
-      },
-      {
-        "section": "When should we compact?",
-        "title": "我们什么时候可以紧凑？",
-        "paragraphs": [
-          {
-            "zh": "代理通过大量上下文，如研究任务，获得了一个事实、结论、摘要或其他结果。",
-            "en": "The agent has obtained a fact, conclusion, summary, or other result by consuming a significant amount of context, as in a research task"
-          },
-          {
-            "zh": "假设所有可能的情况并不实际，但我们的观察是，人们和法学硕士可以在适当的时候确定这些情况并进行紧凑，在上下文窗口接近其极限时省下一个紧凑步骤的需要。你可以阅读我们提供的关于这个工具的系统即时模型的指引。",
-            "en": "Enumerating all possible scenarios is not practical, but our observation is that people and LLMs can identify these scenarios and compact at opportune times, saving the need for a compaction step later on when the context window is nearing its limit. You can read the guidance we provide the model around this tool in its system prompt."
-          }
-        ]
-      },
-      {
-        "section": "What happens when the tool is called?",
-        "title": "当工具被称作时会发生什么？",
-        "paragraphs": [
-          {
-            "zh": "该工具与现有的“深层代理”汇总中间软件一样被缩写：我们保留了最近的信息(占可用上下文的10%),并总结了之前出现的信息。最近的信息，包括调用压缩工具和相关响应，都保留在最近的上下文中。",
-            "en": "The tool is parametrized the same as the existing Deep Agents summarization middleware: we retain recent messages (10% of available context) and summarize what comes before. Recent messages, including the call to the compaction tool and associated response, are retained in the recent context."
-          }
-        ]
-      },
-      {
-        "section": "Our experience with this feature",
-        "title": "我们的经验 与这个特点",
-        "paragraphs": [
-          {
-            "zh": "我们调制了这个功能，使之保守。 深层代理保存其虚拟文件系统中所有的对话历史，允许恢复上下文的总结后，但错误的上下文压缩步骤是破坏性的。",
-            "en": "We tuned this feature to be conservative. Deep Agents preserves all conversation history in its virtual filesystem, allowing for recovery of context post-summarization, but an erroneous context compression step is disruptive."
-          },
-          {
-            "zh": "一个自定义的评估套件，其中我们使用(我们自己的)LangSmith的痕迹，向有和无强制约束的线程注入后续提示；",
-            "en": "A custom evaluation suite, in which we used (our own) LangSmith traces to inject follow-up prompts to threads that do and do not warrant compaction;"
-          }
-        ]
-      }
-    ]
+    "edition_note": null
   },
   {
     "id": "making-agent-friendly-pages-with-content-negotiation",
@@ -535,75 +165,7 @@
       }
     ],
     "exercise": "为一个页面同时发送 HTML 和 Markdown 请求，检查 Vary、缓存和正文是否互相串掉。",
-    "edition_note": null,
-    "examples": [
-      {
-        "section": "Making agent-friendly pages with content negotiation",
-        "title": "制作内容谈判的方便代理网页",
-        "paragraphs": [
-          {
-            "zh": "代理获取网页以回答问题、写代码和完成任务。当代理请求一个页面时，它会得到浏览器获得的一切信息，包括导航菜单、样式表、JavaScript捆绑、跟踪脚本和页脚链接，只要它需要的只是页面上的结构化文本。额外加注会混淆代理，消耗其上下文窗口，并使每个请求都更加昂贵。",
-            "en": "Agents fetch web pages to answer questions, write code, and complete tasks. When an agent requests a page, it gets everything your browser gets, including navigation menus, stylesheets, JavaScript bundles, tracking scripts, and footer links, when all it needs is the structured text on the page. That extra markup confuses the agent, consumes its context window, and makes every request more expensive."
-          }
-        ]
-      },
-      {
-        "section": "What is content negotiation",
-        "title": "内容谈判是什么",
-        "paragraphs": [
-          {
-            "zh": "代理需要的只是请求一个页面的文本内容，而无需浏览器特定的标记。内容谈判解决了这个问题。它是一种标准的HTTP机制，客户端通过接受头指定其首选格式，服务器返回匹配的表示。许多代理在获取页面时已经发送了Accept:文本/标记下限，支持内容谈判的服务器可以从同一服务HTML的URL返回干净，结构化的文本。",
-            "en": "What agents need is a way to request just the text content of a page, without the browser-specific markup. Content negotiation solves this. It's a standard HTTP mechanism where the client specifies its preferred format via the Accept header, and the server returns the matching representation. Many agents already send Accept: text/markdown when fetching pages, and a server that supports content negotiation can return clean, structured text from the same URL that serves HTML to a browser."
-          },
-          {
-            "zh": "我们更新了许多网页，包括我们的博客和更改日志，以支持内容谈判。这篇文章贯穿了它是如何运作的，我们如何在Next.js中实施，以及如何添加减值的网址地图，以便代理能够发现你的内容。",
-            "en": "We've updated many of our pages, including our blog and changelog, to support content negotiation. This post walks through how it works, how we implemented it in Next.js, and how to add markdown sitemaps so agents can discover your content."
-          }
-        ]
-      },
-      {
-        "section": "Implementing content negotiation in Next.js",
-        "title": "下图.js中的内容谈判",
-        "paragraphs": [
-          {
-            "zh": "执行有两部分，在下一个.config.ts中重写规则，以检测头部和返回标记的路由处理器。",
-            "en": "The implementation has two parts, a rewrite rule in next.config.ts that detects the header and a route handler that returns markdown."
-          },
-          {
-            "zh": "重写在每次收到的请求中检查接受标题。 当包含文本/标记下，请求会被路由到一个专用的标记下端点，而不是默认的 HTML 页：",
-            "en": "The rewrite checks the Accept header on every incoming request. When it contains text/markdown, the request gets routed to a dedicated markdown endpoint instead of the default HTML page:"
-          }
-        ]
-      },
-      {
-        "section": "Performance benefits",
-        "title": "业绩福利",
-        "paragraphs": [
-          {
-            "zh": "本页面的HTML版本约为500KB. 标记降版为3KB,有效载荷大小减少99.37%. 对于按符号限制运行的代理，较小的有效载荷意味着他们可以消费更多的内容，并且将其预算用于实际信息而不是标记。",
-            "en": "The HTML version of this page is around 500KB. The markdown version is 3KB, a 99.37% reduction in payload size. For agents operating under token limits, smaller payloads mean they can consume more content per request and spend their budget on actual information instead of markup."
-          },
-          {
-            "zh": "我们使用 Next.js 16 远程缓存和共享弹片保持HTML 和 mark down 版本的同步，所以当我们CMS中的内容更新时，两个版本同时刷新。",
-            "en": "We keep the HTML and markdown versions synchronized using Next.js 16 remote cache and shared slugs, so when content updates in our CMS, both versions refresh simultaneously."
-          }
-        ]
-      },
-      {
-        "section": "Markdown sitemaps for agent discovery",
-        "title": "用于发现代理物的标记下遗址图",
-        "paragraphs": [
-          {
-            "zh": "内容谈判也适用于网站映射。 XML 网站映射是平面的URL列表，没有标题，没有层次，也没有指示每个页面的内容。 markdown site映射给代理一个结构化目录，其中包含人可读标题和亲子关系，这样他们就可以理解您网站上存在的内容，并导航到他们需要的内容。",
-            "en": "Content negotiation also works for sitemaps. XML sitemaps are flat lists of URLs with no titles, no hierarchy, and no indication of what each page is about. A markdown sitemap gives agents a structured table of contents with human-readable titles and parent-child relationships, so they can understand what content exists on your site and navigate to what they need."
-          },
-          {
-            "zh": "对于有嵌套部分的文件或其他内容，递归渲染器保留了等级，从而代理者了解哪些网页是儿童的主题：",
-            "en": "For documentation or other content with nested sections, a recursive renderer preserves the hierarchy so agents understand which pages are children of which topics:"
-          }
-        ]
-      }
-    ]
+    "edition_note": null
   },
   {
     "id": "claude-code-compaction-how-context-compression-works",
@@ -631,107 +193,7 @@
       }
     ],
     "exercise": "具体验收、提交 ID 与剩余任务先落盘，再观察压缩后能否根据这些入口重建状态。",
-    "edition_note": null,
-    "examples": [
-      {
-        "section": "Claude Code /compact: direct answers",
-        "title": "克劳德代码/协议：直接答案",
-        "paragraphs": [
-          {
-            "zh": "当Claude Code达到其上下文窗口限制时，它会压缩对话：旧消息成为更短的概要，这样会话才能继续。 Project 文件保持不变，但只存在于聊天中的细节可以从活动上下文中消失。",
-            "en": "When Claude Code reaches its context window limit, it compacts the conversation: older messages become a shorter summary so the session can continue. Project files stay unchanged, but details that only lived in chat can disappear from the active context."
-          },
-          {
-            "zh": "当 Claude Code 到达其上下文窗口限制时会发生什么？Clauded Code 自动将旧的对话历史压缩成摘要。 工程和文件没有压缩；风险正在丢失只聊天的细节。 在 Claudy Code 中，/ compact dos ? 它会手动触发压缩。 在保存规则、 决定、 更改文件和下一次检查后，在任务边界上使用它。 / Compact vs / clean vs a new session ?/ combact 继续使用摘要。/ clear 移除当前对话的正上下文。 当任务或假设发生变化，您想要一个干净的边界时，启动一个新会话段。",
-            "en": "What happens when Claude Code reaches its context window limit?Claude Code automatically compacts older conversation history into a summary. The project and files are not compressed; the risk is losing chat-only detail.What does /compact do in Claude Code?It triggers compaction manually. Use it at a task boundary after saving rules, decisions, changed files and next checks to durable project files./compact vs /clear vs a new session?/compact continues with a summary. /clear removes the current conversation from active context. Start a new session when the task or assumptions have changed and you want a clean boundary."
-          }
-        ]
-      },
-      {
-        "section": "Claude Code /compact vs compress context",
-        "title": "Claude Code/compact vs 压缩上下文",
-        "paragraphs": [
-          {
-            "zh": "/compact和\"compress curvice\"通常指相同的工作流：Claude Code总结了当前对话历史，这样会话可以在上下文窗口内继续。 “Compact”是Claude代码术语；“context 压缩”是指人们在搜索时描述相同事物的方式。",
-            "en": "/compact and “compress context” usually mean the same workflow: Claude Code summarizes the current conversation history so the session can continue inside the context window. “Compaction” is the Claude Code term; “context compression” is how people describe the same thing when they search."
-          },
-          {
-            "zh": "Claude 代码紧凑 // compactRun 内置的斜线命令来压缩活动会话历史。 Clauded 代码压缩上下文Same 想法，用上下文压缩而不是收缩。 context 自动收缩 ClaudE 代码将会话自动压缩到上下文限制附近。 essage范围 / session API 上下文SDK/session 用户通常会询问哪些消息在收缩后仍然可用。",
-            "en": "claude code compact / /compactRun the built-in slash command to compact the active session history.claude code compress contextSame idea, phrased as context compression instead of compaction.context automatically compactedClaude Code compacted the session automatically near the context limit.message range / session API contextSDK/session users are usually asking which messages stay available after compaction."
-          }
-        ]
-      },
-      {
-        "section": "What is compaction and why it exists",
-        "title": "什么是紧凑，为什么它存在",
-        "paragraphs": [
-          {
-            "zh": "Claude Code 在您的终端中运行并维持长会话。 与 ChatGPT 不同的是，Clauded Code 累积了上下文：读取文件、 命令执行、 grep 结果、 diffs、 错误消息。 所有这些堆栈都变成一个大提示。",
-            "en": "Claude Code runs in your terminal and maintains long sessions. Unlike ChatGPT where each message is a separate request, Claude Code accumulates context: files it read, commands it executed, grep results, diffs, error messages. All of this stacks into one massive prompt."
-          },
-          {
-            "zh": "问题：每个模型都有上下文限制。 Claude Code 可以在对话接近其自动压缩窗口时自动压缩。 默认取决于模型。 在支持它的版本上，运行/ 自动压缩以检查当前模型的窗口和/ 文本以查看占用空间的内容。 请参见 Clauda Code 命令引用。",
-            "en": "The problem: every model has a context limit. Claude Code can compact automatically as the conversation approaches its auto-compact window. The default depends on the model. On versions that support it, run /autocompact to inspect the window for the current model and /context to see what is taking up space. See the Claude Code command reference."
-          }
-        ]
-      },
-      {
-        "section": "CLAUDE.md vs compaction: where to put what",
-        "title": "CLAUDE.md vs 紧凑：在哪里放什么",
-        "paragraphs": [
-          {
-            "zh": "运行了3个月的克劳德代码代理的关键洞察力：永远不要依赖紧凑来制定关键规则。所有特工必须永远记住的东西都应该生活在CLAUDE.md中。",
-            "en": "The key insight from three months of running Claude Code agents: never rely on compaction for critical rules. Everything the agent must always remember should live in CLAUDE.md."
-          },
-          {
-            "zh": "Claude Code 在压缩后重新读取根 CLAUDE.md。 当Claude 再次读取这些文件时，绑定特定路径的规则可以加载。 保持全项目指导的简短，并将您需要验证的决定放到项目文件中。",
-            "en": "Claude Code re-reads the root CLAUDE.md after compaction. Rules tied to specific paths can load when Claude reads those files again. Keep project-wide guidance short and put decisions you need to verify in a project file."
-          }
-        ]
-      },
-      {
-        "section": "How to tell when compaction happened",
-        "title": "如何分辨何时发生紧凑",
-        "paragraphs": [
-          {
-            "zh": "Claude Code在终端上显示一个[context cricted]指标。 但如果您要完成多重任务，很容易错过。 一个更可靠的信号：在右下角监视成本计数器。 一个突然的成本峰值( compact is a separate API call) 加上一个上下文计数器重置意味着刚发射的压缩。",
-            "en": "Claude Code shows a [context compacted] indicator in the terminal. But if you're multitasking, it's easy to miss. A more reliable signal: watch the cost counter in the bottom-right corner. A sudden cost spike (compaction is a separate API call) plus a context counter reset means compaction just fired."
-          },
-          {
-            "zh": "另外一个告示符号：代理开始重新询问您已经讨论过的事情。 “ 哪个文件有配置 ” — 即使你20分钟前已经编辑过该文件。 这是一个明确的信号，即上下文被压缩，细节丢失。",
-            "en": "Another telltale sign: the agent starts re-asking things you already discussed. \"Which file has the config?\" — even though you edited that file 20 minutes ago. That's a clear signal that context was compressed and details were lost."
-          }
-        ]
-      },
-      {
-        "section": "When compaction causes real problems",
-        "title": "当凝结造成真正的问题时",
-        "paragraphs": [
-          {
-            "zh": "我运行了一个服务器代理 —— Claude Code 24/7运行在通过Telegram可以访问的VPS上。代理接收到一个消息，处理它，等待下一个消息。",
-            "en": "A concrete case from my work. I run a server-agent — Claude Code running 24/7 on a VPS, accessible via Telegram. The agent receives a message, processes it, waits for the next one."
-          },
-          {
-            "zh": "问题：压缩后，代理会“ 忘记” 访问控制规则。 我有一个权限矩阵，文件可以从哪个聊天上下文读取。 这些规则在初始时即刻生效，但是在压缩后模型丢失了，并开始响应它应该被屏蔽的请求。",
-            "en": "The problem: after compaction, the agent would \"forget\" access control rules. I have a permission matrix — which files can be read from which chat context. These rules were in the initial prompt, but after compression the model lost them and started responding to requests it should have blocked."
-          }
-        ]
-      },
-      {
-        "section": "Practical tips for managing compaction",
-        "title": "管理压缩的实用提示",
-        "paragraphs": [
-          {
-            "zh": "尽可能缩短会话。 新鲜会话意味着干净的背景加上完整的 CLAUDE. md。 有时这比两次压缩会话长好。 我发现将工作分解为重点的30-60分钟会比马拉松4小时运行产生更好的结果。",
-            "en": "Keep sessions short when possible. A fresh session means clean context plus full CLAUDE.md. Sometimes that's better than a long session with two compaction events. I've found that breaking work into focused 30-60 minute sessions produces better results than marathon 4-hour runs."
-          },
-          {
-            "zh": "使用文件作为外部内存。 请代理将关键决定写入您的工程中的 TODO. md 或 Notes. md 文件。 在压缩后，它可以重新读取它们。 这种模式对于基于 Obsidian 的工作流尤为重要，因为在其中，保险库是长期内存。",
-            "en": "Use files as external memory. Ask the agent to write key decisions to a TODO.md or NOTES.md file in your project. After compaction, it can re-read them. This pattern is especially important for Obsidian-based workflows where the vault acts as long-term memory."
-          }
-        ]
-      }
-    ]
+    "edition_note": null
   },
   {
     "id": "organizing-context-in-a-multi-agent-harness",
@@ -759,79 +221,7 @@
       }
     ],
     "exercise": "定义交接字段，优先传可定位的证据与结果。用一个验证用例比较继承原实现推理和独立启动的结果。",
-    "edition_note": null,
-    "examples": [
-      {
-        "section": "Organizing Context in a Multi-Agent Harness",
-        "title": "在多代理机制下组织背景",
-        "paragraphs": [
-          {
-            "zh": "大部分的牵引物支持一个子代理特性，从一个监制代理中产生新的任务。 子代理使平行推理和上下文隔离成为可能，允许监制代理在不污染上下文窗口的情况下委托工作。",
-            "en": "Most harnesses support a subagents feature to spawn new tasks from a supervisor agent. Subagents enable parallel reasoning and context isolation, allowing a supervisor agent to delegate work without polluting the context window."
-          },
-          {
-            "zh": "主管代理指定任务，子代理通常在一个新的上下文窗口中完成任务。这可能导致浪费：子代理可以像文件所读的那样，重新执行主管已经完成的上下文收集操作。",
-            "en": "Supervisor agents specify the task, and subagents typically complete the task in a fresh context window. This can lead to waste: subagents may redo context-gathering operations, like file reads, already done by the supervisor."
-          }
-        ]
-      },
-      {
-        "section": "Harnesses with subagents",
-        "title": "副剂的调理",
-        "paragraphs": [
-          {
-            "zh": "将任务下放给子代理是代理能够管理自己上下文的一种有效方式。 子代理提供上下文隔离，这样就可以从主管代理的上下文窗口中扣下单个任务的细节。 如果你有兴趣学习更多的话，我们已经详细写了不同的多代理架构！",
-            "en": "Delegating tasks to subagents is one effective way that an agent can manage its own context. Subagents provide context isolation, so that the details of individual tasks can be withheld from a supervisor agent’s context window. If you’re curious to learn more, we’ve written at length about different multi-agent architectures!"
-          },
-          {
-            "zh": "监管者是最普遍的模式之一，大多数编码工具都采用了这一模式。 在这里，监管者维持着一个计划，并委托专业的子代理员工作。",
-            "en": "The supervisor is one of the most generalizable patterns, and most coding harnesses have adopted it. Here, a supervisor maintains a plan and delegates work to specialized subagents."
-          }
-        ]
-      },
-      {
-        "section": "Forked subagents",
-        "title": "福尔德子剂",
-        "paragraphs": [
-          {
-            "zh": "设定“ 模式 ” : “ 叉 ” , 主管当前状态向子代理传播而不是从空开始。 这实际上是当前线程的先锋延续。由主管撰写的附加指令。最终被解锁为由主管阅读的单一工具结果。",
-            "en": "Set \"mode\": \"fork\" and the supervisor’s current state propagates to the subagents instead of starting it empty. This is effectively a forked continuation of the current thread— with an added directive written by the supervisor— that is finally unwound into a single tool result read by the supervisor."
-          },
-          {
-            "zh": "副代理接收了整个主管代理的状态，包括对话历史。 跟踪工具调用被切除，任务描述被格式化为用户信息，同时固定的序言澄清其作用。",
-            "en": "The subagent receives the entire supervisor agent’s state, including conversation history. The trailing tool call is excised, and its task description is formatted into a user message alongside a fixed preamble clarifying its role."
-          }
-        ]
-      },
-      {
-        "section": "Verifier agent: independently evaluate work",
-        "title": "鉴定代理：独立评估工作。",
-        "paragraphs": [
-          {
-            "zh": "核查者对照某些标准审查另一个代理的工作，例如检查diff的正确性、反向兼容性和测试范围。",
-            "en": "A verifier reviews another agent’s work against some criteria- for example, checking a diff for correctness, backwards compatibility, and test coverage."
-          },
-          {
-            "zh": "在这种情况下，继承主管的推理可能适得其反。 核查者应该评估工作本身，而不是由主管的诊断或期望决定。 孤立的模式赋予它任务和相关的审查材料，而不必经过之前的对话。",
-            "en": "In this case, inheriting the supervisor’s reasoning can be counterproductive. The verifier should evaluate the work itself rather than being anchored by the supervisor’s diagnosis or expectations. isolated mode gives it the task and relevant review materials without the preceding conversation."
-          }
-        ]
-      },
-      {
-        "section": "Memory agent: retain information from the conversation",
-        "title": "内存代理：从对话中保留信息",
-        "paragraphs": [
-          {
-            "zh": "一个内存代理识别出来自某种互动中的信息，这些信息应该晚点提供，例如用户偏好，架构决定，或者对话期间确定的制约。",
-            "en": "A memory agent identifies information from an interaction that should be available later- for example, a user preference, an architectural decision, or a constraint established during the conversation."
-          },
-          {
-            "zh": "在这里，对话是代理需要分析的材料。 有了叉子，内存代理就能得到完整的交互，并且可以决定哪些东西值得保存而不要求主管在任务中重复。",
-            "en": "Here, the conversation is the material the agent needs to analyze. With fork, the memory agent receives the full interaction and can decide what is worth preserving without requiring the supervisor to restate it in the task."
-          }
-        ]
-      }
-    ]
+    "edition_note": null
   },
   {
     "id": "context-management-in-agent-harnesses-memory-files-and-subagents",
@@ -859,99 +249,7 @@
       }
     ],
     "exercise": "读取真实轨迹，找出最大、最长时间无用的消息。给大输出设体积和引用规则，再决定是否需要压缩或拆子代理。",
-    "edition_note": null,
-    "examples": [
-      {
-        "section": "Context management in agent harnesses: memory, files, and subagents",
-        "title": "代理设备的背景管理：内存、文件和子代理设备",
-        "paragraphs": [
-          {
-            "zh": "本文的一个版本最初出现在X上。 每个代理机牵引器都运行到相同的极限：上下文窗口太小，以至于模型可能想记住的一切。随着会话的增加，文件读取扩展，子代理调用增加，工具输出堆积起来，牵引器必须决定在工作集中停留什么，......",
-            "en": "A version of this article originally appeared on X. Every agent harness runs into the same limit: the context window is too small for everything the model might want to remember. As sessions grow, file reads expand, subagent calls multiply, and tool outputs pile up, the harness has to decide what stays in the working set,..."
-          },
-          {
-            "zh": "每个代理抓带都跑到相同的极限：上下文窗口太小，无法让模型记住所有可能要记住的东西。 随着会话的增加，文件读取扩展，副代理呼叫增加，工具输出堆积起来，牵引器必须决定工作组合中停留的是什么，被压缩的是什么，以及以后检索到什么。",
-            "en": "Every agent harness runs into the same limit: the context window is too small for everything the model might want to remember. As sessions grow, file reads expand, subagent calls multiply, and tool outputs pile up, the harness has to decide what stays in the working set, what gets compressed, and what gets retrieved later."
-          }
-        ]
-      },
-      {
-        "section": "OpenClaw",
-        "title": "打开Claw",
-        "paragraphs": [
-          {
-            "zh": "工具结果获得一个单独的预算：16 000个字符或上下文窗口的30%, 以较小者为准。 当尾巴看起来“ 重要” (错误、 JSON 关闭括号、摘要关键词) 时，它会切换到头尾模式；否则它只会保持开始。",
-            "en": "Tool results get a separate budget: 16,000 chars or 30% of the context window, whichever is smaller. When the tail looks “important” (errors, JSON close braces, summary keywords), it switches to head+tail mode; otherwise it just keeps the beginning."
-          }
-        ]
-      },
-      {
-        "section": "Claude Code",
-        "title": "Claude 代码",
-        "paragraphs": [
-          {
-            "zh": "Claude Code 在文件读取时应用了双层防御。 第一个门是256KB字节盖，在文件甚至打开前通过一个STT呼叫检查。如果文件超过这个值，则立即拒绝读取，错误的指向模型使用抵消/限制或grep。 第二个门在读取后运行：输出是按25,000个符号预算算出，捕捉在字节盖下滑动但为符号调取的文件。这两个限制都是Anthropic通过GrowthBook特性旗可以遥控捕捞的，而无需传送新的发行。",
-            "en": "Claude Code applies a two-layer defense on file reads. The first gate is a 256KB byte cap checked via a stat call before the file is even opened – if the file exceeds that, the read is rejected immediately with an error that points the model to use offset/limit or grep instead. The second gate runs after the read: the output is token-counted against a 25,000 token budget, catching files that slip under the byte cap but are token-dense. Both limits are remotely tunable by Anthropic via GrowthBook feature flags without shipping a new release."
-          }
-        ]
-      },
-      {
-        "section": "Letta",
-        "title": "莱塔",
-        "paragraphs": [
-          {
-            "zh": "Letta 采取了完全不同的方法。 每个上传的文件都被解析、块化并嵌入到一个矢量存储器中，这样代理将获得精确和语义的搜索。 这给它提供了三个文件工具：打开_ 文件用于直接查看( 读取原始文本) , grep_ 文件用于精确的图案匹配( 也是原始文本), 以及 semantic_search_ files 用于对嵌入段落进行基于含义的检索。",
-            "en": "Letta takes a fundamentally different approach. Every uploaded file is parsed, chunked, and embedded into a vector store, so the agent gets both exact and semantic search. This gives it three file tools: open_files for direct viewing (reads raw text), grep_files for exact pattern matching (also raw text), and semantic_search_files for meaning-based retrieval against the embedded passages."
-          },
-          {
-            "zh": "当一个文件在代理上下文中“打开 ” 时，其可见内容被缩短为每个文件字符限制，该限制与模型上下文窗口的大小跨越五个层次：5 000个字符用于8K环境，15,000个字符用于32K环境，25,000个字符可用于128K环境，40,000个字符用于200K+环境。 同时打开的文件比例也从3个大小模型增加到15个，反向默认值为5. LRU政策在超过这一限制时驱逐了最不易访问的文件。",
-            "en": "When a file is “open” in the agent’s context, its visible content is truncated to a per-file character limit that scales with the model’s context window across five tiers: 5,000 chars for 8K context, 15,000 for 32K, 25,000 for 128K, and 40,000 for 200K+. The number of simultaneously open files scales too, from 3 for small models up to 15 for very large ones, with a fallback default of 5. An LRU policy evicts the least-recently-accessed files when that limit is exceeded."
-          }
-        ]
-      },
-      {
-        "section": "Where the real engineering is: session pruning",
-        "title": "真正的工程所在：会话浏览",
-        "paragraphs": [
-          {
-            "zh": "随着对话的不断增长，每个工具都必须决定要保留什么和丢弃什么。 设计差异就在这里变得最有意义，因为压缩政策决定的是长期存在的代理是否保持连贯，还是缓慢下降。",
-            "en": "As conversations grow, every harness has to decide what to keep and what to throw away. This is where the design differences become most meaningful, because compaction policy determines whether long-running agents stay coherent or slowly degrade."
-          },
-          {
-            "zh": "保存的：历史被分割成等量的符号块；最古老的块被丢掉，其余的则用工具调用/结果对进行修复。",
-            "en": "What’s kept: History is split into equal-mass token chunks; the oldest chunk is dropped, the rest is kept with tool-call/result pairs repaired"
-          }
-        ]
-      },
-      {
-        "section": "Subagent context management",
-        "title": "子代理上下文管理",
-        "paragraphs": [
-          {
-            "zh": "在整个我们观察的Harness上，子代理通常与母会话隔绝。 这里没有一个例子将父会话的全部历史复制到孩子身上。 问题在于他们继承的工作空间背景。",
-            "en": "Across the harnesses we looked at, subagents are generally isolated from the parent session. None of the examples here copies the full parent conversation history into the child. The question is what workspace context they inherit."
-          },
-          {
-            "zh": "Pi 用内存会话为每个授权任务生成新进程。 儿童将任务字符串作为唯一的用户信息。 没有传递父对话历史。",
-            "en": "Pi spawns a new process per delegated task with an in-memory session. The child receives the task string as its only user message. No parent conversation history is passed."
-          }
-        ]
-      },
-      {
-        "section": "Where the agent harness designs converge",
-        "title": "特工的牵引设计会合的地方",
-        "paragraphs": [
-          {
-            "zh": "所有四个调用硬盖文件读取。 所有四个支持偏移/ 限制 pagination。 所有四个调用的调用工具都产生大小。 所有四个隔离子代理会话。 所有四个运行 LLM 驱动的紧凑器都是由符号阈值触发的。 所有四个估计上下文使用率和检测压力。 它们都是同一工程问题的趋同解决方案：一个固定大小的工作集，必须感到无限。",
-            "en": "All four harnesses hard-cap file reads. All four support offset/limit pagination. All four cap tool result sizes. All four isolate sub-agent sessions. All four run LLM-powered compaction triggered by a token threshold. All four estimate context usage and detect pressure. They are convergent solutions to the same engineering problem: a fixed-size working set that has to feel infinite."
-          },
-          {
-            "zh": "交汇比仅具有相同特性还要深。 具体的设计选择押韵。 Pi 和 OpenClaw 都读取并附加了一个续写文件。 Claude Code 和OpenCraw 都坚持将工具结果超大小到磁盘。 Pi、 OpenColaw 和 Clauda Code 都在压缩时执行工具调用/ 结果边界安全。 在四个支持中，有三个支持将父文本输入子代理中。 套接字是独立得到相同的答案的。",
-            "en": "The convergence runs deeper than just having the same features. The specific design choices rhyme. Pi and OpenClaw both head-truncate file reads and append a continuation nudge. Claude Code and OpenClaw both persist oversized tool results to disk. Pi, OpenClaw, and Claude Code all enforce tool-call/result boundary safety during compaction. Three of the four support forking parent transcripts into sub-agents. The harnesses are arriving at the same answers independently."
-          }
-        ]
-      }
-    ]
+    "edition_note": null
   },
   {
     "id": "context-engineering-in-2026-why-we-stopped-compacting-our-agent-s-context",
@@ -979,85 +277,7 @@
       }
     ],
     "exercise": "从缓存读取率和流量形态开始测量，用实际对话对照质量、延迟与成本后再设压缩阈值。",
-    "edition_note": null,
-    "examples": [
-      {
-        "section": "The short version",
-        "title": "简本",
-        "paragraphs": [
-          {
-            "zh": "2026年的背景工程意味着决定模型在每一个呼叫上所看到的东西：在窗口里留下的、被丢掉的或压缩的，以及生活在文件或检索索引中的外部。 我们在制作AI导师上的测试显示，通过快速缓存，保存一切往往比总结更便宜、更快、更能记忆，因此压缩应该是对一个命名约束而不是默认的刻意回应。",
-            "en": "Context engineering in 2026 means deciding what the model sees on every single call: what stays in the window, what gets dropped or compacted, and what lives outside in files or a retrieval index. Our evals on a production AI tutor showed that with prompt caching, keeping everything is often cheaper, faster, and better at remembering than summarizing, so compaction should be a deliberate response to a named constraint rather than a default."
-          },
-          {
-            "zh": "在现代快速缓存下，保持完整的历史击败了我们所测试的每一次成本、耐久和记忆记忆的总结策略。 汇总重写缓存前缀，所以你付出了全额代价来重算你刚刚试图保存的一切。",
-            "en": "Under modern prompt caching, keeping the full history beat every summarization strategy we tested on cost, latency, and memory recall at once. Summarizing rewrites the cached prefix, so you pay full price to recompute everything you just tried to save."
-          }
-        ]
-      },
-      {
-        "section": "Why a tutor is a context engineering problem",
-        "title": "为什么一个导师是一个背景工程问题",
-        "paragraphs": [
-          {
-            "zh": "在“走向AI”课程中，我们为AI工程师建造了课程，并提供了一位AI导师，该导师回答了基于我们课程的学生问题。 该导师是所有后续项目的案例研究，它有五个硬性要求：答案以我们的内容为基础，而不是模型的一般知识为基础，针对学生当前的课程，能够长篇调试课程，并附有后续内容，能够读写代码，以及足够快的速度让耐心不会破坏经验。 对于导师来说，流速是UX的。",
-            "en": "At Towards AI, we build courses for AI engineers, and we provide an AI tutor that answers student questions grounded in our lessons. That tutor is the case study for everything that follows, and it had five hard requirements: answers grounded in our content rather than the model’s general knowledge, scoped to the student’s current course, able to hold long debugging sessions with follow-ups, able to read and write code, and fast enough that latency doesn’t ruin the experience. Streaming speed is UX for a tutor."
-          },
-          {
-            "zh": "如果我们失败了，那么学生的经验就变成了上面的“推”故事，除了另一端的人付了学费。 在讲习班期间，我用一张关于学生要求退款的幻灯片说明了这个故事的线索。 它得到了一笑，但真正重要的是商业利益：忘记中场交易的代理花费了真正的钱。",
-            "en": "If we fail at this, the student experience turns into that git-push story above, except the person on the other end paid for the course. During the workshop I illustrated where that leads with a slide about students asking for refunds. It got a laugh, but it’s genuinely the business stake: agents that forget mid-session cost real money."
-          }
-        ]
-      },
-      {
-        "section": "What the model actually sees, every call",
-        "title": "模特儿看到什么，每通电话",
-        "paragraphs": [
-          {
-            "zh": "我发现人们最低估的部分是这样的。在每次通话中，模型都会重新读取系统提示、工具定义、整个聊天历史、每个旧工具输出、检索课程块以及最后学生的问题。 问题通常是最小的，尽管学生粘贴错误日志，所以并不总是如此。",
-            "en": "Here is the part I find people underestimate the most. On every single call, the model re-reads the system prompt, the tool definitions, the entire chat history, every old tool output, the retrieved course chunks, and finally the student’s question. The question is usually the smallest piece, though students paste error logs, so not always."
-          },
-          {
-            "zh": "在我们的导师中，气球是旧工具输出的片段：stale retrieved 块、工具调用和工具结果对对，将代理打开的文件。 我们的第一个发现就是这些检索有效载荷，而不是聊天历史，占据了输入的主导地位。 我们让每个调用最多100千个检索材料的符号，转弯在200千个输入符号左右。 对话从来不是昂贵的部分。 这很重要，因为大部分关于长期代理会话的建议都旨在缩短聊天历史，在我们的系统中这都是环绕错误的。",
-            "en": "In our tutor, the segment that balloons is old tool outputs: stale retrieved chunks, tool-call and tool-result pairs, files the agent opened along the way. Our very first finding was that those retrieval payloads, not the chat history, dominate the input. We let each call fill up to 100k tokens of retrieved material, and turns were landing around 200k input tokens. The conversation was never the expensive part. That matters, because most advice about long agent sessions is aimed at trimming chat history, which in our system was rounding error."
-          }
-        ]
-      },
-      {
-        "section": "The compaction toolbox, from free to fancy",
-        "title": "紧凑工具箱，从免费到高档",
-        "paragraphs": [
-          {
-            "zh": "压缩是一个简单的想法：保持最小的上下文，其中仍然包含你需要回答的内容，然后放下或转移其它内容。这些技术形成了一个阶梯，我喜欢用它们花费你多少的顺序来呈现它：先是小工具，然后是花一些符号来保存符号，然后是卸载。",
-            "en": "Compaction is a simple idea: keep the smallest context that still contains what you need to answer, and drop or relocate the rest. The techniques form a ladder, and I like presenting it in the order of how much they cost you: trivial tools first, then spending tokens to save tokens, then offloading."
-          },
-          {
-            "zh": "细微的层次根本不需要LLM。 观察截断将一个荒谬的大工具输出切到头和尾部，就像学生的300行堆栈跟踪，只显示命令和最后错误，并附有说明，说明如果需要它可以重新调整模型。 Trimming,或者滑动窗口，保留最后一个N转弯并降低最老的。 工具结果清除消耗的输出，以换取可调取的占位符，同时保留调取记录。便宜、可预测和诚实地说，大部分人应该从哪里开始。记住这个层次，因为它在后面获胜。",
-            "en": "The trivial tier needs no LLM at all. Observation truncation cuts one absurdly large tool output down to its head and tail, like a student’s 300-line stack trace where only the command and the final error matter, with a note telling the model it can re-fetch if needed. Trimming, or a sliding window, keeps the last N turns and drops the oldest. Tool-result clearing swaps consumed outputs for a re-fetchable placeholder while keeping the call record. Cheap, predictable, and honestly where most people should start. Remember this tier, because it wins later."
-          }
-        ]
-      },
-      {
-        "section": "The harness: run, grade, gate, report",
-        "title": "绳子：跑步，等级，门，报告",
-        "paragraphs": [
-          {
-            "zh": "你必须测量，因为我们发现，在现代围堵下，明显的动作可以反转，而配置空间太大了，无法眼看。 快速词汇，因为我将依靠这些词来形容其余的作品：一个预设是用其他所有东西固定的导师设置，一个任务类型是一套测试，一个运行是一个在一个模型上试验的预设，一个捆绑就是每个转弯得到保存的东西，答案加上每一个工具调用，源头，符号计数，以及后面的时间。",
-            "en": "You have to measure, because as we found out, under modern caching the obvious move can invert, and the configuration space is far too big to eyeball. Quick vocabulary, since I’ll lean on these words for the rest of the piece: a preset is one tutor setup with everything else held fixed, a task type is one test set, a run is one preset tried on one model on one task type, and a bundle is what gets saved per turn, the answer plus every tool call, source, token count, and timing behind it."
-          }
-        ]
-      },
-      {
-        "section": "So when does compaction actually matter?",
-        "title": "那么，什么时候凝结 真正重要吗？",
-        "paragraphs": [
-          {
-            "zh": "萨姆里迪的部分回答了大家接下来应该问的问题：保持一切胜利，但前沿价格模型的完整历史却很昂贵，几百美元eval bills sting。 于是她将同样的测试推向了三种制度：更便宜的缓存模型、文件和工具输出以及规模化的本地模型。 从她的部分中设定了一个我认为是整个工作坊中最可重复使用的想法：环境不是一回事。聊天历史每转一转就增长。粘贴的文件或巨大的工具输出可以一枪一弹砸窗。 每个形状都不同，需要不同的固定。",
-            "en": "Samridhi’s part answered the question everyone should ask next: keep-everything won, but full history on a frontier-priced model is expensive, and a few hundred dollars of eval bills sting. So she pushed the same tests across three regimes: cheaper cached models, documents and tool outputs, and local models at scale. One framing from her section that I think is the most reusable idea in the whole workshop: context is not one thing. A chat history grows every turn. A pasted document or a huge tool output can blow the window in one shot. Each shape breaks differently and needs a different fix."
-          }
-        ]
-      }
-    ]
+    "edition_note": null
   },
   {
     "id": "agents-md-vs-claude-md-which-file-each-harness-reads",
@@ -1085,53 +305,7 @@
       }
     ],
     "exercise": "在目标工具、版本和目录各建立一个可辨认的测试规则，记录生效来源，再维护团队的兼容表。",
-    "edition_note": null,
-    "examples": [
-      {
-        "section": "AGENTS.md vs CLAUDE.md",
-        "title": "AGENTS.MD对CLUDE.MD",
-        "paragraphs": [
-          {
-            "zh": "AGENTS.md是开放，跨工具的指令文件。 CLAUDE.md 是克劳德代号的自己，克劳德代号和现在的AGENTs.md也读过，但只有在没有CLAUDE.md出现的时候，每一个调制器都有自己的优先规则。",
-            "en": "AGENTS.md is the open, cross-tool instructions file. CLAUDE.md is Claude Code's own. Claude Code now reads AGENTS.md too, but only when no CLAUDE.md is around, and every harness has its own precedence rules."
-          }
-        ]
-      },
-      {
-        "section": "Imports and nesting",
-        "title": "进口和筑巢",
-        "paragraphs": [
-          {
-            "zh": "Claude Code 扩展 CLAUDE.md 和 AGENTS.md 两个导入的路径，深度可达4个 hop。 代码跨度内导入的代码被忽略，所以写入 QQREADME 以提及一个文件而不加载它。 导入不会保存上下文：启动时导入的文件负载。",
-            "en": "Claude Code expands @path imports in both CLAUDE.md and AGENTS.md, up to four hops deep. Imports inside code spans are ignored, so write `@README` to mention a file without loading it. Imports don't save context: imported files load at launch too."
-          },
-          {
-            "zh": "双子体 CLI 也支持在 GEMINI.md. Codex 和 OpenCode 2 中导入它们沿着文件夹路径找到的文件，因此将更窄的规则放入子文件夹的 AGENTS.md 中。",
-            "en": "Gemini CLI also supports @file.md imports in GEMINI.md. Codex and OpenCode 2 concatenate the files they find along the folder path instead, so put narrower rules in a subfolder's own AGENTS.md."
-          }
-        ]
-      },
-      {
-        "section": "FAQ",
-        "title": "财务问题",
-        "paragraphs": [
-          {
-            "zh": "Anthropic建议每个指令文件在200行以下，因为较长的文件会减少遵守，在32 KiB合并后，Codex默认停止添加文件。",
-            "en": "Anthropic suggests under 200 lines per instructions file because longer files reduce adherence, and Codex stops adding files after 32 KiB combined by default."
-          }
-        ]
-      },
-      {
-        "section": "Coding agent harness, explained",
-        "title": "编码代理机，解释一下",
-        "paragraphs": [
-          {
-            "zh": "编码代理的套用是什么，它与模型或代理框架有何不同，以及克劳德代码，Codex,OpenCode,鹅和双子座CLI中每个部分的文件或旗帜(指令，工具，MCP,权限，子代理，无头).",
-            "en": "What a coding agent harness is, how it differs from a model or an agent framework, and the file or flag for each part (instructions, tools, MCP, permissions, subagents, headless) in Claude Code, Codex, OpenCode, goose and Gemini CLI.."
-          }
-        ]
-      }
-    ]
+    "edition_note": null
   },
   {
     "id": "vis-the-model-folds-its-own-context",
@@ -1159,75 +333,7 @@
       }
     ],
     "exercise": "将一个阶段的结论、证据链接、待定项和下一步写成摘要，再测试从保存记录找回遗漏信息。",
-    "edition_note": null,
-    "examples": [
-      {
-        "section": "Folding settled work",
-        "title": "理财安置工作",
-        "paragraphs": [
-          {
-            "zh": "折叠以结论、 打开的问题、 文件及测试状态取代已完成的步数。 读_ session () 读取保存的步数，而不会将它们恢复到上下文。 取消每次小调都会影响缓存的再使用。",
-            "en": "A fold replaces completed steps in context with conclusions, open questions, files, and test state. read_session() reads saved steps without restoring them to context. Folding every small call can hurt cache reuse."
-          }
-        ]
-      },
-      {
-        "section": "Reuse and refine session helpers",
-        "title": "重新使用和完善会话助手",
-        "paragraphs": [
-          {
-            "zh": "重定义名称替换保存的副本。 在重新定义或使用del名称之前，请检查调用器、 化名和抓取默认值。 已有的引用保留旧对象。",
-            "en": "Redefining a name replaces the saved copy. Check callers, aliases, and captured defaults before redefining it or using del name. Existing references keep the old object."
-          },
-          {
-            "zh": "缺少帮助或变量？请检查重启后能保存什么。 要在会话之外重新使用帮助者，请检查它的依赖性、 先决条件和测试，然后将其作为扩展。 请按要求使用 Vis 指令加载的技能。",
-            "en": "Missing a helper or variable? Check what survives a restart. To reuse a helper outside the session, check its dependencies, preconditions, and tests, then make it an extension. Use skills for instructions Vis loads on demand."
-          }
-        ]
-      },
-      {
-        "section": "Context budget",
-        "title": "背景预算",
-        "paragraphs": [
-          {
-            "zh": "领导者和每个副代理接收折叠提醒，用于自己的会话。要折叠_会话的调用会改变调用代理的背景。",
-            "en": "The leader and each subagent receive fold reminders for their own session. A call to fold_session changes the calling agent’s context."
-          },
-          {
-            "zh": "由提供者测量的最新输入，包括上下文和可能被拒绝的超时请求。不包括实时估计、产出使用和转动总数。",
-            "en": "Latest input measured by the provider, including context and possibly a rejected overflow request. Excludes live estimates, output usage, and turn totals."
-          }
-        ]
-      },
-      {
-        "section": "Fold measurement",
-        "title": "折叠度量",
-        "paragraphs": [
-          {
-            "zh": "接收估计文本已删除。 下一个提供者在没有额外调用的情况下，对整个请求进行测量。 新的输出、 摘要和其他即时更改也会计数。",
-            "en": "The receipt estimates text removed. The next provider response measures the whole request without an extra call. New output, the summary, and other prompt changes count too."
-          },
-          {
-            "zh": "请求健康商店在模型请求之外折叠_度量。 同一请求之间的折叠共享一个计量和折叠_计数。",
-            "en": "Request health stores fold_measurement outside the model's requests. Folds between the same requests share a measurement and fold_count."
-          }
-        ]
-      },
-      {
-        "section": "Reference: session helpers",
-        "title": "参考：会话助手",
-        "paragraphs": [
-          {
-            "zh": "最多20个按字母顺序排列的帮助，然后是变量。每个帮助者都显示其首条docstring行和最多120个字符的调用提示。提示省略注释并显示默认类型，例如 QQint >。行标记恢复了帮助和未保存的变量。匹配计数仅在过滤或呼救隐藏行时才会出现。",
-            "en": "Up to 20 helpers alphabetically, then variables. Each helper shows its first docstring line and a call hint of up to 120 characters. Hints omit annotations and show default types such as =<int>. Rows mark restored helpers and unsaved variables. The match count appears only if filtering or paging hides rows."
-          },
-          {
-            "zh": "名称、 首行和可变类型上的区分大小写。 限制为 1– 100。 偏移接受 0 或 更多。 通过匹配将其加到页面。",
-            "en": "Case-sensitive regex on names, first docstring lines, and variable types. limit is 1–100. offset accepts 0 or more. Increase it to page through matches."
-          }
-        ]
-      }
-    ]
+    "edition_note": null
   },
   {
     "id": "how-we-built-agent-builder-s-memory-system",
@@ -1255,103 +361,7 @@
       }
     ],
     "exercise": "准备一个偏好修订场景，验证文件记录有来源，后续会话读取最新版，并可由用户主动删除。",
-    "edition_note": null,
-    "examples": [
-      {
-        "section": "How we built Agent Builder’s memory system",
-        "title": "我们如何构建构建代理构建器的记忆系统",
-        "paragraphs": [
-          {
-            "zh": "我们上个月推出了LangSmith Agent Builder,作为构建代理的无码方式。“构建代理”的关键部分是它的内存系统。在这篇文章中，我们阐述了我们确定一个内存系统的优先次序的理由、我们如何构建它的技术细节、从构建内存系统中学习的经验、内存系统能起到什么作用以及讨论未来的工作。",
-            "en": "We launched LangSmith Agent Builder last month as a no-code way to build agents. A key part of Agent Builder is its memory system. In this article we cover our rationale for prioritizing a memory system, technical details of how we built it, learnings from building the memory system, what the memory system enables, and discuss future work."
-          }
-        ]
-      },
-      {
-        "section": "What is LangSmith Agent Builder",
-        "title": "什么是LangSmith代理构建器",
-        "paragraphs": [
-          {
-            "zh": "LangSmith Agent Builder 是无码代理构建器。 它建在Deep Agents 的顶部。 它是面向技术类公民开发者的托管网络解决方案。 在LangSmitth Agent BBuilder 中，建设者将创建一个代理实现特定工作流或部分工作日的自动化。 例如电子邮件助理、文档助手等。",
-            "en": "LangSmith Agent Builder is a no-code agent builder. It’s built on top of the Deep Agents harness. It is a hosted web solution targeted at technically lite citizen developers. In LangSmith Agent Builder, builders will create an agent to automate a particular workflow or part of their day. Examples include an email assistant, a documentation helper, etc."
-          },
-          {
-            "zh": "早期我们自觉地选择了将内存列为平台的一部分。 这不是一个明显的选择。最初推出的多数AI产品没有任何形式的内存，甚至添加到某些人可能期望的产品中还没有改变。 我们之所以将内存定为优先，是因为我们的用户使用模式。",
-            "en": "Early on we made a conscious choice to prioritize memory as a part of the platform. This was not an obvious choice – most AI products launch initially without any form of memory, and even adding it in hasn’t yet transformed products like some may expect. The reason we prioritized it was due to the usage patterns of our users."
-          }
-        ]
-      },
-      {
-        "section": "How we built our memory system",
-        "title": "我们是如何建立记忆体系的",
-        "paragraphs": [
-          {
-            "zh": "我们在代理构建器中将内存作为一组文件。 这是一个有意的选择，以利用模型擅长使用文件系统这一事实。 这样，我们就可以很容易地让代理阅读和修改其内存，而不必给它专门的工具 - 我们只是让它访问文件系统！",
-            "en": "We represent memory in Agent Builder as a set of files. This is an intentional choice to take advantage of the fact that models are good at using filesystems. In this way, we could easily let the agent read and modify its memory without having to give it specialized tools - we just give it access to the filesystem!"
-          },
-          {
-            "zh": "可能时，我们尝试使用行业标准。 我们使用 AGENTS. md来定义代理的核心指令集。 我们使用代理技能给代理指定特定任务的特殊指令。 没有子代理标准，但我们使用类似 Claude Code 的格式。 对于 MCP 访问，我们使用自定义工具。 json 文件而不是标准 mcp.json 的原因是我们希望让用户在 MCP 服务器中只给代理指定工具的子集，以避免上下文溢出。",
-            "en": "When possible, we try to use industry standards. We use AGENTS.md to define the core instruction set for the agent. We use agent skills to give the agents particular specialized instructions for specific tasks. There is no subagent standard, but we use a similar format to Claude Code. For MCP access, we use a custom tools.json file. The reason we use a custom tools.json file and not the standard mcp.json is that we want to allow users to give the agent only a subset of the tools in an MCP server to avoid context overflow."
-          }
-        ]
-      },
-      {
-        "section": "What agent memory in a file system looks like",
-        "title": "文件系统中的代理内存看起来像什么",
-        "paragraphs": [
-          {
-            "zh": "subagents/:只定义一个子agentlinkin_search_worker:在主代理在搜索中校准后，它会踢出这个代理到源~50候选人。",
-            "en": "subagents/: defines only one subagentlinkedin_search_worker: after the main agent is calibrated on a search, it will kick off this agent to source ~50 candidates."
-          },
-          {
-            "zh": "内存中目前还有另外3个文件代表不同候选人的JD。 由于我们已经与代理合作进行这些搜索，它更新并维护了这些JD。",
-            "en": "There are also currently 3 other files in the memory, representing JDs for different candidates. As we’ve worked with the agent on these searches, it has updated and maintained those JDs."
-          }
-        ]
-      },
-      {
-        "section": "Learnings from building this memory system",
-        "title": "从建立这个记忆系统学到的教训",
-        "paragraphs": [
-          {
-            "zh": "建立能够记住事物的代理最难的一面是激励。 在几乎所有代理表现不佳的情况下，解决办法都是提高即时性。 通过这种方式解决的问题的例子：",
-            "en": "The hardest part of building an agent that could remember things is prompting. In almost all cases where the agent was not performing well, the solution was to improve the prompt. Examples of issues that were solved this way:"
-          },
-          {
-            "zh": "一些文件有他们需要遵守的具体计划(tools.json需要有效的MCP服务器，技能需要适当的前题等等)。我们看到Agent Builder有时忘记了这一点，因此产生了无效的文件。我们增加了一个步骤来明确验证这些自定义形状，如果验证失败，那么就把任何错误扔回LLM,而不是承诺文件。",
-            "en": "Several files have specific schemas they need to abide by (tools.json needs to have valid MCP servers, skills needs to have proper frontmatter, etc). We saw that Agent Builder sometimes forgot this, and as a result generated invalid files. We added a step to explicitly validate these custom shapes, and, if validation failed, throw any errors back to the LLM instead of committing the file."
-          }
-        ]
-      },
-      {
-        "section": "What this enables",
-        "title": "这能带来什么",
-        "paragraphs": [
-          {
-            "zh": "无码构建器的问题之一是它们要求您学习一个不熟悉的DSL,而其复杂度并不高。 通过将代理作为标记降级和Json文件的代理，该代理现在的形式是(a) 被大多数技术语言的人所熟悉，(b) 更可扩展。",
-            "en": "One of the issues with no-code builders is that they require you to learn an unfamiliar DSL that does not scale well with complexity. By representing the agent as markdown and json files, the agent is now in a format that (a) is familiar to most technically-lite people, (b) more scalable."
-          },
-          {
-            "zh": "内存实际上允许更好的代理构建体验。 代理构建非常迭代。很大程度上是因为在尝试之前你不知道代理将做什么。 内存让迭代变得容易，因为不是每次手动更新代理配置，你只能用自然语言提供反馈，并且会自我更新。",
-            "en": "Memory actually allows for a better agent building experience. Agent building is very iterative – in large part because you don’t know what the agent will do until you try it. Memory makes iteration easier, because rather than manually updating the agent configuration every time, you can just give feedback in natural language and it will update itself."
-          }
-        ]
-      },
-      {
-        "section": "Future directions",
-        "title": "未来方向",
-        "paragraphs": [
-          {
-            "zh": "我们想做的很多内存改进，就是在发射前我们没有时间或足够的信心进入。",
-            "en": "There are a lot of memory improvements we want to get to that we did not have time or enough confidence to get in before the launch."
-          },
-          {
-            "zh": "COALA 内存类型 Agent Builder 缺失的是一个零星的内存：代理者过去行为的序列。 我们计划通过将先前的对话曝光为文件系统中由代理者可以与之互动的文件来完成这项工作。",
-            "en": "The one COALA memory type Agent Builder is missing is episodic memory: sequences of the agent’s past behavior. We plan to do this by exposing previous conversations as files in the filesystem that the agent can interact with."
-          }
-        ]
-      }
-    ]
+    "edition_note": null
   },
   {
     "id": "building-an-agentic-memory-system-for-github-copilot",
@@ -1379,75 +389,7 @@
       }
     ],
     "exercise": "让一次重构改变记忆引用的文件位置，验证代理发现过时迹象后回查仓库，而后再决定是否继续使用。",
-    "edition_note": null,
-    "examples": [
-      {
-        "section": "Building an agentic memory system for GitHub Copilot",
-        "title": "为 GitHub 副驾驶建立代理内存系统",
-        "paragraphs": [
-          {
-            "zh": "副驾驶的跨代理内存系统让代理在您的开发工作流中学习和改进，从编码代理，CLI,代码审查开始。",
-            "en": "Copilot’s cross-agent memory system lets agents learn and improve across your development workflow, starting with coding agent, CLI, and code review."
-          },
-          {
-            "zh": "我们的愿景是把GitHub Copilot发展成一个从编码和代码审查到安全、调试、部署和维护的整个发展生命周期合作的代理生态系统。 为了释放多代理工作流的全部潜力，我们需要超越孤立的互动。从零开始，每次互动都从零开始。并逐步形成一个随各种用途而增长的累积知识库。",
-            "en": "Our vision is to evolve GitHub Copilot into an ecosystem of agents that collaborate across the entire development lifecycle from coding and code review to security, debugging, deployment, and maintenance. To unlock the full potential of multi-agent workflows, we need to move beyond isolated interactions—that start from scratch each session—and toward a cumulative knowledge base that grows with every use."
-          }
-        ]
-      },
-      {
-        "section": "The challenge: What to remember and when to forget",
-        "title": "挑战：应当记住什么，何时应当忘记",
-        "paragraphs": [
-          {
-            "zh": "我们的代理在提取特定任务所需的背景方面不断改进。 内存系统的核心挑战不是信息检索，而是确保任何存储的知识随着代码跨分支和跨时间的演变而继续有效。",
-            "en": "Our agents continuously improve at extracting the context needed for specific tasks. The core challenge for memory systems isn’t about information retrieval, but ensuring that any stored knowledge remains valid as code evolves across branches and time."
-          },
-          {
-            "zh": "在实践中，这意味着一个内存系统必须处理代码的更改、废弃的分支和相互矛盾的观察。所有这些都确保代理机构只能根据与当前任务和代码状态相关的信息行事。 例如，在一个分支中观察到的伐木公约可能后来被修改、取代或永远不合并。",
-            "en": "In practice, this means a memory system must handle changes to code, abandoned branches, and conflicting observations—all while ensuring that agents only act on information that’s relevant to the current task and code state. For example, a logging convention observed in one branch may later be modified, superseded, or never merged at all."
-          }
-        ]
-      },
-      {
-        "section": "Memory creation as a tool call",
-        "title": "作为工具的记忆创建",
-        "paragraphs": [
-          {
-            "zh": "我们实施了记忆创造，作为代理在发现可能对未来任务有可操作影响的东西时可以引用的工具。",
-            "en": "We implemented memory creation as a tool that agents can invoke when they discover something that’s likely to have actionable implications for future tasks."
-          },
-          {
-            "zh": "请考虑这个例子：在审查来自有经验的开发者的拉动请求时，Copilot 代码审查发现 API 版本的跟踪必须保持代码库不同部分的同步。 它可能会在同一个拉动请求中遇到这三种更新：",
-            "en": "Consider this example: While reviewing a pull request from an experienced developer, Copilot code review discovers that API version tracking must stay synchronized across different parts of a codebase. It might encounter these three updates in the same pull request:"
-          }
-        ]
-      },
-      {
-        "section": "Cross-agent memory sharing",
-        "title": "交叉代理内存共享",
-        "paragraphs": [
-          {
-            "zh": "副驾驶代码审查在审查拉动请求时发现了一个伐木公约：“ 日志文件名应该遵循“ app- YYYYMMDD.log” 模式。 使用温斯顿来记录格式：时间戳、错误代码、用户ID。 ”",
-            "en": "Copilot code review discovers a logging convention while reviewing a pull request: “Log file names should follow pattern ‘app-YYYYMMDD.log’. Use Winston for logging with format: timestamp, error code, user ID.”"
-          },
-          {
-            "zh": "副驾驶编码代理后来被指派任务执行一个新的微服务，它查看和验证内存并自动应用相同的日志格式。",
-            "en": "Copilot coding agent is later assigned a task to implement a new microservice. It sees and verifies the memory and automatically applies the same logging format."
-          }
-        ]
-      },
-      {
-        "section": "Measuring impact on developers",
-        "title": "衡量对开发者的影响",
-        "paragraphs": [
-          {
-            "zh": "我们的内存系统的最终测试是它在日常工作流中对真正的开发者的影响。我们运行了A/B测试前两位副驾驶代理，以部署内存，副驾驶代码审查和副驾驶编码代理，测量对关键用户度量标准的影响。",
-            "en": "The ultimate test of our memory system was its impact on real developers in their everyday workflows. We ran A/B tests on the first two Copilot agents to deploy memory, Copilot code review and Copilot coding agent, measuring the impact on key user metrics."
-          }
-        ]
-      }
-    ]
+    "edition_note": null
   },
   {
     "id": "building-self-correcting-memory-in-openwiki",
@@ -1475,79 +417,7 @@
       }
     ],
     "exercise": "创建一条由两个来源支持的主张。更改其中一个来源，观察是重验、冲突标注还是撤回，并检查对相关条目的影响。",
-    "edition_note": null,
-    "examples": [
-      {
-        "section": "Memory Has a Forgetting Problem",
-        "title": "记忆有忘却问题",
-        "paragraphs": [
-          {
-            "zh": "大部分关于代理记忆的讨论都集中在创造记忆并让记忆日后可以检索。 长期记忆引入了另一个常被忽略的有趣问题。 由于真理的来源发生变化，曾经正确的事实在记忆系统没有任何可靠方法注意的情况下会变得呆滞，随着时间的推移，这会导致记忆系统因记忆漂移和记忆中毒等事情而退化。",
-            "en": "Most discussions about agent memory focus on creating memories and making them retrievable later. Long term memory introduces another interesting problem that is often overlooked. As the source of truth changes, facts that were once correct can become stale without the memory system having any reliable way to notice. Over time, this causes the memory system to degrade due to things like memory drift and memory poisoning."
-          },
-          {
-            "zh": "这个问题在OpenWiki等内存系统中尤其明显，因为真理的来源是随时间演变的代码。一开始，一个维基可能准确描述API行为或存在的各种功能，但随着代码的改变，这些行为和功能也可能发生变化。如果有关它们的有文件记载的知识与代码不同步，那么维基中的这些部分就会变得僵化。",
-            "en": "This problem is especially obvious in memory systems like OpenWiki because the source of truth is code that evolves over time. At first, a wiki might accurately describe API behavior or various features that exist, but as the code changes those behaviors and features may also change. If the documented knowledge about them doesn’t stay in sync with the code then those parts of the wiki become stale."
-          }
-        ]
-      },
-      {
-        "section": "Grounding What the Wiki Believes",
-        "title": "维基人相信什么",
-        "paragraphs": [
-          {
-            "zh": "第一步是让OpenWiki持续记录它提出的实质性事实性主张，这意味着当代理撰写维基页面时，它也必须识别该页面中的主张和支持这些主张的代码中的证据。",
-            "en": "The first step was to give OpenWiki a persistent record of the material factual claims it makes. This means that when the agent writes a wiki page, it must also identify the claims in that page and the evidence in code that supports them."
-          },
-          {
-            "zh": "例如，如果维基人说失败的任务默认要重审三次，OpenWiki就记录了该主张与支持它的代码并列。",
-            "en": "As an example, if the wiki says that failed tasks are retried three times by default, OpenWiki records that claim alongside the code that supports it."
-          }
-        ]
-      },
-      {
-        "section": "Knowing When Knowledge Goes Stale",
-        "title": "知道知识何时消失",
-        "paragraphs": [
-          {
-            "zh": "一旦索赔与证据相联系，OpenWiki就可以通过比较最初支持索赔的源版本与现有版本的版本来发现证据发生改变时。如果两者不同，则将索赔标为停滞。",
-            "en": "Once a claim is linked to evidence, OpenWiki can detect when that evidence changes by comparing the version of the source that originally supported a claim against the version that exists. If they differ, the claim is flagged as stale."
-          },
-          {
-            "zh": "陈旧的主张并不一定意味着该主张是错误的，这意味着OpenWiki在不再次检查来源的情况下无法再安全地假设该主张仍然是真实的，许多代码的更改并不立即使一个依赖性主张无效，但它们确实创造了重新考虑的理由。",
-            "en": "A stale claim does not necessarily mean that the claim is wrong. It means that OpenWiki can no longer safely assume that the claim is still true without checking the source again. Many code changes do not immediately invalidate a dependent claim, but they do create a reason to reconsider it."
-          }
-        ]
-      },
-      {
-        "section": "Correcting Stale Claims",
-        "title": "B. 更正Stale索赔",
-        "paragraphs": [
-          {
-            "zh": "当OpenWiki确定某项索赔存在停滞状态时，它可以检查当前支持性证据，并确定该索赔是否属实。 如果该索赔仍属实，OpenViki可以刷新证据版本。 如果该申诉现在属于虚假，则维基内容及其支持性证据会一起更新。",
-            "en": "When OpenWiki determines that a claim is stale, it can inspect the current supporting evidence and determine if the claim is true or false. If the claim remains true, OpenWiki can refresh the evidence version. If the claim is now false, the wiki content and its supporting evidence are updated together."
-          },
-          {
-            "zh": "重要的行为是，在核实实际进行之前，暂时的主张一直被搁置。随着时间的推移，这形成了一个自我修正的反馈循环。对源的更改使先前信任的主张暂停，而且不确定性一直持续到每个主张再次被验证为止。维基更新将文档重新与现在的真实情况同步。",
-            "en": "The important behavior is that stale claims remain stale until that verification actually takes place. Over time, this creates a self-correcting feedback loop. Changes to the source make previously trusted claims stale and that uncertainty persists until each claim is validated again. Wiki updates bring the documentation back in sync with what is true now."
-          }
-        ]
-      },
-      {
-        "section": "Connecting Claims to OKF v0.2",
-        "title": "正在连接索赔到 OKF v0. 2",
-        "paragraphs": [
-          {
-            "zh": "主张给OpenWiki一个内部记录，记录每个页面所相信的内容和支持其的版本证据。 Open Knowledge Format (OKF) v0.2使得页面级别的结果在OpenViki之外可以移植和检查。",
-            "en": "Claims give OpenWiki an internal record of what each page believes and the versioned evidence that supports it. Open Knowledge Format (OKF) v0.2 makes the page level result portable and inspectable outside of OpenWiki."
-          },
-          {
-            "zh": "OpenWiki项目在每页的OKF源元数据中声称证据，制作者最后用生成的代码修改了页面正文，并在页面完整声明集被调和，重新检查，并持续后才添加被核实的。 OpenViki项目根索引宣布okf_version:\"0.2\",使得Markdown捆绑可以识别为消耗OKF的其他工具。",
-            "en": "OpenWiki projects claim evidence into each page's OKF sources metadata, records which producer last changed the page body with generated, and adds verified only after the page's complete claim set has been reconciled, rechecked, and persisted. The wiki's root index declares okf_version: \"0.2\", making the Markdown bundle recognizable to other tools that consume OKF."
-          }
-        ]
-      }
-    ]
+    "edition_note": null
   },
   {
     "id": "one-brain-many-agents",
@@ -1557,7 +427,7 @@
     "zh_title": "用人工审核的知识库给多个代理共享记忆",
     "edited": "2026-12-18",
     "opening": [
-      "作者让多个代理读同一份用户拥有的知识库，结合向量和关键词检索。代理可以提出候选记忆，只有人工审过才进入可读的正式内容。",
+      "作者让多个代理读同一份用户拥有的知识库，结合向量和关键词检索。代理提交候选，经过单独的审阅流程才发布。该系统兼有人工和按规则自动批准。",
       "文章记录了四个月的个人场景。混合检索可找回专有词和近义描述，来源约束和明确无答案能减少凭空补全。"
     ],
     "sections": [
@@ -1567,69 +437,15 @@
       },
       {
         "title": "候选经过审核才进入共享记忆",
-        "body": "代理可提出修订，用户审核内容、范围和出处再发布。检索回答引用来源，对覆盖范围外的问题明确表达未知。分开写入和批准能力有利于控制单次错误影响多代理。文章公开四个月个人使用观察，团队环境应自己估计维护负担。"
+        "body": "代理可提出修订，审阅流程根据规则自动处理一部分，其余由人核对内容、范围和出处再发布。检索回答引用来源，对覆盖范围外的问题明确表达未知。分开写入和批准能力有利于控制单次错误影响多代理。文章公开四个月个人使用观察，团队环境应自己估计维护负担。"
       },
       {
         "title": "把共享知识当成带版本的工程产物",
-        "body": "建立一份决定模板，写问题、证据、决定和可更新条件。验证 Claude Code 或 Codex 各自的连接方式与可见学科。事实被修改后观察索引刷新是否及时，创建一个主题相似但无答案的测试确保系统会按证据拒绝断言。"
+        "body": "建立一份决定模板，写问题、证据、决定和可更新条件。验证 Claude Code 或 Codex 各自的连接方式与可见资料范围。事实被修改后观察索引刷新是否及时，创建一个主题相似但无答案的测试确保系统会按证据拒绝断言。"
       }
     ],
     "exercise": "为一条共享记忆写候选、来源和审核记录。修改源事实后验证检索与问答是否反映更新。",
-    "edition_note": null,
-    "examples": [
-      {
-        "section": "The architecture is deliberately boring",
-        "title": "建筑是故意无聊的",
-        "paragraphs": [
-          {
-            "zh": "存储：带有几个元数据行的普通马克当笔记 —— ID, 类型，状态，源日期，信心，由谁审查，以及它取代什么。 它在 Obsidian 中打开精细，diffs fine in git 中打开，在任何工具更改中幸存下来。",
-            "en": "Storage: plain Markdown notes with a few metadata lines — ID, kind, status, source date, confidence, who reviewed it, and what it supersedes. It opens fine in Obsidian, diffs fine in git, and survives any tool change."
-          }
-        ]
-      },
-      {
-        "section": "Agents can propose, never publish",
-        "title": "特工可以求婚，永远不能发表",
-        "paragraphs": [
-          {
-            "zh": "这是让大脑值得信赖的部分。 brace_ remember never 编辑wiki。 它会把一个候选人丢入一个收件箱。 然后由单独的审查步骤决定：",
-            "en": "This is the part that made the brain trustworthy. brain_remember never edits the wiki. It drops a candidate into an inbox. A separate review step then decides:"
-          },
-          {
-            "zh": "在1,100多项记录的审查决定中：345项自动批准，408项获得一人批准，169项被拒绝，100项合并为现有笔记，83项变成更新，5项被删除。 大约七分之一的候选人被拒绝了。也就是本来会变成“记忆”的噪音。",
-            "en": "Across more than 1,100 recorded review decisions: 345 auto-approved, 408 approved by a person, 169 rejected, 100 merged into existing notes, 83 turned into updates, and 5 deleted. Roughly one candidate in seven was rejected — exactly the noise that would otherwise have become \"memory.\""
-          }
-        ]
-      },
-      {
-        "section": "The numbers after four months",
-        "title": "四个月后的数字",
-        "paragraphs": [
-          {
-            "zh": "790项审查说明：282项专门技能、106项参考知识、87项决定、61项技能、12项标准作业程序和其余的概况和项目领域。",
-            "en": "790 reviewed notes: 282 know-how, 106 reference knowledge, 87 decisions, 61 skills, 12 SOPs and the rest in profile and project areas."
-          },
-          {
-            "zh": "自8月以来，共记录了7 609次查询。 在6 251次非自我测试的查询中，547次(占8.8%)发现没有任何用处。而每一次失差都被记录为需要填补的候选人空缺。",
-            "en": "7,609 logged queries since August. Of the 6,251 that were not self-tests, 547 (8.8%) found nothing useful — and each miss is logged as a candidate gap to fill."
-          }
-        ]
-      },
-      {
-        "section": "When to reconsider",
-        "title": "何时重新考虑",
-        "paragraphs": [
-          {
-            "zh": "要求审查者确认来源和有效日期，然后在批准的纸条上标注，并记录审查人。",
-            "en": "Ask the reviewer to confirm the source and validity date, then mark the note approved and record who reviewed it. Give both assistants the same three acceptance checks:"
-          },
-          {
-            "zh": "未审查的提案：添加一个建议另一种格式的草案。 在对草案进行审查之前，两位助理应不断引用已核准的决定。",
-            "en": "Unreviewed proposal: Add a draft that recommends another format. Both assistants should keep citing the approved decision until the draft is reviewed."
-          }
-        ]
-      }
-    ]
+    "edition_note": null
   },
   {
     "id": "senrelay-agent-host-reference",
@@ -1657,70 +473,6 @@
       }
     ],
     "exercise": "先查表定位实际读取的文件，再用一个无害的命令或工具验证生效。留意工具版本和配置作用域差异。",
-    "edition_note": null,
-    "examples": [
-      {
-        "section": "Claude Code MCP config",
-        "title": "克劳德代码 MCP 配置",
-        "paragraphs": [
-          {
-            "zh": "用户扫描服务器在 ~/.claude.json 的 mcpServers 下运行。 将项目扫描设置通过寄存器共享到 root .mcp.json。 从相关项目运行 claude mcp 列表，然后检查与 Claude 代码 / mcp的连接。 Clauded Code JSON 示例 ^ Anthropic docs",
-            "en": "User-scoped servers live under mcpServers in ~/.claude.json. Put project-scoped settings shared through the repository in its root .mcp.json. Run claude mcp list from the relevant project, then check connections with /mcp in Claude Code. Claude Code JSON example · Anthropic docs"
-          }
-        ]
-      },
-      {
-        "section": "Cursor MCP config",
-        "title": "光标 MCP 配置",
-        "paragraphs": [
-          {
-            "zh": "使用 ~/.cursor/ mcp.json 来管理所有项目或寄存器中的 .cursaor/ mcmp.j森。 当名称碰撞时，项目设置优先。 保存并重新启动 cursor, 然后检查其 MCP 界面中的服务器和工具列表。 Cursor JSON example \\ cursOR docs",
-            "en": "Use ~/.cursor/mcp.json for all projects or .cursor/mcp.json inside a repository. When names collide, project settings take precedence. Save and restart Cursor, then check the server and tool list in its MCP interface. Cursor JSON example · Cursor docs"
-          }
-        ]
-      },
-      {
-        "section": "Codex MCP config",
-        "title": "代码 MCP 配置",
-        "paragraphs": [
-          {
-            "zh": "默认文件是 ~/.codex/ config.toml,每个服务器有一个 [mcp_servers.name] 区域。 单独的 CODE\\\\ HOME 中查找 cofig. toml。 运行 codex mcp 列表以检查 CLI 配置并打开您用来确认它装入工具的客户端。 Codex TOML 示例 ^ Codex docs",
-            "en": "The default file is ~/.codex/config.toml, with a [mcp_servers.name] section per server. With a separate CODEX_HOME, look for config.toml in that directory. Run codex mcp list to check the CLI configuration and open the client you use to confirm it loaded the tools. Codex TOML example · Codex docs"
-          },
-          {
-            "zh": "没有通用Schema 或 KeyClaude 代码和 cursor 期望 JSON mcpServers, Codex 使用 TOML [mcp_servers.*], OpenCode 巢穴在 opencode.json 内，Antigravity 命名了一个远程服务器地址服务器Url 创建原始的 symlinks brittle。",
-            "en": "No Universal Schema or KeyClaude Code and Cursor expect JSON mcpServers, Codex uses TOML [mcp_servers.*], OpenCode nests under mcp inside opencode.json, and Antigravity names a remote server address serverUrl—making raw symlinks brittle."
-          }
-        ]
-      },
-      {
-        "section": "6 Core Relay Hosts: Config Paths, Formats & Caveats",
-        "title": "6 核心中继主机：配置路径、格式和洞穴",
-        "paragraphs": [
-          {
-            "zh": "这六个核心主机可以连接到Senrelay的本地内存和对话中继。 历史源，捕捉覆盖，以及自动内存呼叫因主机和模式而异。 One-Click Connect预览并安装上下文核心MCP条目，并支持伴侣钩和技能进入本地配置。",
-            "en": "These six core hosts can connect to Senrelay's local memory and conversation relay. History sources, capture coverage, and automatic memory calls vary by host and model. One-Click Connect previews and installs the contextcore MCP entry and supported companion hooks and Skills into local configuration."
-          },
-          {
-            "zh": "尊重现有的.yaml兄弟姐妹；如果存在未移动设置，则拒绝混合写.json / model.json;任务子代理跳过root AGENTS.md.",
-            "en": "Respects existing .yaml siblings; refuses mixed writes if un-migrated settings.json / models.json exist; task subagents skip root AGENTS.md."
-          }
-        ]
-      },
-      {
-        "section": "Host Configuration FAQ",
-        "title": "主机配置 FAQ",
-        "paragraphs": [
-          {
-            "zh": "Senrelay只支持克劳德代码，Codex, Cursor, Antigravity, Oh My Pi, 和 OpenCode. 其他工具都超出了支持的范围。",
-            "en": "Senrelay supports Claude Code, Codex, Cursor, Antigravity, Oh My Pi, and OpenCode only. Other tools are outside the supported scope."
-          },
-          {
-            "zh": "OpenCode在 ~/.config/opencode/openCode.json 而不是 mcpServers 的顶级 mcp 内存储服务器。反重力读作 ~//.gemini/config( gemini)/mcp_config.json,并命名一个远程服务器地址服务器Url 而不是 url。",
-            "en": "OpenCode stores servers inside top-level mcp inside ~/.config/opencode/opencode.json instead of mcpServers. Antigravity reads ~/.gemini/config/mcp_config.json and names a remote server address serverUrl rather than url."
-          }
-        ]
-      }
-    ]
+    "edition_note": null
   }
 ]

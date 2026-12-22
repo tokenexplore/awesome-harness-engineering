@@ -14,7 +14,7 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">认识 Agent 与 Harness</p><h1>给代理故障做分层归因</h1><p lang="en" class="original-title">Harness Engineering: How to Build Reliable AI Agents by Engineering the System, Not the Model | deepset Blog</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/harness-engineering-how-to-build-reliable-ai-agents-by-engineering-the-system-not/source.html" class="btn">阅读本地原文</a><a href="https://www.deepset.ai/blog/harness-engineering">打开发布者原文</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">把故障归到具体组件</a></li><li><a href="#section-3">为模型和子任务控制信息流</a></li><li><a href="#section-4">把一次线上失败转成可复跑用例</a></li><li><a href="#section-5">从一次错误退款定位该改哪层</a></li><li><a href="#section-6">原文图表</a></li><li><a href="#section-7">结论与取舍</a></li><li><a href="#section-8">动手练习</a></li><li><a href="#section-9">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>deepset 将失败分为上下文不足、约束不严、验证缺失和规划失误，把改动放到实际失效的层。外置技能和记忆，减少模型单靠一次对话承担的状态。</p></div>
+<header class="hero"><p class="breadcrumb">认识 Agent 与 Harness</p><h1>给代理故障做分层归因</h1><p lang="en" class="original-title">Harness Engineering: How to Build Reliable AI Agents by Engineering the System, Not the Model | deepset Blog</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/harness-engineering-how-to-build-reliable-ai-agents-by-engineering-the-system-not/source.html" class="btn">阅读本地原文</a><a href="https://www.deepset.ai/blog/harness-engineering">打开发布者原文</a><a href="../../originals/harness-engineering-how-to-build-reliable-ai-agents-by-engineering-the-system-not/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">把故障归到具体组件</a></li><li><a href="#section-3">为模型和子任务控制信息流</a></li><li><a href="#section-4">把一次线上失败转成可复跑用例</a></li><li><a href="#section-5">从一次错误退款定位该改哪层</a></li><li><a href="#section-6">为什么把管线纳入版本控制会改变故障排查</a></li><li><a href="#section-7">分析、抽取、核验为什么可以用不同模型</a></li><li><a href="#section-8">原文中的关键细节</a></li><li><a href="#section-9">原文图表</a></li><li><a href="#section-10">结论与取舍</a></li><li><a href="#section-11">动手练习</a></li><li><a href="#section-12">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>deepset 将失败分为上下文不足、约束不严、验证缺失和规划失误，把改动放到实际失效的层。外置技能和记忆，减少模型单靠一次对话承担的状态。</p></div>
 <section class="section"><h2 id="section-2">把故障归到具体组件</h2><p>deepset 的故障分类从上下文、约束、验证和规划入手。上下文类问题表现为事实缺失或陈旧，先查数据投放和检索。越界动作先看能力约束。输出貌似合理但结果错误，追查 verifier 是否读取真实状态。多步任务走错探查规划和反馈。分类的直接作用是给修复一个明确位置，避免同时改变多个变量。</p>
 </section>
 <section class="section"><h2 id="section-3">为模型和子任务控制信息流</h2><p>任务路由可以根据不同步骤的难度分配模型。子任务可运行在清楚限定的上下文，将结果、校验与引用返回主过程。对于领域数据，清晰的 schema、任务相关检索和有限工具可以降低错误动作的机会。应用还要能记录媒介中的推理请求、工具、计划状态和实际结果，才能在真实失败时归因。</p>
@@ -24,14 +24,21 @@
 <section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">从一次错误退款定位该改哪层</h2><p>设想客服代理同意了政策不允许的退款。先看轨迹里有没有当日有效的规则，再看工具是否收到了正确订单号。若上下文根本没取到政策，先改检索。若规则明确而写入仍获准，写工具缺少执行约束。若代理声称完成而订单未变，修的是结果核验。</p>
 <p>把相同故障按首次出现的偏差归组，再给对应层准备一个可单独运行的样本。遇到调查材料太长，可让子任务在独立窗口整理出处，主任务只接收证据、适用范围和未决项。这也给路由到不同成本的模型提供了衡量单位。</p>
 </section>
-<section><h2 id="section-6">原文图表</h2>
+<section class="section"><h2 id="section-6">为什么把管线纳入版本控制会改变故障排查</h2><p>deepset 以 Haystack 的声明式管线说明：检索、路由、重试、验证可以是图中可更换的节点，管线序列化为 YAML 后能随提交审查与回滚。过去某个版本能正确回答的问题，在新版失败，排查者可以直接比较检索器、路由条件、验证位置和模型分配，并针对一个差异做回放。</p>
+<p>这种可见性也让治理更具体。审阅者可以指出某项批准发生在哪个分支、哪类数据会经过外部模型，以及失败路径有没有绕开结果检查。需要保存的是本次实际部署的配置版本，否则看见仓库里的图也不一定能解释线上行为。</p>
+</section>
+<section class="section"><h2 id="section-7">分析、抽取、核验为什么可以用不同模型</h2><p>文章建议按步骤安排模型。规划环节要在歧义下比较路线，可以分给推理能力更强的模型。重复抽字段或检查固定约束可以使用较小的模型，确定性条件则可以交给程序。工具返回先经筛选，再把对下一次判断有用的部分送回窗口。</p>
+<p>为防止“降低单步成本”损害整条业务链，可以分别记录每一层的错误和重做次数。若小模型漏字段使后续昂贵步骤频繁重来，局部便宜并没有减少每次交付的总花费。</p>
+</section>
+<section><h2 id="section-8">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">连续步骤的误差</th><td>若各步独立且每步成功率均为 99%，十步全对约为 0.99 的十次方，即 90.4%。真实任务的错误还可能互相放大，因此应保存中间验收点。</td></tr><tr><th scope="row">外置过程知识</th><td>将容易忘记的规程放进可发现的技能或工具接口，执行前按需载入。外部状态可以保存文档证据而不让所有内容长期占据消息窗口。</td></tr><tr><th scope="row">按失效层修复</th><td>先把轨迹分为检索不到、规则没有执行、计划走偏和缺少验收，再为各类故障挑对照样本。整套提示重写会使归因更加困难。</td></tr></tbody></table></div></section>
+<section><h2 id="section-9">原文图表</h2>
 <figure><img loading="lazy" src="../../originals/media/3ce157d02ed1a5a499.avif" alt="按原因区分代理故障"><figcaption><span>按原因区分代理故障</span><a href="https://cdn.prod.website-files.com/6752ed91ddf74c98d49aa0e4/69ea2fe90f6296afa1045eba_diagram-failure-classification.avif">查看发布者原图</a></figcaption></figure>
 </section>
-<section class="section"><h2 id="section-7">结论与取舍</h2><p>实践章节强调按任务路由、隔离子任务、约束工具和记录轨迹。排名和质量数字属于其所述基准与实现条件。</p></section>
-<section class="exercise"><h2 id="section-8">动手练习</h2><p>为每个失败标注层级、首次可见的异常和可观测证据。先改一个层，再用原故障和邻近回归用例验证。</p>
+<section class="section"><h2 id="section-10">结论与取舍</h2><p>实践章节强调按任务路由、隔离子任务、约束工具和记录轨迹。排名和质量数字属于其所述基准与实现条件。</p></section>
+<section class="exercise"><h2 id="section-11">动手练习</h2><p>为每个失败标注层级、首次可见的异常和可观测证据。先改一个层，再用原故障和邻近回归用例验证。</p>
 </section>
-<section class="review"><h2 id="section-9">读后自测</h2><p>同一坏结果为什么可能要修三个完全不同的地方？</p><details><summary>展开参考判断</summary><p>缺政策、用错权限、误报已完成都会表现为“退款处理错了”。按输入、动作、外部状态重放一遍，才能查到最早足以解释错误的一步。</p>
-</details></section></article></div>
+<section class="review"><h2 id="section-12">读后自测</h2><p>同一坏结果为什么可能要修三个完全不同的地方？</p><details><summary>展开参考判断</summary><p>缺政策、用错权限、误报已完成都会表现为“退款处理错了”。按输入、动作、外部状态重放一遍，才能查到最早足以解释错误的一步。</p>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 01 关 · 认识 Agent 与 Harness</a><a href="../index.html#challenge-01">进入本关挑战 →</a></nav></article></div>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

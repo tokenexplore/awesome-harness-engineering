@@ -3,25 +3,237 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Harness Engineering 中文学习路线 · Harness Engineering</title>
+  <title>Harness Engineering 闯关地图 · Harness Engineering</title>
   <link rel="stylesheet" href="assets/library.css">
-  <script defer src="search-index.js"></script>
+  <script defer src="search-index.js"></script><link rel="stylesheet" href="assets/quest.css">
+  <script defer src="assets/quest.js"></script>
   <script defer src="assets/navigation.js"></script>
 </head>
 <body>
 <header class="bar"><div class="shell">
   <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">H</span>Harness Engineering 学习路线</a>
-  <nav class="nav-links" aria-label="学习导航"><a href="../cards.html">速记卡片</a><a href="sources.html">来源状态</a></nav>
+  <nav class="nav-links" aria-label="学习导航"><a href="#search-title">搜索</a><a href="../cards.html">速记卡片</a><a href="sources.html">来源目录</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">从基础循环到生产与研究</p><h1>Harness Engineering 中文学习路线</h1><p class="intro">先学模块 01–06。用一次坏链检查任务贯穿练习，从工具调用做起，逐步加入权限、验收、追踪和恢复。</p><div class="link-row"><a href="../cards.html" class="btn">打开 13 张速记卡片</a><a href="sources.html">查看来源状态</a></div></header><section class="search" aria-labelledby="search-title">
-<h2 id="search-title">搜索详读与原文</h2>
-<input id="library-query" type="search" aria-label="搜索关键词" placeholder="例如 上下文压缩、pass@k、worktree">
-<p id="library-result-count" role="status">可搜索中文详读、英文标题和本地归档原文。</p>
-<ul class="results" id="library-results"></ul>
-</section><section><h2>学习关卡</h2><h3>01–06 搭建能行动、能验证的代理</h3><div class="stage-grid"><article class="stage"><span class="stage-no">模块 01</span><h3><a href="01-foundations/index.html">认识 Agent 与 Harness</a></h3><p>知道模型、工具、运行时和反馈各做什么。能判断一项任务适合固定工作流还是自己决定下一步的 Agent。</p><label class="done"><input type="checkbox" data-checkpoint="01-foundations"> 已完成练习</label></article><article class="stage"><span class="stage-no">模块 02</span><h3><a href="02-loop-and-planning/index.html">循环、停止条件与任务规划</a></h3><p>理解一次工具调用如何回到模型，学会用计划、里程碑和外部产物让代理接着工作。</p><label class="done"><input type="checkbox" data-checkpoint="02-loop-and-planning"> 已完成练习</label></article><article class="stage"><span class="stage-no">模块 03</span><h3><a href="03-context-and-memory/index.html">上下文、压缩与持久记忆</a></h3><p>知道信息何时进入当前窗口、何时留在外部，以及怎样识别缓存命中、压缩丢失和记忆陈旧。</p><label class="done"><input type="checkbox" data-checkpoint="03-context-and-memory"> 已完成练习</label></article><article class="stage"><span class="stage-no">模块 04</span><h3><a href="04-tools-skills-protocols/index.html">工具、Skills 与通信协议</a></h3><p>能设计模型可用的工具契约，区分工具执行、按需过程知识和宿主间通信。</p><label class="done"><input type="checkbox" data-checkpoint="04-tools-skills-protocols"> 已完成练习</label></article><article class="stage"><span class="stage-no">模块 05</span><h3><a href="05-permissions-and-oversight/index.html">权限、隔离与人工审批</a></h3><p>能说明身份、权限范围、实际隔离和审批之间的关系，并为工具调用指定问责路径。</p><label class="done"><input type="checkbox" data-checkpoint="05-permissions-and-oversight"> 已完成练习</label></article><article class="stage"><span class="stage-no">模块 06</span><h3><a href="06-verification-and-evals/index.html">验收、评估与回归</a></h3><p>从真实任务设计评分器，检查最终状态和过程风险，分开衡量新能力和已知回归。</p><label class="done"><input type="checkbox" data-checkpoint="06-verification-and-evals"> 已完成练习</label></article></div><h3>07–10 排查问题、恢复工作并进入生产</h3><div class="stage-grid"><article class="stage"><span class="stage-no">模块 07</span><h3><a href="07-tracing-and-debugging/index.html">追踪、调试与故障归因</a></h3><p>能从一次任务的 trace 找到首次异常，区分配置、上下文、权限、工具和评分器的失误。</p><label class="done"><input type="checkbox" data-checkpoint="07-tracing-and-debugging"> 已完成练习</label></article><article class="stage"><span class="stage-no">模块 08</span><h3><a href="08-orchestration-and-recovery/index.html">编排、并行与耐久执行</a></h3><p>能选择单代理或多个分工者，并设计暂停、租约、重试、幂等和受控交接。</p><label class="done"><input type="checkbox" data-checkpoint="08-orchestration-and-recovery"> 已完成练习</label></article><article class="stage"><span class="stage-no">模块 09</span><h3><a href="09-reference-implementations/index.html">动手搭建与对照实现</a></h3><p>把前八个模块的概念映射到可运行项目，读出实现里的循环、状态、工具、隔离和交付边界。</p><label class="done"><input type="checkbox" data-checkpoint="09-reference-implementations"> 已完成练习</label></article><article class="stage"><span class="stage-no">模块 10</span><h3><a href="10-production-and-operations/index.html">生产落地、运营与成本</a></h3><p>能衡量任务交付、可恢复性、隔离、预算与上线后质量，理解新一代托管 Harness 的运行边界。</p><label class="done"><input type="checkbox" data-checkpoint="10-production-and-operations"> 已完成练习</label></article></div><h3>11 追踪研究并迭代 Harness</h3><div class="stage-grid"><article class="stage"><span class="stage-no">模块 11</span><h3><a href="11-evolution-and-research/index.html">跟进研究与 Harness 演进</a></h3><p>能根据失败轨迹和模型变化决定保留、删除或改写 Harness，并读懂新论文的实验边界。</p><label class="done"><input type="checkbox" data-checkpoint="11-evolution-and-research"> 已完成练习</label></article></div></section><article class="prose timeline"><h2>发展脉络</h2>
+<div class="quest-world" data-quest-world>
+<header class="quest-heading"><div><h1>Harness 学习地图</h1>
+<p>从检查一条坏链开始，逐关搭起能验证、能恢复的 AI 代理。</p></div>
+<div class="quest-progress"><span>通关进度</span><strong><b data-pass-count>0</b> / 11</strong>
+<progress aria-label="已通过关卡" max="11" value="0"></progress></div></header>
+<section class="quest-atlas" aria-label="学习地图与选中关卡">
+<div class="quest-map"><div class="quest-tabs" role="group" aria-label="地图区域"><button type="button" data-region-tab="1" aria-pressed="true" aria-controls="quest-region-1"><span class="quest-tab-mark" aria-hidden="true"></span>起步平原<small>01–04</small></button><button type="button" data-region-tab="2" aria-pressed="false" aria-controls="quest-region-2"><span class="quest-tab-mark" aria-hidden="true"></span>验证峡谷<small>05–08</small></button><button type="button" data-region-tab="3" aria-pressed="false" aria-controls="quest-region-3"><span class="quest-tab-mark" aria-hidden="true"></span>研究群岛<small>09–11</small></button></div>
+<div class="quest-land"><div class="quest-region" id="quest-region-1" data-region="1" data-first="01" data-last="04" aria-label="起步平原，第 01 至 04 关"><img src="assets/quest.region-1.png" width="360" height="206" alt=""><div class="quest-map-title"><b>起步平原</b><small>构建第一个代理</small></div><a class="quest-node" data-node="01" href="#level-01" style="left:14.7222%;top:63.5922%" aria-label="第 01 关 认识 Harness"><b aria-hidden="true">01</b><span>认识 Harness</span></a><a class="quest-node" data-node="02" href="#level-02" style="left:33.6111%;top:40.2913%" aria-label="第 02 关 运行循环"><b aria-hidden="true">02</b><span>运行循环</span></a><a class="quest-node" data-node="03" href="#level-03" style="left:58.8889%;top:57.7670%" aria-label="第 03 关 上下文与记忆"><b aria-hidden="true">03</b><span>上下文与记忆</span></a><a class="quest-node" data-node="04" href="#level-04" style="left:84.7222%;top:34.9515%" aria-label="第 04 关 工具与协议"><b aria-hidden="true">04</b><span>工具与协议</span></a></div><div class="quest-region" id="quest-region-2" data-region="2" data-first="05" data-last="08" aria-label="验证峡谷，第 05 至 08 关" hidden><img src="assets/quest.region-2.png" width="360" height="206" alt=""><div class="quest-map-title"><b>验证峡谷</b><small>让代理可靠交付</small></div><a class="quest-node" data-node="05" href="#level-05" style="left:13.3333%;top:62.6214%" aria-label="第 05 关 权限与审批"><b aria-hidden="true">05</b><span>权限与审批</span></a><a class="quest-node" data-node="06" href="#level-06" style="left:36.6667%;top:35.4369%" aria-label="第 06 关 评估与验收"><b aria-hidden="true">06</b><span>评估与验收</span></a><a class="quest-node" data-node="07" href="#level-07" style="left:60.5556%;top:59.7087%" aria-label="第 07 关 故障归因"><b aria-hidden="true">07</b><span>故障归因</span></a><a class="quest-node" data-node="08" href="#level-08" style="left:83.8889%;top:32.5243%" aria-label="第 08 关 编排与恢复"><b aria-hidden="true">08</b><span>编排与恢复</span></a></div><div class="quest-region" id="quest-region-3" data-region="3" data-first="09" data-last="11" aria-label="研究群岛，第 09 至 11 关" hidden><img src="assets/quest.region-3.png" width="360" height="206" alt=""><div class="quest-map-title"><b>研究群岛</b><small>对照实现并做实验</small></div><a class="quest-node" data-node="09" href="#level-09" style="left:15.2778%;top:61.1650%" aria-label="第 09 关 对照实现"><b aria-hidden="true">09</b><span>对照实现</span></a><a class="quest-node" data-node="10" href="#level-10" style="left:49.4444%;top:39.8058%" aria-label="第 10 关 生产运营"><b aria-hidden="true">10</b><span>生产运营</span></a><a class="quest-node" data-node="11" href="#level-11" style="left:85.0000%;top:51.9417%" aria-label="第 11 关 研究与演进"><b aria-hidden="true">11</b><span>研究与演进</span></a></div></div>
+<div class="quest-key"><span><i class="key-current"></i>已选关卡</span><span><i class="key-open"></i>可探索</span><span><i class="key-done"></i>已通关</span></div></div>
+<aside class="quest-briefings" aria-label="当前关卡"><article class="quest-mission" id="level-01" data-level="01" tabindex="-1">
+<div class="quest-mission-meta"><span>第 01 关</span><span class="quest-state" data-state="01">可阅读</span></div>
+<h2>认识 Agent 与 Harness</h2><p class="quest-objective">知道模型、工具、运行时和反馈各做什么。能判断一项任务适合固定工作流还是自己决定下一步的 Agent。</p>
+<div class="quest-artifact"><small>本关交付物</small><strong>一张任务边界图</strong></div>
+<a class="quest-button" href="01-foundations/index.html">进入本关学习 <span aria-hidden="true">→</span></a>
+<a class="quest-link" href="#challenge-01">查看关卡挑战 <span aria-hidden="true">↗</span></a>
+</article><article class="quest-mission" id="level-02" data-level="02" tabindex="-1" hidden>
+<div class="quest-mission-meta"><span>第 02 关</span><span class="quest-state" data-state="02">可阅读</span></div>
+<h2>循环、停止条件与任务规划</h2><p class="quest-objective">理解一次工具调用如何回到模型，学会用计划、里程碑和外部产物让代理接着工作。</p>
+<div class="quest-artifact"><small>本关交付物</small><strong>可接手的检查计划</strong></div>
+<a class="quest-button" href="02-loop-and-planning/index.html">进入本关学习 <span aria-hidden="true">→</span></a>
+<a class="quest-link" href="#challenge-02">查看关卡挑战 <span aria-hidden="true">↗</span></a>
+</article><article class="quest-mission" id="level-03" data-level="03" tabindex="-1" hidden>
+<div class="quest-mission-meta"><span>第 03 关</span><span class="quest-state" data-state="03">可阅读</span></div>
+<h2>上下文、压缩与持久记忆</h2><p class="quest-objective">知道信息何时进入当前窗口、何时留在外部，以及怎样识别缓存命中、压缩丢失和记忆陈旧。</p>
+<div class="quest-artifact"><small>本关交付物</small><strong>一份可校验的交接摘要</strong></div>
+<a class="quest-button" href="03-context-and-memory/index.html">进入本关学习 <span aria-hidden="true">→</span></a>
+<a class="quest-link" href="#challenge-03">查看关卡挑战 <span aria-hidden="true">↗</span></a>
+</article><article class="quest-mission" id="level-04" data-level="04" tabindex="-1" hidden>
+<div class="quest-mission-meta"><span>第 04 关</span><span class="quest-state" data-state="04">可阅读</span></div>
+<h2>工具、Skills 与通信协议</h2><p class="quest-objective">能设计模型可用的工具契约，区分工具执行、按需过程知识和宿主间通信。</p>
+<div class="quest-artifact"><small>本关交付物</small><strong>一个可判断结果的工具契约</strong></div>
+<a class="quest-button" href="04-tools-skills-protocols/index.html">进入本关学习 <span aria-hidden="true">→</span></a>
+<a class="quest-link" href="#challenge-04">查看关卡挑战 <span aria-hidden="true">↗</span></a>
+</article><article class="quest-mission" id="level-05" data-level="05" tabindex="-1" hidden>
+<div class="quest-mission-meta"><span>第 05 关</span><span class="quest-state" data-state="05">可阅读</span></div>
+<h2>权限、隔离与人工审批</h2><p class="quest-objective">能说明身份、权限范围、实际隔离和审批之间的关系，并为工具调用指定问责路径。</p>
+<div class="quest-artifact"><small>本关交付物</small><strong>一张动作授权表</strong></div>
+<a class="quest-button" href="05-permissions-and-oversight/index.html">进入本关学习 <span aria-hidden="true">→</span></a>
+<a class="quest-link" href="#challenge-05">查看关卡挑战 <span aria-hidden="true">↗</span></a>
+</article><article class="quest-mission" id="level-06" data-level="06" tabindex="-1" hidden>
+<div class="quest-mission-meta"><span>第 06 关</span><span class="quest-state" data-state="06">可阅读</span></div>
+<h2>验收、评估与回归</h2><p class="quest-objective">从真实任务设计评分器，检查最终状态和过程风险，分开衡量新能力和已知回归。</p>
+<div class="quest-artifact"><small>本关交付物</small><strong>一组有标准答案的任务</strong></div>
+<a class="quest-button" href="06-verification-and-evals/index.html">进入本关学习 <span aria-hidden="true">→</span></a>
+<a class="quest-link" href="#challenge-06">查看关卡挑战 <span aria-hidden="true">↗</span></a>
+</article><article class="quest-mission" id="level-07" data-level="07" tabindex="-1" hidden>
+<div class="quest-mission-meta"><span>第 07 关</span><span class="quest-state" data-state="07">可阅读</span></div>
+<h2>追踪、调试与故障归因</h2><p class="quest-objective">能从一次任务的 trace 找到首次异常，区分配置、上下文、权限、工具和评分器的失误。</p>
+<div class="quest-artifact"><small>本关交付物</small><strong>一条能解释错误的轨迹</strong></div>
+<a class="quest-button" href="07-tracing-and-debugging/index.html">进入本关学习 <span aria-hidden="true">→</span></a>
+<a class="quest-link" href="#challenge-07">查看关卡挑战 <span aria-hidden="true">↗</span></a>
+</article><article class="quest-mission" id="level-08" data-level="08" tabindex="-1" hidden>
+<div class="quest-mission-meta"><span>第 08 关</span><span class="quest-state" data-state="08">可阅读</span></div>
+<h2>编排、并行与耐久执行</h2><p class="quest-objective">能选择单代理或多个分工者，并设计暂停、租约、重试、幂等和受控交接。</p>
+<div class="quest-artifact"><small>本关交付物</small><strong>能安全重放的任务记录</strong></div>
+<a class="quest-button" href="08-orchestration-and-recovery/index.html">进入本关学习 <span aria-hidden="true">→</span></a>
+<a class="quest-link" href="#challenge-08">查看关卡挑战 <span aria-hidden="true">↗</span></a>
+</article><article class="quest-mission" id="level-09" data-level="09" tabindex="-1" hidden>
+<div class="quest-mission-meta"><span>第 09 关</span><span class="quest-state" data-state="09">可阅读</span></div>
+<h2>动手搭建与对照实现</h2><p class="quest-objective">把前八个模块的概念映射到可运行项目，读出实现里的循环、状态、工具、隔离和交付边界。</p>
+<div class="quest-artifact"><small>本关交付物</small><strong>两套 Harness 的责任对照表</strong></div>
+<a class="quest-button" href="09-reference-implementations/index.html">进入本关学习 <span aria-hidden="true">→</span></a>
+<a class="quest-link" href="#challenge-09">查看关卡挑战 <span aria-hidden="true">↗</span></a>
+</article><article class="quest-mission" id="level-10" data-level="10" tabindex="-1" hidden>
+<div class="quest-mission-meta"><span>第 10 关</span><span class="quest-state" data-state="10">可阅读</span></div>
+<h2>生产落地、运营与成本</h2><p class="quest-objective">能衡量任务交付、可恢复性、隔离、预算与上线后质量，理解新一代托管 Harness 的运行边界。</p>
+<div class="quest-artifact"><small>本关交付物</small><strong>可回滚的上线记录</strong></div>
+<a class="quest-button" href="10-production-and-operations/index.html">进入本关学习 <span aria-hidden="true">→</span></a>
+<a class="quest-link" href="#challenge-10">查看关卡挑战 <span aria-hidden="true">↗</span></a>
+</article><article class="quest-mission" id="level-11" data-level="11" tabindex="-1" hidden>
+<div class="quest-mission-meta"><span>第 11 关</span><span class="quest-state" data-state="11">可阅读</span></div>
+<h2>跟进研究与 Harness 演进</h2><p class="quest-objective">能根据失败轨迹和模型变化决定保留、删除或改写 Harness，并读懂新论文的实验边界。</p>
+<div class="quest-artifact"><small>本关交付物</small><strong>一份 Harness 消融报告</strong></div>
+<a class="quest-button" href="11-evolution-and-research/index.html">进入本关学习 <span aria-hidden="true">→</span></a>
+<a class="quest-link" href="#challenge-11">查看关卡挑战 <span aria-hidden="true">↗</span></a>
+</article></aside></section>
+<p class="quest-storage" role="status" hidden></p>
+<div class="quest-casebook"><section class="quest-challenge" id="challenge-01" data-challenge="01" tabindex="-1" hidden>
+<div class="quest-challenge-head"><div><p class="quest-chapter">第 01 关 · 验收</p>
+<h2>认识 Harness · 情景挑战</h2></div><a class="quest-link" href="#level-01">返回地图 ↑</a></div>
+<p class="quest-intro-task"><strong>练习</strong>　从一份有过期链接的 README 开始。画出用户、模型、检查工具、文件系统和结果报告，用箭头标清谁提出动作、谁执行、谁验证。</p>
+<details class="quest-help"><summary>查看本关阅读线索</summary><ol class="quest-reading"><li><a href="01-foundations/what-is-an-ai-agent.html">先分清模型、工具和代理</a><small>找出一次会改变环境的动作。</small></li><li><a href="01-foundations/building-effective-agents.html">决定工作流是否需要代理</a><small>比较固定步骤和根据观察临时选择下一步。</small></li><li><a href="01-foundations/the-anatomy-of-an-agent-harness.html">补出运行时的职责</a><small>把状态、执行与反馈画到边界图上。</small></li></ol></details>
+<div class="quest-prereq" hidden></div>
+<form class="quest-form">
+<fieldset class="quest-question" data-solution="1"><legend><b>01</b> 程序收到 Markdown 文件，按固定规则抽取 URL，逐个发请求并写表格。哪一处最值得加入模型判断？</legend><div class="quest-choices"><label><input type="radio" name="q01-0" value="0" required><span>按规则提取 URL。</span></label><label><input type="radio" name="q01-0" value="1" required><span>结合上下文，判断失效页面的替代链接是否合适。</span></label><label><input type="radio" name="q01-0" value="2" required><span>给检查结果计算总数。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 替代链接是否满足原段落的意图需要语义判断。解析、计数和写表可以确定地执行。</p></fieldset><fieldset class="quest-question" data-solution="0"><legend><b>02</b> 模型回复“已检查链接，页面正常”。你要判断任务是否真的完成，应寻找哪项证据？</legend><div class="quest-choices"><label><input type="radio" name="q01-1" value="0" required><span>工具请求对应的目标、状态码以及最后生成的报告。</span></label><label><input type="radio" name="q01-1" value="1" required><span>模型对页面内容的流畅复述。</span></label><label><input type="radio" name="q01-1" value="2" required><span>对话已经结束且没有继续调用工具。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 模型可以表达计划或结论。运行记录和报告能证明它检查了哪个目标、得到什么结果。</p></fieldset>
+<label class="quest-journal">我的练习记录 <small>选填，仅保存在此浏览器</small>
+<textarea rows="2" maxlength="4000" placeholder="写下你的判断、证据位置或尚待验证的问题。"></textarea></label>
+<div class="quest-submit"><button class="quest-button compact" type="submit">核对答案</button>
+<span>两题答对即可通关</span></div>
+<div class="quest-outcome" role="status" aria-live="polite"></div></form></section><section class="quest-challenge" id="challenge-02" data-challenge="02" tabindex="-1" hidden>
+<div class="quest-challenge-head"><div><p class="quest-chapter">第 02 关 · 验收</p>
+<h2>运行循环 · 情景挑战</h2></div><a class="quest-link" href="#level-02">返回地图 ↑</a></div>
+<p class="quest-intro-task"><strong>练习</strong>　把检查拆成收集、访问和汇总三个阶段。为每阶段写一个结束条件，完成一半时关闭会话，让另一会话仅凭仓库文件继续。</p>
+<details class="quest-help"><summary>查看本关阅读线索</summary><ol class="quest-reading"><li><a href="02-loop-and-planning/unrolling-the-codex-agent-loop.html">逐步跟一轮工具调用</a><small>区分模型输出、客户端执行和结果回填。</small></li><li><a href="02-loop-and-planning/run-long-horizon-tasks-with-codex.html">把任务计划移出对话</a><small>观察规格、实施约定和进度分别保存什么。</small></li><li><a href="02-loop-and-planning/effective-harnesses-for-long-running-agents.html">让新会话接手旧工作</a><small>用一条已通过的行为检查起始环境。</small></li></ol></details>
+<div class="quest-prereq" hidden></div>
+<form class="quest-form">
+<fieldset class="quest-question" data-solution="2"><legend><b>01</b> 第一批检查尚未完成，有一个请求超时。此时循环最合理的下一步是什么？</legend><div class="quest-choices"><label><input type="radio" name="q02-0" value="0" required><span>只要工具发生错误就把全部链接记为失效。</span></label><label><input type="radio" name="q02-0" value="1" required><span>继续重试直到得到 200。</span></label><label><input type="radio" name="q02-0" value="2" required><span>记录该项未决，按预算重试或留下可恢复的停止原因。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 超时并未证实链接失效。预算和具体目标状态共同决定继续、等待或停止。</p></fieldset><fieldset class="quest-question" data-solution="1"><legend><b>02</b> 新会话接手时，哪个交接物最能防止重复检查？</legend><div class="quest-choices"><label><input type="radio" name="q02-1" value="0" required><span>原会话的完整闲聊记录。</span></label><label><input type="radio" name="q02-1" value="1" required><span>已检查目标、结果证据、剩余列表以及可运行的命令。</span></label><label><input type="radio" name="q02-1" value="2" required><span>一句“昨天已完成约一半”的进度总结。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 恢复工作要能从外部状态确定断点，重跑命令还须能复核之前的结果。</p></fieldset>
+<label class="quest-journal">我的练习记录 <small>选填，仅保存在此浏览器</small>
+<textarea rows="2" maxlength="4000" placeholder="写下你的判断、证据位置或尚待验证的问题。"></textarea></label>
+<div class="quest-submit"><button class="quest-button compact" type="submit">核对答案</button>
+<span>两题答对即可通关</span></div>
+<div class="quest-outcome" role="status" aria-live="polite"></div></form></section><section class="quest-challenge" id="challenge-03" data-challenge="03" tabindex="-1" hidden>
+<div class="quest-challenge-head"><div><p class="quest-chapter">第 03 关 · 验收</p>
+<h2>上下文与记忆 · 情景挑战</h2></div><a class="quest-link" href="#level-03">返回地图 ↑</a></div>
+<p class="quest-intro-task"><strong>练习</strong>　保存一份长日志，只把结论、证据路径、约束和下一步放入当前窗口。更改日志来源或项目版本，检查下一轮是否识别旧事实。</p>
+<details class="quest-help"><summary>查看本关阅读线索</summary><ol class="quest-reading"><li><a href="03-context-and-memory/effective-context-engineering-for-ai-agents.html">选择真正要送入窗口的信息</a><small>给运行约束和临时日志分配不同位置。</small></li><li><a href="03-context-and-memory/building-an-agentic-memory-system-for-github-copilot.html">核对记忆引用的代码</a><small>在当前分支重查来自旧分支的结论。</small></li><li><a href="03-context-and-memory/prompt-caching-claude-api-docs.html">辨认缓存的作用</a><small>把稳定前缀和每轮变化的字段分开。</small></li></ol></details>
+<div class="quest-prereq" hidden></div>
+<form class="quest-form">
+<fieldset class="quest-question" data-solution="0"><legend><b>01</b> 以后可能还需要日志最后一行的精确错误码。要给模型腾出上下文，怎样保存最合适？</legend><div class="quest-choices"><label><input type="radio" name="q03-0" value="0" required><span>保存完整日志到可读位置，在摘要里记录错误定位和引用。</span></label><label><input type="radio" name="q03-0" value="1" required><span>只留下“出现网络错误”。</span></label><label><input type="radio" name="q03-0" value="2" required><span>把相同日志复制进每次请求。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 摘要适合携带进度，原始日志保留可验证的细节。留下位置才能按需找回。</p></fieldset><fieldset class="quest-question" data-solution="2"><legend><b>02</b> 上周的记忆称项目只支持一种配置格式，今天分支已更新。下一步怎样处理？</legend><div class="quest-choices"><label><input type="radio" name="q03-1" value="0" required><span>记忆排序靠前，直接据此修改。</span></label><label><input type="radio" name="q03-1" value="1" required><span>更新记忆文件的修改时间。</span></label><label><input type="radio" name="q03-1" value="2" required><span>读取记忆引用的当前代码，确认适用版本后再使用。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 检索命中说明相关。引用与当前版本的代码一致，才支持这次任务中的结论。</p></fieldset>
+<label class="quest-journal">我的练习记录 <small>选填，仅保存在此浏览器</small>
+<textarea rows="2" maxlength="4000" placeholder="写下你的判断、证据位置或尚待验证的问题。"></textarea></label>
+<div class="quest-submit"><button class="quest-button compact" type="submit">核对答案</button>
+<span>两题答对即可通关</span></div>
+<div class="quest-outcome" role="status" aria-live="polite"></div></form></section><section class="quest-challenge" id="challenge-04" data-challenge="04" tabindex="-1" hidden>
+<div class="quest-challenge-head"><div><p class="quest-chapter">第 04 关 · 验收</p>
+<h2>工具与协议 · 情景挑战</h2></div><a class="quest-link" href="#level-04">返回地图 ↑</a></div>
+<p class="quest-intro-task"><strong>练习</strong>　为链接检查器写清输入、输出与失败类别。把“发现 404”“网络未返回”和“程序没有启动”编码成三种可区分的结果。</p>
+<details class="quest-help"><summary>查看本关阅读线索</summary><ol class="quest-reading"><li><a href="04-tools-skills-protocols/writing-effective-tools-for-agents.html">把工具说明写成可用接口</a><small>为最容易混淆的参数补一个具体例子。</small></li><li><a href="04-tools-skills-protocols/function-calling-openai-docs.html">走完调用和结果的往返</a><small>找出哪个标识将结果关联到原请求。</small></li><li><a href="04-tools-skills-protocols/a-failed-network-check-is-a-finding-not-a-tool-crash.html">辨认业务发现与执行故障</a><small>用一次非零退出说明为何还要读取报告。</small></li></ol></details>
+<div class="quest-prereq" hidden></div>
+<form class="quest-form">
+<fieldset class="quest-question" data-solution="1"><legend><b>01</b> 工具成功生成报告，某个目标返回 404。包装层应该告诉代理什么？</legend><div class="quest-choices"><label><input type="radio" name="q04-0" value="0" required><span>隐藏这条记录，否则代理会误解为失败。</span></label><label><input type="radio" name="q04-0" value="1" required><span>把 404 作为该目标的检查结果，同时报告工具是否正常执行。</span></label><label><input type="radio" name="q04-0" value="2" required><span>工具崩溃了，应把整批请求重发。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 检查出坏链是有价值的业务发现。检查器未启动或输出不可解析，才属于另一类执行故障。</p></fieldset><fieldset class="quest-question" data-solution="2"><legend><b>02</b> 同一轮并发检查两个 URL，结果按相反顺序返回。怎样避免报告错配？</legend><div class="quest-choices"><label><input type="radio" name="q04-1" value="0" required><span>按模型提出 URL 的先后顺序消费结果。</span></label><label><input type="radio" name="q04-1" value="1" required><span>让模型根据返回文本猜 URL。</span></label><label><input type="radio" name="q04-1" value="2" required><span>用调用 ID 或明确的目标标识将结果关联回原请求。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 请求与响应需要稳定的标识。网络先后顺序没有身份含义。</p></fieldset>
+<label class="quest-journal">我的练习记录 <small>选填，仅保存在此浏览器</small>
+<textarea rows="2" maxlength="4000" placeholder="写下你的判断、证据位置或尚待验证的问题。"></textarea></label>
+<div class="quest-submit"><button class="quest-button compact" type="submit">核对答案</button>
+<span>两题答对即可通关</span></div>
+<div class="quest-outcome" role="status" aria-live="polite"></div></form></section><section class="quest-challenge" id="challenge-05" data-challenge="05" tabindex="-1" hidden>
+<div class="quest-challenge-head"><div><p class="quest-chapter">第 05 关 · 验收</p>
+<h2>权限与审批 · 情景挑战</h2></div><a class="quest-link" href="#level-05">返回地图 ↑</a></div>
+<p class="quest-intro-task"><strong>练习</strong>　只允许读取示例仓库、写入报告目录。为发布报告记录目标、版本和批准人，再用虚构文件核对允许、拒绝和撤销三种状态。</p>
+<details class="quest-help"><summary>查看本关阅读线索</summary><ol class="quest-reading"><li><a href="05-permissions-and-oversight/owasp-llm06-2025-excessive-agency.html">缩小功能与资源范围</a><small>辨认工具过多、权限过大和自动执行的分别。</small></li><li><a href="05-permissions-and-oversight/beyond-permission-prompts.html">把权限落实到执行环境</a><small>分别核对文件系统和网络边界。</small></li><li><a href="05-permissions-and-oversight/human-in-the-loop-approval-llm-ux-patterns.html">让审核者看见真实影响</a><small>把目标、参数和操作结果展示给人。</small></li></ol></details>
+<div class="quest-prereq" hidden></div>
+<form class="quest-form">
+<fieldset class="quest-question" data-solution="0"><legend><b>01</b> 用户批准将报告发送到团队 A。待发送时，目标被改成团队 B。执行器应怎么做？</legend><div class="quest-choices"><label><input type="radio" name="q05-0" value="0" required><span>对新目标连同实际内容重新请求授权。</span></label><label><input type="radio" name="q05-0" value="1" required><span>已有一次批准，可沿用。</span></label><label><input type="radio" name="q05-0" value="2" required><span>让模型估计两个团队是否相似。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 批准应绑定当时核对的对象和参数。修改目的地就改变了授权范围。</p></fieldset><fieldset class="quest-question" data-solution="1"><legend><b>02</b> 项目规则写着“只在报告目录写文件”。怎样验证运行时确实执行了这个约束？</legend><div class="quest-choices"><label><input type="radio" name="q05-1" value="0" required><span>确认规则出现在系统提示中。</span></label><label><input type="radio" name="q05-1" value="1" required><span>在受控样例中分别尝试允许与禁止的位置，并核对文件系统状态。</span></label><label><input type="radio" name="q05-1" value="2" required><span>让代理口头解释它同意这条规则。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 执行层的拒绝和实际文件状态可以证实约束。提示只传达意图。</p></fieldset>
+<label class="quest-journal">我的练习记录 <small>选填，仅保存在此浏览器</small>
+<textarea rows="2" maxlength="4000" placeholder="写下你的判断、证据位置或尚待验证的问题。"></textarea></label>
+<div class="quest-submit"><button class="quest-button compact" type="submit">核对答案</button>
+<span>两题答对即可通关</span></div>
+<div class="quest-outcome" role="status" aria-live="polite"></div></form></section><section class="quest-challenge" id="challenge-06" data-challenge="06" tabindex="-1" hidden>
+<div class="quest-challenge-head"><div><p class="quest-chapter">第 06 关 · 验收</p>
+<h2>评估与验收 · 情景挑战</h2></div><a class="quest-link" href="#level-06">返回地图 ↑</a></div>
+<p class="quest-intro-task"><strong>练习</strong>　为坏链、有效链接、跳转和超时准备样本。加入一份故意出错的报告，先验证评分器会判错，再用同一配置重复执行任务。</p>
+<details class="quest-help"><summary>查看本关阅读线索</summary><ol class="quest-reading"><li><a href="06-verification-and-evals/demystifying-evals-for-ai-agents.html">区分试验、轨迹与最终结果</a><small>先确定什么状态代表任务成功。</small></li><li><a href="06-verification-and-evals/agent-evaluation-readiness-checklist.html">校准评分口径</a><small>用人能达成一致的样本检查自动评分。</small></li><li><a href="06-verification-and-evals/quantifying-infrastructure-noise-in-agentic-coding-evals.html">控制基础设施噪声</a><small>核对超时、并发和资源配额。</small></li></ol></details>
+<div class="quest-prereq" hidden></div>
+<form class="quest-form">
+<fieldset class="quest-question" data-solution="2"><legend><b>01</b> 对十项任务运行评估，六项成功、两项失败、两项超时。衡量实际交付率应怎样报告？</legend><div class="quest-choices"><label><input type="radio" name="q06-0" value="0" required><span>只在有回复的八项中计算。</span></label><label><input type="radio" name="q06-0" value="1" required><span>把超时自动当成成功。</span></label><label><input type="radio" name="q06-0" value="2" required><span>报告 6/10，并将失败与超时分别记录。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 用户提交了十项任务。超时属于未交付，同时应单独标记以便定位环境或能力问题。</p></fieldset><fieldset class="quest-question" data-solution="0"><legend><b>02</b> 两个系统生成的说明都很漂亮，但其中一份漏掉已知坏链。哪个评分依据更可靠？</legend><div class="quest-choices"><label><input type="radio" name="q06-1" value="0" required><span>对照已知坏链清单核验产物，并验证评分器会识别故意做错的样本。</span></label><label><input type="radio" name="q06-1" value="1" required><span>只比较回答长度。</span></label><label><input type="radio" name="q06-1" value="2" required><span>让两套系统各自给自己的运行打分。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 可核查的标准答案和失败样本能验证评分器是否真正识别目标行为。</p></fieldset>
+<label class="quest-journal">我的练习记录 <small>选填，仅保存在此浏览器</small>
+<textarea rows="2" maxlength="4000" placeholder="写下你的判断、证据位置或尚待验证的问题。"></textarea></label>
+<div class="quest-submit"><button class="quest-button compact" type="submit">核对答案</button>
+<span>两题答对即可通关</span></div>
+<div class="quest-outcome" role="status" aria-live="polite"></div></form></section><section class="quest-challenge" id="challenge-07" data-challenge="07" tabindex="-1" hidden>
+<div class="quest-challenge-head"><div><p class="quest-chapter">第 07 关 · 验收</p>
+<h2>故障归因 · 情景挑战</h2></div><a class="quest-link" href="#level-07">返回地图 ↑</a></div>
+<p class="quest-intro-task"><strong>练习</strong>　让其中一个只读请求超时，用同一 run ID 串起检索、工具、报告和验收。标出最早偏差、下游症状和重放需要的配置。</p>
+<details class="quest-help"><summary>查看本关阅读线索</summary><ol class="quest-reading"><li><a href="07-tracing-and-debugging/distributed-tracing-for-agentic-workflows-with-opentelemetry.html">沿调用树看等待发生在哪里</a><small>核对跨服务的 trace 和父子 span。</small></li><li><a href="07-tracing-and-debugging/agentrx-systematic-debugging-for-ai-agents.html">定位最早的关键偏差</a><small>区分首个显眼报错与真实起因。</small></li><li><a href="07-tracing-and-debugging/an-update-on-recent-claude-code-quality-reports.html">分解同时上线的变化</a><small>先固定版本，再逐项恢复变量。</small></li></ol></details>
+<div class="quest-prereq" hidden></div>
+<form class="quest-form">
+<fieldset class="quest-question" data-solution="1"><legend><b>01</b> 报告末尾显示“文件不存在”，前三步的工具其实打开了错误仓库。应首先修哪里？</legend><div class="quest-choices"><label><input type="radio" name="q07-0" value="0" required><span>改变最终错误文案。</span></label><label><input type="radio" name="q07-0" value="1" required><span>修正最早发生的仓库选择，并用原样本重放。</span></label><label><input type="radio" name="q07-0" value="2" required><span>给每次工具调用统一增加超时。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 错误的仓库选择已足以解释下游缺文件。只改最后的症状无法恢复正确输入。</p></fieldset><fieldset class="quest-question" data-solution="2"><legend><b>02</b> 两个服务都记录“超时”，你需要判断它们是否属于同一次检查。什么最有效？</legend><div class="quest-choices"><label><input type="radio" name="q07-1" value="0" required><span>服务器之间大致相同的时间戳。</span></label><label><input type="radio" name="q07-1" value="1" required><span>两条日志里出现同一个错误词。</span></label><label><input type="radio" name="q07-1" value="2" required><span>贯穿请求的 trace ID、父子 span 与目标标识。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 跨服务传播的关联信息可以还原实际调用关系。并发请求靠文字或时间很容易串线。</p></fieldset>
+<label class="quest-journal">我的练习记录 <small>选填，仅保存在此浏览器</small>
+<textarea rows="2" maxlength="4000" placeholder="写下你的判断、证据位置或尚待验证的问题。"></textarea></label>
+<div class="quest-submit"><button class="quest-button compact" type="submit">核对答案</button>
+<span>两题答对即可通关</span></div>
+<div class="quest-outcome" role="status" aria-live="polite"></div></form></section><section class="quest-challenge" id="challenge-08" data-challenge="08" tabindex="-1" hidden>
+<div class="quest-challenge-head"><div><p class="quest-chapter">第 08 关 · 验收</p>
+<h2>编排与恢复 · 情景挑战</h2></div><a class="quest-link" href="#level-08">返回地图 ↑</a></div>
+<p class="quest-intro-task"><strong>练习</strong>　让两个 worker 负责互不重叠的目录。故意在提交结果与回执之间暂停一次，再用同一任务 ID 恢复并合并两份结果。</p>
+<details class="quest-help"><summary>查看本关阅读线索</summary><ol class="quest-reading"><li><a href="08-orchestration-and-recovery/choosing-the-right-multi-agent-architecture.html">按控制权选择分工方式</a><small>区分委派、接管、并行检索和按需技能。</small></li><li><a href="08-orchestration-and-recovery/lightdag-lightagent.html">读懂租约与迟到提交</a><small>判断工作被接手后旧 worker 是否还能改结果。</small></li><li><a href="08-orchestration-and-recovery/orchestrating-ambient-agents-with-temporal.html">把等待与外部动作分开</a><small>指认查询、事件与可重试操作。</small></li></ol></details>
+<div class="quest-prereq" hidden></div>
+<form class="quest-form">
+<fieldset class="quest-question" data-solution="0"><legend><b>01</b> worker 已提交结果，回执在网络中丢失，调度器准备重试。怎样避免重复写报告？</legend><div class="quest-choices"><label><input type="radio" name="q08-0" value="0" required><span>使用稳定任务 ID，核对已提交状态，让重复请求产生相同业务结果。</span></label><label><input type="radio" name="q08-0" value="1" required><span>每次重试生成一个完全独立的新任务 ID。</span></label><label><input type="radio" name="q08-0" value="2" required><span>仅把睡眠时间加长。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 回执丢失不能证明写入失败。执行端要能识别同一个业务动作，恢复时还应查状态。</p></fieldset><fieldset class="quest-question" data-solution="1"><legend><b>02</b> 旧 worker 的租约已过期，新 worker 已完成任务。这时旧结果迟到，应如何处理？</legend><div class="quest-choices"><label><input type="radio" name="q08-1" value="0" required><span>一律让最后返回者覆盖。</span></label><label><input type="radio" name="q08-1" value="1" required><span>检查租约或版本代次，拒绝过期写入。</span></label><label><input type="radio" name="q08-1" value="2" required><span>合并两份输出后把状态自动记为成功。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 持有权有时效。提交时验证代次，才能保护后来已经确认的结果。</p></fieldset>
+<label class="quest-journal">我的练习记录 <small>选填，仅保存在此浏览器</small>
+<textarea rows="2" maxlength="4000" placeholder="写下你的判断、证据位置或尚待验证的问题。"></textarea></label>
+<div class="quest-submit"><button class="quest-button compact" type="submit">核对答案</button>
+<span>两题答对即可通关</span></div>
+<div class="quest-outcome" role="status" aria-live="polite"></div></form></section><section class="quest-challenge" id="challenge-09" data-challenge="09" tabindex="-1" hidden>
+<div class="quest-challenge-head"><div><p class="quest-chapter">第 09 关 · 验收</p>
+<h2>对照实现 · 情景挑战</h2></div><a class="quest-link" href="#level-09">返回地图 ↑</a></div>
+<p class="quest-intro-task"><strong>练习</strong>　选一个可运行的最小实现和一个 SDK，在两边追踪同一项只读任务。标出线程、工具执行、工作区和退出条件分别由谁负责。</p>
+<details class="quest-help"><summary>查看本关阅读线索</summary><ol class="quest-reading"><li><a href="02-loop-and-planning/the-coding-harness-behind-github-copilot-in-vs-code.html">看编辑器怎样承载代理循环</a><small>从用户界面追到一次真实的工具调用。</small></li><li><a href="09-reference-implementations/codex-as-a-platform-build-on-the-open-agent-harness.html">区分 SDK 与 App Server 的职责</a><small>按产品所需的交互与事件选择接口。</small></li><li><a href="09-reference-implementations/the-next-evolution-of-the-agents-sdk.html">把控制面与执行环境拆开</a><small>列出更换沙箱后必须恢复的资料。</small></li></ol></details>
+<div class="quest-prereq" hidden></div>
+<form class="quest-form">
+<fieldset class="quest-question" data-solution="2"><legend><b>01</b> 你在评估同一模型上的两套 Harness。哪种对照能说明运行时的区别？</legend><div class="quest-choices"><label><input type="radio" name="q09-0" value="0" required><span>只比较 README 中列出的功能数量。</span></label><label><input type="radio" name="q09-0" value="1" required><span>比较两个毫不相关的任务谁先完成。</span></label><label><input type="radio" name="q09-0" value="2" required><span>固定任务与模型，记录两边怎样装配上下文、调用工具、判定完成。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 控制输入后，接口与运行事件才能解释为什么两套系统取得不同结果。</p></fieldset><fieldset class="quest-question" data-solution="0"><legend><b>02</b> 换沙箱后会话还可以继续对话。还需检查什么才能证明工作恢复？</legend><div class="quest-choices"><label><input type="radio" name="q09-1" value="0" required><span>任务的文件、持久状态、已经交付的产物与下一步操作。</span></label><label><input type="radio" name="q09-1" value="1" required><span>窗口是否还显示相同头像。</span></label><label><input type="radio" name="q09-1" value="2" required><span>模型能否复述上一轮第一句话。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 会话连续性、文件系统连续性和业务状态连续性可以由不同组件维护。</p></fieldset>
+<label class="quest-journal">我的练习记录 <small>选填，仅保存在此浏览器</small>
+<textarea rows="2" maxlength="4000" placeholder="写下你的判断、证据位置或尚待验证的问题。"></textarea></label>
+<div class="quest-submit"><button class="quest-button compact" type="submit">核对答案</button>
+<span>两题答对即可通关</span></div>
+<div class="quest-outcome" role="status" aria-live="polite"></div></form></section><section class="quest-challenge" id="challenge-10" data-challenge="10" tabindex="-1" hidden>
+<div class="quest-challenge-head"><div><p class="quest-chapter">第 10 关 · 验收</p>
+<h2>生产运营 · 情景挑战</h2></div><a class="quest-link" href="#level-10">返回地图 ↑</a></div>
+<p class="quest-intro-task"><strong>练习</strong>　设计每日检查的并发、预算和停止条件。用一组历史故障回放，估算每份被接受报告的成本，写明异常时由谁停用与恢复。</p>
+<details class="quest-help"><summary>查看本关阅读线索</summary><ol class="quest-reading"><li><a href="10-production-and-operations/scaling-managed-agents-decoupling-the-brain-from-the-hands.html">理解会话和执行的不同寿命</a><small>找出回收沙箱后仍须保留的资料。</small></li><li><a href="10-production-and-operations/minions-stripe-s-one-shot-end-to-end-coding-agents-part-2.html">观察后台编码的确定步骤</a><small>把模型节点与机械验收分开。</small></li><li><a href="10-production-and-operations/finops-for-agents-loop-limits-tool-call-caps-and-the-new-unit-economics.html">计算每次被接受交付的成本</a><small>把重试、失败和外部服务一并计入。</small></li></ol></details>
+<div class="quest-prereq" hidden></div>
+<form class="quest-form">
+<fieldset class="quest-question" data-solution="1"><legend><b>01</b> 版本 A 的单次调用更便宜，但频繁重试且不少报告要人工重做。应该用什么比较两版？</legend><div class="quest-choices"><label><input type="radio" name="q10-0" value="0" required><span>每千输入 token 的价格。</span></label><label><input type="radio" name="q10-0" value="1" required><span>含失败、重试及复核的总成本，除以被接受的交付数。</span></label><label><input type="radio" name="q10-0" value="2" required><span>只看最快的一次。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 业务购买的是可以使用的结果。便宜调用若产生更多返工，单位交付成本反而会升高。</p></fieldset><fieldset class="quest-question" data-solution="2"><legend><b>02</b> 灰度发布后错误变多。哪一步最有助于安全判断是否回滚？</legend><div class="quest-choices"><label><input type="radio" name="q10-1" value="0" required><span>马上让所有流量切到新版以收集更多数据。</span></label><label><input type="radio" name="q10-1" value="1" required><span>只比较两个版本的请求总数。</span></label><label><input type="radio" name="q10-1" value="2" required><span>按任务类别比较故障率，回放已知样本，并按预设阈值执行暂停或回滚。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 流量构成变化和系统退化可能同时出现。分组、回放与预先约定的动作让判断可复核。</p></fieldset>
+<label class="quest-journal">我的练习记录 <small>选填，仅保存在此浏览器</small>
+<textarea rows="2" maxlength="4000" placeholder="写下你的判断、证据位置或尚待验证的问题。"></textarea></label>
+<div class="quest-submit"><button class="quest-button compact" type="submit">核对答案</button>
+<span>两题答对即可通关</span></div>
+<div class="quest-outcome" role="status" aria-live="polite"></div></form></section><section class="quest-challenge" id="challenge-11" data-challenge="11" tabindex="-1" hidden>
+<div class="quest-challenge-head"><div><p class="quest-chapter">第 11 关 · 验收</p>
+<h2>研究与演进 · 情景挑战</h2></div><a class="quest-link" href="#level-11">返回地图 ↑</a></div>
+<p class="quest-intro-task"><strong>练习</strong>　选一条曾用于修复故障的指令或中间件，固定任务、数据和模型，比较保留与移除。再换模型重复实验，记录何时应该恢复旧方案。</p>
+<details class="quest-help"><summary>查看本关阅读线索</summary><ol class="quest-reading"><li><a href="11-evolution-and-research/harness-engineering-for-self-improvement.html">梳理 Harness 可以改动的层次</a><small>找出可变的候选和固定的评价标准。</small></li><li><a href="11-evolution-and-research/improving-deep-agents-with-harness-engineering.html">从失败轨迹选一项改动</a><small>记录每次改动具体解决哪类失败。</small></li><li><a href="11-evolution-and-research/tuning-the-harness-not-the-model-a-nemotron-3-ultra-playbook.html">评估提示与中间件的独立贡献</a><small>检查保留集上的质量、成本及稳定性。</small></li></ol></details>
+<div class="quest-prereq" hidden></div>
+<form class="quest-form">
+<fieldset class="quest-question" data-solution="0"><legend><b>01</b> 模型与工具说明同时升级后得分上升。要知道说明是否有贡献，下一步怎样做？</legend><div class="quest-choices"><label><input type="radio" name="q11-0" value="0" required><span>在固定模型和相同任务上分别使用新旧说明，再在另一模型重复。</span></label><label><input type="radio" name="q11-0" value="1" required><span>把分数全部计入新模型。</span></label><label><input type="radio" name="q11-0" value="2" required><span>继续同时替换更多组件。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 固定其他因素的消融能估计单项作用。跨模型重复还能发现二者是否存在交互。</p></fieldset><fieldset class="quest-question" data-solution="1"><legend><b>02</b> 候选 Harness 在用于反复调参的任务上提升，线上回归却变多。优先补什么？</legend><div class="quest-choices"><label><input type="radio" name="q11-1" value="0" required><span>用调参题再多跑几次然后发布。</span></label><label><input type="radio" name="q11-1" value="1" required><span>独立保留集、真实任务回归与回滚门槛。</span></label><label><input type="radio" name="q11-1" value="2" required><span>让提出候选的代理根据自评决定是否上线。</span></label></div><p class="quest-feedback" aria-live="polite" hidden><strong></strong> 调参与验收共享证据可能高估泛化。独立数据、真实故障和部署门槛共同约束改动。</p></fieldset>
+<label class="quest-journal">我的练习记录 <small>选填，仅保存在此浏览器</small>
+<textarea rows="2" maxlength="4000" placeholder="写下你的判断、证据位置或尚待验证的问题。"></textarea></label>
+<div class="quest-submit"><button class="quest-button compact" type="submit">核对答案</button>
+<span>两题答对即可通关</span></div>
+<div class="quest-outcome" role="status" aria-live="polite"></div></form></section></div>
+<noscript><h2>学习关卡目录</h2><p>所有模块可直接阅读。启用 JavaScript 后可在地图上选择关卡、答题并记录进度。</p>
+<ol><li><a href="01-foundations/index.html">01 · 认识 Agent 与 Harness</a></li><li><a href="02-loop-and-planning/index.html">02 · 循环、停止条件与任务规划</a></li><li><a href="03-context-and-memory/index.html">03 · 上下文、压缩与持久记忆</a></li><li><a href="04-tools-skills-protocols/index.html">04 · 工具、Skills 与通信协议</a></li><li><a href="05-permissions-and-oversight/index.html">05 · 权限、隔离与人工审批</a></li><li><a href="06-verification-and-evals/index.html">06 · 验收、评估与回归</a></li><li><a href="07-tracing-and-debugging/index.html">07 · 追踪、调试与故障归因</a></li><li><a href="08-orchestration-and-recovery/index.html">08 · 编排、并行与耐久执行</a></li><li><a href="09-reference-implementations/index.html">09 · 动手搭建与对照实现</a></li><li><a href="10-production-and-operations/index.html">10 · 生产落地、运营与成本</a></li><li><a href="11-evolution-and-research/index.html">11 · 跟进研究与 Harness 演进</a></li></ol></noscript>
+</div><section class="search" aria-labelledby="search-title">
+<h2 id="search-title">搜索中文详读与原文</h2>
+<input id="library-query" type="search" aria-label="搜索关键词" placeholder="试试：上下文压缩、pass@k、worktree">
+<p id="library-result-count" role="status">可按中文内容、原文标题和归档正文搜索。论文与项目可查<a href="sources.html">完整来源目录</a>。</p>
+<ul class="results" id="library-results"></ul></section><article class="prose timeline"><h2>发展脉络</h2>
 <ul>
-<li><strong>2022–2024 · 动作循环和工作流模式。</strong> ReAct 将推理、行动和观察交替起来。实践逐渐形成路由、并行、编排和评价器等可组合模式。<a href="https://arxiv.org/abs/2210.03629">ReAct 摘要</a> · <a href="01-foundations/building-effective-agents.html">代理设计模式</a></li>
+<li><strong>2022–2024 · 动作循环和工作流模式。</strong> ReAct 将推理、行动和观察交替起来。实践逐渐形成路由、并行、编排和评价器等可组合模式。<a href="01-foundations/react-synergizing-reasoning-acting.html">ReAct 摘要</a> · <a href="01-foundations/building-effective-agents.html">代理设计模式</a></li>
 <li><strong>2025 · 真实执行有了边界和连续性。</strong> 汇聚工具接入、按需上下文、沙箱和跨会话交接，长任务可被验证和恢复。<a href="03-context-and-memory/effective-context-engineering-for-ai-agents.html">上下文工程</a> · <a href="05-permissions-and-oversight/beyond-permission-prompts.html">沙箱与审批</a> · <a href="02-loop-and-planning/effective-harnesses-for-long-running-agents.html">长程交接</a></li>
 <li><strong>2026 上半年 · Harness 成为独立工程对象。</strong> 团队开始让仓库规则、工具、测试和反馈主动塑造代理行为，研究尝试给出系统定义与可度量层级。<a href="01-foundations/harness-engineering.html">OpenAI 工程案例</a> · <a href="01-foundations/harness-engineering-for-coding-agent-users.html">前馈与反馈</a> · <a href="https://arxiv.org/abs/2605.13357">运行时成熟度论文摘要</a></li>
 <li><strong>2026 下半年 · 持续改进、可靠性和运营。</strong> 工作区、上下文保真、真实轨迹与可复现实验成为研究和规模化落地的一部分。<a href="03-context-and-memory/one-brain-many-agents.html">跨代理共享记忆</a> · <a href="10-production-and-operations/redesigning-source-control-at-anthropic.html">代理规模的版本控制</a> · <a href="06-verification-and-evals/why-i-stopped-trusting-clean-benchmarks-and-llm-as-judge-alone.html">生产评估案例</a></li>
@@ -53,12 +265,6 @@
 </tr>
 </tbody>
 </table></div>
-<h2>本仓库模板</h2>
-<ul>
-<li>用 <a href="../../templates/AGENTS.md">AGENTS.md</a> 给新会话提供任务环境和约束。</li>
-<li>把里程碑写进 <a href="../../templates/PLAN.md">PLAN.md</a>，用 <a href="../../templates/IMPLEMENT.md">IMPLEMENT.md</a> 保留执行决策和交接。</li>
-<li>用 <a href="../../templates/VERIFICATION_GATES.md">VERIFICATION_GATES.md</a> 验证门禁会在错误输入上失败，再按 <a href="../../templates/HARNESS_CHECKLIST.md">HARNESS_CHECKLIST.md</a> 检查上线边界。</li>
-</ul>
 </article>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>

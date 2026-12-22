@@ -1398,5 +1398,29 @@
     "module": "跟进研究与 Harness 演进",
     "page": "11-evolution-and-research/hyperagents-self-improving-ai-systems.html",
     "archive": "../originals/hyperagents-self-improving-ai-systems/source.html"
+  },
+  {
+    "id": "react-synergizing-reasoning-acting",
+    "title": "ReAct 论文详读",
+    "originalTitle": "ReAct 论文详读",
+    "module": "认识 Agent 与 Harness",
+    "archive": "sources.html#source-117",
+    "page": "01-foundations/react-synergizing-reasoning-acting.html"
+  },
+  {
+    "id": "life-harness",
+    "title": "Life-Harness 项目详读",
+    "originalTitle": "Life-Harness 项目详读",
+    "module": "循环、停止条件与任务规划",
+    "archive": "sources.html#source-126",
+    "page": "02-loop-and-planning/life-harness.html"
+  },
+  {
+    "id": "codex-app-server-local-notes-v0.178.0",
+    "title": "Codex 0.178.0 本机实测",
+    "originalTitle": "Codex 0.178.0 本机实测",
+    "module": "动手搭建与对照实现",
+    "archive": "../originals/codex-app-server-local-notes-v0.178.0/observation.html",
+    "page": "09-reference-implementations/codex-app-server-local-notes-v0.178.0.html"
   }
 ]

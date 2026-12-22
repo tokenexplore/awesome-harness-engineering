@@ -1,0 +1,17 @@
+.source-library .source-filters {display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin:1.6rem 0 1rem}
+.source-filters label {display:grid;align-items:center;gap:3px;font-size:.8rem;font-weight:600}
+.source-filters label:first-child {flex:1;min-width:min(100%,240px)}
+.source-filters input[type=search],.source-filters select {min-height:42px;background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 10px;font:inherit;font-size:.95rem}
+.source-filters .source-check {display:flex;min-height:42px;gap:6px}
+#filter-count {flex-basis:100%;margin:0}
+.source-intro {margin:1rem 0}
+.source-row {scroll-margin-top:1.5rem;padding:18px 4px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.source-row:target {background:var(--panel);outline:2px solid var(--warm);outline-offset:5px}
+.source-row h2,.source-row h3 {margin:.25rem 0 .5rem;font-size:clamp(1.08rem,2vw,1.44rem)}
+.source-row p {margin:.35rem 0 .7rem;max-width:74ch}
+.source-links {display:flex;flex-wrap:wrap;gap:.45rem 1.2rem;font-size:.9rem;margin:.5rem 0}
+.source-caption,.source-log {font-size:.85rem;color:var(--dim)}
+.source-log>summary {cursor:pointer;min-height:27px}
+.source-row .edition {color:var(--warm)}
+.source-quote {border-left:3px solid var(--line);padding:.25rem 1rem;margin:1rem 0;color:var(--sub)}
+@media(max-width:600px){.source-filters label:first-child{flex-basis:100%}.source-filters select{max-width:100%}.source-filters label{max-width:100%}}

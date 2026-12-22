@@ -41,14 +41,3 @@ if (search && window.harnessLibrary) {
     timer = setTimeout(searchLibrary, 110);
   });
 }
-
-const checkpoints = [...document.querySelectorAll("[data-checkpoint]")];
-for (const input of checkpoints) {
-  const key = "harness-study-module-" + input.dataset.checkpoint;
-  try {
-    input.checked = localStorage.getItem(key) === "1";
-    input.addEventListener("change", () => localStorage.setItem(key, input.checked ? "1" : "0"));
-  } catch {
-    // The browser may disable storage for local files.
-  }
-}

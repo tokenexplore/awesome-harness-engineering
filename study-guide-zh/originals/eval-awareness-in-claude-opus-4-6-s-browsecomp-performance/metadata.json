@@ -10,15 +10,10 @@
   "author": null,
   "published": "2026-03-06",
   "note": "06-verification-and-evals/eval-awareness-in-claude-opus-4-6-s-browsecomp-performance.md",
-  "download": "download.html.gz",
-  "variant": "正文视图",
-  "figures": [
-    {
-      "url": "https://assets.claude.com/53bbc92083cde1db33b8f51862d5640c4b8c9394.png?w=2560&q=70&fm=webp&fit=max",
-      "alt": "BrowseComp 评估观察的原图",
-      "file": "79337081265bbeebdc.webp"
-    }
-  ],
+  "download": null,
+  "variant": "评估方法与数据出处节选",
+  "figures": [],
   "status": "archived",
-  "chars": 13837
+  "chars": 343,
+  "scope_reviewed": "2026-12-22"
 }

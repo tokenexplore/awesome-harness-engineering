@@ -14,7 +14,7 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">验收、评估与回归</p><h1>用小型可重复评估测试技能</h1><p lang="en" class="original-title">Testing Agent Skills Systematically with Evals | OpenAI Developers</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/testing-agent-skills-systematically-with-evals/source.html" class="btn">阅读本地原文</a><a href="https://developers.openai.com/blog/eval-skills">打开发布者原文</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">先写成功定义，再写技能</a></li><li><a href="#section-3">用脚本测事实，rubric 测语义</a></li><li><a href="#section-4">对照及运行边界决定结论</a></li><li><a href="#section-5">用事件和产物分别评技能</a></li><li><a href="#section-6">结论与取舍</a></li><li><a href="#section-7">动手练习</a></li><li><a href="#section-8">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>流程先定义成功，再手动触发技能排掉隐含假设，收集针对性提示，用脚本检查可量化的结果，并用 rubric 评审主观要求。</p></div>
+<header class="hero"><p class="breadcrumb">验收、评估与回归</p><h1>用小型可重复评估测试技能</h1><p lang="en" class="original-title">Testing Agent Skills Systematically with Evals | OpenAI Developers</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/testing-agent-skills-systematically-with-evals/source.html" class="btn">阅读本地原文</a><a href="https://developers.openai.com/blog/eval-skills">打开发布者原文</a><a href="../../originals/testing-agent-skills-systematically-with-evals/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">先写成功定义，再写技能</a></li><li><a href="#section-3">用脚本测事实，rubric 测语义</a></li><li><a href="#section-4">对照及运行边界决定结论</a></li><li><a href="#section-5">用事件和产物分别评技能</a></li><li><a href="#section-6">一份四列记录可以解释不同种类的失败</a></li><li><a href="#section-7">原文中的关键细节</a></li><li><a href="#section-8">结论与取舍</a></li><li><a href="#section-9">动手练习</a></li><li><a href="#section-10">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>流程先定义成功，再手动触发技能排掉隐含假设，收集针对性提示，用脚本检查可量化的结果，并用 rubric 评审主观要求。</p></div>
 <section class="section"><h2 id="section-2">先写成功定义，再写技能</h2><p>OpenAI 将技能的成功分成是否应该触发、是否遵循流程、产物是否合格及成本效率。真实任务短小而有代表性，技能里带能复用的代码和例子。手动触发一轮可发现隐藏依赖、输入和文件命名假设，随后补正例、反例、边缘和迁移样本。</p>
 </section>
 <section class="section"><h2 id="section-3">用脚本测事实，rubric 测语义</h2><p>确定性 grader 检查文件、字段、执行命令或明确规则。对于需要评审的文本可用短 rubric，说明什么表现可接受，不能仅问模型好不好。报告把结果、执行轨迹和是否加载技能分开，避免把正确完成但没触发与技能有用混成一类。</p>
@@ -24,11 +24,15 @@
 <section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">用事件和产物分别评技能</h2><p>先写一个能判成败的任务，再手动触发技能验证路径。自动运行时保存 JSONL 事件，从轨迹看技能有没有被选择，从实际文件看交付是否满足结构要求。两份证据合起来才能分辨漏触发和执行错误。</p>
 <p>对文件存在、结构、可执行行为用脚本，对清晰度等性质给出可比较的 rubric。准备相邻的负例以检测误触发，并固定运行环境做有无技能的对照。提前确定成功门槛，可以避免看到结果后挑对自己有利的指标。</p>
 </section>
-<section class="section"><h2 id="section-6">结论与取舍</h2><p>触发、流程执行、产物和效率是不同检验面。正例、反例和边缘输入说明技能在何时应介入以及如何做好。</p></section>
-<section class="exercise"><h2 id="section-7">动手练习</h2><p>从少数真实提示开始，固定工作区和模型，对比有技能和无技能的运行。把稳定失败或改进写成回归。</p>
+<section class="section"><h2 id="section-6">一份四列记录可以解释不同种类的失败</h2><p>原文给任务提示标了 should_trigger。明说“使用某技能”只测试显式触发；用自然描述提出同一需求，测试发现能力；“给已有项目添加 Tailwind”则是近邻负例，它和“新建最小 React 演示”有共同词，却不该启动项目初始化。</p>
+<p>练习时为每次运行保留四列：预期触发、实际触发、产物检查和失败原因。发生不该触发的初始化，修描述或触发条件。触发正确却缺少目标文件，修技能步骤。文件齐全但不符合审美，才进入人工或语义 rubric。一个总分无法直接指导以上三种修改。</p>
 </section>
-<section class="review"><h2 id="section-8">读后自测</h2><p>同一项检查为什么要留一条“没用技能也能完成”的基线？</p><details><summary>展开参考判断</summary><p>没有基线只能说任务做成了，不能把改善归因于这项技能，还可能漏掉引入技能后多出的开销。</p>
-</details></section></article></div>
+<section><h2 id="section-7">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">从手动触发开始</th><td>先明确一小组不可缺的交付条件，再手工要求代理使用技能。可以排出说明内容有误或工具前置条件失败，随后再评估模型自然发现技能的能力。</td></tr><tr><th scope="row">用 CSV 维护反例</th><td>作者建议将漏触发、误触发、产物漂移时的真实问法作为新行积累，保留输入与预期动作。数据集随故障扩大，比一次生成大量近义问题更有诊断价值。</td></tr><tr><th scope="row">JSONL 轨迹与评分</th><td>逐行事件可以核对工具调用与运行步骤。对文件和结构用确定性检查，对表现质量用带标准的判断，并允许 CI 读取结构化产物。</td></tr></tbody></table></div></section>
+<section class="section"><h2 id="section-8">结论与取舍</h2><p>触发、流程执行、产物和效率是不同检验面。正例、反例和边缘输入说明技能在何时应介入以及如何做好。</p></section>
+<section class="exercise"><h2 id="section-9">动手练习</h2><p>从少数真实提示开始，固定工作区和模型，对比有技能和无技能的运行。把稳定失败或改进写成回归。</p>
+</section>
+<section class="review"><h2 id="section-10">读后自测</h2><p>同一项检查为什么要留一条“没用技能也能完成”的基线？</p><details><summary>展开参考判断</summary><p>没有基线只能说任务做成了，不能把改善归因于这项技能，还可能漏掉引入技能后多出的开销。</p>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 06 关 · 验收、评估与回归</a><a href="../06-verification-and-evals/quantifying-infrastructure-noise-in-agentic-coding-evals.html">接着读 · 从编码评估中找出基础设施噪声 →</a><a href="../index.html#challenge-06">进入本关挑战 →</a></nav></article></div>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

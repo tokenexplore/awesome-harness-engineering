@@ -14,7 +14,7 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">认识 Agent 与 Harness</p><h1>从聊天窗口走向可执行代理</h1><p lang="en" class="original-title">My AI Adoption Journey</p><dl class="meta"><div><dt>作者</dt><dd>Mitchell Hashimoto</dd></div><div><dt>发布</dt><dd>2026-02-05</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/my-ai-adoption-journey/source.html" class="btn">阅读本地原文</a><a href="https://mitchellh.com/writing/my-ai-adoption-journey">打开发布者原文</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">用熟悉的任务建立第一套判断基准</a></li><li><a href="#section-3">按风险和任务明确程度逐步扩大委派</a></li><li><a href="#section-4">给每次重复失败留下可验证的修复</a></li><li><a href="#section-5">六步采用路径怎样逐级减少不确定性</a></li><li><a href="#section-6">把短期收益和新维护成本一起记录</a></li><li><a href="#section-7">把下班前的一次委派变成第二天可以评的作业</a></li><li><a href="#section-8">结论与取舍</a></li><li><a href="#section-9">动手练习</a></li><li><a href="#section-10">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Hashimoto 把采用过程分成六步：换成能直接操作代码的代理，先复做自己的任务，试行下班前委派，逐步移交可预测的工作，为反复发生的错误补脚手架，再形成随时委派的习惯。</p></div>
+<header class="hero"><p class="breadcrumb">认识 Agent 与 Harness</p><h1>从聊天窗口走向可执行代理</h1><p lang="en" class="original-title">My AI Adoption Journey</p><dl class="meta"><div><dt>作者</dt><dd>Mitchell Hashimoto</dd></div><div><dt>发布</dt><dd>2026-02-05</dd></div><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/my-ai-adoption-journey/source.html" class="btn">阅读本地原文</a><a href="https://mitchellh.com/writing/my-ai-adoption-journey">打开发布者原文</a><a href="../../originals/my-ai-adoption-journey/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">用熟悉的任务建立第一套判断基准</a></li><li><a href="#section-3">按风险和任务明确程度逐步扩大委派</a></li><li><a href="#section-4">给每次重复失败留下可验证的修复</a></li><li><a href="#section-5">六步采用路径怎样逐级减少不确定性</a></li><li><a href="#section-6">把短期收益和新维护成本一起记录</a></li><li><a href="#section-7">把下班前的一次委派变成第二天可以评的作业</a></li><li><a href="#section-8">为什么复刻一张截图成功，进已有代码库却处处碰壁</a></li><li><a href="#section-9">夜间批量分诊，白天一次只派一个修复</a></li><li><a href="#section-10">原文中的关键细节</a></li><li><a href="#section-11">结论与取舍</a></li><li><a href="#section-12">动手练习</a></li><li><a href="#section-13">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Hashimoto 把采用过程分成六步：换成能直接操作代码的代理，先复做自己的任务，试行下班前委派，逐步移交可预测的工作，为反复发生的错误补脚手架，再形成随时委派的习惯。</p></div>
 <section class="section"><h2 id="section-2">用熟悉的任务建立第一套判断基准</h2><p>作者最先调整的是代理接触环境的方式。在能读写代码并运行命令的终端里，任务、文件和反馈都可互相对应。接下来他让代理重做自己刚完成的工作，比较改动的位置、复杂度、可测试性和完成证据。熟悉的题目让他看见代理在哪些地方绕路、何种验收可被独立判断。对已有团队，可把近期一份简单补丁用作参照，先在独立工作目录复跑并核对具体偏差。</p>
 </section>
 <section class="section"><h2 id="section-3">按风险和任务明确程度逐步扩大委派</h2><p>下班前启动的任务给出了一个低打扰试验窗口，第二天审阅实际改动。经历多轮比较以后，他优先把已经熟悉、边界清楚的工作交给代理，自己专注难度较高的工作。文章最后的「让代理一直有活做」是建立在这个学习过程中。当一个问题需要边做边商量，或者什么算完成尚不能说清，保持交互更容易对齐。能从代码、测试或日志获取结果的任务适合无人值守试验。</p>
@@ -28,11 +28,18 @@
 <section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-7">把下班前的一次委派变成第二天可以评的作业</h2><p>假设要找出一个语言生态里符合指定许可证的库。先自己查一遍，把必须满足的条件、两个容易混淆的许可证和一份可信清单留下。第二次把同一任务交给代理，要求返回出处。第二天核查几个被排除的库，才知道它究竟理解了筛选条件，还是碰巧给出了熟悉的名字。</p>
 <p>文中“让代理随时有事做”是作者的目标，他当时估计有效后台运行只占自己工作时间的一到两成。团队可以先量人工复核花多久。若连续几次都查错同一种许可证，把规则做成可调用的检查工具，比每天重新写委派说明更易复测。</p>
 </section>
-<section class="section"><h2 id="section-8">结论与取舍</h2><p>Harness 的来源是实际失败。把反复漏做的检查写进仓库说明，给脆弱的操作补一条可调用命令，再观察同类失败是否减少。</p></section>
-<section class="exercise"><h2 id="section-9">动手练习</h2><p>先复做一项自己熟悉的工作。记录代理产生额外返工的具体环节，用这份记录决定下一次要补的约束。</p>
+<section class="section"><h2 id="section-8">为什么复刻一张截图成功，进已有代码库却处处碰壁</h2><p>Hashimoto 最早印象深刻的实验，是将 Zed 命令面板的截图交给 Gemini，要求用 SwiftUI 复现。截图已经把要做的界面摆在眼前，模型又能输出一段独立代码。换成维护已有项目，问题就不同了：正确的改动依赖仓库里的 API、工程惯例，以及修改之后能否真正构建。聊天窗口里的回答往往把查资料、拷代码和验证的成本转回给人。</p>
+<p>所以他接下来的实验很费时间，却有明确目的：把刚刚手工完成的提交再做一遍，逼自己找出代理得到等价结果所缺的输入和反馈。自己刚做过，才知道哪些绕路是提示没写清，哪些必须靠环境工具解决。</p>
 </section>
-<section class="review"><h2 id="section-10">读后自测</h2><p>后台代理工作了八小时，能据此判断委派成功吗？</p><details><summary>展开参考判断</summary><p>还要看交付物、覆盖的范围和复核成本。耗时长只说明有活动。先选自己已经做过的任务，是为了有可以独立比对的答案。</p>
-</details></section></article></div>
+<section class="section"><h2 id="section-9">夜间批量分诊，白天一次只派一个修复</h2><p>作者在下班前留出约半小时，用脚本并行启动几个代理，通过 GitHub CLI 看 issue 和 PR。他在这一步只要报告，明确不让代理替他回复。也会分派几个尚无定论的想法，第二天看看有没有暴露此前没意识到的困难。</p>
+<p>早上他亲自筛掉不适合交给代理的候选，把相对有把握的问题放到后台逐个做。并行的是低耦合探索，串行的是会消耗审阅精力的实施。把两类产物分开，才能衡量哪一段实际节约了自己的时间。</p>
+</section>
+<section><h2 id="section-10">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">复做已知任务</th><td>作者起步时选择自己已经完成过的改动。已有的实现和测试给他提供独立参照，也暴露出自己在委派时没有说清楚的条件。</td></tr><tr><th scope="row">下班前的任务</th><td>把调查和探索安排到离开电脑前，次日只读产物和建议。它可以失败而不阻塞眼前工作，适合作为扩大委派的低成本入口。</td></tr><tr><th scope="row">把返工变成工具</th><td>文章举例让代理自行截屏、执行过滤后的测试。能调用的脚本把“记得去检查”变成一次有证据的行动。</td></tr></tbody></table></div></section>
+<section class="section"><h2 id="section-11">结论与取舍</h2><p>Harness 的来源是实际失败。把反复漏做的检查写进仓库说明，给脆弱的操作补一条可调用命令，再观察同类失败是否减少。</p></section>
+<section class="exercise"><h2 id="section-12">动手练习</h2><p>先复做一项自己熟悉的工作。记录代理产生额外返工的具体环节，用这份记录决定下一次要补的约束。</p>
+</section>
+<section class="review"><h2 id="section-13">读后自测</h2><p>后台代理工作了八小时，能据此判断委派成功吗？</p><details><summary>展开参考判断</summary><p>还要看交付物、覆盖的范围和复核成本。耗时长只说明有活动。先选自己已经做过的任务，是为了有可以独立比对的答案。</p>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 01 关 · 认识 Agent 与 Harness</a><a href="../index.html#challenge-01">进入本关挑战 →</a></nav></article></div>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>

@@ -102,3 +102,16 @@ footer { padding:18px 0 30px; border-top:1px solid var(--line); color:var(--dim)
 .case-study h2,.review h2 { margin-top:0; }
 .review { background:#242634; border-color:#51536b; }
 .review summary { cursor:pointer; color:#e3d5fa; }
+
+.catalog-title,.topic { margin-block:32px; }
+.catalog-title h2,.topic h3 { margin:0 0 12px; }
+.topics,.reading-trail { display:flex; flex-wrap:wrap; gap:8px 14px; }
+.topics a { background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:6px 12px; font-size:14px; text-decoration:none; }
+.topics small { color:var(--dim); margin-left:5px; }
+.topic ul { list-style:none; margin:0; padding:0; }
+.topic li { padding:14px 0; border-top:1px solid var(--line); }
+.topic li>div { display:flex; align-items:baseline; gap:8px 12px; flex-wrap:wrap; }
+.topic li>div a { font-weight:680; }
+.topic li p,.catalog-title p { color:var(--sub); max-width:62em; margin:5px 0; }
+.resource-kind,.topic small { font-size:12px; color:var(--dim); }
+.reading-trail { margin:22px 0 5px; padding:16px 0; border-top:1px solid var(--line); font-size:14px; }

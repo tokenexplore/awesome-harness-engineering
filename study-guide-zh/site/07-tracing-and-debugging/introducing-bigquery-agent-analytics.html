@@ -14,7 +14,7 @@
   <nav class="nav-links" aria-label="学习导航"><a href="index.html">本模块</a><a href="../../cards.html">速记卡片</a></nav>
 </div></header>
 <main class="shell" id="top">
-<header class="hero"><p class="breadcrumb">追踪、调试与故障归因</p><h1>在 BigQuery 分析代理的交互和执行事件</h1><p lang="en" class="original-title">Introducing BigQuery Agent Analytics | Google Cloud Blog</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/introducing-bigquery-agent-analytics/source.html" class="btn">阅读本地原文</a><a href="https://cloud.google.com/blog/products/data-analytics/introducing-bigquery-agent-analytics/">打开发布者原文</a><a href="https://cloud.google.com/blog/products/data-analytics/introducing-bigquery-agent-analytics">当前发布页</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">把代理交互变成可查询事件</a></li><li><a href="#section-3">分析范围受权限和数据边界控制</a></li><li><a href="#section-4">从一个稳定指标做回溯</a></li><li><a href="#section-5">把轨迹变成能回答运营问题的事件表</a></li><li><a href="#section-6">原文图表</a></li><li><a href="#section-7">结论与取舍</a></li><li><a href="#section-8">动手练习</a></li><li><a href="#section-9">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Google ADK 插件把交互、工具步骤、错误和反馈作为可分析事件送进 BigQuery。团队可找常见请求与出错路径。</p></div>
+<header class="hero"><p class="breadcrumb">追踪、调试与故障归因</p><h1>在 BigQuery 分析代理的交互和执行事件</h1><p lang="en" class="original-title">Introducing BigQuery Agent Analytics | Google Cloud Blog</p><dl class="meta"><div><dt>原文归档</dt><dd>2026-12-18</dd></div><div><dt>中文整理</dt><dd>2026-12-22</dd></div></dl><div class="link-row"><a href="../../originals/introducing-bigquery-agent-analytics/source.html" class="btn">阅读本地原文</a><a href="https://cloud.google.com/blog/products/data-analytics/introducing-bigquery-agent-analytics/">打开发布者原文</a><a href="https://cloud.google.com/blog/products/data-analytics/introducing-bigquery-agent-analytics">当前发布页</a><a href="../../originals/introducing-bigquery-agent-analytics/download.html.gz">下载归档原件</a></div></header><div class="reading-grid"><details class="toc" open><summary>本篇目录</summary><nav aria-label="本篇目录"><ul><li><a href="#section-1">核心观点</a></li><li><a href="#section-2">把代理交互变成可查询事件</a></li><li><a href="#section-3">分析范围受权限和数据边界控制</a></li><li><a href="#section-4">从一个稳定指标做回溯</a></li><li><a href="#section-5">把轨迹变成能回答运营问题的事件表</a></li><li><a href="#section-6">一条事件的生命周期决定仓库里能问什么</a></li><li><a href="#section-7">原文中的关键细节</a></li><li><a href="#section-8">原文图表</a></li><li><a href="#section-9">结论与取舍</a></li><li><a href="#section-10">动手练习</a></li><li><a href="#section-11">读后自测</a></li></ul></nav></details><article class="prose"><div class="lead"><h2 id="section-1">核心观点</h2><p>Google ADK 插件把交互、工具步骤、错误和反馈作为可分析事件送进 BigQuery。团队可找常见请求与出错路径。</p></div>
 <section class="section"><h2 id="section-2">把代理交互变成可查询事件</h2><p>BigQuery Agent Analytics 插件面向 Google ADK，把交互、工具调用、访问异常与反馈作为可分析数据。事件用于聚合常见请求和失败路径，改善工具或提示设计。不同会话和版本需要一致标识，才能分清因配置改变还是流量类型变化。</p>
 </section>
 <section class="section"><h2 id="section-3">分析范围受权限和数据边界控制</h2><p>日志应只保留必要输入和结果，组织按身份分隔并确定数据保留。对话中的个人信息不能无界写到分析仓库。图表显示成功、延迟和错误的趋势，定位具体异常时仍需要关联原 trace。</p>
@@ -24,14 +24,18 @@
 <section class="case-study"><p class="kind">案例推演与应用</p><h2 id="section-5">把轨迹变成能回答运营问题的事件表</h2><p>例如要知道“哪类退款查询最容易在工具步骤失败”。先为请求、会话、工具调用和结果设一致的关联标识，记录时间和任务类别，再在 BigQuery 按工具与版本聚合。仅存用户最终评分无法定位故障步骤。</p>
 <p>分析字段要连同访问控制及脱敏策略设计。改版前后流量组成可能不同，应在同类任务内对比。若用自然语言询问分析代理，也要能回到查询口径和原始样本。</p>
 </section>
-<section><h2 id="section-6">原文图表</h2>
+<section class="section"><h2 id="section-6">一条事件的生命周期决定仓库里能问什么</h2><p>在 ADK 侧收集模型与工具事件，经写入通道存到 BigQuery 后，开发团队才有可以按会话、操作、时间筛选的事实表。要分析“哪类用户请求最终卡在权限确认”，至少需要能关联请求、工具、等待状态及任务结局。</p>
+<p>批量入库可能有延迟，采集字段改变也会影响报表。给指标写明事件版本、时间窗和过滤条件，随机核回一条原始轨迹。预览版公告中“可用于其他框架”的路线，与已经对 ADK 提供的插件能力要分开理解。</p>
+</section>
+<section><h2 id="section-7">原文中的关键细节</h2><div class="table-wrap"><table><thead><tr><th>概念或观察</th><th>如何理解与使用</th></tr></thead><tbody><tr><th scope="row">从 ADK 事件到数据表</th><td>BigQuery Agent Analytics 插件在 ADK 中订阅请求、答复和工具调用等事件，按预置 schema 自动建表，并通过 Storage Write API 流式写入。这样一次运行结束后可从同张表查到不同阶段。</td></tr><tr><th scope="row">先在写入前选择字段</th><td>文章展示了按事件类型决定是否记录，并在送出前遮去金额的预处理方式。可先确定分析问题需要哪些字段，再决定日志粒度，避免排查简单的延迟问题却长期留存输入全文。</td></tr><tr><th scope="row">把使用量还原为运行行为</th><td>Looker Studio 或 Grafana 可从 BigQuery 展示延迟、token 与工具使用次数。某个工具调用变多时，进一步按会话查看是多步正常工作还是重复调用，再解释成本变化。</td></tr></tbody></table></div></section>
+<section><h2 id="section-8">原文图表</h2>
 <figure><img loading="lazy" src="../../originals/media/84049516a31a61b232.png" alt="代理事件分析示例"><figcaption><span>代理事件分析示例</span><a href="https://storage.googleapis.com/gweb-cloudblog-publish/images/image1_9CwMEjP.max-1900x1900.png">查看发布者原图</a></figcaption></figure>
 </section>
-<section class="section"><h2 id="section-7">结论与取舍</h2><p>统一事件格式使分析可跨运行比较，接入时应处理脱敏、数据保留、身份和应用版本。</p></section>
-<section class="exercise"><h2 id="section-8">动手练习</h2><p>建立查询统计工具错误率、任务成功和延迟分位数，使用相同 trace ID 回查样本。</p>
+<section class="section"><h2 id="section-9">结论与取舍</h2><p>统一事件格式使分析可跨运行比较，接入时应处理脱敏、数据保留、身份和应用版本。</p></section>
+<section class="exercise"><h2 id="section-10">动手练习</h2><p>建立查询统计工具错误率、任务成功和延迟分位数，使用相同 trace ID 回查样本。</p>
 </section>
-<section class="review"><h2 id="section-9">读后自测</h2><p>失败次数变多就意味着失败率变高了吗？</p><details><summary>展开参考判断</summary><p>需要相同范围内调用总数作分母，再看同版本、同任务的比率与典型轨迹。</p>
-</details></section></article></div>
+<section class="review"><h2 id="section-11">读后自测</h2><p>失败次数变多就意味着失败率变高了吗？</p><details><summary>展开参考判断</summary><p>需要相同范围内调用总数作分母，再看同版本、同任务的比率与典型轨迹。</p>
+</details></section><nav class="reading-trail" aria-label="关卡阅读导航"><a href="index.html">第 07 关 · 追踪、调试与故障归因</a><a href="../index.html#challenge-07">进入本关挑战 →</a></nav></article></div>
 </main>
 <footer class="shell site-foot"><a href="#top">返回页首</a></footer>
 </body>
